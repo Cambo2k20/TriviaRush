@@ -300,6 +300,11 @@ body.shared-mode-navigation-ready[data-active-screen="gameScreen"] .mode-navigat
   display: none;
 }
 
+body.shared-mode-navigation-ready[data-active-screen="gameScreen"] .topbar {
+  min-height: var(--activity-header-height);
+  grid-template-areas: "brand utilities";
+}
+
 /* Let the card scroll as a unit when the full question and controls exceed its height. */
 #gameScreen .question-card > * {
   flex-shrink: 0;
