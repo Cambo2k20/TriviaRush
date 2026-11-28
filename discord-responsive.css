@@ -296,6 +296,15 @@ body.trivia-shell-ready #gameScreen.active {
   justify-content: center;
 }
 
+body.shared-mode-navigation-ready[data-active-screen="gameScreen"] .mode-navigation-bar {
+  display: none;
+}
+
+/* Let the card scroll as a unit when the full question and controls exceed its height. */
+#gameScreen .question-card > * {
+  flex-shrink: 0;
+}
+
 body.trivia-shell-ready #gameScreen .game-header,
 body.trivia-shell-ready .duel-scoreboard {
   flex: 0 0 auto;
@@ -444,6 +453,7 @@ body.trivia-shell-ready #duelGameScreen .question-card {
   font-size: clamp(1.25rem, 3vw, 2.2rem);
   line-height: 1.2;
   text-wrap: balance;
+  overflow-wrap: anywhere;
 }
 
 #gameScreen .answer-grid {
@@ -454,7 +464,7 @@ body.trivia-shell-ready #duelGameScreen .question-card {
 }
 
 #gameScreen .answer-button {
-  min-height: 64px;
+  min-height: clamp(48px, 7dvh, 64px);
   padding-block: 13px;
 }
 
@@ -1817,6 +1827,20 @@ html[data-discord-layout="pip"] body.trivia-shell-ready #duelGameScreen .questio
   body.trivia-shell-ready #gameScreen .question-card,
   body.trivia-shell-ready #duelGameScreen .question-card {
     overflow: visible;
+  }
+
+  body.trivia-shell-ready[data-active-screen="gameScreen"] .app-shell {
+    height: 100dvh;
+    padding-bottom: calc(80px + var(--safe-bottom));
+  }
+
+  body.trivia-shell-ready #gameScreen.active {
+    height: 100%;
+    overflow: hidden;
+  }
+
+  body.trivia-shell-ready #gameScreen .question-card {
+    overflow-y: auto;
   }
 
   body.trivia-shell-ready #resultsScreen.active {

@@ -46,6 +46,7 @@ assert("mobile category selector reveals a two-column card grid", html.includes(
 assert("mobile category cards stack icon, level and progress vertically", /#startScreen \.home-category-card,[\s\S]*?flex-direction:\s*column/s.test(styles) && styles.includes(".home-category-card-progress-fill"));
 assert("mobile Home reserves clearance for the fixed utility footer", /#startScreen\.home-screen-v2\.active\s*\{[^}]*padding:[^;}]*104px/s.test(styles));
 assert("solo HUD is inside the question card", /<article class="question-card">\s*<div class="game-header">/s.test(html));
+assert("wrapped questions and answer rows retain their content height", /#gameScreen \.question-card > \*\s*\{[^}]*flex-shrink:\s*0/s.test(styles));
 assert("solo answers stack in one column", /#gameScreen \.answer-grid\s*\{[^}]*grid-template-columns:\s*minmax\(0, 1fr\)/s.test(styles));
 assert("solo actions use two equal columns", /#gameScreen \.game-actions\s*\{[^}]*repeat\(2,/s.test(styles));
 assert("answer choices use letter markers", appScript.includes("String.fromCharCode(65 + index)"));
