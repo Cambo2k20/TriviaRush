@@ -1,3 +1,19 @@
+@font-face {
+  font-family: "Baloo 2";
+  font-style: normal;
+  font-weight: 500 800;
+  font-display: swap;
+  src: url("vendor/fonts/baloo-2-latin.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("vendor/fonts/inter-latin.woff2") format("woff2");
+}
+
 :root {
   --bg: #0b1025;
   --panel: rgba(20, 28, 62, 0.86);
