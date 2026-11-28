@@ -13,7 +13,7 @@ async function until(predicate, label) {
   throw new Error(`Timed out: ${label}`);
 }
 
-async function fixture({ missingLaunch = false, previousBest, score = 100, answered = 1 } = {}) {
+async function fixture({ missingLaunch = false, overallBest, mythologyBest, rankUnavailable = false, score = 100, answered = 1 } = {}) {
   const dom = new JSDOM(html, {
     url: `https://1527828246291550268.discordsays.com/${missingLaunch ? "" : "?frame_id=test&instance_id=test&platform=desktop"}`,
     runScripts: "outside-only", pretendToBeVisual: true, virtualConsole: new VirtualConsole()
@@ -23,6 +23,8 @@ async function fixture({ missingLaunch = false, previousBest, score = 100, answe
   const calls = [];
   let mode = "success";
   let run = 0;
+  let category;
+  const bests = new Map([["overall", overallBest], ["mythology", mythologyBest]]);
   let finishOld;
   const timeout = w.setTimeout.bind(w);
   w.setTimeout = (fn, ms, ...args) => timeout(fn, ms === 650 || ms === 450 ? 1 : ms === 8000 ? 100 : ms, ...args);
@@ -31,7 +33,7 @@ async function fixture({ missingLaunch = false, previousBest, score = 100, answe
   w.HTMLElement.prototype.scrollIntoView = () => {};
   w.CSS = { escape: (value) => String(value) };
   w.localStorage.setItem("triviaRushSound", "false");
-  if (previousBest !== undefined) w.localStorage.setItem("triviaRushHighScore", String(previousBest));
+  w.localStorage.setItem("triviaRushHighScore", "9999");
   w.fetch = async () => ({ ok: true, json: async () => ({ token_hash: "test" }) });
   const ok = (data) => ({ data, error: null });
   const user = { id: "test-user", email: "test@example.test", is_anonymous: false, user_metadata: { password_setup_complete: true } };
@@ -43,11 +45,22 @@ async function fixture({ missingLaunch = false, previousBest, score = 100, answe
     from: () => ({ select() { return this; }, eq() { return this; }, maybeSingle: async () => ok({ id: user.id, display_name: "Tester", account_number: 1 }) }),
     rpc: async (name, parameters) => {
       calls.push({ name, parameters });
-      if (name === "get_question_categories") return ok([{ category_id: "science", label: "Science", question_count: 100 }]);
-      if (name === "start_solo_game") return ok({ run_id: `run-${++run}`, server_now: new Date().toISOString(), ends_at: new Date(Date.now() + 80).toISOString(), duration_seconds: 60, question: { position: 1, question_id: 1, category_id: "science", category_label: "Science", question: "Largest planet?", answers: ["Earth", "Jupiter", "Mars"] } });
+      if (name === "get_question_categories") return ok([{ category_id: "mythology", label: "Mythology", question_count: 100 }]);
+      if (name === "get_my_leaderboard_rank_v2") {
+        if (rankUnavailable) return { error: { message: "Unavailable" }, data: null };
+        const best = bests.get(parameters.p_category);
+        return ok(best === undefined ? [] : [{ high_score: best, leaderboard_rank: 1 }]);
+      }
+      if (name === "start_solo_game") {
+        category = parameters.p_category;
+        return ok({ run_id: `run-${++run}`, server_now: new Date().toISOString(), ends_at: new Date(Date.now() + 80).toISOString(), duration_seconds: 60, question: { position: 1, question_id: 1, category_id: "mythology", category_label: "Mythology", question: "Who carries a trident?", answers: ["Hermes", "Poseidon", "Zeus"] } });
+      }
       if (name === "finish_solo_game") {
         if (mode === "hang") return new Promise((resolve) => { finishOld = resolve; });
         if (mode === "reject") throw new Error("Connection lost");
+        if (answered) {
+          for (const key of [category, "overall"]) bests.set(key, Math.max(score, bests.get(key) ?? 0));
+        }
         return ok({ session_id: answered ? "session" : null, score, correct_answers: score > 0 ? 1 : 0, questions_answered: answered });
       }
       if (name === "get_my_global_progression") return ok({ level: 1, total_xp: 10 });
@@ -86,7 +99,7 @@ try {
   assert.equal(f.active(), "gameScreen", "logo cannot abandon an active round");
   await until(() => f.active() === "resultsScreen", "results");
   await until(() => f.d.querySelector("#finalScore").textContent === "100", "saved score");
-  assert.equal(f.d.querySelector("#resultComparison").textContent, "Your first Solo score");
+  assert.equal(f.d.querySelector("#resultComparison").textContent, "First Solo score · 100");
   assert.equal(f.d.querySelector("#replayTarget").textContent, "Target: beat 100 points");
   assert.equal(f.d.querySelector("#roundDetails").open, false);
   assert.equal(f.d.querySelector("#homeButton").hidden, false);
@@ -111,6 +124,8 @@ try {
   assert.match(f.d.querySelector("#resultMessage").textContent, /Saving/);
   assert.equal(f.d.querySelector("#leaderboardButton").disabled, false);
   await until(() => !f.d.querySelector("#retrySaveButton").hidden, "save timeout recovery");
+  assert.equal(f.d.querySelector("#resultComparison").textContent, "", "failed saves cannot claim a personal record");
+  assert.equal(f.d.querySelector("#replayTarget").textContent, "", "failed saves cannot set a new target");
   f.setMode("success");
   f.click("#retrySaveButton");
   await until(() => f.d.querySelector("#resultMessage").textContent === "", "retry saved");
@@ -145,25 +160,45 @@ try {
   console.log("PASS Rejected save preserves Home; PIP blocks round start");
 } finally { f.dom.window.close(); }
 
-for (const [previousBest, score, answered, comparison] of [
-  [100, 140, 1, "New Solo best · up 40"],
-  [100, 85, 1, "15 off your Solo best"],
+for (const [mythologyBest, score, answered, comparison] of [
+  [720, 760, 1, "New Mythology best · up 40"],
+  [100, 85, 1, "15 off your Mythology best"],
+  [100, 100, 1, "Matched your Mythology best"],
+  [undefined, 760, 1, "First Mythology score · 760"],
   [undefined, 0, 0, "No answers this round"],
-  [0, 100, 1, "New Solo best · up 100"]
+  [0, 100, 1, "New Mythology best · up 100"]
 ]) {
-  const game = await fixture({ previousBest, score, answered });
+  const game = await fixture({ overallBest: 1458, mythologyBest, score, answered });
   try {
-    game.d.querySelector("#categorySelect").value = "science";
+    game.click('[data-category-id="mythology"]');
+    await until(() => !game.d.querySelector("#homeStatsStatus").textContent.includes("Loading"), "category Home stats");
+    if (mythologyBest !== undefined) assert.equal(game.d.querySelector("#startHighScore").textContent, String(mythologyBest));
     game.click("#startButton");
     await until(() => game.active() === "resultsScreen" && game.d.querySelector("#resultMessage").textContent === "", "saved recap");
     assert.equal(game.d.querySelector("#resultComparison").textContent, comparison);
-    assert.equal(game.d.querySelector("#playAgainButton").textContent, "Play Science again");
+    assert.equal(game.d.querySelector("#playAgainButton").textContent, "Play Mythology again");
     assert.equal(game.d.querySelector("#roundDetails").contains(game.d.querySelector("#soloProgressionResult")), true);
     assert.equal(game.d.querySelector("#roundDetails").contains(game.d.querySelector("#soloCategoryProgressionResult")), true);
-    if (!answered) assert.equal(game.w.localStorage.getItem("triviaRushHighScore"), null);
+    game.click("#homeButton");
+    await until(() => !game.d.querySelector("#homeStatsStatus").textContent.includes("Loading"), "saved Home stats");
+    if (answered) {
+      const expected = Math.max(mythologyBest ?? 0, score);
+      assert.equal(game.d.querySelector("#startHighScore").textContent, expected.toLocaleString());
+      assert.equal(game.d.querySelector("#replayTarget").textContent, `Target: beat ${expected.toLocaleString()} points`);
+    } else {
+      assert.match(game.d.querySelector("#homeStatsStatus").textContent, /first Mythology round/);
+    }
   } finally { game.dom.window.close(); }
 }
 console.log("PASS Solo best comparisons, unanswered runs and category replay labels");
+
+const unavailable = await fixture({ rankUnavailable: true });
+try {
+  unavailable.click("#startButton");
+  await until(() => unavailable.active() === "resultsScreen" && unavailable.d.querySelector("#resultMessage").textContent === "", "save without rankings");
+  assert.equal(unavailable.d.querySelector("#resultComparison").textContent, "");
+  assert.equal(unavailable.d.querySelector("#replayTarget").textContent, "");
+} finally { unavailable.dom.window.close(); }
 
 const broken = await fixture({ missingLaunch: true });
 try {
