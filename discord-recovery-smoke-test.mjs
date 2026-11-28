@@ -64,7 +64,10 @@ async function fixture({ missingLaunch = false, overallBest, mythologyBest, rank
         return ok({ session_id: answered ? "session" : null, score, correct_answers: score > 0 ? 1 : 0, questions_answered: answered });
       }
       if (name === "get_my_global_progression") return ok({ level: 1, total_xp: 10 });
-      if (name === "get_my_category_progression") return ok({ categories: [], total_xp: 0 });
+      if (name === "get_my_category_progression") return ok({ categories: [{
+        category_id: "mythology", label: "Mythology", available_questions: 100,
+        distinct_questions_answered: run && answered ? 18 : 17
+      }], total_xp: 0 });
       if (name === "get_solo_global_xp_summary" || name === "get_solo_category_xp_summary") return ok({ status: "credited", categories: [], total_xp_awarded: 10 });
       if (name === "get_social_dashboard") return ok({ friends: [], incoming: [], outgoing: [] });
       if (name === "get_turn_challenges") return ok({ active: [], recent_closed: [] });
@@ -101,6 +104,7 @@ try {
   await until(() => f.d.querySelector("#finalScore").textContent === "100", "saved score");
   assert.equal(f.d.querySelector("#resultComparison").textContent, "First Solo score · 100");
   assert.equal(f.d.querySelector("#replayTarget").textContent, "Target: beat 100 points");
+  assert.equal(f.d.querySelector("#replayCoverage").hidden, true, "Mixed has no single category total");
   assert.equal(f.d.querySelector("#roundDetails").open, false);
   assert.equal(f.d.querySelector("#homeButton").hidden, false);
   assert.equal(f.d.querySelector(".header-actions").contains(f.d.querySelector("#homeButton")), true);
@@ -177,6 +181,9 @@ for (const [mythologyBest, score, answered, comparison] of [
     await until(() => game.active() === "resultsScreen" && game.d.querySelector("#resultMessage").textContent === "", "saved recap");
     assert.equal(game.d.querySelector("#resultComparison").textContent, comparison);
     assert.equal(game.d.querySelector("#playAgainButton").textContent, "Play Mythology again");
+    await until(() => !game.d.querySelector("#replayCoverage").hidden, "updated replay coverage");
+    assert.equal(game.d.querySelector("#replayCoverage").textContent,
+      `You’ve answered ${answered ? 18 : 17} of 100 Mythology questions.`);
     assert.equal(game.d.querySelector("#roundDetails").contains(game.d.querySelector("#soloProgressionResult")), true);
     assert.equal(game.d.querySelector("#roundDetails").contains(game.d.querySelector("#soloCategoryProgressionResult")), true);
     game.click("#homeButton");

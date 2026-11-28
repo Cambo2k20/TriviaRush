@@ -474,7 +474,7 @@ body.trivia-shell-ready #duelGameScreen .question-card {
 }
 
 #gameScreen .game-actions {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr)) 44px;
   gap: 10px;
   margin-top: 12px;
 }
@@ -2005,10 +2005,32 @@ body.shared-mode-navigation-ready[data-active-screen="resultsScreen"] .topbar {
   display: none;
 }
 
-#roundDetails {
-  text-align: left;
+.result-tools {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 8px;
   border-block-start: 1px solid var(--outline);
 }
+
+#roundDetails {
+  text-align: left;
+}
+
+.music-toggle {
+  align-self: start;
+  padding: 6px 10px;
+  border: 1px solid var(--outline);
+  border-radius: 100px;
+  color: var(--muted);
+  background: transparent;
+  font: inherit;
+  font-size: .8rem;
+  cursor: pointer;
+}
+.result-tools .music-toggle { margin-top: 8px; }
+#roundMusicToggle { align-self: stretch; font-size: 1.12rem; border-radius: var(--radius-md); }
+.music-toggle[aria-pressed="true"] { color: var(--cyan); }
 
 #roundDetails summary {
   padding: 12px 4px;
@@ -2036,6 +2058,14 @@ body.shared-mode-navigation-ready[data-active-screen="resultsScreen"] .topbar {
 #replayTarget {
   color: var(--muted);
 }
+
+#replayCoverage {
+  color: var(--text);
+  font-size: .875rem;
+  line-height: 1.4;
+}
+#replayCoverage strong { color: var(--cyan); }
+#replayCoverage:not([hidden]) + #replayTarget, #replayTarget:empty { display: none; }
 
 body.trivia-shell-ready #resultsScreen .result-card {
   height: auto;
