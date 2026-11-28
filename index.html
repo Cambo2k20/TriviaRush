@@ -20,7 +20,7 @@
   <link rel="stylesheet" href="mobile-shell-polish.css?v=1">
   <link rel="stylesheet" href="mobile-home-hotfix.css?v=1">
   <link rel="stylesheet" href="mode-navigation.css?v=7">
-  <link rel="stylesheet" href="discord-responsive.css?v=7">
+  <link rel="stylesheet" href="discord-responsive.css?v=8">
 </head>
 <body>
   <div class="background-orb orb-one" aria-hidden="true"></div>
@@ -245,29 +245,21 @@
     <section id="resultsScreen" class="screen centered-screen" aria-labelledby="resultTitle">
       <div class="result-card">
         <div class="result-details" tabindex="0" aria-label="Score and progression details">
-        <header class="result-intro">
-          <div id="resultBadge" class="result-badge">TIME!</div>
-          <h1 id="resultTitle">Great run!</h1>
-          <p id="resultMessage">You kept the pressure on until the final second.</p>
-        </header>
-
-        <div class="result-overview">
-          <div class="final-score">
-            <span>Final score</span>
-            <strong id="finalScore">0</strong>
-            <small id="newHighScore" hidden>NEW HIGH SCORE</small>
+          <header class="solo-recap">
+            <p id="resultTopic" class="eyebrow"></p>
+            <h1 id="resultTitle"><strong id="finalScore">0</strong> <span>points</span></h1>
+            <p id="resultComparison"></p>
+          </header>
+          <div class="result-overview">
+            <p><strong id="correctTotal">0</strong> of <strong id="answeredTotal">0</strong> correct · Best streak <strong id="bestStreakTotal">0</strong></p>
+            <p id="resultXp" aria-live="polite"></p>
           </div>
-
-          <div class="result-grid">
-            <div><span>Correct</span><strong id="correctTotal">0</strong></div>
-            <div><span>Answered</span><strong id="answeredTotal">0</strong></div>
-            <div><span>Accuracy</span><strong id="accuracyTotal">0%</strong></div>
-            <div><span>Best streak</span><strong id="bestStreakTotal">0</strong></div>
-          </div>
+          <details id="roundDetails">
+            <summary>Round details</summary>
+            <p>Accuracy <strong id="accuracyTotal">0%</strong></p>
+          </details>
         </div>
-
-        </div>
-
+        <p id="resultMessage" role="status"></p>
         <button
           id="retrySaveButton"
           class="secondary-button retry-save-button"
@@ -279,7 +271,8 @@
 
         <div class="result-actions">
           <button id="playAgainButton" class="primary-button" type="button">Play again</button>
-          <button id="resultsLeaderboardButton" class="secondary-button" type="button">View leaderboard</button>
+          <small id="replayTarget"></small>
+          <button id="resultsLeaderboardButton" class="secondary-button" type="button">Leaderboard</button>
           <button id="homeButton" class="secondary-button" type="button">Home</button>
         </div>
       </div>
@@ -967,10 +960,10 @@
   <script src="runtime-config.js?v=1"></script>
   <script src="vendor/supabase.js"></script>
   <script src="social-rpc-bridge.js?v=2"></script>
-  <script src="progression-ui.js?v=2"></script>
-  <script src="category-progression-ui.js?v=4"></script>
+  <script src="progression-ui.js?v=3"></script>
+  <script src="category-progression-ui.js?v=5"></script>
   <script src="vendor/discord-embedded-app-sdk.js"></script>
-  <script src="app.js?v=29"></script>
+  <script src="app.js?v=30"></script>
   <script src="social-redesign.js?v=2"></script>
   <script src="home-redesign.js?v=3"></script>
   <script src="unified-shell.js?v=1"></script>

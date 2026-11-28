@@ -37,6 +37,7 @@
       state.soloGeneration = (state.soloGeneration || 0) + 1;
       state.soloRunId = null;
       if (elements.soloResult) elements.soloResult.hidden = true;
+      if (elements.soloXp) elements.soloXp.textContent = "";
     });
     patchSupabaseClientFactory();
   }
@@ -188,7 +189,7 @@
     if (globalResult) {
       globalResult.insertAdjacentElement("afterend", panel);
     } else {
-      const details = card.querySelector(".result-details");
+      const details = card.querySelector("#roundDetails");
       if (details) details.appendChild(panel);
       else card.insertBefore(panel, actions || null);
     }
@@ -198,6 +199,7 @@
     elements.accountPanel = document.querySelector("#accountCategoryMasteryPanel");
     elements.accountTotal = document.querySelector("#accountCategoryMasteryTotal");
     elements.accountGrid = document.querySelector("#accountCategoryMasteryGrid");
+    elements.soloXp = document.querySelector("#resultXp");
     elements.soloResult = document.querySelector("#soloCategoryProgressionResult");
     elements.duelResult = document.querySelector("#duelCategoryProgressionResult");
   }
@@ -393,6 +395,10 @@
     await refreshCategoryProgression({ retry: true });
     if (stale()) return;
     renderSummary(panel, summary);
+    if (kind === "solo" && elements.soloXp && summary.categories.length) {
+      const label = summary.categories.length === 1 ? summary.categories[0].label : null;
+      elements.soloXp.textContent = `+${formatNumber(summary.total_xp_awarded)} ${label || "category"} XP`;
+    }
   }
 
   function renderSummaryLoading(panel) {

@@ -159,7 +159,7 @@ function assert(name, condition) {
   }
 }
 
-const progressionScriptIndex = html.indexOf("progression-ui.js?v=2");
+const progressionScriptIndex = html.indexOf("progression-ui.js?v=");
 const appScriptIndex = html.search(/app\.js\?v=\d+/);
 
 assert("progression stylesheet linked", html.includes("progression-ui.css?v=1"));

@@ -129,7 +129,6 @@
     scoreSaved: false,
     savingRunId: null,
     saveFailed: false,
-    baseResultMessage: "",
     responseTimes: [],
     accountMode: "create",
     recoveryMode: false,
@@ -271,9 +270,11 @@
     answeredTotal: document.querySelector("#answeredTotal"),
     accuracyTotal: document.querySelector("#accuracyTotal"),
     bestStreakTotal: document.querySelector("#bestStreakTotal"),
-    resultTitle: document.querySelector("#resultTitle"),
     resultMessage: document.querySelector("#resultMessage"),
-    newHighScore: document.querySelector("#newHighScore"),
+    resultComparison: document.querySelector("#resultComparison"),
+    resultTopic: document.querySelector("#resultTopic"),
+    replayTarget: document.querySelector("#replayTarget"),
+    roundDetails: document.querySelector("#roundDetails"),
     soundToggle: document.querySelector("#soundToggle"),
     hostToggle: document.querySelector("#hostToggle"),
 
@@ -2378,7 +2379,7 @@
     updateHud();
 
     elements.feedback.textContent = "";
-    elements.newHighScore.hidden = true;
+    elements.roundDetails.open = false;
   }
 
   async function startGame() {
@@ -2774,7 +2775,7 @@
     }
 
     state.gameEnded = true;
-    state.resultPreviousHighScore = readNumber("triviaRushHighScore");
+    state.resultPreviousHighScore = readNumber("triviaRushHighScore", null);
 
     if (state.pendingQuestionTimer !== null) {
       window.clearTimeout(
@@ -2814,14 +2815,8 @@
       "triviaRushBestStreak"
     );
 
-    const isNewHighScore =
-      state.score > previousHighScore;
-
-    if (isNewHighScore) {
-      writeLocalStat(
-        "triviaRushHighScore",
-        String(state.score)
-      );
+    if (state.answered > 0 && (previousHighScore === null || state.score > previousHighScore)) {
+      writeLocalStat("triviaRushHighScore", String(state.score));
     }
 
     if (
@@ -2843,11 +2838,6 @@
               100
           );
 
-    const resultCopy = getResultCopy(
-      state.correct,
-      accuracy
-    );
-
     elements.finalScore.textContent =
       state.score.toLocaleString();
 
@@ -2863,33 +2853,17 @@
     elements.bestStreakTotal.textContent =
       String(state.bestStreak);
 
-    elements.resultTitle.textContent =
-      resultCopy.title;
+    const topic = state.categories.find(category => category.id === state.selectedCategory)?.label;
+    elements.resultTopic.textContent = (topic || "All categories") + " · Solo Rush";
+    elements.playAgainButton.textContent = topic ? `Play ${topic} again` : "Play mixed again";
+    elements.resultComparison.textContent = soloComparison(state.score, state.answered, previousHighScore);
+    const target = Math.max(previousHighScore || 0, state.score);
+    elements.replayTarget.textContent = target ? `Target: beat ${target.toLocaleString()} points` : "Target: get your first correct answer";
 
-    elements.resultMessage.textContent =
-      resultCopy.message;
-
-    state.baseResultMessage =
-      resultCopy.message;
-
-    if (state.scoreSaved && state.completedSessionId) {
-      setResultSaveMessage(
-        "Your server-validated result was saved to the global leaderboard."
-      );
-    } else if (state.scoreSaved) {
-      setResultSaveMessage(
-        "No result was saved because no questions were answered."
-      );
-    } else if (state.saveFailed) {
-      setResultSaveMessage(
-        "Your result could not be finalised. Use Retry save to try again."
-      );
-    } else {
-      setResultSaveMessage("Saving your result… You can return home while it saves.");
-    }
-
-    elements.newHighScore.hidden =
-      !isNewHighScore;
+    let status = "";
+    if (state.saveFailed) status = "Score couldn’t be saved. Try again below.";
+    else if (!state.scoreSaved) status = "Saving your result…";
+    elements.resultMessage.textContent = status;
 
     updateStartStats();
 
@@ -2952,17 +2926,6 @@
     }
 
     return null;
-  }
-
-  // Phase 3: the result message is rebuilt from the stored base copy so a
-  // failed save followed by a retry never stacks status sentences.
-  function setResultSaveMessage(suffix) {
-    if (!elements.resultMessage) {
-      return;
-    }
-
-    elements.resultMessage.textContent =
-      `${state.baseResultMessage} ${suffix}`.trim();
   }
 
   async function loadLeaderboard() {
@@ -5350,40 +5313,21 @@
     window.setTimeout(() => playTone(720, 0.18), 200);
   }
 
-  function getResultCopy(correct, accuracy) {
-    if (correct >= 15 && accuracy >= 80) {
-      return {
-        title: "Trivia legend!",
-        message: "Fast, accurate and almost impossible to stop."
-      };
-    }
-
-    if (correct >= 10) {
-      return {
-        title: "Heroic run!",
-        message: "You handled the pressure and built an excellent score."
-      };
-    }
-
-    if (correct >= 5) {
-      return {
-        title: "Strong effort!",
-        message: "A few quicker answers could send your score soaring."
-      };
-    }
-
-    return {
-      title: "Good warm-up!",
-      message: "Now you know the pace. Try again and hunt for a longer streak."
-    };
+  function soloComparison(score, answered, best) {
+    if (!answered) return "No answers this round";
+    if (best === null) return "Your first Solo score";
+    if (score === best) return "Matched your Solo best";
+    const gap = Math.abs(score - best).toLocaleString();
+    return score > best ? `New Solo best · up ${gap}` : `${gap} off your Solo best`;
   }
 
-  function readNumber(key) {
+  function readNumber(key, fallback = 0) {
     try {
-      const value = Number(localStorage.getItem(key));
-      return Number.isFinite(value) ? value : 0;
+      const stored = localStorage.getItem(key);
+      const value = Number(stored);
+      return stored !== null && Number.isFinite(value) ? value : fallback;
     } catch {
-      return 0;
+      return fallback;
     }
   }
 
