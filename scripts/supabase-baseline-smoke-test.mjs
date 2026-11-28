@@ -130,7 +130,7 @@ async function assertCoverage(player, answered, available) {
 }
 await assertCoverage(host, 3, 100);
 await assertCoverage(guest, 1, 100);
-await db.exec(readFileSync(resolve(ROOT, "supabase/migrations/20261128192215_solo_unanswered_questions_first.sql"), "utf8"));
+await db.exec(readFileSync(resolve(ROOT, "supabase/migrations/20261128192604_solo_unanswered_questions_first.sql"), "utf8"));
 await testSoloQuestionOrder(db);
 await db.exec("update public.trivia_questions set is_active = false where question_key = 'myth_001'");
 await assertCoverage(host, 2, 99);
