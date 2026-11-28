@@ -19,21 +19,7 @@ function assert(condition, message) {
 
 async function createTestDatabase() {
   const db = new PGlite();
-  await db.exec(`
-    create role anon nologin;
-    create role authenticated nologin;
-    create role service_role nologin;
-    create schema auth;
-    create table auth.users (
-      id uuid primary key,
-      is_anonymous boolean not null default false,
-      email text
-    );
-    create function auth.uid() returns uuid language sql stable as $$
-      select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid
-    $$;
-    create publication supabase_realtime;
-  `);
+  await db.exec(readFileSync(resolve(ROOT, "scripts", "test-supabase-bootstrap.sql"), "utf8"));
   return db;
 }
 
@@ -146,6 +132,8 @@ const fresh = await createTestDatabase();
 try {
   const directory = resolve(ROOT, "supabase", "migrations");
   for (const filename of readdirSync(directory).filter(name => name.endsWith(".sql")).sort()) {
+    // PGlite has no background workers. test:solo-cron applies this migration on native PostgreSQL.
+    if (filename === "20261128202202_finalise_overdue_solo_runs.sql") continue;
     await fresh.exec(readFileSync(resolve(directory, filename), "utf8"));
   }
   await fresh.exec(readFileSync(SEED, "utf8"));
