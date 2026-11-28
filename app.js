@@ -34,7 +34,7 @@
     const { DiscordSDK } = window.DiscordEmbeddedApp;
     const clientId = "1527828246291550268";
     discordSdk = new DiscordSDK(clientId);
-    await discordSdk.ready();
+    await withTimeout(discordSdk.ready(), 10000);
     window.__discordSdk = discordSdk;
   
     console.log("Discord SDK ready", {
@@ -56,14 +56,14 @@
         scope: ["identify"]
       });
 
-      const response = await fetch(`${SUPABASE_URL}/functions/v1/discord-auth`, {
+      const response = await withTimeout(fetch(`${SUPABASE_URL}/functions/v1/discord-auth`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
           apikey: SUPABASE_PUBLISHABLE_KEY
         },
         body: JSON.stringify({ code })
-      });
+      }), 10000);
 
       const result = await response.json();
 
@@ -71,10 +71,10 @@
         throw new Error(result.error || `Server responded ${response.status}`);
       }
 
-      const { error } = await supabaseClient.auth.verifyOtp({
+      const { error } = await withTimeout(supabaseClient.auth.verifyOtp({
         token_hash: result.token_hash,
         type: "magiclink"
-      });
+      }), 10000);
 
       if (error) {
         throw error;
@@ -345,7 +345,7 @@
   };
   async function init() {
     bindEvents();
-    await withTimeout(initDiscordSdk(), 10000);
+    await initDiscordSdk();
     loadPreferences();
     updateStartStats();
     configureSpeechRecognition();
