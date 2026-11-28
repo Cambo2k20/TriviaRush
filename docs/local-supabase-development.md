@@ -24,6 +24,15 @@ The reset applies `supabase/migrations/` in order and then runs
 `supabase/seed.sql`. The seed contains only game-mode and level reference rows,
 the 14 category rows, and the 1,400-question bank.
 
+## Verify automatic Solo results
+
+Run `npm run test:solo-cron` with Docker running. It creates a disposable
+PostgreSQL database, applies the committed migrations and seed, and starts a
+60-second Solo game. After one accepted answer, the player sends no more
+requests. The test waits for two real executions of the once-a-minute job
+and checks the saved score, session count, and global and category XP on both.
+It also checks an unanswered round and a round whose timer is still running.
+
 ## Run the app against local Supabase
 
 After the stack is running and the reset has passed:
