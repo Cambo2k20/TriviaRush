@@ -2261,6 +2261,9 @@
   }
 
   function showScreen(screen) {
+    if (screen === elements.startScreen && !screen.classList.contains("active") && state.user) {
+      void window.TriviaRushCategoryProgressionUI?.refresh();
+    }
     elements.screens.forEach((item) => {
       item.classList.toggle(
         "active",

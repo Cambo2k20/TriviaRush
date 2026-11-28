@@ -65,7 +65,7 @@ const assert = (name, condition) => {
 };
 
 assert("redesign stylesheet linked", html.includes('href="home-redesign.css?v=7"'));
-assert("redesign runtime linked", html.includes('src="home-redesign.js?v=6"'));
+assert("redesign runtime linked", html.includes('src="home-redesign.js?v=7"'));
 assert("mockup hero markup present", Boolean(window.document.querySelector(".home-hero-v2")));
 assert("desktop hero uses the Solo 60-second framing", window.document.querySelector(".home-hero-v2 .eyebrow")?.textContent.replace(/\s+/g, " ").trim() === "SOLO · 60 SECONDS");
 assert("desktop hero uses the two-line challenge title", window.document.querySelector("#startTitle")?.innerHTML === "How many can you<br><span>get right?</span>");
@@ -82,7 +82,7 @@ assert("All categories shows global level alongside the picker", window.document
 window.dispatchEvent(new window.CustomEvent("trivia-rush:category-progression", {
   detail: {
     categories: [
-      { id: "science", level: 4, progressPercent: 64 },
+      { id: "science", level: 4, progressPercent: 64, distinctAnswered: 27, availableQuestions: 100 },
       { id: "history", level: 2 },
       { id: "marvel_cinematic_universe", level: 3 }
     ]
@@ -100,9 +100,11 @@ assert("selected card exposes pressed state", window.document.querySelector('[da
 assert("mobile category cards show trusted level and progress", window.document.querySelector('[data-category-id="science"] .home-category-card-level')?.textContent === "Category LV 4" && window.document.querySelector('[data-category-id="science"] .home-category-card-progress-fill')?.style.width === "64%");
 assert("picker heading stays consistent after selection", window.document.querySelector("#homeCategoryTitle")?.textContent === "Choose a category");
 assert("selected category shows its trusted category level", window.document.querySelector("#homeCategoryLevel")?.textContent === "Category level 4");
+assert("selected category shows distinct answered questions", window.document.querySelector("#homeQuestionCoverage").textContent === "27 of 100 unique questions answered");
 assert("selected category icon appears beside the topic", Boolean(window.document.querySelector("#startTitle svg")));
 
 window.document.querySelector('[data-category-id="marvel_cinematic_universe"]').click();
+assert("missing history clears the previous category's count", window.document.querySelector("#homeQuestionCoverage").hidden);
 assert("new category uses RPC label", window.document.querySelector("#startTitle")?.textContent === "Marvel Cinematic Universe Rush");
 assert("new category uses RPC color", window.document.querySelector("#startScreen")?.style.getPropertyValue("--topic-accent") === "#ED1D24");
 assert("new category uses its shield implementation", window.document.querySelector("#startTitle svg path")?.getAttribute("d")?.startsWith("M24 5"));

@@ -22,6 +22,8 @@ let progressionPayload = {
       xp_to_next_level: 185,
       progress_percent: 7.5,
       questions_answered: 12,
+      distinct_questions_answered: 9,
+      available_questions: 100,
       correct_answers: 11,
       incorrect_answers: 1,
       accuracy_percent: 91.7,
@@ -214,6 +216,8 @@ assert(
 assert("category progression RPC called", rpcCalls.some((call) => call.name === "get_my_category_progression"));
 assert("normalized category progression is published for the home screen", progressionEvents[0]?.categories?.find((category) => category.id === "science")?.level === 2);
 assert("normalized category progress percentage is published for mobile cards", progressionEvents[0]?.categories?.find((category) => category.id === "science")?.progressPercent === 7.5);
+const scienceCoverage = progressionEvents[0]?.categories?.find((category) => category.id === "science");
+assert("unique coverage uses both server counts", scienceCoverage?.distinctAnswered === 9 && scienceCoverage?.availableQuestions === 100);
 assert("account mastery panel is visible", window.document.querySelector("#accountCategoryMasteryPanel")?.hidden === false);
 assert("account renders each server category", window.document.querySelectorAll("#accountCategoryMasteryGrid .category-mastery-card").length === 6);
 assert(

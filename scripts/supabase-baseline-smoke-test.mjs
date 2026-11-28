@@ -85,4 +85,52 @@ for (const categoryId of [
   );
 }
 
-console.log(JSON.stringify({ status: "passed", ...row, legacy_keys: 400 }, null, 2));
+// Seed historical answers before upgrading, including one shared across Solo and Online.
+const [host, guest] = (await db.query(
+  "insert into auth.users(id) values (gen_random_uuid()), (gen_random_uuid()) returning id"
+)).rows.map(({ id }) => id);
+await db.query("insert into public.profiles(id, display_name) values ($1, 'Host'), ($2, 'Guest')", [host, guest]);
+const { rows: [run] } = await db.query(`
+  insert into public.game_runs(player_id, game_mode, category_id, started_at, ends_at)
+  values ($1, 'rush_60', 'mixed', now(), now() + interval '1 minute') returning id
+`, [host]);
+const { rows: [duel] } = await db.query(`
+  insert into public.duel_matches(room_code, host_id, guest_id, game_mode, category_id)
+  values ('COVERAGE', $1, $2, 'rush_60', 'mythology') returning id
+`, [host, guest]);
+await db.query("insert into public.duel_players(match_id, player_id, player_role) values ($1, $2, 'host'), ($1, $3, 'guest')", [duel.id, host, guest]);
+await db.query(`
+  insert into public.game_run_answers(run_id, position, question_id, request_id, selected_index, is_correct, response_ms, points_awarded)
+  select $1, a.pos, q.id, gen_random_uuid(), case when a.answered then q.correct_index end,
+    a.answered, 400, case when a.answered then 100 else 0 end
+  from (values (1, 'myth_001', true), (2, 'myth_004', true), (3, 'myth_005', false)) a(pos, key, answered)
+  join public.trivia_questions q on q.question_key = a.key
+`, [run.id]);
+await db.query(`
+  insert into public.duel_answers(match_id, player_id, position, question_id, request_id, selected_index, is_correct, response_ms, points_awarded)
+  select $1, a.player, a.pos, q.id, gen_random_uuid(),
+    case a.choice when 'right' then q.correct_index when 'wrong' then (q.correct_index + 1) % 3 end,
+    a.choice = 'right', 400, case when a.choice = 'right' then 100 else 0 end
+  from (values ($2::uuid, 1, 'myth_001', 'right'), ($2, 2, 'myth_002', 'wrong'),
+               ($2, 3, 'myth_003', 'pass'), ($3::uuid, 3, 'myth_003', 'right')) a(player, pos, key, choice)
+  join public.trivia_questions q on q.question_key = a.key
+`, [duel.id, host, guest]);
+
+await db.exec(readFileSync(resolve(ROOT, "supabase/migrations/20261128185141_player_question_coverage.sql"), "utf8"));
+async function assertCoverage(player, answered, available) {
+  await db.query("select set_config('request.jwt.claim.sub', $1, false)", [player]);
+  await db.exec("set role authenticated");
+  const { rows: [{ progress }] } = await db.query("select public.get_my_category_progression() as progress");
+  await db.exec("reset role");
+  const mythology = progress.categories.find((category) => category.category_id === "mythology");
+  assert(mythology.distinct_questions_answered === answered, `Expected ${answered} unique Mythology answers, got ${mythology.distinct_questions_answered}.`);
+  assert(mythology.available_questions === available, "Coverage must use the current active bank.");
+  assert(progress.categories.filter((category) => category !== mythology).every((category) => category.distinct_questions_answered === 0), "Other categories should start at zero.");
+}
+await assertCoverage(host, 3, 100);
+await assertCoverage(guest, 1, 100);
+await db.exec("update public.trivia_questions set is_active = false where question_key = 'myth_001'");
+await assertCoverage(host, 2, 99);
+await assertCoverage(guest, 1, 99);
+
+console.log(JSON.stringify({ status: "passed", ...row, legacy_keys: 400, player_question_coverage: "passed" }, null, 2));
