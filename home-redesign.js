@@ -42,6 +42,8 @@
   function initialise() {
     elements.startScreen = document.querySelector("#startScreen");
     elements.categorySelect = document.querySelector("#categorySelect");
+    elements.heroTitle = document.querySelector("#startTitle");
+    elements.startLabel = document.querySelector("#startButton span");
     elements.categoryGrid = document.querySelector("#categoryCardGrid");
     elements.selectedCategory = document.querySelector("#selectedCategoryLabel");
     elements.categoryBrowser = document.querySelector(".home-category-browser");
@@ -246,6 +248,25 @@
     const selectedOption = [...elements.categorySelect.options]
       .find((option) => option.value === selectedId);
     const presentation = presentationForOption(selectedOption);
+    const hasTopic = Boolean(selectedId && selectedId !== "mixed");
+    const title = elements.heroTitle;
+    if (title && title.dataset.topic !== (selectedId || "")) {
+      title.dataset.topic = selectedId || "";
+      title.classList.toggle("topic-title", hasTopic);
+      title.style.setProperty("--topic-accent", presentation.accent);
+      const highlight = document.createElement("span");
+      if (hasTopic) {
+        highlight.innerHTML = ICONS[presentation.icon] || ICONS.brain;
+        highlight.append("Rush");
+        title.replaceChildren(selectedLabel + " ", highlight);
+      } else {
+        highlight.textContent = "get right?";
+        title.replaceChildren("How many can you", document.createElement("br"), highlight);
+      }
+      if (elements.startLabel) {
+        elements.startLabel.textContent = hasTopic ? `Play ${selectedLabel} · 60 seconds` : "Start 60-second round";
+      }
+    }
 
     if (elements.categoryHeadingTitle) {
       elements.categoryHeadingTitle.textContent = selectedLabel;
