@@ -120,6 +120,7 @@
     gameEnded: false,
     pendingQuestionTimer: null,
     soundEnabled: true,
+    soloMusicEnabled: false,
     hostEnabled: false,
     recognition: null,
     listening: false,
@@ -1909,6 +1910,13 @@
     updateLeaderboardCategoryControl();
   }
   function bindEvents() {
+    for (const button of document.querySelectorAll("[data-solo-music]")) {
+      button.addEventListener("click", () => {
+        state.soloMusicEnabled = !state.soloMusicEnabled;
+        syncSoloMusic();
+      });
+    }
+    document.addEventListener("visibilitychange", syncSoloMusic);
     elements.categorySelect.addEventListener("change", loadHomeRankings);
     document.querySelector(".brand")?.addEventListener("click", (event) => {
       event.preventDefault();
@@ -2279,6 +2287,8 @@
       screen === elements.countdownScreen ||
       screen === elements.duelWaitingScreen ||
       screen === elements.duelGameScreen;
+
+    syncSoloMusic();
 
     if (screen === elements.startScreen) void loadHomeRankings();
 
@@ -5160,6 +5170,30 @@
       event.key.toLowerCase() === "v"
     ) {
       toggleVoiceRecognition();
+    }
+  }
+
+  function syncSoloMusic() {
+    const track = document.querySelector("#soloMusic");
+    const inMenu = elements.startScreen.classList.contains("active") || elements.resultsScreen.classList.contains("active");
+    const inRound = elements.countdownScreen.classList.contains("active") || elements.gameScreen.classList.contains("active");
+    for (const button of document.querySelectorAll("[data-solo-music]")) {
+      button.setAttribute("aria-pressed", String(state.soloMusicEnabled));
+      const label = state.soloMusicEnabled ? "Music on" : "Music off";
+      if (button.id === "roundMusicToggle") button.title = label;
+      else button.textContent = `♫ ${label}`;
+    }
+    if (!state.soloMusicEnabled || !(inMenu || inRound) || document.hidden) {
+      if (!track.paused) track.pause();
+      return;
+    }
+    track.volume = inRound ? 0.10 : 0.28;
+    if (track.paused) {
+      track.play().catch(error => {
+        if (error.name === "AbortError") return;
+        state.soloMusicEnabled = false;
+        syncSoloMusic();
+      });
     }
   }
 

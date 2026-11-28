@@ -19,9 +19,12 @@
   <link rel="stylesheet" href="mobile-shell-polish.css?v=1">
   <link rel="stylesheet" href="mobile-home-hotfix.css?v=1">
   <link rel="stylesheet" href="mode-navigation.css?v=7">
-  <link rel="stylesheet" href="discord-responsive.css?v=11">
+  <link rel="stylesheet" href="discord-responsive.css?v=13">
 </head>
 <body>
+  <audio id="soloMusic" preload="none" loop>
+    <source src="audio/solo-lounge.mp3" type="audio/mpeg">
+  </audio>
   <div class="background-orb orb-one" aria-hidden="true"></div>
   <div class="background-orb orb-two" aria-hidden="true"></div>
 
@@ -82,7 +85,7 @@
           id="soundToggle"
           class="icon-button"
           type="button"
-          aria-label="Toggle game sounds"
+          aria-label="Toggle sound effects"
           aria-pressed="true"
         >
           <span aria-hidden="true">🔊</span>
@@ -115,6 +118,7 @@
             <span>Voice host</span>
             <span class="home-switch-track" aria-hidden="true"></span>
           </button>
+          <button class="music-toggle" type="button" data-solo-music aria-label="Solo music" aria-pressed="false">♫ Music off</button>
         </div>
 
         <div class="home-personal" aria-label="Your Solo stats">
@@ -238,6 +242,7 @@
             <span aria-hidden="true">🎤</span>
             <span id="voiceButtonText">Answer by voice</span>
           </button>
+          <button id="roundMusicToggle" class="music-toggle" type="button" data-solo-music aria-label="Solo music" aria-pressed="false" title="Music off">♫</button>
         </div>
 
         <div id="feedback" class="feedback" aria-live="polite"></div>
@@ -256,10 +261,13 @@
             <p><strong id="correctTotal">0</strong> of <strong id="answeredTotal">0</strong> correct · Best streak <strong id="bestStreakTotal">0</strong></p>
             <p id="resultXp" aria-live="polite"></p>
           </div>
-          <details id="roundDetails">
-            <summary>Round details</summary>
-            <p>Accuracy <strong id="accuracyTotal">0%</strong></p>
-          </details>
+          <div class="result-tools">
+            <details id="roundDetails">
+              <summary>Round details</summary>
+              <p>Accuracy <strong id="accuracyTotal">0%</strong></p>
+            </details>
+            <button class="music-toggle" type="button" data-solo-music aria-label="Solo music" aria-pressed="false">♫ Music off</button>
+          </div>
         </div>
         <p id="resultMessage" role="status"></p>
         <button
@@ -273,6 +281,7 @@
 
         <div class="result-actions">
           <button id="playAgainButton" class="primary-button" type="button">Play again</button>
+          <small id="replayCoverage" aria-live="polite" hidden></small>
           <small id="replayTarget"></small>
         </div>
       </div>
@@ -961,9 +970,9 @@
   <script src="vendor/supabase.js"></script>
   <script src="social-rpc-bridge.js?v=2"></script>
   <script src="progression-ui.js?v=3"></script>
-  <script src="category-progression-ui.js?v=6"></script>
+  <script src="category-progression-ui.js?v=7"></script>
   <script src="vendor/discord-embedded-app-sdk.js"></script>
-  <script src="app.js?v=35"></script>
+  <script src="app.js?v=37"></script>
   <script src="social-redesign.js?v=3"></script>
   <script src="home-redesign.js?v=7"></script>
   <script src="unified-shell.js?v=1"></script>

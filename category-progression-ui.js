@@ -36,6 +36,9 @@
     window.addEventListener("trivia-rush:solo-reset", () => {
       state.soloGeneration = (state.soloGeneration || 0) + 1;
       state.soloRunId = null;
+      state.replayCategory = null;
+      state.replayRefresh = null;
+      renderReplayCoverage([]);
       if (elements.soloResult) elements.soloResult.hidden = true;
       if (elements.soloXp) elements.soloXp.textContent = "";
     });
@@ -114,9 +117,13 @@
       return;
     }
 
-    if (name === "start_solo_game" && response?.data?.run_id) state.soloRunId = response.data.run_id;
+    if (name === "start_solo_game" && response?.data?.run_id) {
+      state.soloRunId = response.data.run_id;
+      state.replayCategory = parameters?.p_category;
+    }
     if (name === "finish_solo_game" && parameters?.p_run_id && response?.data &&
         (!state.soloGeneration || state.soloRunId === parameters.p_run_id)) {
+      state.replayRefresh = state.refreshSequence + 1;
       void loadCategorySummary("solo", parameters.p_run_id);
       return;
     }
@@ -280,6 +287,7 @@
   }
 
   function publishCategoryProgression(categories) {
+    renderReplayCoverage(categories);
     const detail = {
       categories: categories.map((category) => ({
         id: category.id,
@@ -296,6 +304,21 @@
     };
 
     window.dispatchEvent(new CustomEvent(CATEGORY_PROGRESSION_EVENT, { detail }));
+  }
+
+  function renderReplayCoverage(categories) {
+    const line = document.querySelector("#replayCoverage");
+    if (!line) return;
+    const category = categories.find(item => item.id === state.replayCategory);
+    const answered = category?.distinctAnswered;
+    const total = category?.availableQuestions;
+    line.hidden = !(state.replayRefresh != null && state.refreshSequence >= state.replayRefresh &&
+      Number.isInteger(answered) && Number.isInteger(total) && total > 0 && answered >= 0 && answered <= total);
+    line.replaceChildren();
+    if (line.hidden) return;
+    const count = document.createElement("strong");
+    count.textContent = `${formatNumber(answered)} of ${formatNumber(total)}`;
+    line.append("You’ve answered ", count, ` ${category.label} questions.`);
   }
 
   function renderAccountProgression(categories, totalXp) {
