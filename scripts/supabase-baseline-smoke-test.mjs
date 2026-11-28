@@ -1,7 +1,8 @@
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { PGlite } from "@electric-sql/pglite";
 import { testSoloQuestionOrder } from "./solo-question-order-test.mjs";
+import { testGuestOnboardingAndSoloRecovery } from "./solo-recovery-test.mjs";
 
 const ROOT = resolve(import.meta.dirname, "..");
 const MIGRATION = resolve(
@@ -11,27 +12,32 @@ const MIGRATION = resolve(
   "20260718172854_remote_schema_baseline.sql"
 );
 const SEED = resolve(ROOT, "supabase", "seed.sql");
-const db = new PGlite();
 
 function assert(condition, message) {
   if (!condition) throw new Error(message);
 }
 
-await db.exec(`
-  create role anon nologin;
-  create role authenticated nologin;
-  create role service_role nologin;
-  create schema auth;
-  create table auth.users (
-    id uuid primary key,
-    is_anonymous boolean not null default false,
-    email text
-  );
-  create function auth.uid() returns uuid language sql stable as $$
-    select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid
-  $$;
-  create publication supabase_realtime;
-`);
+async function createTestDatabase() {
+  const db = new PGlite();
+  await db.exec(`
+    create role anon nologin;
+    create role authenticated nologin;
+    create role service_role nologin;
+    create schema auth;
+    create table auth.users (
+      id uuid primary key,
+      is_anonymous boolean not null default false,
+      email text
+    );
+    create function auth.uid() returns uuid language sql stable as $$
+      select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid
+    $$;
+    create publication supabase_realtime;
+  `);
+  return db;
+}
+
+const db = await createTestDatabase();
 
 await db.exec(readFileSync(MIGRATION, "utf8"));
 await db.exec(readFileSync(SEED, "utf8"));
@@ -130,10 +136,23 @@ async function assertCoverage(player, answered, available) {
 }
 await assertCoverage(host, 3, 100);
 await assertCoverage(guest, 1, 100);
-await db.exec(readFileSync(resolve(ROOT, "supabase/migrations/20261128192604_solo_unanswered_questions_first.sql"), "utf8"));
-await testSoloQuestionOrder(db);
 await db.exec("update public.trivia_questions set is_active = false where question_key = 'myth_001'");
 await assertCoverage(host, 2, 99);
 await assertCoverage(guest, 1, 99);
+
+await db.close();
+
+const fresh = await createTestDatabase();
+try {
+  const directory = resolve(ROOT, "supabase", "migrations");
+  for (const filename of readdirSync(directory).filter(name => name.endsWith(".sql")).sort()) {
+    await fresh.exec(readFileSync(resolve(directory, filename), "utf8"));
+  }
+  await fresh.exec(readFileSync(SEED, "utf8"));
+  await testGuestOnboardingAndSoloRecovery(fresh);
+  await testSoloQuestionOrder(fresh);
+} finally {
+  await fresh.close();
+}
 
 console.log(JSON.stringify({ status: "passed", ...row, legacy_keys: 400, player_question_coverage: "passed" }, null, 2));
