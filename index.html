@@ -20,7 +20,7 @@
   <link rel="stylesheet" href="mobile-shell-polish.css?v=1">
   <link rel="stylesheet" href="mobile-home-hotfix.css?v=1">
   <link rel="stylesheet" href="mode-navigation.css?v=7">
-  <link rel="stylesheet" href="discord-responsive.css?v=5">
+  <link rel="stylesheet" href="discord-responsive.css?v=6">
 </head>
 <body>
   <div class="background-orb orb-one" aria-hidden="true"></div>
@@ -28,7 +28,7 @@
 
   <main class="app-shell">
     <header class="topbar">
-      <a class="brand" href="./" aria-label="Trivia Rush home">
+      <a class="brand" href="#home" aria-label="Trivia Rush home">
         <span class="brand-bolt" aria-hidden="true">⚡</span>
         <span>TRIVIA <strong>RUSH</strong></span>
       </a>
@@ -99,6 +99,7 @@
 
     <section id="startScreen" class="screen active home-screen-v2" aria-labelledby="startTitle">
       <div class="home-hero-v2">
+        <p id="startStatus" class="start-status home-start-status" role="status" aria-live="polite">Loading the question bank…</p>
         <div class="eyebrow">SOLO <span aria-hidden="true">&middot;</span> 60 SECONDS</div>
         <h1 id="startTitle">How many can you<br><span>get right?</span></h1>
         <p class="home-hero-copy">Choose a category, race the clock,<br>and build your streak.</p>
@@ -116,7 +117,6 @@
           <span aria-hidden="true">›</span>
         </button>
 
-        <p id="startStatus" class="start-status home-start-status" role="status" aria-live="polite">Loading the question bank…</p>
 
         <div class="home-stats-v2" aria-label="Player statistics">
           <div class="home-stat-v2">
@@ -244,6 +244,7 @@
 
     <section id="resultsScreen" class="screen centered-screen" aria-labelledby="resultTitle">
       <div class="result-card">
+        <div class="result-details" tabindex="0" aria-label="Score and progression details">
         <header class="result-intro">
           <div id="resultBadge" class="result-badge">TIME!</div>
           <h1 id="resultTitle">Great run!</h1>
@@ -265,6 +266,8 @@
           </div>
         </div>
 
+        </div>
+
         <button
           id="retrySaveButton"
           class="secondary-button retry-save-button"
@@ -277,7 +280,7 @@
         <div class="result-actions">
           <button id="playAgainButton" class="primary-button" type="button">Play again</button>
           <button id="resultsLeaderboardButton" class="secondary-button" type="button">View leaderboard</button>
-          <button id="homeButton" class="secondary-button" type="button">Change category</button>
+          <button id="homeButton" class="secondary-button" type="button">Home</button>
         </div>
       </div>
     </section>
@@ -964,14 +967,14 @@
   <script src="runtime-config.js?v=1"></script>
   <script src="vendor/supabase.js"></script>
   <script src="social-rpc-bridge.js?v=2"></script>
-  <script src="progression-ui.js?v=1"></script>
-  <script src="category-progression-ui.js?v=3"></script>
+  <script src="progression-ui.js?v=2"></script>
+  <script src="category-progression-ui.js?v=4"></script>
   <script src="vendor/discord-embedded-app-sdk.js"></script>
-  <script src="app.js?v=28"></script>
+  <script src="app.js?v=29"></script>
   <script src="social-redesign.js?v=2"></script>
   <script src="home-redesign.js?v=3"></script>
   <script src="unified-shell.js?v=1"></script>
-  <script src="mode-navigation.js?v=2"></script>
-  <script src="discord-layout.js?v=1"></script>
+  <script src="mode-navigation.js?v=3"></script>
+  <script src="discord-layout.js?v=2"></script>
 </body>
 </html>

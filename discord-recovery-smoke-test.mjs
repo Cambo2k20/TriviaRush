@@ -1,0 +1,147 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { JSDOM, VirtualConsole } from "jsdom";
+
+const html = readFileSync("index.html", "utf8");
+const scripts = [...html.matchAll(/<script src="([^"?]+)/g)].map((match) => match[1]);
+const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+async function until(predicate, label) {
+  for (let i = 0; i < 200; i++) {
+    if (predicate()) return;
+    await pause(5);
+  }
+  throw new Error(`Timed out: ${label}`);
+}
+
+async function fixture({ missingLaunch = false } = {}) {
+  const dom = new JSDOM(html, {
+    url: `https://1527828246291550268.discordsays.com/${missingLaunch ? "" : "?frame_id=test&instance_id=test&platform=desktop"}`,
+    runScripts: "outside-only", pretendToBeVisual: true, virtualConsole: new VirtualConsole()
+  });
+  const w = dom.window;
+  const d = w.document;
+  const calls = [];
+  let mode = "success";
+  let run = 0;
+  let finishOld;
+  const timeout = w.setTimeout.bind(w);
+  w.setTimeout = (fn, ms, ...args) => timeout(fn, ms === 650 || ms === 450 ? 1 : ms === 8000 ? 100 : ms, ...args);
+  w.scrollTo = () => {};
+  w.alert = () => {};
+  w.HTMLElement.prototype.scrollIntoView = () => {};
+  w.CSS = { escape: (value) => String(value) };
+  w.localStorage.setItem("triviaRushSound", "false");
+  w.fetch = async () => ({ ok: true, json: async () => ({ token_hash: "test" }) });
+  const ok = (data) => ({ data, error: null });
+  const user = { id: "test-user", email: "test@example.test", is_anonymous: false, user_metadata: { password_setup_complete: true } };
+  const client = {
+    auth: {
+      onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }),
+      getSession: async () => ok({ session: { user } }), verifyOtp: async () => ok({ user })
+    },
+    from: () => ({ select() { return this; }, eq() { return this; }, maybeSingle: async () => ok({ id: user.id, display_name: "Tester", account_number: 1 }) }),
+    rpc: async (name, parameters) => {
+      calls.push({ name, parameters });
+      if (name === "get_question_categories") return ok([{ category_id: "science", label: "Science", question_count: 100 }]);
+      if (name === "start_solo_game") return ok({ run_id: `run-${++run}`, server_now: new Date().toISOString(), ends_at: new Date(Date.now() + 80).toISOString(), duration_seconds: 60, question: { position: 1, question_id: 1, category_id: "science", category_label: "Science", question: "Largest planet?", answers: ["Earth", "Jupiter", "Mars"] } });
+      if (name === "finish_solo_game") {
+        if (mode === "hang") return new Promise((resolve) => { finishOld = resolve; });
+        if (mode === "reject") throw new Error("Connection lost");
+        return ok({ session_id: "session", score: 100, correct_answers: 1, questions_answered: 1 });
+      }
+      if (name === "get_my_global_progression") return ok({ level: 1, total_xp: 10 });
+      if (name === "get_my_category_progression") return ok({ categories: [], total_xp: 0 });
+      if (name === "get_solo_global_xp_summary" || name === "get_solo_category_xp_summary") return ok({ status: "credited", categories: [], total_xp_awarded: 10 });
+      if (name === "get_social_dashboard") return ok({ friends: [], incoming: [], outgoing: [] });
+      if (name === "get_turn_challenges") return ok({ active: [], recent_closed: [] });
+      return ok([]);
+    }
+  };
+  w.supabase = { createClient: () => client };
+  for (const script of scripts) {
+    if (script === "vendor/supabase.js") continue;
+    if (script === "vendor/discord-embedded-app-sdk.js" && !missingLaunch) {
+      w.DiscordEmbeddedApp = { DiscordSDK: class {
+        async ready() {}
+        async subscribeToLayoutModeUpdatesCompat(handler) { w.changeLayout = handler; }
+        commands = { authorize: async () => ({ code: "test" }), setConfig: async () => ({}) };
+      } };
+      continue;
+    }
+    w.eval(readFileSync(script, "utf8"));
+  }
+  d.dispatchEvent(new w.Event("DOMContentLoaded"));
+  const click = (selector) => d.querySelector(selector).click();
+  const active = () => d.querySelector(".screen.active")?.id;
+  if (!missingLaunch) await until(() => !d.querySelector("#startButton").disabled, "startup");
+  return { dom, w, d, calls, click, active, setMode: (value) => { mode = value; }, resolveOld: () => finishOld?.(ok({ session_id: "old", score: 99999 })) };
+}
+
+const f = await fixture();
+try {
+  f.click("#startButton");
+  await until(() => f.active() === "gameScreen", "first game");
+  f.click(".brand");
+  assert.equal(f.active(), "gameScreen", "logo cannot abandon an active round");
+  await until(() => f.active() === "resultsScreen", "results");
+  await until(() => f.d.querySelector("#finalScore").textContent === "100", "saved score");
+  f.click("#resultsLeaderboardButton");
+  assert.equal(f.active(), "leaderboardScreen");
+  const launchUrl = f.w.location.href;
+  const logoClick = new f.w.MouseEvent("click", { bubbles: true, cancelable: true });
+  f.d.querySelector(".brand").dispatchEvent(logoClick);
+  assert.equal(logoClick.defaultPrevented, true, "logo never navigates the iframe");
+  assert.equal(f.w.location.href, launchUrl, "Discord launch parameters survive");
+  assert.equal(f.active(), "startScreen");
+  f.click("#leaderboardButton");
+  assert.equal(f.active(), "leaderboardScreen", "menu still works after logo");
+  f.click("#soloModeButton");
+  assert.equal(f.active(), "startScreen", "Solo shares home navigation");
+  console.log("PASS Results → Leaderboard → logo → menu; active-round navigation guard");
+
+  f.setMode("hang");
+  f.click("#startButton");
+  await until(() => f.active() === "resultsScreen", "results while save is pending");
+  assert.match(f.d.querySelector("#resultMessage").textContent, /Saving/);
+  assert.equal(f.d.querySelector("#leaderboardButton").disabled, false);
+  await until(() => !f.d.querySelector("#retrySaveButton").hidden, "save timeout recovery");
+  f.setMode("success");
+  f.click("#retrySaveButton");
+  await until(() => /was saved/.test(f.d.querySelector("#resultMessage").textContent), "retry saved");
+  assert.equal(f.calls.filter((c) => c.name === "finish_solo_game").at(-1).parameters.p_run_id, "run-2");
+  console.log("PASS Hung save unlocks results, times out, and retries the same run");
+
+  f.setMode("hang");
+  f.click("#playAgainButton");
+  await until(() => f.active() === "resultsScreen" && /Saving/.test(f.d.querySelector("#resultMessage").textContent), "third run save pending");
+  f.setMode("success");
+  f.click("#playAgainButton");
+  await until(() => f.active() === "gameScreen", "fourth run started");
+  f.resolveOld();
+  await pause(5);
+  assert.equal(f.d.querySelector("#scoreValue").textContent, "0", "late old result cannot overwrite new score");
+  assert.equal(f.d.querySelector("#soloProgressionResult").hidden, true, "old XP panel stays hidden");
+  assert.equal(f.d.querySelector("#soloCategoryProgressionResult").hidden, true);
+  await until(() => f.active() === "resultsScreen", "fourth run result");
+  console.log("PASS Late save from previous run cannot overwrite the next game or its XP panels");
+
+  f.setMode("reject");
+  f.click("#playAgainButton");
+  await until(() => f.active() === "resultsScreen" && !f.d.querySelector("#retrySaveButton").hidden, "rejected save recovery");
+  f.click("#homeButton");
+  assert.equal(f.active(), "startScreen");
+  f.w.changeLayout({ layout_mode: 1 });
+  const startCalls = f.calls.filter((c) => c.name === "start_solo_game").length;
+  f.click("#startButton");
+  await pause(20);
+  assert.equal(f.calls.filter((c) => c.name === "start_solo_game").length, startCalls, "PIP cannot start an invisible round");
+  console.log("PASS Rejected save preserves Home; PIP blocks round start");
+} finally { f.dom.window.close(); }
+
+const broken = await fixture({ missingLaunch: true });
+try {
+  await until(() => broken.d.documentElement.dataset.startupFailed === "true", "SDK recovery message");
+  assert.match(broken.d.querySelector("#startStatus").textContent, /launch it again from Discord/);
+  assert.equal(broken.d.querySelector("#startButton").disabled, true);
+  console.log("PASS Real Discord SDK rejects missing launch parameters with visible recovery guidance");
+} finally { broken.dom.window.close(); }

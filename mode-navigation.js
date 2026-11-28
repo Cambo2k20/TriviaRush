@@ -75,51 +75,10 @@
     }
   }
 
-  function clickAndWait(button, callback) {
-    button?.click();
-    window.setTimeout(callback, 0);
-  }
-
   function navigateToSolo() {
-    const activeScreen = getActiveScreen();
-    const activeId = activeScreen?.id || "";
-
-    if (LOCKED_SCREENS.has(activeId)) return;
-
-    if (activeId === "startScreen") {
-      setSelectedMode("solo");
-      return;
-    }
-
-    if (activeId === "resultsScreen") {
-      clickAndWait(document.querySelector("#homeButton"), syncControls);
-      return;
-    }
-
-    if (activeId === "socialScreen") {
-      clickAndWait(document.querySelector("#closeSocialButton"), syncControls);
-      return;
-    }
-
-    if (activeId === "duelResultsScreen") {
-      clickAndWait(document.querySelector("#duelResultsHomeButton"), () => {
-        clickAndWait(document.querySelector("#closeSocialButton"), syncControls);
-      });
-      return;
-    }
-
-    if (activeId === "leaderboardScreen") {
-      clickAndWait(document.querySelector("#closeLeaderboardButton"), () => {
-        if (getActiveScreen()?.id === "socialScreen") {
-          clickAndWait(document.querySelector("#closeSocialButton"), syncControls);
-        } else {
-          syncControls();
-        }
-      });
-      return;
-    }
-
-    setSelectedMode("solo");
+    if (LOCKED_SCREENS.has(getActiveScreen()?.id)) return;
+    document.dispatchEvent(new Event("trivia-rush:navigate-home"));
+    syncControls();
   }
 
   function createSoloButton() {

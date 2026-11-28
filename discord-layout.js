@@ -3,6 +3,11 @@
 
   const root = document.documentElement;
   const isDiscordActivity = window.location.hostname.endsWith(".discordsays.com");
+  const pipNotice = document.createElement("aside");
+  pipNotice.id = "discordPipNotice";
+  pipNotice.setAttribute("role", "status");
+  pipNotice.innerHTML = "<strong>Expand Trivia Rush to play</strong><p>Open the full Activity view in Discord. Any round already in progress keeps its timer running.</p>";
+  document.body.appendChild(pipNotice);
   let sdkPollTimer = null;
 
   function getViewportSize() {
