@@ -72,7 +72,14 @@
     state.client = client;
     instrumentRpc(client);
 
-    client.auth?.onAuthStateChange?.(() => {
+    let lastUserId;
+    client.auth?.onAuthStateChange?.((_event, session) => {
+      const userId = session?.user?.id ?? null;
+      if (userId !== lastUserId) {
+        lastUserId = userId;
+        ++state.refreshSequence;
+        publishCategoryProgression([]);
+      }
       clearRetry();
       state.retryCount = 0;
       state.summaryRequests.clear();
@@ -265,6 +272,8 @@
       xpToNext: payload.xp_to_next_level == null ? null : safeInteger(payload.xp_to_next_level),
       progressPercent: clamp(Number(payload.progress_percent) || 0, 0, 100),
       questionsAnswered: safeInteger(payload.questions_answered),
+      distinctAnswered: payload.distinct_questions_answered,
+      availableQuestions: payload.available_questions,
       correctAnswers: safeInteger(payload.correct_answers),
       accuracyPercent: clamp(Number(payload.accuracy_percent) || 0, 0, 100)
     };
@@ -279,6 +288,8 @@
         color: category.color,
         level: category.level,
         nextLevel: category.nextLevel,
+        distinctAnswered: category.distinctAnswered,
+        availableQuestions: category.availableQuestions,
         xpToNext: category.xpToNext,
         progressPercent: category.progressPercent
       }))

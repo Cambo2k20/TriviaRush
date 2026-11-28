@@ -48,6 +48,7 @@
     elements.categoryBrowser = document.querySelector(".home-category-browser");
     elements.categoryHeadingLevel = document.querySelector("#homeCategoryLevel");
     elements.categoryProgress = document.querySelector("#homeCategoryProgress");
+    elements.questionCoverage = document.querySelector("#homeQuestionCoverage");
     elements.mobileCategoryToggle = document.querySelector("#mobileCategoryToggle");
     elements.mobileCategoryToggleIcon = document.querySelector("#mobileCategoryToggleIcon");
     elements.mobileCategoryToggleLabel = document.querySelector("#mobileCategoryToggleLabel");
@@ -161,6 +162,8 @@
         const level = Number.parseInt(category?.level, 10);
         if (id && Number.isFinite(level)) {
           categoryProgression.set(id, {
+            distinctAnswered: category.distinctAnswered,
+            availableQuestions: category.availableQuestions,
             level: Math.max(1, level),
             progressPercent: Math.min(100, Math.max(0, Number(category?.progressPercent) || 0))
           });
@@ -268,6 +271,10 @@
     }
 
     const progression = categoryProgression.get(selectedId);
+    const showCoverage = Number.isInteger(progression?.distinctAnswered) && Number.isInteger(progression?.availableQuestions);
+    elements.questionCoverage.hidden = !showCoverage;
+    elements.questionCoverage.textContent = showCoverage
+      ? `${progression.distinctAnswered} of ${progression.availableQuestions} unique questions answered` : "";
     elements.categoryProgress.hidden = !hasTopic || !progression;
     if (progression) elements.categoryProgress.value = progression.progressPercent;
     if (selectedId === "mixed") {
