@@ -2022,20 +2022,18 @@ body.shared-mode-navigation-ready[data-active-screen="resultsScreen"] .topbar {
 
 #resultsScreen .result-actions {
   display: grid;
-  grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr));
-  align-items: stretch;
+  width: min(100%, 360px);
+  align-self: center;
+  grid-template-columns: minmax(0, 1fr);
   gap: 6px;
 }
 
 #resultsScreen .result-actions > button {
-  grid-row: 1;
-  padding-inline: 8px;
+  justify-content: center;
   overflow-wrap: anywhere;
 }
 
 #replayTarget {
-  grid-row: 2;
-  grid-column: 1;
   color: var(--muted);
 }
 
@@ -2043,17 +2041,6 @@ body.trivia-shell-ready #resultsScreen .result-card {
   height: auto;
 }
 
-@media (max-width: 500px) {
-  #resultsScreen .result-actions {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    row-gap: 8px;
-  }
-
-  #resultsScreen #playAgainButton, #replayTarget {
-    grid-column: 1 / -1;
-  }
-
-  #resultsScreen #resultsLeaderboardButton, #resultsScreen #homeButton {
-    grid-row: 3;
-  }
+html[data-discord-layout="grid"] body.trivia-shell-ready[data-active-screen="resultsScreen"] .header-actions {
+  display: flex !important;
 }

@@ -89,7 +89,9 @@ try {
   assert.equal(f.d.querySelector("#resultComparison").textContent, "Your first Solo score");
   assert.equal(f.d.querySelector("#replayTarget").textContent, "Target: beat 100 points");
   assert.equal(f.d.querySelector("#roundDetails").open, false);
-  f.click("#resultsLeaderboardButton");
+  assert.equal(f.d.querySelector("#homeButton").hidden, false);
+  assert.equal(f.d.querySelector(".header-actions").contains(f.d.querySelector("#homeButton")), true);
+  f.click("#leaderboardButton");
   assert.equal(f.active(), "leaderboardScreen");
   const launchUrl = f.w.location.href;
   const logoClick = new f.w.MouseEvent("click", { bubbles: true, cancelable: true });

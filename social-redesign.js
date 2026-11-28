@@ -448,7 +448,6 @@
     }, true);
 
     document.querySelector("#leaderboardButton")?.addEventListener("click", refreshDuelLeaderboardOnMainPage);
-    document.querySelector("#resultsLeaderboardButton")?.addEventListener("click", refreshDuelLeaderboardOnMainPage);
 
     document.querySelector("#notificationList")?.addEventListener("click", (event) => {
       const button = event.target.closest("button");
