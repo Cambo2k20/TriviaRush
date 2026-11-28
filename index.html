@@ -19,7 +19,7 @@
   <link rel="stylesheet" href="mobile-shell-polish.css?v=1">
   <link rel="stylesheet" href="mobile-home-hotfix.css?v=1">
   <link rel="stylesheet" href="mode-navigation.css?v=7">
-  <link rel="stylesheet" href="discord-responsive.css?v=9">
+  <link rel="stylesheet" href="discord-responsive.css?v=10">
 </head>
 <body>
   <div class="background-orb orb-one" aria-hidden="true"></div>
@@ -105,36 +105,36 @@
         <p id="startStatus" class="start-status home-start-status" role="status" aria-live="polite">Loading the question bank…</p>
         <div class="eyebrow">SOLO <span aria-hidden="true">&middot;</span> 60 SECONDS</div>
         <h1 id="startTitle">How many can you<br><span>get right?</span></h1>
-        <p class="home-hero-copy">Choose a category, race the clock,<br>and build your streak.</p>
-
         <div class="home-selection-row">
-          <div class="home-selected-category">Selected:<strong id="selectedCategoryLabel">All categories</strong></div>
+          <div class="home-mastery">
+            <span id="homeCategoryLevel"></span>
+            <progress id="homeCategoryProgress" max="100" hidden aria-label="Progress to next category level"></progress>
+          </div>
           <button id="homeHostToggle" class="home-host-toggle" type="button" aria-pressed="false">
             <span>Voice host</span>
             <span class="home-switch-track" aria-hidden="true"></span>
           </button>
         </div>
 
+        <div class="home-personal" aria-label="Your Solo stats">
+          <p id="homeStatsStatus" role="status">Loading your stats…</p>
+          <dl id="homeSoloStats" hidden>
+            <div><dt>Best score</dt><dd id="startHighScore"></dd></div>
+            <div><dt>Accuracy</dt><dd id="startAccuracy"></dd></div>
+            <div><dt>Best streak</dt><dd id="startBestStreak"></dd></div>
+          </dl>
+        </div>
         <button id="startButton" class="primary-button home-start-button" type="button" disabled>
           <span>Start 60-second round</span>
           <span aria-hidden="true">›</span>
         </button>
 
 
-        <div class="home-stats-v2" aria-label="Player statistics">
-          <div class="home-stat-v2">
-            <span>High score</span>
-            <strong id="startHighScore">0</strong>
-          </div>
-          <div class="home-stat-v2">
-            <span>Best streak</span>
-            <strong id="startBestStreak">0</strong>
-          </div>
-          <div class="home-stat-v2">
-            <span>Global level</span>
-            <strong>LV <span id="homeGlobalLevel">1</span></strong>
-          </div>
-        </div>
+        <section class="home-ranks" aria-labelledby="homeRanksTitle">
+          <header><h2 id="homeRanksTitle">Top Solo players</h2><span>All time</span></header>
+          <p id="homeRanksStatus" role="status">Loading rankings…</p>
+          <ol id="homeRankList"></ol>
+        </section>
       </div>
 
       <aside class="home-category-browser" aria-labelledby="homeCategoryTitle">
@@ -157,7 +157,6 @@
           <span id="homeCategoryMark" class="home-category-mark" aria-hidden="true">?</span>
           <div class="home-category-heading-copy">
             <h2 id="homeCategoryTitle">All categories</h2>
-            <p id="homeCategoryLevel">Global level 1</p>
           </div>
         </header>
 
@@ -964,9 +963,9 @@
   <script src="progression-ui.js?v=3"></script>
   <script src="category-progression-ui.js?v=5"></script>
   <script src="vendor/discord-embedded-app-sdk.js"></script>
-  <script src="app.js?v=31"></script>
+  <script src="app.js?v=32"></script>
   <script src="social-redesign.js?v=3"></script>
-  <script src="home-redesign.js?v=4"></script>
+  <script src="home-redesign.js?v=5"></script>
   <script src="unified-shell.js?v=1"></script>
   <script src="mode-navigation.js?v=4"></script>
   <script src="discord-layout.js?v=2"></script>

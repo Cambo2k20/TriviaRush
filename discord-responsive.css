@@ -2044,3 +2044,109 @@ body.trivia-shell-ready #resultsScreen .result-card {
 html[data-discord-layout="grid"] body.trivia-shell-ready[data-active-screen="resultsScreen"] .header-actions {
   display: flex !important;
 }
+
+#startScreen .home-hero-v2 h1 {
+  max-width: 100%;
+  font-size: clamp(2rem, min(4.2vw, 7dvh), 4rem);
+  margin-bottom: 8px;
+}
+
+#startScreen .home-selection-row {
+  flex-flow: row wrap;
+  align-items: center;
+  gap: 8px 18px;
+}
+
+.home-mastery {
+  display: grid;
+  gap: 5px;
+  color: var(--cyan);
+  font-weight: 700;
+  font-size: .85rem;
+}
+
+.home-mastery progress {
+  width: 9rem;
+  height: 5px;
+  border: 0;
+  border-radius: 4px;
+  overflow: hidden;
+  accent-color: var(--cyan);
+}
+
+.home-mastery progress::-webkit-progress-bar { background: var(--outline); }
+.home-mastery progress::-webkit-progress-value { background: var(--cyan); }
+
+#homeSoloStats:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0 0 12px;
+}
+
+#homeSoloStats div {
+  padding: 8px clamp(7px, 1vw, 14px);
+  background: rgba(131, 155, 255, .07);
+  border: 1px solid var(--outline);
+  border-radius: 12px;
+}
+
+#homeSoloStats dt, .home-ranks header > span {
+  color: var(--muted);
+  font-size: .76rem;
+}
+
+#homeSoloStats dd {
+  margin: 2px 0 0;
+  font: 800 clamp(1.35rem, 2.3vw, 2rem)/1.1 "Baloo 2", sans-serif;
+}
+
+.home-ranks { margin-top: 16px; text-align: left; }
+.home-ranks header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  border-bottom: 1px solid var(--outline);
+  padding-bottom: 4px;
+}
+.home-ranks h2 { margin: 0; font: 700 1.2rem/1.2 "Baloo 2", sans-serif; }
+.home-ranks header > span { white-space: nowrap; }
+.home-ranks ol { margin: 0; padding: 0; list-style: none; }
+.home-ranks li {
+  display: grid;
+  grid-template-columns: minmax(3ch, auto) minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 10px;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--outline);
+  font-size: .86rem;
+  font-variant-numeric: tabular-nums;
+}
+.home-ranks li span:first-child { color: var(--muted); }
+.home-ranks li span:nth-child(2) { overflow-wrap: anywhere; }
+.home-ranks li.is-player { background: rgba(27, 216, 216, .08); color: var(--cyan); }
+#homeStatsStatus, #homeRanksStatus { margin: 8px 0 12px; color: var(--muted); font-size: .85rem; }
+#homeStatsStatus:empty, #homeRanksStatus:empty { display: none; }
+
+@media (max-width: 759px) {
+  body.trivia-shell-ready #startScreen .home-category-browser { order: -1; }
+  body.trivia-shell-ready #startScreen .home-selection-row { order: 3; }
+  #startScreen .home-personal { order: 4; }
+  #startScreen .home-ranks { order: 8; }
+}
+
+html:is([data-discord-layout="pip"], [data-discord-layout="grid"]) #startScreen :is(.home-personal, .home-ranks) { display: none; }
+
+@media (min-width: 760px) and (max-height: 540px) {
+  #startScreen .home-hero-v2 .eyebrow { display: none; }
+  #startScreen .home-hero-v2 h1 { font-size: 1.75rem; margin: 0 0 4px; }
+  #startScreen .home-selection-row { justify-content: space-between; gap: 4px; margin: 0 0 6px; }
+  #startScreen .home-host-toggle { flex: 0 0 auto; width: auto; min-height: 28px; font-size: .75rem; }
+  #startScreen .home-mastery progress { width: 6rem; }
+  #homeSoloStats:not([hidden]) { margin-bottom: 6px; }
+  #homeSoloStats div { padding: 4px 8px; }
+  #homeSoloStats dd { font-size: 1.2rem; }
+  #startScreen .home-ranks { margin-top: 8px; }
+  #startScreen .home-ranks li { padding-block: 3px; }
+}
