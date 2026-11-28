@@ -15,6 +15,7 @@ const { window } = dom;
 
 // --- Stubs the real page gets from CDN scripts ---
 const rpcCalls = [];
+let pendingHomeRead;
 const categories = [
   ["science", "Science", "flask", "#41E28C"],
   ["history", "History", "landmark", "#FFD54A"],
@@ -62,6 +63,15 @@ window.supabase = {
     }),
     rpc: async (name, params) => {
       rpcCalls.push({ name, params });
+      if (pendingHomeRead && name.includes("leaderboard") && params?.p_category === "history") {
+        await pendingHomeRead;
+        return { data: [], error: null };
+      }
+      if (name.includes("leaderboard") && params?.p_category === "mythology") {
+        return { data: name === "get_my_leaderboard_rank_v2"
+          ? [{ leaderboard_rank: 8, high_score: 142, accuracy_percent: 74, best_streak: 5 }]
+          : [{ leaderboard_rank: 1, display_name: "Mira", high_score: 921 }], error: null };
+      }
       if (name === "get_question_categories") {
         return { data: categories, error: null };
       }
@@ -187,6 +197,26 @@ const assert = (name, condition) => {
   if (!condition) process.exitCode = 1;
 };
 
+const homeSelect = window.document.querySelector("#categorySelect");
+function selectHomeTopic(id) {
+  homeSelect.value = id;
+  homeSelect.dispatchEvent(new window.Event("change", { bubbles: true }));
+}
+const homeRanks = window.document.querySelector("#homeRankList");
+assert("overall Solo leaders include the current player once", homeRanks.children.length === 3 && homeRanks.querySelectorAll(".is-player").length === 1);
+let finishHistory;
+pendingHomeRead = new Promise(resolve => { finishHistory = resolve; });
+selectHomeTopic("history");
+selectHomeTopic("mythology");
+await new Promise(resolve => setTimeout(resolve, 0));
+finishHistory();
+await new Promise(resolve => setTimeout(resolve, 0));
+assert("late prior category response cannot overwrite the new stats", window.document.querySelector("#startHighScore").textContent === "142");
+assert("current player outside the leaders has a separate rank", homeRanks.children.length === 2 && homeRanks.lastElementChild.textContent.includes("#8You"));
+selectHomeTopic("history");
+await new Promise(resolve => setTimeout(resolve, 0));
+assert("unranked category invites a first round and clears old ranks", homeRanks.children.length === 0 && window.document.querySelector("#homeStatsStatus").textContent.includes("first History round") && !window.document.querySelector("#startButton").disabled);
+pendingHomeRead = null;
 // 1. Category filters generated from the controlled category RPC
 const leaderboardCategorySelect = window.document.querySelector(
   "#leaderboardCategorySelect"
@@ -238,7 +268,7 @@ assert(
       '#leaderboardCategoryMenu [data-leaderboard-category="science"]'
     )?.getAttribute("aria-selected") === "true"
 );
-const lbCall = rpcCalls.find((c) => c.name === "get_leaderboard_v2");
+const lbCall = rpcCalls.find((c) => c.name === "get_leaderboard_v2" && c.params.p_limit === 20);
 assert("get_leaderboard_v2 called on filter click", Boolean(lbCall));
 assert(
   "RPC receives normalised category id",

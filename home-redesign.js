@@ -45,17 +45,14 @@
     elements.heroTitle = document.querySelector("#startTitle");
     elements.startLabel = document.querySelector("#startButton span");
     elements.categoryGrid = document.querySelector("#categoryCardGrid");
-    elements.selectedCategory = document.querySelector("#selectedCategoryLabel");
     elements.categoryBrowser = document.querySelector(".home-category-browser");
-    elements.categoryHeadingTitle = document.querySelector("#homeCategoryTitle");
     elements.categoryHeadingLevel = document.querySelector("#homeCategoryLevel");
-    elements.categoryHeadingMark = document.querySelector("#homeCategoryMark");
+    elements.categoryProgress = document.querySelector("#homeCategoryProgress");
     elements.mobileCategoryToggle = document.querySelector("#mobileCategoryToggle");
     elements.mobileCategoryToggleIcon = document.querySelector("#mobileCategoryToggleIcon");
     elements.mobileCategoryToggleLabel = document.querySelector("#mobileCategoryToggleLabel");
     elements.homeHostToggle = document.querySelector("#homeHostToggle");
     elements.hostToggle = document.querySelector("#hostToggle");
-    elements.homeGlobalLevel = document.querySelector("#homeGlobalLevel");
     elements.progressionLevel = document.querySelector("#globalProgressionChipLevel");
 
     if (!elements.startScreen || !elements.categorySelect || !elements.categoryGrid) {
@@ -137,10 +134,6 @@
     const selectedId = elements.categorySelect.value;
     const selectedLabel = selectedOption?.textContent?.trim() || "Choose a category";
 
-    if (elements.selectedCategory) {
-      elements.selectedCategory.textContent = selectedLabel;
-    }
-
     if (elements.mobileCategoryToggleLabel) {
       elements.mobileCategoryToggleLabel.textContent = selectedLabel;
     }
@@ -187,7 +180,7 @@
         const progression = categoryProgression.get(id);
         const isMixed = id === "mixed";
         const level = isMixed
-          ? elements.homeGlobalLevel?.textContent?.trim() || "1"
+          ? elements.progressionLevel?.textContent?.trim() || "1"
           : progression?.level || 1;
         const progressPercent = isMixed ? 0 : progression?.progressPercent || 0;
 
@@ -268,27 +261,21 @@
       }
     }
 
-    if (elements.categoryHeadingTitle) {
-      elements.categoryHeadingTitle.textContent = selectedLabel;
-    }
-
-    if (elements.categoryHeadingMark) {
-      elements.categoryHeadingMark.innerHTML = ICONS[presentation.icon] || ICONS.brain;
-    }
-
-    elements.categoryBrowser?.style.setProperty("--selected-category-accent", presentation.accent);
+    elements.startScreen.style.setProperty("--topic-accent", presentation.accent);
 
     if (!elements.categoryHeadingLevel) {
       return;
     }
 
+    const progression = categoryProgression.get(selectedId);
+    elements.categoryProgress.hidden = !hasTopic || !progression;
+    if (progression) elements.categoryProgress.value = progression.progressPercent;
     if (selectedId === "mixed") {
-      const level = elements.homeGlobalLevel?.textContent?.trim() || "1";
+      const level = elements.progressionLevel?.textContent?.trim() || "1";
       elements.categoryHeadingLevel.textContent = `Global level ${level}`;
       return;
     }
 
-    const progression = categoryProgression.get(selectedId);
     elements.categoryHeadingLevel.textContent = progression
       ? `Category level ${progression.level}`
       : "Category level loading";
@@ -355,9 +342,6 @@
       }
 
       const sync = () => {
-        if (elements.homeGlobalLevel) {
-          elements.homeGlobalLevel.textContent = elements.progressionLevel.textContent || "1";
-        }
         syncCategoryCardProgression();
         syncSelectedCategory();
       };

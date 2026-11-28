@@ -139,6 +139,7 @@
     leaderboardReturnScreen: null,
     leaderboardRows: [],
     leaderboardRequestId: 0,
+    homeRanksRequestId: 0,
     socialReturnScreen: null,
     activeDuelId: null,
     activeDuelCode: null,
@@ -249,7 +250,13 @@
     duelRematchButton: document.querySelector("#duelRematchButton"),
     duelResultsHomeButton: document.querySelector("#duelResultsHomeButton"),
     startHighScore: document.querySelector("#startHighScore"),
+    startAccuracy: document.querySelector("#startAccuracy"),
     startBestStreak: document.querySelector("#startBestStreak"),
+    homeSoloStats: document.querySelector("#homeSoloStats"),
+    homeStatsStatus: document.querySelector("#homeStatsStatus"),
+    homeRanksStatus: document.querySelector("#homeRanksStatus"),
+    homeRanksTitle: document.querySelector("#homeRanksTitle"),
+    homeRankList: document.querySelector("#homeRankList"),
     countdownNumber: document.querySelector("#countdownNumber"),
     scoreValue: document.querySelector("#scoreValue"),
     streakValue: document.querySelector("#streakValue"),
@@ -347,7 +354,6 @@
     bindEvents();
     await initDiscordSdk();
     loadPreferences();
-    updateStartStats();
     configureSpeechRecognition();
     setupAuthStateListener();
     updateDuelFormatUI();
@@ -387,6 +393,9 @@
     event,
     session
   ) {
+    if ((session?.user?.id ?? null) !== (state.user?.id ?? null)) {
+      void loadHomeRankings();
+    }
     if (event === "PASSWORD_RECOVERY") {
       state.recoveryMode = true;
       state.user = session?.user ?? null;
@@ -1672,6 +1681,7 @@
     buildLeaderboardCategoryFilters();
     elements.startButton.disabled = false;
     setStartStatus("");
+    void loadHomeRankings();
   }
 
   function setStartStatus(message, isError = false) {
@@ -1896,6 +1906,7 @@
     updateLeaderboardCategoryControl();
   }
   function bindEvents() {
+    elements.categorySelect.addEventListener("change", loadHomeRankings);
     document.querySelector(".brand")?.addEventListener("click", (event) => {
       event.preventDefault();
       showHome();
@@ -2262,6 +2273,8 @@
       screen === elements.countdownScreen ||
       screen === elements.duelWaitingScreen ||
       screen === elements.duelGameScreen;
+
+    if (screen === elements.startScreen) void loadHomeRankings();
 
     document.querySelector(".brand")?.setAttribute("aria-disabled", String(gameIsRunning));
     if (elements.homeButton) elements.homeButton.hidden = screen !== elements.resultsScreen;
@@ -2860,8 +2873,6 @@
     else if (!state.scoreSaved) status = "Saving your result…";
     elements.resultMessage.textContent = status;
 
-    updateStartStats();
-
   }
 
   async function saveGameResult() {
@@ -2880,6 +2891,7 @@
         state.completedSessionId = finalPayload.session_id || null;
         applyAuthoritativeStats(finalPayload);
         state.leaderboardRows = [];
+        void loadHomeRankings();
       }
     } catch (error) {
       if (state.runId !== runId) return;
@@ -2923,6 +2935,62 @@
     return null;
   }
 
+  function fetchSoloRankings(period, category, limit) {
+    const filters = { p_period: period, p_category: category };
+    const read = (name, params) => withTimeout(supabaseClient.rpc(name, params), 8000)
+      .catch(error => ({ data: null, error }));
+    return Promise.all([
+      read("get_leaderboard_v2", { ...filters, p_limit: limit }),
+      read("get_my_leaderboard_rank_v2", filters)
+    ]);
+  }
+
+  async function loadHomeRankings() {
+    const option = elements.categorySelect.selectedOptions[0];
+    if (!option || !elements.startScreen.classList.contains("active")) return;
+    const requestId = ++state.homeRanksRequestId;
+    const overall = option.value === "mixed";
+    const topic = option.textContent;
+    elements.homeRanksTitle.textContent = overall ? "Top Solo players" : `Top ${topic} players`;
+    elements.homeRankList.replaceChildren();
+    elements.homeSoloStats.hidden = true;
+    elements.homeStatsStatus.textContent = "Loading your stats…";
+    elements.homeRanksStatus.textContent = "Loading rankings…";
+
+    const [leaders, personal] = await fetchSoloRankings("all", overall ? "overall" : option.value, 3);
+    if (requestId !== state.homeRanksRequestId) return;
+    const rows = (leaders.data || []).slice(0, 3);
+    const featuredPlayer = rows.find(row => row.is_current_player);
+    const player = featuredPlayer || (Array.isArray(personal.data) ? personal.data[0] : personal.data);
+    if (player) {
+      elements.startHighScore.textContent = formatLeaderboardInteger(player.high_score);
+      elements.startAccuracy.textContent = formatLeaderboardPercent(player.accuracy_percent);
+      elements.startBestStreak.textContent = formatLeaderboardInteger(player.best_streak);
+      elements.homeStatsStatus.textContent = "";
+      elements.homeSoloStats.hidden = false;
+    } else {
+      elements.homeStatsStatus.textContent = personal.error ? "Your stats are unavailable."
+        : `Play your first ${overall ? "Solo" : topic} round to set a score.`;
+    }
+    elements.homeRanksStatus.textContent = leaders.error ? "Rankings are unavailable."
+      : rows.length ? "" : "Be the first to post a score.";
+    for (const row of rows) appendHomeRank(row, row.is_current_player);
+    if (player && !featuredPlayer && !leaders.error) appendHomeRank(player, true);
+  }
+
+  function appendHomeRank(row, isPlayer) {
+    const item = document.createElement("li");
+    const rank = document.createElement("span");
+    const name = document.createElement("span");
+    const score = document.createElement("strong");
+    item.classList.toggle("is-player", Boolean(isPlayer));
+    rank.textContent = "#" + formatLeaderboardInteger(row.leaderboard_rank);
+    name.textContent = isPlayer ? "You" : row.display_name;
+    score.textContent = formatLeaderboardInteger(row.high_score);
+    item.append(rank, name, score);
+    elements.homeRankList.append(item);
+  }
+
   async function loadLeaderboard() {
     if (
       !elements.leaderboardList ||
@@ -2940,34 +3008,11 @@
     setLeaderboardLoadingState();
     updateLeaderboardFilterButtons();
 
-    const parameters = {
-      p_period:
-        state.leaderboardPeriod,
-      p_category:
-        state.leaderboardCategory,
-      p_limit:
-        20
-    };
-
     try {
       const [
         leaderboardResponse,
         playerRankResponse
-      ] = await Promise.all([
-        supabaseClient.rpc(
-          "get_leaderboard_v2",
-          parameters
-        ),
-        supabaseClient.rpc(
-          "get_my_leaderboard_rank_v2",
-          {
-            p_period:
-              state.leaderboardPeriod,
-            p_category:
-              state.leaderboardCategory
-          }
-        )
-      ]);
+      ] = await fetchSoloRankings(state.leaderboardPeriod, state.leaderboardCategory, 20);
 
       if (
         requestId !==
@@ -5058,15 +5103,10 @@
     state.timerFrame = null;
     stopRecognition();
     stopSpeaking();
-    updateStartStats();
     showScreen(elements.startScreen);
     window.scrollTo({ top: 0, behavior: "instant" });
   }
 
-  function updateStartStats() {
-    elements.startHighScore.textContent = readNumber("triviaRushHighScore").toLocaleString();
-    elements.startBestStreak.textContent = String(readNumber("triviaRushBestStreak"));
-  }
   function handleKeyboard(event) {
     if (
       elements.accountDialog?.open ||
