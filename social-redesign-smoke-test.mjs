@@ -12,7 +12,6 @@ const html = `<!doctype html>
   <button id="duelButton" type="button">Play friends</button>
   <button id="notificationButton" type="button">Notifications</button>
   <button id="leaderboardButton" type="button">Leaderboard</button>
-  <button id="resultsLeaderboardButton" type="button">Results leaderboard</button>
 
   <section id="startScreen" class="screen"></section>
   <section id="socialScreen" class="screen social-screen active" aria-labelledby="socialTitle">
@@ -288,7 +287,7 @@ assert("notification settings are moved to the notification dialog", window.docu
 
 const bridgeIndex = index.indexOf("social-rpc-bridge.js?v=2");
 const appIndex = index.search(/app\.js\?v=\d+/);
-const redesignIndex = index.indexOf("social-redesign.js?v=2");
+const redesignIndex = index.indexOf("social-redesign.js?v=");
 assert("social RPC bridge caches existing data contracts", window.triviaRushSocialRpcCache instanceof window.Map && window.triviaRushSocialRpcCache.size === Object.keys(rpcData).length);
 assert(
   "production page links the social assets in execution order",

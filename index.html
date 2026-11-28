@@ -20,7 +20,7 @@
   <link rel="stylesheet" href="mobile-shell-polish.css?v=1">
   <link rel="stylesheet" href="mobile-home-hotfix.css?v=1">
   <link rel="stylesheet" href="mode-navigation.css?v=7">
-  <link rel="stylesheet" href="discord-responsive.css?v=8">
+  <link rel="stylesheet" href="discord-responsive.css?v=9">
 </head>
 <body>
   <div class="background-orb orb-one" aria-hidden="true"></div>
@@ -34,6 +34,10 @@
       </a>
 
       <div class="header-actions">
+        <button id="homeButton" class="icon-button" type="button" aria-label="Home" title="Home" hidden>
+          <span aria-hidden="true">🏠</span>
+          <span class="header-action-label">Home</span>
+        </button>
         <button
           id="notificationButton"
           class="icon-button notification-button"
@@ -272,8 +276,6 @@
         <div class="result-actions">
           <button id="playAgainButton" class="primary-button" type="button">Play again</button>
           <small id="replayTarget"></small>
-          <button id="resultsLeaderboardButton" class="secondary-button" type="button">Leaderboard</button>
-          <button id="homeButton" class="secondary-button" type="button">Home</button>
         </div>
       </div>
     </section>
@@ -963,11 +965,11 @@
   <script src="progression-ui.js?v=3"></script>
   <script src="category-progression-ui.js?v=5"></script>
   <script src="vendor/discord-embedded-app-sdk.js"></script>
-  <script src="app.js?v=30"></script>
-  <script src="social-redesign.js?v=2"></script>
+  <script src="app.js?v=31"></script>
+  <script src="social-redesign.js?v=3"></script>
   <script src="home-redesign.js?v=3"></script>
   <script src="unified-shell.js?v=1"></script>
-  <script src="mode-navigation.js?v=3"></script>
+  <script src="mode-navigation.js?v=4"></script>
   <script src="discord-layout.js?v=2"></script>
 </body>
 </html>

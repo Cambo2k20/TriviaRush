@@ -192,6 +192,7 @@
     navigation.append(state.soloButton, onlineButton);
     topbar.appendChild(createModeNavigationBar(navigation));
 
+    configureUtility(document.querySelector("#homeButton"), "Home");
     configureUtility(document.querySelector("#notificationButton"), "Notifications");
     configureUtility(document.querySelector("#leaderboardButton"), "Rankings", "Leaderboard");
     configureUtility(document.querySelector("#accountButton"), "Account");

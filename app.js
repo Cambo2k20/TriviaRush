@@ -173,7 +173,6 @@
     startButton: document.querySelector("#startButton"),
     playAgainButton: document.querySelector("#playAgainButton"),
     homeButton: document.querySelector("#homeButton"),
-    resultsLeaderboardButton: document.querySelector("#resultsLeaderboardButton"),
     categorySelect: document.querySelector("#categorySelect"),
     startStatus: document.querySelector("#startStatus"),
     notificationButton: document.querySelector("#notificationButton"),
@@ -1965,11 +1964,6 @@
         "click",
         openLeaderboard
       );
-    elements.resultsLeaderboardButton
-      ?.addEventListener(
-        "click",
-        openLeaderboard
-      );
     elements.closeLeaderboardButton
       ?.addEventListener(
         "click",
@@ -2270,6 +2264,7 @@
       screen === elements.duelGameScreen;
 
     document.querySelector(".brand")?.setAttribute("aria-disabled", String(gameIsRunning));
+    if (elements.homeButton) elements.homeButton.hidden = screen !== elements.resultsScreen;
 
     if (elements.leaderboardButton) {
       elements.leaderboardButton.disabled =

@@ -56,7 +56,9 @@ assert("post-match summary has a dedicated overview", html.includes('class="resu
 assert("post-match card uses the compact reference width", /#resultsScreen \.result-card\s*\{[^}]*width:\s*min\(720px,/s.test(styles));
 assert("post-match card keeps actions outside scrolling details", /#resultsScreen \.result-card\s*\{[^}]*flex-direction:\s*column/s.test(styles) && html.includes('class="result-details"'));
 assert("hidden retry control cannot be forced visible", /#resultsScreen \.retry-save-button\[hidden\]\s*\{[^}]*display:\s*none\s*!important/s.test(styles));
-assert("post-match actions use three equal columns", /#resultsScreen \.result-actions\s*\{[^}]*repeat\(3,/s.test(styles));
+const soloResults = html.split('id="resultsScreen"')[1].split("</section>")[0];
+const replayActions = soloResults.split('class="result-actions"')[1].split("</div>")[0];
+assert("solo result actions offer only replay", (replayActions.match(/<button\b/g) || []).length === 1 && replayActions.includes('id="playAgainButton"'));
 assert("result details can scroll without moving the actions", /#resultsScreen \.result-details\s*\{[^}]*overflow-y:\s*auto/s.test(styles));
 assert("leaderboard uses a themed category menu backed by its native select", html.includes('id="leaderboardCategorySelect"') && html.includes('id="leaderboardCategoryButton"') && html.includes('id="leaderboardCategoryMenu"') && !html.includes('id="leaderboardCategoryFilters"'));
 assert("leaderboard filters and personal rank share a dashboard row", /leaderboard-dashboard-row[\s\S]*?leaderboard-filter-panel[\s\S]*?currentPlayerRank/s.test(html));
