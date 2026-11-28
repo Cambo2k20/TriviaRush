@@ -199,7 +199,7 @@
       </div>
     `;
 
-    const details = card.querySelector(".result-details");
+    const details = card.querySelector("#roundDetails");
     const actions = card.querySelector(".result-actions");
     if (details) details.appendChild(panel);
     else card.insertBefore(panel, actions || null);

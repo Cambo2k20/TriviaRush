@@ -13,7 +13,7 @@ async function until(predicate, label) {
   throw new Error(`Timed out: ${label}`);
 }
 
-async function fixture({ missingLaunch = false } = {}) {
+async function fixture({ missingLaunch = false, previousBest, score = 100, answered = 1 } = {}) {
   const dom = new JSDOM(html, {
     url: `https://1527828246291550268.discordsays.com/${missingLaunch ? "" : "?frame_id=test&instance_id=test&platform=desktop"}`,
     runScripts: "outside-only", pretendToBeVisual: true, virtualConsole: new VirtualConsole()
@@ -31,6 +31,7 @@ async function fixture({ missingLaunch = false } = {}) {
   w.HTMLElement.prototype.scrollIntoView = () => {};
   w.CSS = { escape: (value) => String(value) };
   w.localStorage.setItem("triviaRushSound", "false");
+  if (previousBest !== undefined) w.localStorage.setItem("triviaRushHighScore", String(previousBest));
   w.fetch = async () => ({ ok: true, json: async () => ({ token_hash: "test" }) });
   const ok = (data) => ({ data, error: null });
   const user = { id: "test-user", email: "test@example.test", is_anonymous: false, user_metadata: { password_setup_complete: true } };
@@ -47,7 +48,7 @@ async function fixture({ missingLaunch = false } = {}) {
       if (name === "finish_solo_game") {
         if (mode === "hang") return new Promise((resolve) => { finishOld = resolve; });
         if (mode === "reject") throw new Error("Connection lost");
-        return ok({ session_id: "session", score: 100, correct_answers: 1, questions_answered: 1 });
+        return ok({ session_id: answered ? "session" : null, score, correct_answers: score > 0 ? 1 : 0, questions_answered: answered });
       }
       if (name === "get_my_global_progression") return ok({ level: 1, total_xp: 10 });
       if (name === "get_my_category_progression") return ok({ categories: [], total_xp: 0 });
@@ -85,6 +86,9 @@ try {
   assert.equal(f.active(), "gameScreen", "logo cannot abandon an active round");
   await until(() => f.active() === "resultsScreen", "results");
   await until(() => f.d.querySelector("#finalScore").textContent === "100", "saved score");
+  assert.equal(f.d.querySelector("#resultComparison").textContent, "Your first Solo score");
+  assert.equal(f.d.querySelector("#replayTarget").textContent, "Target: beat 100 points");
+  assert.equal(f.d.querySelector("#roundDetails").open, false);
   f.click("#resultsLeaderboardButton");
   assert.equal(f.active(), "leaderboardScreen");
   const launchUrl = f.w.location.href;
@@ -107,7 +111,8 @@ try {
   await until(() => !f.d.querySelector("#retrySaveButton").hidden, "save timeout recovery");
   f.setMode("success");
   f.click("#retrySaveButton");
-  await until(() => /was saved/.test(f.d.querySelector("#resultMessage").textContent), "retry saved");
+  await until(() => f.d.querySelector("#resultMessage").textContent === "", "retry saved");
+  assert.equal(f.d.querySelector("#resultComparison").textContent, "Matched your Solo best");
   assert.equal(f.calls.filter((c) => c.name === "finish_solo_game").at(-1).parameters.p_run_id, "run-2");
   console.log("PASS Hung save unlocks results, times out, and retries the same run");
 
@@ -137,6 +142,26 @@ try {
   assert.equal(f.calls.filter((c) => c.name === "start_solo_game").length, startCalls, "PIP cannot start an invisible round");
   console.log("PASS Rejected save preserves Home; PIP blocks round start");
 } finally { f.dom.window.close(); }
+
+for (const [previousBest, score, answered, comparison] of [
+  [100, 140, 1, "New Solo best · up 40"],
+  [100, 85, 1, "15 off your Solo best"],
+  [undefined, 0, 0, "No answers this round"],
+  [0, 100, 1, "New Solo best · up 100"]
+]) {
+  const game = await fixture({ previousBest, score, answered });
+  try {
+    game.d.querySelector("#categorySelect").value = "science";
+    game.click("#startButton");
+    await until(() => game.active() === "resultsScreen" && game.d.querySelector("#resultMessage").textContent === "", "saved recap");
+    assert.equal(game.d.querySelector("#resultComparison").textContent, comparison);
+    assert.equal(game.d.querySelector("#playAgainButton").textContent, "Play Science again");
+    assert.equal(game.d.querySelector("#roundDetails").contains(game.d.querySelector("#soloProgressionResult")), true);
+    assert.equal(game.d.querySelector("#roundDetails").contains(game.d.querySelector("#soloCategoryProgressionResult")), true);
+    if (!answered) assert.equal(game.w.localStorage.getItem("triviaRushHighScore"), null);
+  } finally { game.dom.window.close(); }
+}
+console.log("PASS Solo best comparisons, unanswered runs and category replay labels");
 
 const broken = await fixture({ missingLaunch: true });
 try {

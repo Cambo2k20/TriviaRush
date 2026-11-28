@@ -1959,3 +1959,101 @@ html[data-discord-layout="pip"] body.trivia-shell-ready #duelGameScreen .questio
     }
   }
 }
+
+/* Keep replay in reach while the optional breakdown scrolls with the score. */
+body.shared-mode-navigation-ready[data-active-screen="resultsScreen"] .mode-navigation-bar {
+  display: none;
+}
+
+body.shared-mode-navigation-ready[data-active-screen="resultsScreen"] .topbar {
+  min-height: var(--activity-header-height);
+  grid-template-areas: "brand utilities";
+}
+
+#resultsScreen .result-details {
+  align-content: start;
+  gap: clamp(10px, 2dvh, 20px);
+}
+
+#resultsScreen .solo-recap p,
+#resultsScreen .result-overview p,
+#resultsScreen #resultMessage {
+  margin: 0;
+}
+
+#resultsScreen .solo-recap h1 {
+  margin: 6px 0;
+  font-size: clamp(2.4rem, 8dvh, 4.6rem);
+  line-height: 1.1;
+  color: var(--yellow);
+}
+
+#resultsScreen .solo-recap h1 span {
+  font-size: .45em;
+}
+
+#resultsScreen .result-overview {
+  grid-template-columns: 1fr;
+  gap: 4px;
+}
+
+#resultXp {
+  color: var(--cyan);
+}
+
+#resultXp:empty, #resultMessage:empty {
+  display: none;
+}
+
+#roundDetails {
+  text-align: left;
+  border-block-start: 1px solid var(--outline);
+}
+
+#roundDetails summary {
+  padding: 12px 4px;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+#roundDetails > :not(summary) {
+  margin: 0 0 12px;
+}
+
+#resultsScreen .result-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 6px;
+}
+
+#resultsScreen .result-actions > button {
+  grid-row: 1;
+  padding-inline: 8px;
+  overflow-wrap: anywhere;
+}
+
+#replayTarget {
+  grid-row: 2;
+  grid-column: 1;
+  color: var(--muted);
+}
+
+body.trivia-shell-ready #resultsScreen .result-card {
+  height: auto;
+}
+
+@media (max-width: 500px) {
+  #resultsScreen .result-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 8px;
+  }
+
+  #resultsScreen #playAgainButton, #replayTarget {
+    grid-column: 1 / -1;
+  }
+
+  #resultsScreen #resultsLeaderboardButton, #resultsScreen #homeButton {
+    grid-row: 3;
+  }
+}

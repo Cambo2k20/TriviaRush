@@ -203,7 +203,7 @@ function assert(name, condition) {
   if (!condition) process.exitCode = 1;
 }
 
-const categoryScriptIndex = html.indexOf("category-progression-ui.js?v=4");
+const categoryScriptIndex = html.indexOf("category-progression-ui.js?v=");
 const appScriptIndex = html.search(/app\.js\?v=\d+/);
 
 assert("category mastery stylesheet linked", html.includes("category-progression-ui.css?v=1"));
