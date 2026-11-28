@@ -1399,6 +1399,11 @@ body.trivia-shell-ready .leaderboard-row.podium-row .leaderboard-rank {
 }
 
 @media (min-width: 760px) and (max-height: 560px) {
+  #startScreen .home-hero-v2 h1 {
+    max-width: none;
+    font-size: clamp(1.8rem, 3.5vw, 2.2rem);
+  }
+
   .home-hero-copy {
     display: none;
   }
