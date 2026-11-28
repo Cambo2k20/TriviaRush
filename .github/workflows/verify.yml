@@ -40,6 +40,9 @@ jobs:
       - name: Verify authoritative database flow
         run: npm run test:database
 
+      - name: Verify migrated database and Solo question order
+        run: npm run test:baseline
+
       - name: Verify global progression foundation
         run: npm run test:global-progression
 
