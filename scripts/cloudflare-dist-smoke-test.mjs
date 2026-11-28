@@ -100,7 +100,7 @@ async function main() {
   const files = await listDistributionEntries(DIST_DIR);
 
   assert(
-    JSON.stringify(files) === JSON.stringify([...builtFiles].sort()),
+    JSON.stringify([...files].sort()) === JSON.stringify([...builtFiles].sort()),
     "Build result and on-disk distribution inventory differ"
   );
 
