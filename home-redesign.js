@@ -46,10 +46,8 @@
     elements.startLabel = document.querySelector("#startButton span");
     elements.categoryGrid = document.querySelector("#categoryCardGrid");
     elements.categoryBrowser = document.querySelector(".home-category-browser");
-    elements.categoryHeadingTitle = document.querySelector("#homeCategoryTitle");
     elements.categoryHeadingLevel = document.querySelector("#homeCategoryLevel");
     elements.categoryProgress = document.querySelector("#homeCategoryProgress");
-    elements.categoryHeadingMark = document.querySelector("#homeCategoryMark");
     elements.mobileCategoryToggle = document.querySelector("#mobileCategoryToggle");
     elements.mobileCategoryToggleIcon = document.querySelector("#mobileCategoryToggleIcon");
     elements.mobileCategoryToggleLabel = document.querySelector("#mobileCategoryToggleLabel");
@@ -263,15 +261,7 @@
       }
     }
 
-    if (elements.categoryHeadingTitle) {
-      elements.categoryHeadingTitle.textContent = selectedLabel;
-    }
-
-    if (elements.categoryHeadingMark) {
-      elements.categoryHeadingMark.innerHTML = ICONS[presentation.icon] || ICONS.brain;
-    }
-
-    elements.categoryBrowser?.style.setProperty("--selected-category-accent", presentation.accent);
+    elements.startScreen.style.setProperty("--topic-accent", presentation.accent);
 
     if (!elements.categoryHeadingLevel) {
       return;

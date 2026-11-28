@@ -65,7 +65,7 @@ const assert = (name, condition) => {
 };
 
 assert("redesign stylesheet linked", html.includes('href="home-redesign.css?v=7"'));
-assert("redesign runtime linked", html.includes('src="home-redesign.js?v=5"'));
+assert("redesign runtime linked", html.includes('src="home-redesign.js?v=6"'));
 assert("mockup hero markup present", Boolean(window.document.querySelector(".home-hero-v2")));
 assert("desktop hero uses the Solo 60-second framing", window.document.querySelector(".home-hero-v2 .eyebrow")?.textContent.replace(/\s+/g, " ").trim() === "SOLO · 60 SECONDS");
 assert("desktop hero uses the two-line challenge title", window.document.querySelector("#startTitle")?.innerHTML === "How many can you<br><span>get right?</span>");
@@ -77,7 +77,7 @@ assert("category cards generated from select options", window.document.querySele
 assert("mobile category control is wired to the card grid", window.document.querySelector("#mobileCategoryToggle")?.getAttribute("aria-controls") === "categoryCardGrid");
 assert("home screen activates redesign body state", window.document.body.classList.contains("home-redesign-active"));
 assert("overall summary omits category XP bar", window.document.querySelector("#homeCategoryProgress").hidden);
-assert("All categories uses the global level in the centred heading", window.document.querySelector("#homeCategoryTitle")?.textContent === "All categories" && window.document.querySelector("#homeCategoryLevel")?.textContent === "Global level 7");
+assert("All categories shows global level alongside the picker", window.document.querySelector("#homeCategoryTitle")?.textContent === "Choose a category" && window.document.querySelector("#homeCategoryLevel")?.textContent === "Global level 7");
 
 window.dispatchEvent(new window.CustomEvent("trivia-rush:category-progression", {
   detail: {
@@ -98,14 +98,14 @@ assert("selected category XP is shown in the left panel", !window.document.query
 assert("mobile category control mirrors the selected category", window.document.querySelector("#mobileCategoryToggleLabel")?.textContent === "Science" && Boolean(window.document.querySelector("#mobileCategoryToggleIcon svg")));
 assert("selected card exposes pressed state", window.document.querySelector('[data-category-id="science"]')?.getAttribute("aria-pressed") === "true");
 assert("mobile category cards show trusted level and progress", window.document.querySelector('[data-category-id="science"] .home-category-card-level')?.textContent === "Category LV 4" && window.document.querySelector('[data-category-id="science"] .home-category-card-progress-fill')?.style.width === "64%");
-assert("selected category replaces the category heading", window.document.querySelector("#homeCategoryTitle")?.textContent === "Science");
+assert("picker heading stays consistent after selection", window.document.querySelector("#homeCategoryTitle")?.textContent === "Choose a category");
 assert("selected category shows its trusted category level", window.document.querySelector("#homeCategoryLevel")?.textContent === "Category level 4");
-assert("selected category icon replaces the placeholder mark", Boolean(window.document.querySelector("#homeCategoryMark svg")));
+assert("selected category icon appears beside the topic", Boolean(window.document.querySelector("#startTitle svg")));
 
 window.document.querySelector('[data-category-id="marvel_cinematic_universe"]').click();
-assert("new category uses RPC label", window.document.querySelector("#homeCategoryTitle")?.textContent === "Marvel Cinematic Universe");
-assert("new category uses RPC color", window.document.querySelector(".home-category-browser")?.style.getPropertyValue("--selected-category-accent") === "#ED1D24");
-assert("new category uses its shield implementation", window.document.querySelector("#homeCategoryMark svg path")?.getAttribute("d")?.startsWith("M24 5"));
+assert("new category uses RPC label", window.document.querySelector("#startTitle")?.textContent === "Marvel Cinematic Universe Rush");
+assert("new category uses RPC color", window.document.querySelector("#startScreen")?.style.getPropertyValue("--topic-accent") === "#ED1D24");
+assert("new category uses its shield implementation", window.document.querySelector("#startTitle svg path")?.getAttribute("d")?.startsWith("M24 5"));
 
 assert("topic hero uses the category name and icon", window.document.querySelector("#startTitle").textContent === "Marvel Cinematic Universe Rush" && Boolean(window.document.querySelector("#startTitle svg")));
 assert("topic replay matches the selected topic on Home", window.document.querySelector("#startButton span").textContent === "Play Marvel Cinematic Universe · 60 seconds");
