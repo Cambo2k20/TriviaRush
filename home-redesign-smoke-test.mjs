@@ -64,8 +64,8 @@ const assert = (name, condition) => {
   if (!condition) process.exitCode = 1;
 };
 
-assert("redesign stylesheet linked", html.includes('href="home-redesign.css?v=6"'));
-assert("redesign runtime linked", html.includes('src="home-redesign.js?v=3"'));
+assert("redesign stylesheet linked", html.includes('href="home-redesign.css?v=7"'));
+assert("redesign runtime linked", html.includes('src="home-redesign.js?v=4"'));
 assert("mockup hero markup present", Boolean(window.document.querySelector(".home-hero-v2")));
 assert("desktop hero uses the Solo 60-second framing", window.document.querySelector(".home-hero-v2 .eyebrow")?.textContent.replace(/\s+/g, " ").trim() === "SOLO · 60 SECONDS");
 assert("desktop hero uses the two-line challenge title", window.document.querySelector("#startTitle")?.innerHTML === "How many can you<br><span>get right?</span>");
@@ -106,6 +106,11 @@ window.document.querySelector('[data-category-id="marvel_cinematic_universe"]').
 assert("new category uses RPC label", window.document.querySelector("#homeCategoryTitle")?.textContent === "Marvel Cinematic Universe");
 assert("new category uses RPC color", window.document.querySelector(".home-category-browser")?.style.getPropertyValue("--selected-category-accent") === "#ED1D24");
 assert("new category uses its shield implementation", window.document.querySelector("#homeCategoryMark svg path")?.getAttribute("d")?.startsWith("M24 5"));
+
+assert("topic hero uses the category name and icon", window.document.querySelector("#startTitle").textContent === "Marvel Cinematic Universe Rush" && Boolean(window.document.querySelector("#startTitle svg")));
+assert("topic replay matches the selected topic on Home", window.document.querySelector("#startButton span").textContent === "Play Marvel Cinematic Universe · 60 seconds");
+window.document.querySelector('[data-category-id="mixed"]').click();
+assert("mixed restores the original heading and start action", !window.document.querySelector("#startTitle svg") && window.document.querySelector("#startTitle").textContent.includes("get right?") && window.document.querySelector("#startButton span").textContent === "Start 60-second round");
 
 window.document.querySelector("#homeHostToggle").click();
 await new Promise((resolve) => setTimeout(resolve, 0));
