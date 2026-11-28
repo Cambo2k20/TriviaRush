@@ -140,6 +140,8 @@
     leaderboardRows: [],
     leaderboardRequestId: 0,
     homeRanksRequestId: 0,
+    homeBest: null,
+    roundBest: null,
     socialReturnScreen: null,
     activeDuelId: null,
     activeDuelCode: null,
@@ -394,7 +396,8 @@
     session
   ) {
     if ((session?.user?.id ?? null) !== (state.user?.id ?? null)) {
-      void loadHomeRankings();
+      state.homeBest = null;
+      window.setTimeout(loadHomeRankings, 0);
     }
     if (event === "PASSWORD_RECOVERY") {
       state.recoveryMode = true;
@@ -2319,6 +2322,7 @@
       elements.categorySelect.value;
 
     resetGame();
+    void captureRoundBest();
 
     showScreen(
       elements.countdownScreen
@@ -2786,7 +2790,6 @@
     }
 
     state.gameEnded = true;
-    state.resultPreviousHighScore = readNumber("triviaRushHighScore", null);
 
     if (state.pendingQuestionTimer !== null) {
       window.clearTimeout(
@@ -2820,26 +2823,6 @@
   }
 
   function renderSoloResults() {
-    const previousHighScore = state.resultPreviousHighScore;
-
-    const previousBestStreak = readNumber(
-      "triviaRushBestStreak"
-    );
-
-    if (state.answered > 0 && (previousHighScore === null || state.score > previousHighScore)) {
-      writeLocalStat("triviaRushHighScore", String(state.score));
-    }
-
-    if (
-      state.bestStreak >
-      previousBestStreak
-    ) {
-      writeLocalStat(
-        "triviaRushBestStreak",
-        String(state.bestStreak)
-      );
-    }
-
     const accuracy =
       state.answered === 0
         ? 0
@@ -2867,9 +2850,13 @@
     const topic = state.categories.find(category => category.id === state.selectedCategory)?.label;
     elements.resultTopic.textContent = (topic || "All categories") + " · Solo Rush";
     elements.playAgainButton.textContent = topic ? `Play ${topic} again` : "Play mixed again";
-    elements.resultComparison.textContent = soloComparison(state.score, state.answered, previousHighScore);
-    const target = Math.max(previousHighScore || 0, state.score);
-    elements.replayTarget.textContent = target ? `Target: beat ${target.toLocaleString()} points` : "Target: get your first correct answer";
+    const best = state.roundBest?.score;
+    const saved = state.scoreSaved && Boolean(state.completedSessionId);
+    elements.resultComparison.textContent = state.scoreSaved && !state.answered ? "No answers this round"
+      : saved ? soloComparison(state.score, best, topic || "Solo") : "";
+    const target = Math.max(best ?? 0, saved ? state.score : 0);
+    elements.replayTarget.textContent = !state.scoreSaved || best === undefined ? ""
+      : target ? `Target: beat ${target.toLocaleString()} points` : "Target: get your first correct answer";
 
     let status = "";
     if (state.saveFailed) status = "Score couldn’t be saved. Try again below.";
@@ -2938,20 +2925,49 @@
     return null;
   }
 
+  function readRanking(name, params) {
+    return withTimeout(supabaseClient.rpc(name, params), 8000)
+      .catch(error => ({ data: null, error }));
+  }
+
   function fetchSoloRankings(period, category, limit) {
     const filters = { p_period: period, p_category: category };
-    const read = (name, params) => withTimeout(supabaseClient.rpc(name, params), 8000)
-      .catch(error => ({ data: null, error }));
     return Promise.all([
-      read("get_leaderboard_v2", { ...filters, p_limit: limit }),
-      read("get_my_leaderboard_rank_v2", filters)
+      readRanking("get_leaderboard_v2", { ...filters, p_limit: limit }),
+      readRanking("get_my_leaderboard_rank_v2", filters)
     ]);
+  }
+
+  function soloRankingCategory(selection) {
+    return selection === "mixed" ? "overall" : selection;
+  }
+
+  async function captureRoundBest() {
+    const category = soloRankingCategory(state.selectedCategory);
+    const userId = state.user?.id;
+    const home = state.homeBest;
+    state.homeBest = null;
+    ++state.homeRanksRequestId;
+    const snapshot = { score: undefined };
+    state.roundBest = snapshot;
+    if (home && home.category === category && home.userId === userId) {
+      snapshot.score = home.score;
+      return;
+    }
+    // Replays bypass Home. Read during the countdown so Play never waits on rankings.
+    const { data, error } = await readRanking("get_my_leaderboard_rank_v2", { p_period: "all", p_category: category });
+    if (error || state.gameEnded || state.roundBest !== snapshot || state.user?.id !== userId) return;
+    const row = Array.isArray(data) ? data[0] : data;
+    snapshot.score = row ? Number(row.high_score) : null;
   }
 
   async function loadHomeRankings() {
     const option = elements.categorySelect.selectedOptions[0];
     if (!option || !elements.startScreen.classList.contains("active")) return;
     const requestId = ++state.homeRanksRequestId;
+    state.homeBest = null;
+    const userId = state.user?.id;
+    const category = soloRankingCategory(option.value);
     const overall = option.value === "mixed";
     const topic = option.textContent;
     elements.homeRanksTitle.textContent = overall ? "Top Solo players" : `Top ${topic} players`;
@@ -2960,11 +2976,14 @@
     elements.homeStatsStatus.textContent = "Loading your stats…";
     elements.homeRanksStatus.textContent = "Loading rankings…";
 
-    const [leaders, personal] = await fetchSoloRankings("all", overall ? "overall" : option.value, 3);
-    if (requestId !== state.homeRanksRequestId) return;
+    const [leaders, personal] = await fetchSoloRankings("all", category, 3);
+    if (requestId !== state.homeRanksRequestId || userId !== state.user?.id) return;
     const rows = (leaders.data || []).slice(0, 3);
     const featuredPlayer = rows.find(row => row.is_current_player);
     const player = featuredPlayer || (Array.isArray(personal.data) ? personal.data[0] : personal.data);
+    if (player || !personal.error) {
+      state.homeBest = { category, userId, score: player ? Number(player.high_score) : null };
+    }
     if (player) {
       elements.startHighScore.textContent = formatLeaderboardInteger(player.high_score);
       elements.startAccuracy.textContent = formatLeaderboardPercent(player.accuracy_percent);
@@ -5351,30 +5370,12 @@
     window.setTimeout(() => playTone(720, 0.18), 200);
   }
 
-  function soloComparison(score, answered, best) {
-    if (!answered) return "No answers this round";
-    if (best === null) return "Your first Solo score";
-    if (score === best) return "Matched your Solo best";
+  function soloComparison(score, best, label) {
+    if (best === undefined) return "";
+    if (best === null) return `First ${label} score · ${score.toLocaleString()}`;
+    if (score === best) return `Matched your ${label} best`;
     const gap = Math.abs(score - best).toLocaleString();
-    return score > best ? `New Solo best · up ${gap}` : `${gap} off your Solo best`;
-  }
-
-  function readNumber(key, fallback = 0) {
-    try {
-      const stored = localStorage.getItem(key);
-      const value = Number(stored);
-      return stored !== null && Number.isFinite(value) ? value : fallback;
-    } catch {
-      return fallback;
-    }
-  }
-
-  function writeLocalStat(key, value) {
-    try {
-      localStorage.setItem(key, value);
-    } catch (error) {
-      console.warn("Local statistics could not be stored:", error);
-    }
+    return score > best ? `New ${label} best · up ${gap}` : `${gap} off your ${label} best`;
   }
 
   function shuffle(items) {
