@@ -91,6 +91,9 @@ jobs:
       - name: Verify mode navigation
         run: node mode-navigation-smoke-test.mjs
 
+      - name: Verify Discord recovery and layout
+        run: node discord-recovery-smoke-test.mjs && node discord-responsive-layout-smoke-test.mjs
+
       - name: Verify Cloudflare distribution
         run: npm run test:cloudflare
 

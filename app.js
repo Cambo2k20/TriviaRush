@@ -34,7 +34,7 @@
     const { DiscordSDK } = window.DiscordEmbeddedApp;
     const clientId = "1527828246291550268";
     discordSdk = new DiscordSDK(clientId);
-    await discordSdk.ready();
+    await withTimeout(discordSdk.ready(), 10000);
     window.__discordSdk = discordSdk;
   
     console.log("Discord SDK ready", {
@@ -56,14 +56,14 @@
         scope: ["identify"]
       });
 
-      const response = await fetch(`${SUPABASE_URL}/functions/v1/discord-auth`, {
+      const response = await withTimeout(fetch(`${SUPABASE_URL}/functions/v1/discord-auth`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
           apikey: SUPABASE_PUBLISHABLE_KEY
         },
         body: JSON.stringify({ code })
-      });
+      }), 10000);
 
       const result = await response.json();
 
@@ -71,10 +71,10 @@
         throw new Error(result.error || `Server responded ${response.status}`);
       }
 
-      const { error } = await supabaseClient.auth.verifyOtp({
+      const { error } = await withTimeout(supabaseClient.auth.verifyOtp({
         token_hash: result.token_hash,
         type: "magiclink"
-      });
+      }), 10000);
 
       if (error) {
         throw error;
@@ -127,6 +127,8 @@
     user: null,
     profile: null,
     scoreSaved: false,
+    savingRunId: null,
+    saveFailed: false,
     baseResultMessage: "",
     responseTimes: [],
     accountMode: "create",
@@ -342,12 +344,12 @@
     closeDialogButton: document.querySelector("#closeDialogButton")
   };
   async function init() {
+    bindEvents();
     await initDiscordSdk();
     loadPreferences();
     updateStartStats();
     configureSpeechRecognition();
     setupAuthStateListener();
-    bindEvents();
     updateDuelFormatUI();
     updateLeaderboardFilterButtons();
 
@@ -1894,6 +1896,11 @@
     updateLeaderboardCategoryControl();
   }
   function bindEvents() {
+    document.querySelector(".brand")?.addEventListener("click", (event) => {
+      event.preventDefault();
+      showHome();
+    });
+    document.addEventListener("trivia-rush:navigate-home", showHome);
     elements.notificationButton?.addEventListener("click", openNotifications);
     elements.duelButton?.addEventListener("click", openSocialScreen);
     elements.closeSocialButton?.addEventListener("click", closeSocialScreen);
@@ -2261,6 +2268,8 @@
       screen === elements.duelWaitingScreen ||
       screen === elements.duelGameScreen;
 
+    document.querySelector(".brand")?.setAttribute("aria-disabled", String(gameIsRunning));
+
     if (elements.leaderboardButton) {
       elements.leaderboardButton.disabled =
         gameIsRunning;
@@ -2281,7 +2290,7 @@
   }
 
   async function beginCountdown() {
-    if (state.starting) {
+    if (state.starting || document.documentElement.dataset.discordLayout === "pip") {
       return;
     }
 
@@ -2350,6 +2359,9 @@
     state.locked = false;
     state.gameEnded = false;
     state.scoreSaved = false;
+    state.savingRunId = null;
+    state.saveFailed = false;
+    window.dispatchEvent(new Event("trivia-rush:solo-reset"));
     state.responseTimes = [];
 
     if (state.pendingQuestionTimer !== null) {
@@ -2437,6 +2449,7 @@
   }
 
   async function nextQuestion() {
+    const runId = state.runId;
     state.pendingQuestionTimer = null;
 
     if (state.remainingMs <= 0) {
@@ -2453,7 +2466,7 @@
       { p_run_id: state.runId }
     );
 
-    if (state.gameEnded) {
+    if (state.gameEnded || state.runId !== runId) {
       return;
     }
 
@@ -2520,6 +2533,7 @@
   }
 
   async function selectAnswer(index) {
+    const runId = state.runId;
     if (
       state.locked ||
       !state.currentQuestion ||
@@ -2546,7 +2560,7 @@
     const requestId = createRequestId();
     const response = await submitAnswerWithRetry(index, requestId);
 
-    if (state.gameEnded) {
+    if (state.gameEnded || state.runId !== runId) {
       return;
     }
 
@@ -2627,6 +2641,7 @@
 
 
   async function passQuestion() {
+    const runId = state.runId;
     if (state.locked || state.remainingMs <= 0) {
       return;
     }
@@ -2636,7 +2651,7 @@
     stopSpeaking();
     const response = await submitAnswerWithRetry(null, createRequestId());
 
-    if (state.gameEnded) {
+    if (state.gameEnded || state.runId !== runId) {
       return;
     }
 
@@ -2680,6 +2695,8 @@
         "submit_solo_answer",
         parameters
       );
+
+      if (parameters.p_run_id !== state.runId || state.gameEnded) return null;
 
       if (!error) {
         return data;
@@ -2757,6 +2774,7 @@
     }
 
     state.gameEnded = true;
+    state.resultPreviousHighScore = readNumber("triviaRushHighScore");
 
     if (state.pendingQuestionTimer !== null) {
       window.clearTimeout(
@@ -2778,14 +2796,19 @@
       syncServerClock(serverPayload.server_now);
     }
 
-    const finalPayload = await finishGameRun();
-    if (finalPayload) {
-      applyAuthoritativeStats(finalPayload);
+    if (serverPayload) applyAuthoritativeStats(serverPayload);
+    renderSoloResults();
+    showScreen(elements.resultsScreen);
+    playFinishSound();
+    state.leaderboardRows = [];
+    if (state.hostEnabled) {
+      speak(`Time. You scored ${state.score} points with ${state.correct} correct answers.`);
     }
+    void saveGameResult();
+  }
 
-    const previousHighScore = readNumber(
-      "triviaRushHighScore"
-    );
+  function renderSoloResults() {
+    const previousHighScore = state.resultPreviousHighScore;
 
     const previousBestStreak = readNumber(
       "triviaRushBestStreak"
@@ -2795,7 +2818,7 @@
       state.score > previousHighScore;
 
     if (isNewHighScore) {
-      localStorage.setItem(
+      writeLocalStat(
         "triviaRushHighScore",
         String(state.score)
       );
@@ -2805,7 +2828,7 @@
       state.bestStreak >
       previousBestStreak
     ) {
-      localStorage.setItem(
+      writeLocalStat(
         "triviaRushBestStreak",
         String(state.bestStreak)
       );
@@ -2857,10 +2880,12 @@
       setResultSaveMessage(
         "No result was saved because no questions were answered."
       );
-    } else {
+    } else if (state.saveFailed) {
       setResultSaveMessage(
         "Your result could not be finalised. Use Retry save to try again."
       );
+    } else {
+      setResultSaveMessage("Saving your result… You can return home while it saves.");
     }
 
     elements.newHighScore.hidden =
@@ -2868,55 +2893,48 @@
 
     updateStartStats();
 
-    showScreen(elements.resultsScreen);
-
-    playFinishSound();
-
-    state.leaderboardRows = [];
-
-    if (state.hostEnabled) {
-      speak(
-        `Time. You scored ${state.score} points with ${state.correct} correct answers.`
-      );
-    }
   }
 
   async function saveGameResult() {
-    if (state.scoreSaved) {
-      return;
-    }
-
-    const finalPayload = await finishGameRun();
-
-    if (finalPayload) {
-      applyAuthoritativeStats(finalPayload);
-      state.leaderboardRows = [];
-      setResultSaveMessage(
-        state.completedSessionId
-          ? "Your server-validated result was saved to the global leaderboard."
-          : "No result was saved because no questions were answered."
-      );
+    const runId = state.runId;
+    if (!runId || state.scoreSaved || state.savingRunId === runId) return;
+    state.savingRunId = runId;
+    state.saveFailed = false;
+    if (elements.retrySaveButton) elements.retrySaveButton.hidden = true;
+    renderSoloResults();
+    try {
+      const finalPayload = await finishGameRun(runId);
+      if (state.runId !== runId) return;
+      state.scoreSaved = Boolean(finalPayload);
+      state.saveFailed = !finalPayload;
+      if (finalPayload) {
+        state.completedSessionId = finalPayload.session_id || null;
+        applyAuthoritativeStats(finalPayload);
+        state.leaderboardRows = [];
+      }
+    } catch (error) {
+      if (state.runId !== runId) return;
+      console.error("Could not finalise game result:", error);
+      state.saveFailed = true;
+    } finally {
+      if (state.runId === runId) {
+        state.savingRunId = null;
+        if (elements.retrySaveButton) elements.retrySaveButton.hidden = !state.saveFailed;
+        renderSoloResults();
+      }
     }
   }
 
-  async function finishGameRun() {
-    if (!state.runId) {
-      return null;
-    }
-
+  async function finishGameRun(runId) {
     for (let attempt = 0; attempt < 4; attempt += 1) {
-      const { data, error } = await supabaseClient.rpc(
+      const { data, error } = await withTimeout(supabaseClient.rpc(
         "finish_solo_game",
-        { p_run_id: state.runId }
-      );
+        { p_run_id: runId }
+      ), 8000);
+
+      if (state.runId !== runId) return null;
 
       if (!error && data) {
-        state.scoreSaved = true;
-        state.completedSessionId = data.session_id || null;
-        syncServerClock(data.server_now);
-        if (elements.retrySaveButton) {
-          elements.retrySaveButton.hidden = true;
-        }
         return data;
       }
 
@@ -2930,10 +2948,6 @@
       }
 
       console.error("Could not finalise game result:", error);
-      state.scoreSaved = false;
-      if (elements.retrySaveButton) {
-        elements.retrySaveButton.hidden = false;
-      }
       return null;
     }
 
@@ -5077,12 +5091,18 @@
   }
 
   function showHome() {
+    const active = elements.screens.find((screen) => screen.classList.contains("active"));
+    if ([elements.countdownScreen, elements.gameScreen, elements.duelWaitingScreen, elements.duelGameScreen].includes(active)) return;
+    state.leaderboardReturnScreen = null;
+    state.socialReturnScreen = null;
+    closeLeaderboardCategoryMenu();
     cancelAnimationFrame(state.timerFrame);
     state.timerFrame = null;
     stopRecognition();
     stopSpeaking();
     updateStartStats();
     showScreen(elements.startScreen);
+    window.scrollTo({ top: 0, behavior: "instant" });
   }
 
   function updateStartStats() {
@@ -5359,8 +5379,20 @@
   }
 
   function readNumber(key) {
-    const value = Number(localStorage.getItem(key));
-    return Number.isFinite(value) ? value : 0;
+    try {
+      const value = Number(localStorage.getItem(key));
+      return Number.isFinite(value) ? value : 0;
+    } catch {
+      return 0;
+    }
+  }
+
+  function writeLocalStat(key, value) {
+    try {
+      localStorage.setItem(key, value);
+    } catch (error) {
+      console.warn("Local statistics could not be stored:", error);
+    }
   }
 
   function shuffle(items) {
@@ -5380,6 +5412,20 @@
     return new Promise((resolve) => window.setTimeout(resolve, milliseconds));
   }
 
+  async function withTimeout(promise, milliseconds) {
+    let timer;
+    try {
+      return await Promise.race([
+        promise,
+        new Promise((_, reject) => {
+          timer = window.setTimeout(() => reject(new Error("The request timed out. Please try again.")), milliseconds);
+        })
+      ]);
+    } finally {
+      window.clearTimeout(timer);
+    }
+  }
+
   function normaliseText(value) {
     return value
       .toLowerCase()
@@ -5397,5 +5443,12 @@
       .replaceAll("'", "&#039;");
   }
 
-  init();
+  init().catch((error) => {
+    console.error("Trivia Rush startup failed:", error);
+    document.documentElement.dataset.startupFailed = "true";
+    elements.startButton.disabled = true;
+    setStartStatus(isDiscordActivity()
+      ? "Discord could not connect to this Activity. Close Trivia Rush and launch it again from Discord."
+      : "Trivia Rush could not start. Refresh the page to try again.", true);
+  });
 })();

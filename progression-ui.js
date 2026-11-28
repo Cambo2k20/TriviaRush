@@ -14,6 +14,11 @@
 
   function initialise() {
     injectProgressionUI();
+    window.addEventListener("trivia-rush:solo-reset", () => {
+      state.soloGeneration = (state.soloGeneration || 0) + 1;
+      state.soloRunId = null;
+      if (elements.soloResult) elements.soloResult.hidden = true;
+    });
     patchSupabaseClientFactory();
   }
 
@@ -81,7 +86,9 @@
       return;
     }
 
-    if (name === "finish_solo_game" && parameters?.p_run_id && response?.data) {
+    if (name === "start_solo_game" && response?.data?.run_id) state.soloRunId = response.data.run_id;
+    if (name === "finish_solo_game" && parameters?.p_run_id && response?.data &&
+        (!state.soloGeneration || state.soloRunId === parameters.p_run_id)) {
       void loadAwardSummary("solo", parameters.p_run_id);
       return;
     }
@@ -192,8 +199,10 @@
       </div>
     `;
 
+    const details = card.querySelector(".result-details");
     const actions = card.querySelector(".result-actions");
-    card.insertBefore(panel, actions || null);
+    if (details) details.appendChild(panel);
+    else card.insertBefore(panel, actions || null);
   }
 
   function cacheElements() {
@@ -297,6 +306,8 @@
   }
 
   async function loadAwardSummary(sourceKind, sourceId) {
+    const generation = state.soloGeneration;
+    const stale = () => sourceKind === "solo" && generation !== state.soloGeneration;
     if (!state.client || !sourceId) {
       return;
     }
@@ -323,6 +334,7 @@
     let summary = null;
     for (let attempt = 0; attempt < 4; attempt += 1) {
       const { data, error } = await state.client.rpc(rpcName, parameters);
+      if (stale()) return;
       if (!error && data?.status === "credited") {
         summary = data;
         break;
@@ -347,6 +359,7 @@
       credited_games: summary.credited_games,
       progress_percent: 0
     });
+    if (stale()) return;
     renderAward(panel, summary, progression, sourceKind);
   }
 

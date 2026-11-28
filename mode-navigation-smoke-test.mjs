@@ -41,6 +41,7 @@ const dom = new JSDOM(`<!doctype html><html><body>
 const { window } = dom;
 const { document } = window;
 let onlineClicks = 0;
+document.addEventListener("trivia-rush:navigate-home", () => show("startScreen"));
 
 function show(id) {
   document.querySelectorAll(".screen").forEach((screen) => {
