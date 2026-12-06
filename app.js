@@ -158,6 +158,7 @@
     selectedCategory: "mixed",
     user: null,
     accountVersion: 0,
+    discordIdentity: null,
     profile: null,
     scoreSaved: false,
     savingRunId: null,
@@ -350,6 +351,7 @@
     closeAccountDialogButton: document.querySelector("#closeAccountDialogButton"),
     accountDescription: document.querySelector("#accountDescription"),
     accountPlayerName: document.querySelector("#accountPlayerName"),
+    accountDiscordName: document.querySelector("#accountDiscordName"),
     accountIdentifier: document.querySelector("#accountIdentifier"),
     accountAuthTabs: document.querySelector("#accountAuthTabs"),
     showCreateAccountButton: document.querySelector("#showCreateAccountButton"),
@@ -415,6 +417,8 @@
     state.user = user;
     if (previousId === user?.id) return;
     state.accountVersion++;
+    state.discordIdentity = null;
+    renderAccountDiscordName();
     state.profile = null;
     state.recoveryMode = false;
     state.homeBest = null;
@@ -539,14 +543,8 @@
     }
 
     const version = state.accountVersion;
-    const { data, error } =
-      await supabaseClient
-        .from("profiles")
-        .select(
-          "id, display_name, account_number"
-        )
-        .eq("id", state.user.id)
-        .maybeSingle();
+    const { data, error } = await supabaseClient.from("profiles")
+      .select("id, display_name, account_number").eq("id", state.user.id).maybeSingle();
 
     if (state.accountVersion !== version) return null;
     if (error) {
@@ -554,6 +552,13 @@
     }
 
     state.profile = data ?? null;
+    if (state.profile && !state.user.is_anonymous) {
+      void readOptionalRpc("get_my_discord_identity").then(identity => {
+        if (state.accountVersion !== version || identity.error) return;
+        state.discordIdentity = identity.data;
+        renderAccountDiscordName();
+      });
+    }
 
     if (state.profile?.display_name) {
       localStorage.setItem(
@@ -737,6 +742,27 @@
         ?.account_setup_stage ===
         "awaiting_password"
     );
+  }
+
+  function discordName(identity) {
+    if (identity?.username) return `Discord @${identity.username}`;
+    return identity?.display_name ? `Discord · ${identity.display_name}` : "";
+  }
+
+  function renderAccountDiscordName() {
+    const label = discordName(state.discordIdentity);
+    elements.accountDiscordName.textContent = label;
+    elements.accountDiscordName.hidden = !label;
+  }
+
+  function appendDiscordName(parent, identity) {
+    const label = discordName(identity);
+    if (!label) return;
+    const name = document.createElement("small");
+    name.className = "discord-identity";
+    name.textContent = label;
+    name.title = label;
+    parent.append(name);
   }
 
   function updateAccountUI() {
@@ -2944,7 +2970,7 @@
     return null;
   }
 
-  function readRanking(name, params) {
+  function readOptionalRpc(name, params) {
     return withTimeout(supabaseClient.rpc(name, params), 8000)
       .catch(error => ({ data: null, error }));
   }
@@ -2952,8 +2978,8 @@
   function fetchSoloRankings(period, category, limit) {
     const filters = { p_period: period, p_category: category };
     return Promise.all([
-      readRanking("get_leaderboard_v2", { ...filters, p_limit: limit }),
-      readRanking("get_my_leaderboard_rank_v2", filters)
+      readOptionalRpc("get_leaderboard_v2", { ...filters, p_limit: limit }),
+      readOptionalRpc("get_my_leaderboard_rank_v2", filters)
     ]);
   }
 
@@ -2974,7 +3000,7 @@
       return;
     }
     // Replays bypass Home. Read during the countdown so Play never waits on rankings.
-    const { data, error } = await readRanking("get_my_leaderboard_rank_v2", { p_period: "all", p_category: category });
+    const { data, error } = await readOptionalRpc("get_my_leaderboard_rank_v2", { p_period: "all", p_category: category });
     if (error || state.gameEnded || state.roundBest !== snapshot || state.user?.id !== userId) return;
     const row = Array.isArray(data) ? data[0] : data;
     snapshot.score = row ? Number(row.high_score) : null;
@@ -3027,6 +3053,7 @@
     item.classList.toggle("is-player", Boolean(isPlayer));
     rank.textContent = "#" + formatLeaderboardInteger(row.leaderboard_rank);
     name.textContent = isPlayer ? "You" : row.display_name;
+    appendDiscordName(name, row.discord_identity);
     score.textContent = formatLeaderboardInteger(row.high_score);
     item.append(rank, name, score);
     elements.homeRankList.append(item);
@@ -3481,6 +3508,7 @@
         </div>
       `;
 
+      appendDiscordName(card.querySelector(".leaderboard-podium-player"), row.discord_identity);
       fragment.appendChild(card);
     });
 
@@ -3582,6 +3610,7 @@
       </span>
     `;
 
+    appendDiscordName(article.querySelector(".leaderboard-player"), row.discord_identity);
     return article;
   }
 
@@ -3628,6 +3657,7 @@
           </p>
         `;
 
+      appendDiscordName(elements.currentPlayerRank.querySelector(".current-player-empty"), state.discordIdentity);
       return;
     }
 
@@ -3653,6 +3683,7 @@
           <strong>${formatLeaderboardInteger(row.best_streak)}</strong>
         </div>
       `;
+    appendDiscordName(elements.currentPlayerRank.querySelector(".current-player-position"), row.discord_identity || state.discordIdentity);
   }
 
 
@@ -4076,10 +4107,12 @@
     elements.duelLeaderboard.replaceChildren();
     rows.forEach((player) => {
       const rate = player.is_provisional ? "Provisional" : `${player.win_rate}% wins`;
-      elements.duelLeaderboard.appendChild(createSocialRow(
+      const row = createSocialRow(
         `#${player.leaderboard_rank} ${player.display_name}`,
         `${player.wins}W ${player.draws}D ${player.losses}L · ${rate} · ${Number(player.total_duel_score).toLocaleString()} pts`
-      ));
+      );
+      appendDiscordName(row.querySelector(".social-row-copy"), player.discord_identity);
+      elements.duelLeaderboard.appendChild(row);
     });
     if (!rows.length) {
       renderEmpty(elements.duelLeaderboard, "No completed duels yet.");
