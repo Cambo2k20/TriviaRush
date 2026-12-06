@@ -371,6 +371,7 @@
     finishAccountSetupButton: document.querySelector("#finishAccountSetupButton"),
     manageAccountForm: document.querySelector("#manageAccountForm"),
     manageEmail: document.querySelector("#manageEmail"),
+    manageEmailLabel: document.querySelector('label[for="manageEmail"]'),
     manageUsername: document.querySelector("#manageUsername"),
     saveUsernameButton: document.querySelector("#saveUsernameButton"),
     newPassword: document.querySelector("#newPassword"),
@@ -753,6 +754,19 @@
     const label = discordName(state.discordIdentity);
     elements.accountDiscordName.textContent = label;
     elements.accountDiscordName.hidden = !label;
+
+    const email = state.user?.email || "";
+    const isDiscord = Boolean(label) || /@triviarush\.internal$/i.test(email);
+    const name = state.discordIdentity?.username
+      ? `@${state.discordIdentity.username}`
+      : state.discordIdentity?.display_name || "";
+    elements.manageEmailLabel.textContent = isDiscord ? "Discord username" : "Email address";
+    elements.manageEmail.value = isDiscord ? name || "Discord account" : email;
+    if (elements.accountStatus.dataset.signedIn === "true") {
+      elements.accountStatus.textContent = isDiscord && !name
+        ? "Signed in with Discord."
+        : `Signed in as ${isDiscord ? name : email}.`;
+    }
   }
 
   function appendDiscordName(parent, identity) {
@@ -813,10 +827,7 @@
         state.profile?.display_name || "";
     }
 
-    if (elements.manageEmail) {
-      elements.manageEmail.value =
-        state.user?.email || "";
-    }
+    renderAccountDiscordName();
 
     const showGuestAuth =
       !isPermanentAccount && !isRecovery;
@@ -912,9 +923,9 @@
           "Email verified. Choose your password to complete setup."
         );
       } else if (showManage) {
-        setAccountStatus(
-          `Signed in as ${state.user.email}.`
-        );
+        setAccountStatus("");
+        elements.accountStatus.dataset.signedIn = "true";
+        renderAccountDiscordName();
       } else if (showGuestAuth) {
         setAccountStatus(
           "You are currently playing as a guest."
@@ -1008,6 +1019,7 @@
       return;
     }
 
+    delete elements.accountStatus.dataset.signedIn;
     elements.accountStatus.textContent =
       message;
     elements.accountStatus.className =
