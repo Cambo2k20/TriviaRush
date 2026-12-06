@@ -154,11 +154,13 @@ window.supabase = {
       if (name === "get_unread_notification_count") {
         return { data: 2, error: null };
       }
+      if (name === "get_my_discord_identity") return { data: { username: "test.handle" }, error: null };
+      if (name === "get_duel_leaderboard_v2") return { data: [{ leaderboard_rank: 1, display_name: "Rival", discord_identity: { username: "duel.handle" } }], error: null };
       if (name === "get_leaderboard_v2") {
         return {
           data: [
-            { leaderboard_rank: 1, display_name: "Cambo", account_number: 1001, high_score: 4519, accuracy_percent: 83.1, best_streak: 15, games_played: 16 },
-            { leaderboard_rank: 2, display_name: "Jaketh", account_number: 1003, high_score: 2728, accuracy_percent: 81.3, best_streak: 8, games_played: 1 },
+            { leaderboard_rank: 1, display_name: "Cambo", discord_identity: { username: "solo.handle" }, account_number: 1001, high_score: 4519, accuracy_percent: 83.1, best_streak: 15, games_played: 16 },
+            { leaderboard_rank: 2, display_name: "Jaketh", discord_identity: { display_name: "<Legacy>" }, account_number: 1003, high_score: 2728, accuracy_percent: 81.3, best_streak: 8, games_played: 1 },
             { leaderboard_rank: 3, display_name: "Tester", account_number: 7, high_score: 1029, accuracy_percent: 59.3, best_streak: 4, games_played: 4, is_current_player: true },
             { leaderboard_rank: 4, display_name: "Cambo Phone", account_number: 1000, high_score: 955, accuracy_percent: 63.6, best_streak: 3, games_played: 1 },
             { leaderboard_rank: 5, display_name: "jon", account_number: 1007, high_score: 489, accuracy_percent: 100, best_streak: 4, games_played: 1 }
@@ -203,6 +205,7 @@ function selectHomeTopic(id) {
   homeSelect.dispatchEvent(new window.Event("change", { bubbles: true }));
 }
 const homeRanks = window.document.querySelector("#homeRankList");
+assert("linked handle on Account and Home", window.document.querySelector("#accountDiscordName").textContent === "Discord @test.handle" && homeRanks.textContent.includes("Discord @solo.handle"));
 assert("overall Solo leaders include the current player once", homeRanks.children.length === 3 && homeRanks.querySelectorAll(".is-player").length === 1);
 let finishHistory;
 pendingHomeRead = new Promise(resolve => { finishHistory = resolve; });
@@ -300,6 +303,10 @@ assert(
   window.document.querySelector("#leaderboardStatus")?.textContent === "5 ranked players"
 );
 
+assert("Solo list and podium show verified handles and legacy display names", ["#leaderboardList", "#leaderboardPodium"].every(selector => {
+  const panel = window.document.querySelector(selector);
+  return panel.textContent.includes("Discord @solo.handle") && panel.textContent.includes("Discord · <Legacy>") && !panel.querySelector("legacy");
+}));
 const categoryButton = window.document.querySelector(
   "#leaderboardCategoryButton"
 );
@@ -362,6 +369,7 @@ assert("permanent account sees social content", window.document.querySelector("#
 assert("social dashboard RPC called", rpcCalls.some((c) => c.name === "get_social_dashboard"));
 assert("direct challenge RPC called", rpcCalls.some((c) => c.name === "get_duel_invitations"));
 assert("private match history v2 RPC called", rpcCalls.some((c) => c.name === "get_duel_match_history_v2"));
+assert("duel leaderboard shows Discord handle", window.document.querySelector("#duelLeaderboard").textContent.includes("Discord @duel.handle"));
 assert("filtered duel leaderboard RPC called", rpcCalls.some((c) => c.name === "get_duel_leaderboard_v2"));
 assert("turn-based challenge dashboard RPC called", rpcCalls.some((c) => c.name === "get_turn_challenges"));
 assert("in-app notifications RPC called", rpcCalls.some((c) => c.name === "get_notifications"));

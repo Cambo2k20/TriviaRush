@@ -129,11 +129,15 @@ export default {
       const accessToken = await exchangeCodeForToken(code);
       const discordUser = await fetchDiscordUser(accessToken);
       const discordUserId = String(discordUser.id);
-      const discordUsername = String(discordUser.global_name || discordUser.username || "Player");
+      const discordHandle = discordUser.username;
+      if (typeof discordHandle !== "string" || !discordHandle.trim()) {
+        throw new Error("Discord returned no account username");
+      }
+      const discordDisplayName = discordUser.global_name || discordHandle;
 
       const { data: existingLink, error: lookupError } = await admin
         .from("discord_links")
-        .select("user_id")
+        .select("user_id, discord_handle, discord_username")
         .eq("discord_user_id", discordUserId)
         .maybeSingle();
 
@@ -154,6 +158,12 @@ export default {
 
         email = existingUser.user.email;
         linkedUserId = existingLink.user_id;
+        if (existingLink.discord_handle !== discordHandle || existingLink.discord_username !== discordDisplayName) {
+          const { error } = await admin.from("discord_links")
+            .update({ discord_handle: discordHandle, discord_username: discordDisplayName })
+            .eq("discord_user_id", discordUserId).eq("user_id", linkedUserId);
+          if (error) console.warn("Could not refresh the linked Discord name", error.code);
+        }
       } else {
         email = syntheticEmail(discordUserId);
 
@@ -162,7 +172,7 @@ export default {
           email_confirm: true,
           user_metadata: {
             discord_id: discordUserId,
-            discord_username: discordUsername,
+            discord_username: discordDisplayName,
             account_setup_stage: "complete",
             password_setup_complete: true
           }
@@ -173,12 +183,13 @@ export default {
         }
 
         linkedUserId = created.user.id;
-        await createProfileWithRetry(linkedUserId, discordUsername);
+        await createProfileWithRetry(linkedUserId, discordDisplayName);
 
         const { error: linkError } = await admin.from("discord_links").insert({
           discord_user_id: discordUserId,
           user_id: linkedUserId,
-          discord_username: discordUsername
+          discord_handle: discordHandle,
+          discord_username: discordDisplayName
         });
 
         if (linkError) {

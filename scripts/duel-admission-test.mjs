@@ -80,4 +80,27 @@ export async function testDuelAdmission(db) {
   assert.equal(afterBoth.opponent.score, afterHost.self.score);
   assert.equal((await turnState(guest)).opponent.score, 0);
   assert.equal(await as(host, historySql, [turn.match_id]), 1);
+
+  await db.query(`insert into public.discord_links(discord_user_id, user_id, discord_username, discord_handle)
+    values ('test-1', $1, 'Display Name', 'unique.name'), ('test-2', $2, 'Legacy Name', null)`, [host.id, guest.id]);
+  const handle = { username: "unique.name", display_name: "Display Name" };
+  assert.deepEqual(await as(host, "select public.get_my_discord_identity() as result"), handle);
+  assert.equal(await as(other, "select public.get_my_discord_identity() as result"), null);
+  for (const format of ["all", "live", "turn_based"]) {
+    const { rows } = await db.query("select * from public.get_duel_leaderboard_v2($1)", [format]);
+    assert.deepEqual(rows.find(r => r.account_number === host.account_number).discord_identity, handle);
+    assert.deepEqual(rows.find(r => r.account_number === guest.account_number).discord_identity, { display_name: "Legacy Name" });
+  }
+  await db.query(`insert into public.game_sessions(player_id, questions_answered, correct_answers, incorrect_answers,
+    score, category) values ($1,1,1,0,100,'science')`, [host.id]);
+  const ownRank = await as(host, "select discord_identity as result from public.get_my_leaderboard_rank_v2('today','science')");
+  assert.deepEqual(ownRank, handle);
+  await db.exec("set role anon");
+  try {
+    const { rows } = await db.query("select discord_identity from public.get_leaderboard_v2('all', 'science', 100) where account_number = $1", [host.account_number]);
+    assert.deepEqual(rows[0].discord_identity, handle);
+    await assert.rejects(db.query("select * from public.discord_links"), { code: "42501" });
+    await assert.rejects(db.query("select public.get_my_discord_identity()"), { code: "42501" });
+  } finally { await db.exec("reset role"); }
+
 }

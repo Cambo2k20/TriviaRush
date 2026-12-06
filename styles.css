@@ -1124,6 +1124,14 @@ dialog ol {
   font-size: 1.5rem;
 }
 
+.discord-identity:not([hidden]) {
+  display: block;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
 #accountIdentifier {
   display: block;
   margin-top: 3px;
