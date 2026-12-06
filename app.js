@@ -388,6 +388,16 @@
     howToDialog: document.querySelector("#howToDialog"),
     closeDialogButton: document.querySelector("#closeDialogButton")
   };
+  const dailyServer = window.createDailyServerChallenge?.({
+    getContext: () => ({ sdk: discordSdk, user: state.user }),
+    request: (params) => readOptionalRpc("daily_server_challenge", params),
+    verify: (code, guildId) => supabaseClient.functions.invoke("discord-auth", {
+      body: { action: "daily_server_access", code, guild_id: guildId },
+      signal: AbortSignal.timeout(15000)
+    }),
+    discordName
+  });
+
   async function init() {
     const discordPlayer = await initDiscordSdk();
     bindEvents();
@@ -418,6 +428,7 @@
     state.user = user;
     if (previousId === user?.id) return;
     state.accountVersion++;
+    dailyServer?.reset();
     state.discordIdentity = null;
     renderAccountDiscordName();
     state.profile = null;

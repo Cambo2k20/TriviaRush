@@ -4,6 +4,7 @@ import { PGlite } from "@electric-sql/pglite";
 import { testSoloQuestionOrder } from "./solo-question-order-test.mjs";
 import { testGuestOnboardingAndSoloRecovery } from "./solo-recovery-test.mjs";
 
+import { testDailyServer } from "./daily-server-test.mjs";
 import { testDuelAdmission } from "./duel-admission-test.mjs";
 
 const ROOT = resolve(import.meta.dirname, "..");
@@ -142,6 +143,7 @@ try {
   await testGuestOnboardingAndSoloRecovery(fresh);
   await testSoloQuestionOrder(fresh);
   await testDuelAdmission(fresh);
+  await testDailyServer(fresh);
 } finally {
   await fresh.close();
 }
