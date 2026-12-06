@@ -1,0 +1,83 @@
+import assert from "node:assert/strict";
+
+export async function testDuelAdmission(db) {
+  const { rows: players } = await db.query(`
+    with people as (insert into auth.users(id) select gen_random_uuid() from generate_series(1,3) returning id)
+    insert into public.profiles(id, display_name) select id, 'Duel' || row_number() over () from people
+    returning id, account_number
+  `);
+  const [host, guest, other] = players;
+  async function as(player, sql, params = []) {
+    await db.query("select set_config('request.jwt.claim.sub', $1, false)", [player.id]);
+    await db.exec("set role authenticated");
+    try {
+      return (await db.query(sql, params)).rows[0]?.result;
+    } finally {
+      await db.exec("reset role");
+    }
+  }
+  const create = player => as(player, "select public.create_duel() as result");
+  const join = (player, room) => as(player, "select public.join_duel($1) as result", [room.room_code]);
+  async function expire(room, status) {
+    await db.query(`update public.duel_matches set status = $2, starts_at = now() - interval '62 seconds',
+      ends_at = now() - interval '2 seconds' where id = $1`, [room.match_id, status]);
+  }
+  async function assertSettled(room) {
+    const { rows: [result] } = await db.query(`
+      select dm.status, dm.completed_at = dm.ends_at as on_time,
+        (select count(*)::int from public.game_sessions s where s.duel_match_id = dm.id) as sessions
+      from public.duel_matches dm where dm.id = $1`, [room.match_id]);
+    assert.deepEqual(result, { status: "completed", on_time: true, sessions: 2 });
+  }
+  const first = await create(host);
+  const waiting = await create(other);
+  await join(guest, first);
+  await assert.rejects(create(host), /active duel/);
+  await assert.rejects(join(guest, waiting), /active duel/);
+  await expire(first, "countdown");
+  const next = await create(host);
+  await assertSettled(first);
+  await join(guest, next);
+  await expire(next, "active");
+  await join(guest, waiting);
+  await assertSettled(next);
+  await assertSettled(first);
+  const live = await as(guest, "select public.get_duel_state($1) as result", [waiting.match_id]);
+  assert.equal(live.opponent.score, 0, "Live participants retain the live scoreboard");
+
+  await expire(waiting, "active");
+  const turn = await as(guest, "select public.create_turn_challenge('science', 30, $1) as result", [host.account_number]);
+  await assertSettled(waiting);
+  const turnState = player => as(player, "select public.get_turn_challenge_state($1) as result", [turn.match_id]);
+  async function playTurn(player, correct) {
+    await db.query(`update public.duel_players set round_starts_at = now() - interval '1 second',
+      current_question_started_at = now() - interval '1 second', round_ends_at = now() + interval '29 seconds'
+      where match_id = $1 and player_id = $2`, [turn.match_id, player.id]);
+    const { question } = await turnState(player);
+    const { rows: [key] } = await db.query("select correct_index from public.trivia_questions where id = $1", [question.question_id]);
+    const answer = await as(player, "select public.submit_turn_challenge_answer($1, 1, $2, gen_random_uuid()) as result",
+      [turn.match_id, correct ? key.correct_index : (key.correct_index + 1) % 3]);
+    assert.equal(answer.is_correct, correct);
+    await db.query(`update public.duel_players set round_starts_at = now() - interval '31 seconds',
+      round_ends_at = now() - interval '1 second' where match_id = $1 and player_id = $2`, [turn.match_id, player.id]);
+    return turnState(player);
+  }
+
+  const afterHost = await playTurn(guest, true);
+  assert.ok(afterHost.self.score > 0);
+  assert.equal(afterHost.status, "awaiting_response");
+  const before = await turnState(host);
+  assert.equal(before.opponent.score, null);
+  assert.equal(before.opponent.questions_answered, null);
+  await assert.rejects(as(host, "select public.get_duel_state($1) as result", [turn.match_id]), /not available/);
+  const historySql = "select count(*)::int as result from public.get_duel_match_history_v2() where match_id = $1";
+  assert.equal(await as(host, historySql, [turn.match_id]), 0);
+  assert.equal(await as(host, "select count(*)::int as result from public.duel_live_progress where match_id = $1", [turn.match_id]), 0);
+  await as(host, "select public.start_turn_challenge($1) as result", [turn.match_id]);
+  assert.equal((await turnState(host)).opponent.score, null);
+  const afterBoth = await playTurn(host, false);
+  assert.equal(afterBoth.status, "completed");
+  assert.equal(afterBoth.opponent.score, afterHost.self.score);
+  assert.equal((await turnState(guest)).opponent.score, 0);
+  assert.equal(await as(host, historySql, [turn.match_id]), 1);
+}

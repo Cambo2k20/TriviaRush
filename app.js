@@ -24,7 +24,6 @@
     return window.location.hostname.endsWith(".discordsays.com");
   }
   let discordSdk = null;
-  let discordAuth = null;
   
   async function initDiscordSdk() {
     if (!isDiscordActivity()) {
@@ -43,60 +42,92 @@
       instanceId: discordSdk.instanceId
     });
 
-    await signInWithDiscord();
+    return resolveDiscordPlayer();
   }
 
   async function signInWithDiscord() {
-    try {
-      const { code } = await discordSdk.commands.authorize({
-        client_id: "1527828246291550268",
-        response_type: "code",
-        state: "",
-        prompt: "none",
-        scope: ["identify"]
+    const { code } = await withTimeout(discordSdk.commands.authorize({
+      client_id: "1527828246291550268",
+      response_type: "code",
+      state: "",
+      prompt: "none",
+      scope: ["identify"]
+    }), 10000);
+
+    const response = await fetch(`${SUPABASE_URL}/functions/v1/discord-auth`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        apikey: SUPABASE_PUBLISHABLE_KEY
+      },
+      body: JSON.stringify({ code }),
+      signal: AbortSignal.timeout(10000)
+    });
+    if (!response.ok) throw new Error(`Discord exchange failed (${response.status})`);
+    const { token_hash } = await response.json();
+    if (!token_hash) throw new Error("Missing Discord sign-in token");
+
+    const { data, error } = await supabaseClient.auth.verifyOtp({ token_hash, type: "magiclink" });
+    if (error) throw error;
+    if (!data.session?.user?.id || data.session.user.is_anonymous !== false) {
+      throw new Error("Discord sign-in did not return a permanent account");
+    }
+    return data.session.user;
+  }
+
+  async function resolveDiscordPlayer() {
+    const dialog = document.querySelector("#discordSignInDialog");
+    const retry = dialog.querySelector("#retryDiscordSignIn");
+    const guest = dialog.querySelector("#continueDiscordGuest");
+    const status = dialog.querySelector("[role=status]");
+    dialog.addEventListener("cancel", (event) => event.preventDefault());
+    let useGuest = false;
+    while (true) {
+      try {
+        const user = useGuest ? await getBrowserPlayer(true) : await signInWithDiscord();
+        if (dialog.open) dialog.close();
+        return user;
+      } catch {
+        status.textContent = useGuest
+          ? "Your guest session could not be opened. Please try again."
+          : "Discord sign-in failed. If you play as a guest, your progress will be saved to a separate guest account.";
+      }
+
+      retry.disabled = guest.disabled = false;
+      if (!dialog.open) dialog.showModal();
+      const choice = await new Promise((resolve) => {
+        dialog.addEventListener("click", function choose(event) {
+          if (event.target !== retry && event.target !== guest) return;
+          dialog.removeEventListener("click", choose);
+          resolve(event.target);
+        });
       });
-
-      const response = await withTimeout(fetch(`${SUPABASE_URL}/functions/v1/discord-auth`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          apikey: SUPABASE_PUBLISHABLE_KEY
-        },
-        body: JSON.stringify({ code })
-      }), 10000);
-
-      const result = await response.json();
-
-      if (!response.ok || !result.token_hash) {
-        throw new Error(result.error || `Server responded ${response.status}`);
-      }
-
-      const { error } = await withTimeout(supabaseClient.auth.verifyOtp({
-        token_hash: result.token_hash,
-        type: "magiclink"
-      }), 10000);
-
-      if (error) {
-        throw error;
-      }
-
-      console.log("Signed in with Discord account");
-    } catch (error) {
-      console.error("Discord sign-in failed:", error);
+      useGuest = choice === guest;
+      retry.disabled = guest.disabled = true;
+      status.textContent = useGuest ? "Opening your guest session…" : "Signing in with Discord…";
     }
   }
-    const runtimeConfig = window.TRIVIA_RUSH_CONFIG;
-    if (!runtimeConfig?.supabaseUrl || !runtimeConfig?.supabasePublishableKey) {
-      throw new Error("Trivia Rush runtime configuration is missing");
+
+  const runtimeConfig = window.TRIVIA_RUSH_CONFIG;
+  if (!runtimeConfig?.supabaseUrl || !runtimeConfig?.supabasePublishableKey) {
+    throw new Error("Trivia Rush runtime configuration is missing");
+  }
+  const SUPABASE_URL = isDiscordActivity()
+    ? `${window.location.origin}/supabase-api`
+    : runtimeConfig.supabaseUrl;
+  const SUPABASE_PUBLISHABLE_KEY = runtimeConfig.supabasePublishableKey;
+  function discordAuthFetch(input, options) {
+    const url = new URL(input instanceof Request ? input.url : input);
+    if (url.pathname.endsWith("/auth/v1/verify") || url.pathname.endsWith("/auth/v1/signup")) {
+      // Abort the auth request itself so it cannot install a session after a retry.
+      return fetch(input, { ...options, signal: AbortSignal.timeout(10000) });
     }
-    const SUPABASE_URL = isDiscordActivity()
-      ? `${window.location.origin}/supabase-api`
-      : runtimeConfig.supabaseUrl;
-    const SUPABASE_PUBLISHABLE_KEY = runtimeConfig.supabasePublishableKey;
-    const supabaseClient = window.supabase.createClient(
-      SUPABASE_URL,
-      SUPABASE_PUBLISHABLE_KEY
-    );
+    return fetch(input, options);
+  }
+  const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY,
+    isDiscordActivity() ? { global: { fetch: discordAuthFetch } } : undefined
+  );
   const state = {
     categories: [],
     currentQuestion: null,
@@ -126,6 +157,7 @@
     listening: false,
     selectedCategory: "mixed",
     user: null,
+    accountVersion: 0,
     profile: null,
     scoreSaved: false,
     savingRunId: null,
@@ -354,8 +386,8 @@
     closeDialogButton: document.querySelector("#closeDialogButton")
   };
   async function init() {
+    const discordPlayer = await initDiscordSdk();
     bindEvents();
-    await initDiscordSdk();
     loadPreferences();
     configureSpeechRecognition();
     setupAuthStateListener();
@@ -368,41 +400,75 @@
       elements.timerProgress.style.strokeDashoffset = "0";
     }
 
-    await initialisePlayer();
+    const version = state.accountVersion;
+    const player = discordPlayer || await getBrowserPlayer();
+    if (version === state.accountVersion) setPlayer(player);
+    await loadPlayerProfile();
     await loadQuestionCategories();
     updateAccountUI();
     await refreshNotificationRuntime();
     await handleDuelLink();
   }
 
-  function setupAuthStateListener() {
-    const { data } =
-      supabaseClient.auth.onAuthStateChange(
-        (event, session) => {
-          window.setTimeout(() => {
-            void handleAuthStateChange(
-              event,
-              session
-            );
-          }, 0);
-        }
-      );
-
-    state.authSubscription =
-      data.subscription;
+  function setPlayer(user) {
+    const previousId = state.user?.id;
+    state.user = user;
+    if (previousId === user?.id) return;
+    state.accountVersion++;
+    state.profile = null;
+    state.recoveryMode = false;
+    state.homeBest = null;
+    if (previousId) {
+      localStorage.removeItem("triviaRushPlayerName");
+      stopDuelRuntime();
+      state.duelState = null;
+      state.rematchSettings = null;
+      if ([elements.duelGameScreen, elements.duelWaitingScreen, elements.duelResultsScreen]
+        .some(screen => screen.classList.contains("active"))) showScreen(elements.startScreen);
+    }
+    stopNotificationRuntime();
+    setUnreadNotificationCount(0);
+    renderNotificationPreferences(null);
+    state.notificationPreferences = null;
+    setSocialStatus("");
+    setNotificationStatus("");
+    setAccountStatus("");
+    for (const list of [elements.friendRequests, elements.friendsList, elements.duelHistory,
+      elements.duelInvitations, elements.turnChallenges, elements.turnChallengeActivity,
+      elements.notificationList, elements.duelLeaderboard]) {
+      list.replaceChildren();
+    }
+    for (const field of [elements.historyOpponentFilter, elements.friendAccountNumber,
+      elements.duelInviteAccount, elements.duelRoomCode]) field.value = "";
+    elements.duelAccountGate.hidden = false;
+    window.dispatchEvent(new Event("trivia-rush:social-reset"));
   }
 
-  async function handleAuthStateChange(
-    event,
-    session
-  ) {
-    if ((session?.user?.id ?? null) !== (state.user?.id ?? null)) {
-      state.homeBest = null;
-      window.setTimeout(loadHomeRankings, 0);
-    }
+  function updateCurrentUser(user) {
+    if (user && user.id !== state.user?.id) return false;
+    if (user) state.user = user;
+    return true;
+  }
+
+  function setupAuthStateListener() {
+    const { data } = supabaseClient.auth.onAuthStateChange((event, session) => {
+      if (!["SIGNED_IN", "SIGNED_OUT", "USER_UPDATED", "TOKEN_REFRESHED", "PASSWORD_RECOVERY"].includes(event)) return;
+      const previousVersion = state.accountVersion;
+      setPlayer(session?.user ?? null);
+      const version = state.accountVersion;
+      // Supabase auth callbacks run under its session lock. Defer network reads.
+      window.setTimeout(() => {
+        if (state.accountVersion !== version) return;
+        if (version !== previousVersion) void loadHomeRankings();
+        void handleAuthStateChange(event, version);
+      }, 0);
+    });
+    state.authSubscription = data.subscription;
+  }
+
+  async function handleAuthStateChange(event, version) {
     if (event === "PASSWORD_RECOVERY") {
       state.recoveryMode = true;
-      state.user = session?.user ?? null;
       state.profile = null;
 
       if (state.user) {
@@ -411,6 +477,7 @@
         updateAccountUI();
       }
 
+      if (state.accountVersion !== version) return;
       openAccountDialog(false);
       setAccountStatus(
         "Recovery link accepted. Choose a new password."
@@ -420,7 +487,6 @@
 
     if (event === "SIGNED_OUT") {
       stopNotificationRuntime();
-      state.user = null;
       state.profile = null;
       state.recoveryMode = false;
       updateAccountUI();
@@ -432,8 +498,6 @@
       event === "USER_UPDATED" ||
       event === "TOKEN_REFRESHED"
     ) {
-      state.user = session?.user ?? null;
-
       if (!state.user) {
         state.profile = null;
         updateAccountUI();
@@ -450,80 +514,23 @@
       }
 
       await loadPlayerProfile();
-      await refreshNotificationRuntime();
+      if (state.accountVersion === version) await refreshNotificationRuntime();
     }
   }
 
 
-  async function initialisePlayer() {
-    let setupStage =
-      "checking the existing session";
+  async function getBrowserPlayer(guestOnly = false) {
+    const { data: { session }, error } = await supabaseClient.auth.getSession();
+    if (error) throw error;
+    if (session?.user && (!guestOnly || session.user.is_anonymous === true)) return session.user;
 
-    try {
-      const {
-        data: { session },
-        error: sessionError
-      } = await supabaseClient.auth.getSession();
-
-      if (sessionError) {
-        throw sessionError;
-      }
-
-      let activeSession = session;
-
-      if (!activeSession) {
-        setupStage =
-          "creating an anonymous account";
-
-        const {
-          data,
-          error
-        } =
-          await supabaseClient.auth
-            .signInAnonymously();
-
-        if (error) {
-          throw error;
-        }
-
-        activeSession = data.session;
-      }
-
-      state.user =
-        activeSession?.user ?? null;
-
-      if (!state.user) {
-        throw new Error(
-          "Supabase did not return a player account."
-        );
-      }
-
-      setupStage =
-        "loading the player profile";
-
-      await loadPlayerProfile();
-
-      console.log(
-        "Player authentication ready:",
-        {
-          id: state.user.id,
-          email: state.user.email,
-          anonymous:
-            state.user.is_anonymous
-        }
-      );
-    } catch (error) {
-      console.error(
-        `Player setup failed while ${setupStage}:`,
-        error
-      );
-
-      alert(
-        `Player setup failed while ${setupStage}.\n\n` +
-        `${error?.message || String(error)}`
-      );
-    }
+    const result = await supabaseClient.auth.signInAnonymously();
+    if (result.error) throw result.error;
+    const user = result.data.session?.user;
+    if (!user?.id || user.is_anonymous !== true) throw new Error("Guest sign-in failed");
+    return user;
   }
+
   async function loadPlayerProfile() {
     if (!state.user) {
       state.profile = null;
@@ -531,6 +538,7 @@
       return null;
     }
 
+    const version = state.accountVersion;
     const { data, error } =
       await supabaseClient
         .from("profiles")
@@ -540,6 +548,7 @@
         .eq("id", state.user.id)
         .maybeSingle();
 
+    if (state.accountVersion !== version) return null;
     if (error) {
       throw error;
     }
@@ -914,6 +923,7 @@
       );
     }
 
+    const version = state.accountVersion;
     let result;
 
     if (state.profile) {
@@ -940,6 +950,7 @@
         .single();
     }
 
+    if (state.accountVersion !== version) throw new Error("The player account changed.");
     if (result.error) {
       if (result.error.code === "23505") {
         throw new Error(
@@ -1195,8 +1206,7 @@
         throw error;
       }
 
-      state.user =
-        data.user || state.user;
+      if (!updateCurrentUser(data.user)) return;
       setAccountStatus(
         "Verification email sent. Open the link, return to Trivia Rush and choose your password."
       );
@@ -1259,8 +1269,7 @@
         throw error;
       }
 
-      state.user =
-        data.user || state.user;
+      if (!updateCurrentUser(data.user)) return;
       clearPasswordFields();
       setAccountStatus(
         "Account created successfully. Your scores are protected."
@@ -1297,6 +1306,7 @@
 
     setAccountBusy(true);
     setAccountStatus("Signing in…");
+    const version = state.accountVersion;
 
     try {
       const { data, error } =
@@ -1312,7 +1322,8 @@
         throw error;
       }
 
-      state.user = data.user;
+      if (state.accountVersion !== version && data.user.id !== state.user?.id) return;
+      setPlayer(data.user);
       state.profile = null;
       state.recoveryMode = false;
 
@@ -1338,7 +1349,7 @@
           !metadataError &&
           updatedData.user
         ) {
-          state.user = updatedData.user;
+          if (!updateCurrentUser(updatedData.user)) return;
         }
       }
 
@@ -1398,8 +1409,8 @@
           "Username metadata was not updated:",
           error
         );
-      } else if (data.user) {
-        state.user = data.user;
+      } else if (!updateCurrentUser(data.user)) {
+        return;
       }
 
       setAccountStatus(
@@ -1456,8 +1467,7 @@
         throw error;
       }
 
-      state.user =
-        data.user || state.user;
+      if (!updateCurrentUser(data.user)) return;
       clearPasswordFields();
       setAccountStatus(
         "Password changed successfully."
@@ -1564,8 +1574,7 @@
         throw error;
       }
 
-      state.user =
-        data.user || state.user;
+      if (!updateCurrentUser(data.user)) return;
       state.recoveryMode = false;
       clearPasswordFields();
       setAccountStatus(
@@ -1609,7 +1618,7 @@
         throw error;
       }
 
-      state.user = data.user;
+      setPlayer(data.user);
       state.profile = null;
       state.recoveryMode = false;
       state.accountMode = "create";
@@ -3828,6 +3837,7 @@
       return;
     }
 
+    const version = state.accountVersion;
     setSocialStatus("Loading friends, challenges and match history…");
     const [
       social,
@@ -3854,6 +3864,7 @@
       supabaseClient.rpc("get_notification_preferences")
     ]);
 
+    if (state.accountVersion !== version) return;
     const failed = [
       social,
       invitations,
@@ -3881,7 +3892,7 @@
         : notificationPreferences.data
     );
     await updateUnreadNotificationCount();
-    setSocialStatus("");
+    if (state.accountVersion === version) setSocialStatus("");
   }
 
   function parseOptionalAccount(value) {
@@ -4086,10 +4097,12 @@
       button.setAttribute("aria-pressed", String(active));
     });
     renderEmpty(elements.duelLeaderboard, "Loading multiplayer rankings…");
+    const version = state.accountVersion;
     const { data, error } = await supabaseClient.rpc("get_duel_leaderboard_v2", {
       p_match_format: normalised,
       p_limit: 20
     });
+    if (state.accountVersion !== version) return;
     if (error) {
       setSocialStatus(error.message || "The multiplayer leaderboard could not be loaded.", true);
       return;
@@ -4132,12 +4145,14 @@
   }
 
   async function openNotification(notification, action = null) {
+    const version = state.accountVersion;
     if (!notification.read_at) {
       await supabaseClient.rpc("mark_notification_read", {
         p_notification_id: notification.notification_id
       });
       await updateUnreadNotificationCount();
     }
+    if (state.accountVersion !== version) return;
     if (action) {
       await action();
     } else {
@@ -4169,7 +4184,9 @@
       setUnreadNotificationCount(0);
       return;
     }
+    const version = state.accountVersion;
     const { data, error } = await supabaseClient.rpc("get_unread_notification_count");
+    if (state.accountVersion !== version) return;
     if (error) {
       console.warn("Could not load notification count:", error);
       return;
@@ -4201,7 +4218,9 @@
       return;
     }
 
+    const version = state.accountVersion;
     await updateUnreadNotificationCount();
+    if (state.accountVersion !== version) return;
     if ("serviceWorker" in navigator && !isDiscordActivity()) {
       void navigator.serviceWorker.register("./sw.js").catch((error) => {
         console.warn("Service worker registration failed:", error);
@@ -4254,12 +4273,14 @@
     if (!state.notificationPreferences) {
       return;
     }
+    const version = state.accountVersion;
     const { error } = await supabaseClient.rpc("update_notification_preferences", {
       p_push_enabled: state.notificationPreferences.push_enabled === true,
       p_email_enabled: elements.emailNotificationsToggle.checked,
       p_challenge_notifications: elements.challengeNotificationsToggle.checked,
       p_friend_request_notifications: elements.friendNotificationsToggle.checked
     });
+    if (state.accountVersion !== version) return;
     if (error) {
       setNotificationStatus(error.message || "Notification settings could not be saved.", true);
       return;
@@ -4541,11 +4562,13 @@
   }
 
   async function loadDuelHistory() {
+    const version = state.accountVersion;
     const { data, error } = await supabaseClient.rpc("get_duel_match_history_v2", {
       p_opponent_account_number: parseOptionalAccount(elements.historyOpponentFilter.value),
       p_match_format: "all",
       p_limit: 30
     });
+    if (state.accountVersion !== version) return;
     if (error) {
       setSocialStatus(error.message, true);
       return;
@@ -4572,12 +4595,14 @@
     const rpcName = matchFormat === "turn_based"
       ? "create_turn_challenge"
       : "create_duel";
+    const version = state.accountVersion;
     const { data, error } = await supabaseClient.rpc(rpcName, {
       p_category: elements.duelCategorySelect.value,
       p_duration_seconds: Number(elements.duelDurationSelect.value),
       p_invited_account_number: invitedAccount
     });
 
+    if (state.accountVersion !== version) return;
     if (error) {
       setSocialStatus(error.message || "The duel could not be created.", true);
       return;
@@ -4609,9 +4634,11 @@
     }
 
     setSocialStatus("Joining duel…");
+    const version = state.accountVersion;
     const { data, error } = await supabaseClient.rpc("join_duel", {
       p_room_code: code
     });
+    if (state.accountVersion !== version) return;
     if (error) {
       setSocialStatus(error.message || "The duel could not be joined.", true);
       return;
@@ -4637,9 +4664,11 @@
       return;
     }
     elements.duelWaitingStatus.textContent = "Preparing your private round…";
+    const version = state.accountVersion;
     const { data, error } = await supabaseClient.rpc("start_turn_challenge", {
       p_match_id: matchId
     });
+    if (state.accountVersion !== version) return;
     if (error) {
       elements.duelWaitingStatus.textContent = error.message || "This challenge could not be started.";
       return;
@@ -4789,13 +4818,16 @@
       return;
     }
 
+    const version = state.accountVersion;
+    const matchId = state.activeDuelId;
     state.duelRefreshPending = true;
     const rpcName = state.activeDuelFormat === "turn_based"
       ? "get_turn_challenge_state"
       : "get_duel_state";
     const { data, error } = await supabaseClient.rpc(rpcName, {
-      p_match_id: state.activeDuelId
+      p_match_id: matchId
     });
+    if (state.accountVersion !== version || state.activeDuelId !== matchId) return;
     state.duelRefreshPending = false;
 
     if (error) {
@@ -4933,12 +4965,15 @@
       p_request_id: createRequestId()
     };
 
+    const version = state.accountVersion;
     let response = null;
     for (let attempt = 0; attempt < 2; attempt += 1) {
+      if (version !== state.accountVersion || parameters.p_match_id !== state.activeDuelId) return;
       const rpcName = state.activeDuelFormat === "turn_based"
         ? "submit_turn_challenge_answer"
         : "submit_duel_answer";
       const { data, error } = await supabaseClient.rpc(rpcName, parameters);
+      if (version !== state.accountVersion || parameters.p_match_id !== state.activeDuelId) return;
       if (!error) {
         response = data;
         break;

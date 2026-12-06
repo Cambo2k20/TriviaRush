@@ -7,3 +7,8 @@ sql_paths = ["./seed.sql"]
 
 [functions.dispatch-notifications]
 verify_jwt = false
+
+# A fresh Activity has no Supabase session. The handler authenticates the
+# one-time Discord authorization code before accessing a player's account.
+[functions.discord-auth]
+verify_jwt = false

@@ -924,6 +924,14 @@
       aria-live="polite"
     ></p>
   </dialog>
+  <dialog id="discordSignInDialog" class="account-dialog" aria-labelledby="discordSignInTitle" aria-describedby="discordSignInStatus">
+    <h2 id="discordSignInTitle">Choose how to play</h2>
+    <p id="discordSignInStatus" role="status"></p>
+    <div class="account-actions">
+      <button id="retryDiscordSignIn" class="primary-button" type="button" autofocus>Retry Discord sign-in</button>
+      <button id="continueDiscordGuest" class="text-button" type="button">Continue as guest</button>
+    </div>
+  </dialog>
   <dialog id="playerNameDialog" class="account-dialog">
     <div class="account-heading">
       <span class="account-icon" aria-hidden="true">🏷️</span>
@@ -968,12 +976,12 @@
   </dialog>
   <script src="runtime-config.js?v=1"></script>
   <script src="vendor/supabase.js"></script>
-  <script src="social-rpc-bridge.js?v=2"></script>
+  <script src="social-rpc-bridge.js?v=3"></script>
   <script src="progression-ui.js?v=3"></script>
   <script src="category-progression-ui.js?v=7"></script>
   <script src="vendor/discord-embedded-app-sdk.js"></script>
-  <script src="app.js?v=37"></script>
-  <script src="social-redesign.js?v=3"></script>
+  <script src="app.js?v=38"></script>
+  <script src="social-redesign.js?v=4"></script>
   <script src="home-redesign.js?v=7"></script>
   <script src="unified-shell.js?v=1"></script>
   <script src="mode-navigation.js?v=4"></script>

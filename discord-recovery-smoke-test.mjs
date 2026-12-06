@@ -13,13 +13,15 @@ async function until(predicate, label) {
   throw new Error(`Timed out: ${label}`);
 }
 
-async function fixture({ missingLaunch = false, overallBest, mythologyBest, rankUnavailable = false, score = 100, answered = 1 } = {}) {
+async function fixture({ missingLaunch = false, overallBest, mythologyBest, rankUnavailable = false, score = 100, answered = 1, signInFailure, cached = "permanent" } = {}) {
   const dom = new JSDOM(html, {
     url: `https://1527828246291550268.discordsays.com/${missingLaunch ? "" : "?frame_id=test&instance_id=test&platform=desktop"}`,
     runScripts: "outside-only", pretendToBeVisual: true, virtualConsole: new VirtualConsole()
   });
   const w = dom.window;
   const d = w.document;
+  w.HTMLDialogElement.prototype.showModal ??= function () { this.open = true; };
+  w.HTMLDialogElement.prototype.close ??= function () { this.open = false; };
   const calls = [];
   let mode = "success";
   let run = 0;
@@ -34,15 +36,30 @@ async function fixture({ missingLaunch = false, overallBest, mythologyBest, rank
   w.CSS = { escape: (value) => String(value) };
   w.localStorage.setItem("triviaRushSound", "false");
   w.localStorage.setItem("triviaRushHighScore", "9999");
-  w.fetch = async () => ({ ok: true, json: async () => ({ token_hash: "test" }) });
+  let failure = signInFailure;
+  w.fetch = async () => {
+    calls.push({ name: "exchange" });
+    return { ok: failure !== "exchange", status: failure === "exchange" ? 401 : 200,
+      json: async () => failure === "missing-token" ? {} : { token_hash: "test" } };
+  };
   const ok = (data) => ({ data, error: null });
   const user = { id: "test-user", email: "test@example.test", is_anonymous: false, user_metadata: { password_setup_complete: true } };
+  const guest = { id: "guest-user", is_anonymous: true };
+  const existing = cached === "guest" ? guest : cached === "permanent" ? user : null;
   const client = {
     auth: {
       onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }),
-      getSession: async () => ok({ session: { user } }), verifyOtp: async () => ok({ user })
+      getSession: async () => ok({ session: existing && { user: existing } }),
+      verifyOtp: async () => failure === "verify" ? { error: { message: "Invalid token" } } : ok({ user, session: { user } }),
+      signInAnonymously: async () => {
+        calls.push({ name: "signInAnonymously" });
+        return ok({ session: { user: guest } });
+      }
     },
-    from: () => ({ select() { return this; }, eq() { return this; }, maybeSingle: async () => ok({ id: user.id, display_name: "Tester", account_number: 1 }) }),
+    from: () => ({ select() { return this; }, eq(_key, id) { this.id = id; return this; }, async maybeSingle() {
+      calls.push({ name: "profile", id: this.id });
+      return ok({ id: this.id, display_name: "Tester", account_number: 1 });
+    } }),
     rpc: async (name, parameters) => {
       calls.push({ name, parameters });
       if (name === "get_question_categories") return ok([{ category_id: "mythology", label: "Mythology", question_count: 100 }]);
@@ -81,7 +98,7 @@ async function fixture({ missingLaunch = false, overallBest, mythologyBest, rank
       w.DiscordEmbeddedApp = { DiscordSDK: class {
         async ready() {}
         async subscribeToLayoutModeUpdatesCompat(handler) { w.changeLayout = handler; }
-        commands = { authorize: async () => ({ code: "test" }), setConfig: async () => ({}) };
+        commands = { authorize: async () => { calls.push({ name: "authorize" }); return { code: "test" }; }, setConfig: async () => ({}) };
       } };
       continue;
     }
@@ -90,8 +107,9 @@ async function fixture({ missingLaunch = false, overallBest, mythologyBest, rank
   d.dispatchEvent(new w.Event("DOMContentLoaded"));
   const click = (selector) => d.querySelector(selector).click();
   const active = () => d.querySelector(".screen.active")?.id;
-  if (!missingLaunch) await until(() => !d.querySelector("#startButton").disabled, "startup");
-  return { dom, w, d, calls, click, active, setMode: (value) => { mode = value; }, resolveOld: () => finishOld?.(ok({ session_id: "old", score: 99999 })) };
+  if (signInFailure) await until(() => d.querySelector("#discordSignInDialog").open, "sign-in recovery");
+  else if (!missingLaunch) await until(() => !d.querySelector("#startButton").disabled, "startup");
+  return { dom, w, d, calls, click, active, restoreExchange: () => { failure = null; }, setMode: (value) => { mode = value; }, resolveOld: () => finishOld?.(ok({ session_id: "old", score: 99999 })) };
 }
 
 const f = await fixture();
@@ -214,3 +232,29 @@ try {
   assert.equal(broken.d.querySelector("#startButton").disabled, true);
   console.log("PASS Real Discord SDK rejects missing launch parameters with visible recovery guidance");
 } finally { broken.dom.window.close(); }
+
+for (const [failure, cached, choice] of [
+  ["exchange", "none", "retry"], ["missing-token", "guest", "guest"],
+  ["verify", "permanent", "guest"], ["exchange", "none", "guest"]
+]) {
+  const game = await fixture({ signInFailure: failure, cached });
+  try {
+    assert.equal(game.d.querySelector("#startButton").disabled, true);
+    assert.equal(game.calls.some(call => ["profile", "signInAnonymously", "start_solo_game"].includes(call.name)), false);
+    assert.match(game.d.querySelector("#discordSignInStatus").textContent, /separate guest account/);
+    if (choice === "retry") {
+      game.click("#retryDiscordSignIn");
+      await until(() => !game.d.querySelector("#retryDiscordSignIn").disabled && game.calls.filter(c => c.name === "exchange").length === 2, "repeat failure");
+      game.restoreExchange();
+      game.click("#retryDiscordSignIn");
+    } else {
+      game.click("#continueDiscordGuest");
+    }
+    await until(() => !game.d.querySelector("#startButton").disabled, "recovered startup");
+    assert.equal(game.d.querySelector("#discordSignInDialog").open, false);
+    assert.equal(game.calls.find(call => call.name === "profile").id, choice === "guest" ? "guest-user" : "test-user");
+    assert.equal(game.calls.filter(call => call.name === "signInAnonymously").length, choice === "guest" && cached !== "guest" ? 1 : 0);
+    if (choice === "retry") assert.equal(game.calls.filter(call => call.name === "authorize").length, 3);
+  } finally { game.dom.window.close(); }
+}
+console.log("PASS Discord recovery requires a choice and resumes with the selected account");
