@@ -123,8 +123,8 @@ for (let leftIndex = 0; leftIndex < questions.length; leftIndex += 1) {
       leftAnswer.length >= 4 &&
       rightAnswer.length >= 4 &&
       left.category !== right.category &&
-      rightPrompt.includes(leftAnswer) &&
-      leftPrompt.includes(rightAnswer)
+      (` ${rightPrompt} `).includes(` ${leftAnswer} `) &&
+      (` ${leftPrompt} `).includes(` ${rightAnswer} `)
     ) {
       inversePairs.push({ left: left.key, right: right.key });
     }
