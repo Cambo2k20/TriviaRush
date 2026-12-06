@@ -252,8 +252,8 @@ assert(
   "Category RPC must return all 14 categories."
 );
 assert(
-  phaseFiveCategoryResult.rows.every((row) => Number(row.question_count) === 100),
-  "Every Phase 5 category must expose exactly 100 active questions."
+  phaseFiveCategoryResult.rows.every((row) => Number(row.question_count) === (row.category_id === "science" ? 125 : 100)),
+  "Phase 5 category counts must include the Science expansion."
 );
 assert(
   phaseFiveCategoryResult.rows.every(
@@ -693,7 +693,7 @@ console.log(
   JSON.stringify(
     {
       categories: phaseFiveCategoryResult.rows.length,
-      questions: 1400,
+      questions: phaseFiveCategoryResult.rows.reduce((sum, row) => sum + Number(row.question_count), 0),
       first_points: answer.points_awarded,
       pass_counted_incorrect: true,
       session_id: finished.session_id,

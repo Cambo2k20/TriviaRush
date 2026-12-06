@@ -46,7 +46,7 @@ const counts = await db.query(`
 const row = counts.rows[0];
 
 assert(row.categories === 14, "Local baseline must seed 14 active categories.");
-assert(row.questions === 1400, "Local baseline must seed 1,400 active questions.");
+assert(row.questions === 1425, "Local baseline must seed 1,425 active questions.");
 assert(row.game_modes === 4, "Local baseline must seed four active game modes.");
 assert(row.global_levels === 50, "Local baseline must seed 50 global levels.");
 assert(row.category_levels === 50, "Local baseline must seed 50 category levels.");

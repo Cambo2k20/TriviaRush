@@ -57,7 +57,8 @@ const questions = activeCategories.flatMap((category) => {
       distractors: [distractorOne, distractorTwo],
       source_name: source.name,
       source_url: source.url,
-      verified_at: bank.verified_at
+      added_on: source.added_on || bank.verified_at,
+      verified_at: source.added_on || bank.verified_at
     };
   });
 });
@@ -217,6 +218,8 @@ const positionCounts = [0, 0, 0];
 const categoryCounts = new Map();
 const difficultyCounts = new Map();
 
+// Append later intake batches so existing answer positions stay stable.
+questions.sort((a, b) => a.added_on.localeCompare(b.added_on));
 const prepared = questions.map((question, globalIndex) => {
   const requiredStrings = [
     "key",

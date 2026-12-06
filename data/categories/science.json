@@ -898,5 +898,230 @@
     "Lumen",
     "Lux",
     "smithsonian_science"
+  ],
+  [
+    "science-102",
+    "easy",
+    "In which climate zone can the Sun be directly overhead at noon?",
+    "The tropics",
+    "The polar zones",
+    "The temperate zones",
+    "trivia_api_65056fb77a97013de78b54a8"
+  ],
+  [
+    "science-103",
+    "easy",
+    "Which part of the central nervous system runs inside the backbone?",
+    "Spinal cord",
+    "Cerebellum",
+    "Optic chiasm",
+    "trivia_api_63e13a2a106de6ffa7d4a7a9"
+  ],
+  [
+    "science-104",
+    "easy",
+    "Which exhaust component uses chemical reactions to reduce harmful emissions?",
+    "Catalytic converter",
+    "Silencer",
+    "Exhaust manifold",
+    "trivia_api_65056e747a97013de78b52e9"
+  ],
+  [
+    "science-105",
+    "easy",
+    "What turns the blades of a turbine mounted high above the sea on an offshore tower?",
+    "Moving air",
+    "Tidal currents",
+    "Ocean waves",
+    "trivia_api_622a1c3a7cc59eab6f95105e"
+  ],
+  [
+    "science-106",
+    "easy",
+    "The Shasta flower, Leucanthemum × superbum, is a type of what?",
+    "Daisy",
+    "Rose",
+    "Tulip",
+    "trivia_api_645b4f1f067ef798d145508b"
+  ],
+  [
+    "science-107",
+    "easy",
+    "Which grass has giant varieties with woody stems that can grow over 20 metres tall?",
+    "Bamboo",
+    "Wild rice",
+    "Rye",
+    "trivia_api_65056faf7a97013de78b549e"
+  ],
+  [
+    "science-108",
+    "easy",
+    "In a typical broadleaf plant, which organ does most of the photosynthesis?",
+    "Leaf",
+    "Root",
+    "Flower",
+    "trivia_api_65056fcd7a97013de78b54c7"
+  ],
+  [
+    "science-109",
+    "easy",
+    "Which body part can many geckos shed to distract a predator?",
+    "Tail",
+    "Foot",
+    "Tongue",
+    "trivia_api_64f6d9c9660c3a8d96010202"
+  ],
+  [
+    "science-110",
+    "easy",
+    "According to the famous bath-time legend, which Greek mathematician cried 'Eureka!'?",
+    "Archimedes",
+    "Euclid",
+    "Pythagoras",
+    "trivia_api_622a1c397cc59eab6f950faa"
+  ],
+  [
+    "science-111",
+    "easy",
+    "Which branch of biology investigates how an embryo forms and develops?",
+    "Embryology",
+    "Endocrinology",
+    "Immunology",
+    "trivia_api_645cb12a602ff42ca52fb428"
+  ],
+  [
+    "science-112",
+    "medium",
+    "Which inherited bleeding disorder was nicknamed the 'royal disease' after it appeared among Queen Victoria's descendants?",
+    "Haemophilia",
+    "Sickle cell disease",
+    "Cystic fibrosis",
+    "trivia_api_622a1c3f7cc59eab6f95235a"
+  ],
+  [
+    "science-113",
+    "medium",
+    "Which substance moves through Earth's atmosphere as vapour and can fall as rain or snow?",
+    "Water",
+    "Nitrogen",
+    "Oxygen",
+    "trivia_api_650570247a97013de78b5540"
+  ],
+  [
+    "science-114",
+    "medium",
+    "Which display of light occurs when energetic particles collide with gases high in Earth's atmosphere near the poles?",
+    "Aurora",
+    "Rainbow",
+    "Mirage",
+    "trivia_api_647a126555463d5ce2994ff0"
+  ],
+  [
+    "science-115",
+    "medium",
+    "What is the usual name for a social group of Japanese macaques?",
+    "Troop",
+    "Pod",
+    "Covey",
+    "trivia_api_6242cb63d543524f1b19c929"
+  ],
+  [
+    "science-116",
+    "medium",
+    "Which material forms when tree resin fossilises, sometimes trapping insects inside?",
+    "Amber",
+    "Jet",
+    "Flint",
+    "trivia_api_6463398b01d576cfac3aa376"
+  ],
+  [
+    "science-117",
+    "medium",
+    "Which material is traditionally strengthened by heating it with sulfur in a process called vulcanisation?",
+    "Rubber",
+    "Leather",
+    "Porcelain",
+    "trivia_api_622a1c3a7cc59eab6f95107f"
+  ],
+  [
+    "science-118",
+    "medium",
+    "Which of these animals belongs to the mammal family that includes rabbits?",
+    "Hare",
+    "Wren",
+    "Toad",
+    "trivia_api_65056e367a97013de78b5292"
+  ],
+  [
+    "science-119",
+    "medium",
+    "Which planet takes about 165 Earth years to go around the Sun?",
+    "Neptune",
+    "Uranus",
+    "Saturn",
+    "trivia_api_64fb150b717513cb79190390"
+  ],
+  [
+    "science-120",
+    "medium",
+    "Which small rover explored Mars during NASA's Pathfinder mission in 1997?",
+    "Sojourner",
+    "Spirit",
+    "Opportunity",
+    "trivia_api_6af558d304b1c90efe25b0e4"
+  ],
+  [
+    "science-121",
+    "medium",
+    "Which body system is the focus of gastroenterology?",
+    "Digestive system",
+    "Respiratory system",
+    "Nervous system",
+    "trivia_api_622a1c377cc59eab6f950533"
+  ],
+  [
+    "science-122",
+    "hard",
+    "A steelhead is the sea-run form of which freshwater fish?",
+    "Rainbow trout",
+    "Brook trout",
+    "Brown trout",
+    "trivia_api_64af1025deeef534fb54ad10"
+  ],
+  [
+    "science-123",
+    "hard",
+    "Which volcano in Indonesia's Sunda Strait erupted catastrophically in August 1883?",
+    "Krakatoa",
+    "Tambora",
+    "Merapi",
+    "trivia_api_6a99419bc9cbd5256545a843"
+  ],
+  [
+    "science-124",
+    "hard",
+    "Which meteor shower from debris left by Halley's Comet peaks in October?",
+    "Orionids",
+    "Eta Aquariids",
+    "Perseids",
+    "trivia_api_622a1c3a7cc59eab6f950fe9"
+  ],
+  [
+    "science-125",
+    "hard",
+    "Which medical suffix denotes a cell, as opposed to an inflammation or a tumour?",
+    "-cyte",
+    "-itis",
+    "-oma",
+    "trivia_api_648888d65dba6c873ef650ad"
+  ],
+  [
+    "science-126",
+    "hard",
+    "A researcher specialising in xylology studies the structure of which material?",
+    "Wood",
+    "Bone",
+    "Coral",
+    "trivia_api_622a1c377cc59eab6f950465"
   ]
 ]
