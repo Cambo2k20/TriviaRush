@@ -472,6 +472,17 @@
     });
 
     window.addEventListener("trivia-rush:social-rpc", scheduleRender);
+    window.addEventListener("trivia-rush:social-reset", () => {
+      for (const dialog of [refs.historyDialog, refs.notificationDialog, refs.duelConfigDialog]) {
+        if (dialog.open) dialog.close();
+      }
+      refs.historyDialog.querySelector("#historyMatchDetails").replaceChildren();
+      viewState.challengesExpanded = false;
+      setHistoryFormat("all");
+      renderFriends();
+      renderRequests();
+      renderActiveChallenges();
+    });
 
     const activeObserver = new MutationObserver(() => {
       const isActive = refs.socialScreen.classList.contains("active");

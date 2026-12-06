@@ -4,6 +4,8 @@ import { PGlite } from "@electric-sql/pglite";
 import { testSoloQuestionOrder } from "./solo-question-order-test.mjs";
 import { testGuestOnboardingAndSoloRecovery } from "./solo-recovery-test.mjs";
 
+import { testDuelAdmission } from "./duel-admission-test.mjs";
+
 const ROOT = resolve(import.meta.dirname, "..");
 const MIGRATION = resolve(
   ROOT,
@@ -139,6 +141,7 @@ try {
   await fresh.exec(readFileSync(SEED, "utf8"));
   await testGuestOnboardingAndSoloRecovery(fresh);
   await testSoloQuestionOrder(fresh);
+  await testDuelAdmission(fresh);
 } finally {
   await fresh.close();
 }

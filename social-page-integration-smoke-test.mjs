@@ -69,6 +69,11 @@ const categories = [{
   sort_order: 10
 }];
 
+let authChanged;
+let delayed = null;
+const permanent = (id) => ({ id, email: id + "@example.test", is_anonymous: false, user_metadata: { password_setup_complete: true } });
+const match = (name) => ({ opponent_display_name: name, opponent_account_number: 14, outcome: "win",
+  match_format: "live", player_score: 100, opponent_score: 50, played_at: new Date().toISOString() });
 const rpcData = {
   get_question_categories: categories,
   get_social_dashboard: {
@@ -78,7 +83,7 @@ const rpcData = {
   },
   get_duel_invitations: [],
   get_turn_challenges: { active: [], recent_closed: [] },
-  get_duel_match_history_v2: [],
+  get_duel_match_history_v2: [match("Former Opponent")],
   get_duel_leaderboard_v2: [],
   get_notifications: [],
   get_notification_preferences: [{
@@ -93,7 +98,10 @@ const rpcData = {
 
 const client = {
   auth: {
-    onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }),
+    onAuthStateChange: (callback) => {
+      authChanged = callback;
+      return { data: { subscription: { unsubscribe() {} } } };
+    },
     getSession: async () => ({
       data: {
         session: {
@@ -117,7 +125,11 @@ const client = {
       error: null
     })
   }),
-  rpc: async (name) => ({ data: rpcData[name] ?? [], error: null })
+  rpc: async (name) => {
+    const data = rpcData[name] ?? [];
+    if (delayed && ["get_duel_match_history_v2", "get_social_dashboard"].includes(name)) await delayed;
+    return { data, error: null };
+  }
 };
 
 window.supabase = { createClient: () => client };
@@ -144,6 +156,36 @@ const assert = (name, condition) => {
 assert("Play friends opens the social screen", window.document.querySelector("#socialScreen")?.classList.contains("active"));
 assert("social rendering settles after the click", animationFrameCount < 100);
 assert("the merged runtime raises no browser errors", runtimeErrors.length === 0);
+
+const d = window.document;
+const tick = () => new Promise(resolve => window.setTimeout(resolve, 30));
+const hasPrivateRows = () => ["#friendsList", "#duelHistory", "#socialScreen", "#historyMatchDetails"]
+  .some(selector => /Sam|Former Opponent/.test(d.querySelector(selector)?.textContent || ""));
+d.querySelector("#recentMatchesList button").click();
+assert("Account A match details are open", d.querySelector("#historyMatchDialog").open && hasPrivateRows());
+
+let release;
+delayed = new Promise(resolve => { release = resolve; });
+d.querySelector("#duelButton").click(); // Begin another private dashboard load as account A.
+d.querySelector("#historyOpponentFilter").dispatchEvent(new window.Event("change"));
+authChanged("SIGNED_IN", { user: permanent("user-2") });
+assert("A direct switch clears private rows, dialog and cached RPCs immediately",
+  !hasPrivateRows() && !d.querySelector("#historyMatchDialog").open && window.triviaRushSocialRpcCache.size === 0);
+rpcData.get_social_dashboard = { friends: [{ player_id: "new-friend", display_name: "New Friend", account_number: 20 }] };
+rpcData.get_duel_match_history_v2 = [match("New Opponent")];
+delayed = null;
+await tick();
+release();
+await tick();
+assert("Account B keeps its own friends and history after late account A responses",
+  !hasPrivateRows() && d.querySelector("#socialScreen").textContent.includes("New Friend")
+  && d.querySelector("#recentMatchesList").textContent.includes("New Opponent")
+  && !JSON.stringify([...window.triviaRushSocialRpcCache.values()]).includes("Former Opponent"));
+authChanged("TOKEN_REFRESHED", { user: permanent("user-2") });
+assert("Token refresh preserves same-account history", d.querySelector("#recentMatchesList").textContent.includes("New Opponent"));
+authChanged("SIGNED_OUT", null);
+assert("Sign-out immediately clears the visible and cached history",
+  !d.querySelector("#socialScreen").textContent.includes("New Opponent") && window.triviaRushSocialRpcCache.size === 0);
 
 console.log(`INFO  animation frames scheduled: ${animationFrameCount}`);
 if (runtimeErrors.length) {

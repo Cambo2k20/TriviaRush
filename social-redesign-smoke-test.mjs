@@ -285,7 +285,7 @@ window.document.querySelector("#notificationButton").click();
 await new Promise((resolve) => window.setTimeout(resolve, 0));
 assert("notification settings are moved to the notification dialog", window.document.querySelector("#notificationDialog")?.open === true && Boolean(window.document.querySelector("#notificationDialog #notificationCard")) && !window.document.querySelector("#socialScreen #notificationCard"));
 
-const bridgeIndex = index.indexOf("social-rpc-bridge.js?v=2");
+const bridgeIndex = index.indexOf("social-rpc-bridge.js?v=");
 const appIndex = index.search(/app\.js\?v=\d+/);
 const redesignIndex = index.indexOf("social-redesign.js?v=");
 assert("social RPC bridge caches existing data contracts", window.triviaRushSocialRpcCache instanceof window.Map && window.triviaRushSocialRpcCache.size === Object.keys(rpcData).length);

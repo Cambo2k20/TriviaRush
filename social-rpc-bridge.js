@@ -8,6 +8,12 @@
   window.__triviaRushSocialRpcBridgeInstalled = true;
   window.triviaRushSocialRpcCache = window.triviaRushSocialRpcCache || new Map();
 
+  let accountVersion = 0;
+  window.addEventListener("trivia-rush:social-reset", () => {
+    accountVersion++;
+    window.triviaRushSocialRpcCache.clear();
+  });
+
   const bridgeAssetUrl = document.currentScript?.src
     ? new URL(document.currentScript.src, document.baseURI)
     : new URL("social-rpc-bridge.js", document.baseURI);
@@ -36,9 +42,10 @@
     if (typeof client.rpc === "function" && !client.__triviaRushRpcWrapped) {
       const originalRpc = client.rpc.bind(client);
       client.rpc = async (functionName, parameters, options) => {
+        const version = accountVersion;
         const response = await originalRpc(functionName, parameters, options);
 
-        if (watchedRpcNames.has(functionName) && !response?.error) {
+        if (accountVersion === version && watchedRpcNames.has(functionName) && !response?.error) {
           const cacheKey = `${functionName}:${JSON.stringify(parameters || {})}`;
           const detail = {
             functionName,
