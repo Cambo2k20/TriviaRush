@@ -45,11 +45,11 @@ window.supabase = {
     auth: {
       onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }),
       getSession: async () => ({
-        data: { session: { user: { id: "user-1", email: "tester@example.com", is_anonymous: false, user_metadata: { password_setup_complete: true } } } },
+        data: { session: { user: { id: "user-1", email: "discord-123@triviarush.internal", is_anonymous: false, user_metadata: { password_setup_complete: true } } } },
         error: null
       }),
       signInAnonymously: async () => ({
-        data: { session: { user: { id: "user-1", email: "tester@example.com", is_anonymous: false, user_metadata: { password_setup_complete: true } } } },
+        data: { session: { user: { id: "user-1", email: "discord-123@triviarush.internal", is_anonymous: false, user_metadata: { password_setup_complete: true } } } },
         error: null
       })
     },
@@ -205,6 +205,10 @@ function selectHomeTopic(id) {
   homeSelect.dispatchEvent(new window.Event("change", { bubbles: true }));
 }
 const homeRanks = window.document.querySelector("#homeRankList");
+assert("Discord username replaces the internal email in both account labels",
+  window.document.querySelector('label[for="manageEmail"]').textContent === "Discord username" &&
+  window.document.querySelector("#manageEmail").value === "@test.handle" &&
+  window.document.querySelector("#accountStatus").textContent === "Signed in as @test.handle.");
 assert("linked handle on Account and Home", window.document.querySelector("#accountDiscordName").textContent === "Discord @test.handle" && homeRanks.textContent.includes("Discord @solo.handle"));
 assert("overall Solo leaders include the current player once", homeRanks.children.length === 3 && homeRanks.querySelectorAll(".is-player").length === 1);
 let finishHistory;
