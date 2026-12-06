@@ -5,7 +5,7 @@
 with expected(category_id, label, sort_order, icon_key, color, easy, medium, hard, total) as (
   values
     ('science', 'Science', 10, 'flask', '#41E28C', 50, 50, 25, 125),
-    ('history', 'History', 20, 'landmark', '#FFD54A', 40, 40, 20, 100),
+    ('history', 'History', 20, 'landmark', '#FFD54A', 50, 50, 25, 125),
     ('geography', 'Geography', 30, 'globe', '#3EE7DB', 40, 40, 20, 100),
     ('entertainment', 'Entertainment', 40, 'film', '#FF4F9B', 40, 40, 20, 100),
     ('sport', 'Sport', 50, 'trophy', '#FF8A4C', 40, 40, 20, 100),
@@ -55,7 +55,7 @@ order by expected.sort_order;
 
 select
   count(*) filter (where is_active) = 14 as active_category_count_matches,
-  (select count(*) from public.trivia_questions where is_active) = 1425 as active_question_count_matches
+  (select count(*) from public.trivia_questions where is_active) = 1450 as active_question_count_matches
 from public.question_categories;
 
 select correct_index, count(*) as questions

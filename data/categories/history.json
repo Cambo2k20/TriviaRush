@@ -898,5 +898,230 @@
     "Creation of NATO forces",
     "Partition of Germany",
     "loc_history"
+  ],
+  [
+    "history-101",
+    "easy",
+    "Which of these countries was a republic of the Soviet Union?",
+    "Belarus",
+    "Poland",
+    "Bulgaria",
+    "trivia_api_65056e907a97013de78b530f"
+  ],
+  [
+    "history-102",
+    "easy",
+    "Which queen of the Iceni led a revolt against Roman rule in Britain around AD 60?",
+    "Boudica",
+    "Cartimandua",
+    "Berenice",
+    "trivia_api_622a1c367cc59eab6f95031c"
+  ],
+  [
+    "history-103",
+    "easy",
+    "Which Russian empress came to power in 1762 and ruled until 1796?",
+    "Catherine the Great",
+    "Elizabeth of Russia",
+    "Catherine I",
+    "trivia_api_65056f6b7a97013de78b5442"
+  ],
+  [
+    "history-104",
+    "easy",
+    "Which metal did Gustave Eiffel's team use for the lattice frame of the Eiffel Tower?",
+    "Iron",
+    "Aluminium",
+    "Copper",
+    "trivia_api_6ab4be7d5e1f40ab5b557bf3"
+  ],
+  [
+    "history-105",
+    "easy",
+    "In 1206, which people proclaimed their leader Genghis Khan?",
+    "The Mongols",
+    "The Franks",
+    "The Aztecs",
+    "trivia_api_622a1c3b7cc59eab6f95177f"
+  ],
+  [
+    "history-106",
+    "easy",
+    "Which island in New York Harbor opened a federal immigration station in 1892?",
+    "Ellis Island",
+    "Liberty Island",
+    "Governors Island",
+    "trivia_api_6af6ac19034e45b04e31bc18"
+  ],
+  [
+    "history-107",
+    "easy",
+    "Which of these Roman cities did Mount Vesuvius bury in AD 79?",
+    "Pompeii",
+    "Syracuse",
+    "Ravenna",
+    "trivia_api_622a1c3c7cc59eab6f9517fa"
+  ],
+  [
+    "history-108",
+    "easy",
+    "Which tall, straight-sided hat is closely associated with Abraham Lincoln?",
+    "Stovepipe hat",
+    "Bowler hat",
+    "Tricorn hat",
+    "trivia_api_64824ee57778562fd76a96b2"
+  ],
+  [
+    "history-109",
+    "easy",
+    "Who served as US president from 1993 to 2001?",
+    "Bill Clinton",
+    "George H. W. Bush",
+    "George W. Bush",
+    "trivia_api_622a1c347cc59eab6f94f9c4"
+  ],
+  [
+    "history-110",
+    "easy",
+    "What did the Romans call a trained fighter who fought other combatants in an arena?",
+    "Gladiator",
+    "Consul",
+    "Senator",
+    "trivia_api_622a1c3c7cc59eab6f951a90"
+  ],
+  [
+    "history-111",
+    "medium",
+    "Who led the Soviet Union when its forces entered Afghanistan in December 1979?",
+    "Leonid Brezhnev",
+    "Nikita Khrushchev",
+    "Mikhail Gorbachev",
+    "trivia_api_6acc6c306b499c54bd0aa09b"
+  ],
+  [
+    "history-112",
+    "medium",
+    "Grace Kelly became princess of which country when she married Rainier III in 1956?",
+    "Monaco",
+    "Liechtenstein",
+    "Luxembourg",
+    "trivia_api_649d6d6de3aef0a3c23f6437"
+  ],
+  [
+    "history-113",
+    "medium",
+    "Which territory became the 49th US state in January 1959?",
+    "Alaska",
+    "Hawaii",
+    "Arizona",
+    "trivia_api_64746b3e5a4c31088dd9d03e"
+  ],
+  [
+    "history-114",
+    "medium",
+    "What name did English textile workers use when they broke machinery in the early 1800s to protest changes to their trade?",
+    "Luddites",
+    "Chartists",
+    "Levellers",
+    "trivia_api_622a1c3c7cc59eab6f9518c5"
+  ],
+  [
+    "history-115",
+    "medium",
+    "Which US president received the Nobel Peace Prize in 2009, during his first year in office?",
+    "Barack Obama",
+    "Jimmy Carter",
+    "Bill Clinton",
+    "trivia_api_6aeacccc854eb5f85aa4d00f"
+  ],
+  [
+    "history-116",
+    "medium",
+    "Who formally succeeded Fidel Castro as president of Cuba in 2008?",
+    "Raúl Castro",
+    "Miguel Díaz-Canel",
+    "Camilo Cienfuegos",
+    "trivia_api_622a1c367cc59eab6f9503c3"
+  ],
+  [
+    "history-117",
+    "medium",
+    "A 1945 photograph inspired the US Marine Corps War Memorial. On which island were the Marines raising the flag?",
+    "Iwo Jima",
+    "Okinawa",
+    "Guadalcanal",
+    "trivia_api_647638d1f05ea6d6f587a15b"
+  ],
+  [
+    "history-118",
+    "medium",
+    "Which Roman leader used the words “Veni, vidi, vici” to celebrate a swift victory?",
+    "Julius Caesar",
+    "Pompey",
+    "Marcus Aurelius",
+    "trivia_api_622a1c367cc59eab6f950371"
+  ],
+  [
+    "history-119",
+    "medium",
+    "What nickname did the German First World War pilot Manfred von Richthofen earn?",
+    "The Red Baron",
+    "The Flying Dutchman",
+    "The Black Falcon",
+    "trivia_api_622a1c3d7cc59eab6f951c40"
+  ],
+  [
+    "history-120",
+    "medium",
+    "Which Istanbul landmark was rebuilt under Emperor Justinian I and turned into a mosque after the Ottoman conquest of 1453?",
+    "Hagia Sophia",
+    "The Blue Mosque",
+    "Topkapı Palace",
+    "trivia_api_6610278f5b813cab24c99f55"
+  ],
+  [
+    "history-121",
+    "hard",
+    "Menelik II led which country to victory over Italy at the Battle of Adwa in 1896?",
+    "Ethiopia",
+    "Eritrea",
+    "Sudan",
+    "trivia_api_64730759cf09068746f6375e"
+  ],
+  [
+    "history-122",
+    "hard",
+    "In which year did the de Havilland Comet begin carrying fare-paying passengers on a scheduled jet service?",
+    "1952",
+    "1946",
+    "1958",
+    "trivia_api_62611ff64b176d54800e3d7d"
+  ],
+  [
+    "history-123",
+    "hard",
+    "Agents from which country sank the Greenpeace ship Rainbow Warrior in Auckland Harbour in 1985?",
+    "France",
+    "Australia",
+    "United Kingdom",
+    "trivia_api_622a1c367cc59eab6f9503b1"
+  ],
+  [
+    "history-124",
+    "hard",
+    "From which European country did the United States acquire the islands of St Thomas, St John and St Croix in 1917?",
+    "Denmark",
+    "Spain",
+    "The Netherlands",
+    "trivia_api_622a1c3d7cc59eab6f951c1a"
+  ],
+  [
+    "history-125",
+    "hard",
+    "In which year was Joan of Arc executed in Rouen during the Hundred Years' War?",
+    "1431",
+    "1415",
+    "1453",
+    "trivia_api_622a1c377cc59eab6f950413"
   ]
 ]

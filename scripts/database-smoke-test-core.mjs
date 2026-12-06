@@ -252,8 +252,8 @@ assert(
   "Category RPC must return all 14 categories."
 );
 assert(
-  phaseFiveCategoryResult.rows.every((row) => Number(row.question_count) === (row.category_id === "science" ? 125 : 100)),
-  "Phase 5 category counts must include the Science expansion."
+  phaseFiveCategoryResult.rows.every((row) => Number(row.question_count) === (["science", "history"].includes(row.category_id) ? 125 : 100)),
+  "Phase 5 category counts must include the Science and History expansions."
 );
 assert(
   phaseFiveCategoryResult.rows.every(
