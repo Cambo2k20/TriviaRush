@@ -11,6 +11,12 @@ Trivia Rush is a browser-based trivia game with 14 controlled question categorie
 - Installable PWA with in-app notifications and optional Web Push.
 - Global and category progression are implemented and covered across solo, live-duel and turn-based flows.
 
+## Daily server challenge
+
+Open **Daily server challenge** from Home or Online inside a Discord server. Each server gets five shared questions per UTC day. Players can resume their single attempt until midnight UTC. Each correct answer earns one point and tied scores share a leaderboard place. Finish to see the question the most players missed. Yesterday’s recap is available before starting today’s round.
+
+Opening this mode can ask for Discord’s `guilds.members.read` permission. The `discord-auth` Edge Function checks membership for the current server and matches it to the player’s linked Discord account. Apply `20261206054659_daily_server_challenges.sql` before releasing the updated Edge Function and frontend. The first player to start creates the server’s question set.
+
 ## Repository layout
 
 | Path | Purpose |

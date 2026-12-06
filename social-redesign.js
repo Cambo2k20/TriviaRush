@@ -188,6 +188,8 @@
     refs.activeChallengeView.setAttribute("aria-live", "polite");
     activeSection.append(activeHeading, refs.activeChallengeView);
 
+    const daily = document.querySelector("#dailyOnlineButton");
+    if (daily) panel.appendChild(daily);
     panel.append(activeSection, actions);
 
     [refs.joinCard, refs.turnCard].forEach((card) => {

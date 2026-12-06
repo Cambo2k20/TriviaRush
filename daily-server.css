@@ -1,0 +1,81 @@
+.daily-entry {
+  display: flex;
+  align-items: center;
+  gap: .8rem;
+  width: 100%;
+  margin: .65rem 0;
+  padding: .7rem .95rem;
+  border: 1px solid #426363;
+  border-radius: 14px;
+  background: #192e39;
+  text-align: left;
+  color: var(--text);
+  cursor: pointer;
+}
+#startScreen .daily-entry { order: 7; }
+.daily-entry:hover, .daily-options button:hover { border-color: var(--cyan); }
+.daily-entry-icon {
+  display: grid;
+  place-items: center;
+  width: 2.45rem;
+  height: 2.45rem;
+  flex: none;
+  border-radius: 10px;
+  background: #24444b;
+  color: #77ecdc;
+  font-size: 1.65rem;
+}
+.daily-entry strong, .daily-entry small { display: block; }
+.daily-entry strong { font: 700 1.16rem/1.1 "Baloo 2", sans-serif; }
+.daily-entry small { margin-top: .2rem; color: var(--muted); font-size: .79rem; }
+.daily-entry > :last-child { margin-left: auto; font-size: 1.45rem; color: #77ecdc; }
+#dailyServerDialog {
+  position: fixed;
+  box-sizing: border-box;
+  width: min(34rem, calc(100vw - 1.5rem));
+  max-height: calc(100dvh - 2rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: clamp(18px, 4vw, 30px);
+  border: 1px solid #49606b;
+  border-radius: 20px;
+  background: #142139;
+  color: var(--text);
+}
+.daily-dialog [hidden] { display: none !important; }
+.daily-dialog header { padding-right: 2.3rem; }
+.daily-dialog h2, .daily-dialog h3 { margin: 0; line-height: 1.16; }
+.daily-dialog h2 { font-size: clamp(1.65rem, 5vw, 2.15rem); }
+.daily-dialog h3 { font: 700 1.2rem/1.2 "Baloo 2", sans-serif; }
+.daily-schedule { display: flex; flex-wrap: wrap; gap: .25rem .75rem; margin: .5rem 0 1.1rem; color: var(--muted); font-size: .8rem; }
+.daily-schedule time:empty, #dailyMessage:empty { display: none; }
+.daily-schedule time { color: #83e9db; font-weight: 700; }
+#dailyMessage { line-height: 1.5; }
+.daily-dialog button:focus-visible { outline: 3px solid #7ae9de; outline-offset: 2px; }
+#dailyAction { width: 100%; margin-top: .4rem; }
+.daily-question-step, .daily-board-header { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; }
+.daily-question-step { color: var(--muted); font-size: .85rem; }
+#dailyProgress { accent-color: #47dfcf; width: 100%; height: .45rem; margin: .4rem 0 .9rem; }
+#dailyPrompt { font-size: clamp(1.3rem, 4vw, 1.65rem); overflow-wrap: anywhere; }
+.daily-options { display: grid; gap: .55rem; margin-top: .9rem; }
+.daily-options button {
+  display: flex; align-items: baseline; gap: .75rem;
+  min-height: 46px; width: 100%; padding: .7rem .85rem;
+  color: var(--text); background: #20304c; border: 1px solid #435574; border-radius: 10px;
+  font: inherit; text-align: left; overflow-wrap: anywhere; cursor: pointer;
+}
+.daily-options button span { color: #83e9db; font-weight: 750; }
+#dailyStandings, #dailyRecaps { border-top: 1px solid #374961; margin-top: 1.15rem; padding-top: 1rem; }
+#dailyBoard { list-style: none; padding: 0; margin: .35rem 0 0; }
+#dailyBoard li { display: grid; grid-template-columns: 2.3rem 1fr auto; align-items: center; gap: .45rem; padding: .5rem; border-bottom: 1px solid #2e405b; }
+#dailyBoard li[aria-current="true"] { border-radius: 8px; background: #1c3b47; }
+#dailyBoard li > span:nth-child(2) { min-width: 0; color: var(--text); overflow-wrap: anywhere; }
+#dailyBoard small { display: block; color: var(--muted); }
+#dailyBoard li > strong { color: #83e9db; }
+#dailyBoardEmpty, #dailyRecaps p { margin: .45rem 0; line-height: 1.4; }
+#dailyResult { padding: .85rem 1rem; border-left: 3px solid #55dfca; border-radius: 8px; background: #1c343f; }
+#dailyResult h3 { font-size: 1rem; }
+#dailyScore { font: 750 2rem/1.2 "Baloo 2", sans-serif; color: #83e9db; }
+#dailyPlace { margin-left: .7rem; }
+#dailyRecaps article + article { margin-top: 1rem; }
+#dailyRecaps small { color: var(--muted); }
