@@ -1,5 +1,6 @@
 import { lstat, readdir, readFile } from "node:fs/promises";
 import path from "node:path";
+import { JSDOM } from "jsdom";
 import {
   buildCloudflareDist,
   collectLocalReferences,
@@ -95,6 +96,29 @@ async function assertLocalReferencesExist(files) {
   }
 }
 
+async function checkPlayerPolicies() {
+  const load = async (file) => new JSDOM(await readFile(path.join(DIST_DIR, file), "utf8")).window.document;
+  const home = await load("index.html");
+  for (const [file, title] of [["terms.html", "Terms of Service"], ["privacy.html", "Privacy Policy"]]) {
+    const doc = await load(file);
+    assert(doc.querySelector("h1")?.textContent === title, `${file} must load its own public page`);
+    assert(!doc.querySelector("script"), `${file} must not start a game or authenticate visitors`);
+    for (const area of ["footer", "#accountDialog", "#discordSignInDialog"]) {
+      const link = home.querySelector(`${area} .legal-links a[href="${file}"]`);
+      assert(link?.textContent === title && link.target === "_blank", `Missing ${title} link in ${area}`);
+    }
+    for (const link of doc.querySelectorAll('a[href^="#"]')) {
+      assert(doc.getElementById(link.hash.slice(1)), `Broken section link ${link.hash} in ${file}`);
+    }
+    const contact = doc.querySelector('a.email[href^="mailto:"]');
+    assert(contact?.getAttribute("href").split("?")[0] === `mailto:${contact?.textContent.trim()}`,
+      `Missing or inconsistent support address in ${file}`);
+    if (file === "privacy.html") {
+      assert(doc.querySelector("#deletion a.email"), "Provide a direct data deletion contact");
+    }
+  }
+}
+
 async function main() {
   const builtFiles = await buildCloudflareDist();
   const files = await listDistributionEntries(DIST_DIR);
@@ -106,6 +130,9 @@ async function main() {
 
   const requiredFiles = [
     "index.html",
+    "terms.html",
+    "privacy.html",
+    "legal.css",
     "manifest.webmanifest",
     "sw.js",
     "app.js",
@@ -129,6 +156,7 @@ async function main() {
   );
 
   await assertLocalReferencesExist(files);
+  await checkPlayerPolicies();
 
   const wrangler = JSON.parse(await readFile(path.join(ROOT_DIR, "wrangler.jsonc"), "utf8"));
   assert(

@@ -24,6 +24,31 @@
     return window.location.hostname.endsWith(".discordsays.com");
   }
   let discordSdk = null;
+
+  // Discord embeds the game on a proxy host. Open the public documents
+  // without passing along the Activity's launch or account parameters.
+  if (isDiscordActivity()) {
+    for (const link of document.querySelectorAll(".legal-links a")) {
+      const url = new URL(link.getAttribute("href"), "https://triviarush.cameron-brown00.workers.dev/");
+      link.href = url.href;
+      link.addEventListener("click", async (event) => {
+        if (!discordSdk?.commands?.openExternalLink) return;
+        event.preventDefault();
+        try {
+          await discordSdk.commands.openExternalLink({ url: url.href });
+        } catch {
+          // A client without external link support can still copy the URL.
+          let hint = link.parentElement.querySelector("[role=status]");
+          if (!hint) {
+            hint = document.createElement("span");
+            hint.setAttribute("role", "status");
+            link.parentElement.append(hint);
+          }
+          hint.textContent = `Open in your browser — ${url.href}`;
+        }
+      });
+    }
+  }
   
   async function initDiscordSdk() {
     if (!isDiscordActivity()) {

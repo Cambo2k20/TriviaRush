@@ -15,6 +15,8 @@ export const DIST_DIR = path.join(ROOT_DIR, "dist");
 
 const ENTRYPOINTS = [
   "index.html",
+  "terms.html",
+  "privacy.html",
   "manifest.webmanifest",
   "sw.js"
 ];
