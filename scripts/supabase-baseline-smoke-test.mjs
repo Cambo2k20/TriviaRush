@@ -5,6 +5,7 @@ import { testSoloQuestionOrder } from "./solo-question-order-test.mjs";
 import { testGuestOnboardingAndSoloRecovery } from "./solo-recovery-test.mjs";
 
 import { testDailyServer } from "./daily-server-test.mjs";
+import { exercisePrivacyMigration } from "./player-privacy-test.mjs";
 import { testDuelAdmission } from "./duel-admission-test.mjs";
 
 const ROOT = resolve(import.meta.dirname, "..");
@@ -137,9 +138,14 @@ try {
   for (const filename of readdirSync(directory).filter(name => name.endsWith(".sql")).sort()) {
     // PGlite has no background workers. test:solo-cron applies this migration on native PostgreSQL.
     if (filename === "20261128202202_finalise_overdue_solo_runs.sql") continue;
-    await fresh.exec(readFileSync(resolve(directory, filename), "utf8"));
+    const sql = readFileSync(resolve(directory, filename), "utf8");
+    if (filename.endsWith("_player_privacy.sql")) {
+      await exercisePrivacyMigration(fresh,sql);
+    } else {
+      await fresh.exec(sql);
+      if (filename.endsWith("_remote_schema_baseline.sql")) await fresh.exec(readFileSync(SEED, "utf8"));
+    }
   }
-  await fresh.exec(readFileSync(SEED, "utf8"));
   await testGuestOnboardingAndSoloRecovery(fresh);
   await testSoloQuestionOrder(fresh);
   await testDuelAdmission(fresh);

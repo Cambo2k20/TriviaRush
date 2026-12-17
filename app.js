@@ -61,12 +61,6 @@
     await withTimeout(discordSdk.ready(), 10000);
     window.__discordSdk = discordSdk;
   
-    console.log("Discord SDK ready", {
-      guildId: discordSdk.guildId,
-      channelId: discordSdk.channelId,
-      instanceId: discordSdk.instanceId
-    });
-
     return resolveDiscordPlayer();
   }
 
@@ -413,6 +407,10 @@
     howToDialog: document.querySelector("#howToDialog"),
     closeDialogButton: document.querySelector("#closeDialogButton")
   };
+  const playerPrivacy = window.createPlayerPrivacy?.({
+    player: () => state.user,
+    rpc: (name, params) => supabaseClient.rpc(name, params)
+  });
   const dailyServer = window.createDailyServerChallenge?.({
     getContext: () => ({ sdk: discordSdk, user: state.user }),
     request: (params) => readOptionalRpc("daily_server_challenge", params),
@@ -454,6 +452,7 @@
     if (previousId === user?.id) return;
     state.accountVersion++;
     dailyServer?.reset();
+    playerPrivacy?.reset();
     state.discordIdentity = null;
     renderAccountDiscordName();
     state.profile = null;
@@ -4143,7 +4142,7 @@
       const outcome = match.outcome === "forfeit" ? "FORFEIT" : String(match.outcome || "").toUpperCase();
       elements.duelHistory.appendChild(createSocialRow(
         `${outcome} vs ${match.opponent_display_name}`,
-        `${match.player_score}–${match.opponent_score} · ${formatDuelFormat(match.match_format)} · ${match.duration_seconds}s ${formatCategory(match.category_id)} · #${match.opponent_account_number}`
+        `${match.player_score}–${match.opponent_score} · ${formatDuelFormat(match.match_format)} · ${match.duration_seconds}s ${formatCategory(match.category_id)}${match.opponent_account_number ? " · #" + match.opponent_account_number : ""}`
       ));
     });
     if (!rows.length) {
@@ -4157,7 +4156,7 @@
       const rate = player.is_provisional ? "Provisional" : `${player.win_rate}% wins`;
       const row = createSocialRow(
         `#${player.leaderboard_rank} ${player.display_name}`,
-        `${player.wins}W ${player.draws}D ${player.losses}L · ${rate} · ${Number(player.total_duel_score).toLocaleString()} pts`
+        `${formatAccountIdentifier(player.account_number)} · ${player.wins}W ${player.draws}D ${player.losses}L · ${rate} · ${Number(player.total_duel_score).toLocaleString()} pts`
       );
       appendDiscordName(row.querySelector(".social-row-copy"), player.discord_identity);
       elements.duelLeaderboard.appendChild(row);
@@ -4344,7 +4343,10 @@
     state.notificationPreferences = current;
     elements.challengeNotificationsToggle.checked = current.challenge_notifications !== false;
     elements.friendNotificationsToggle.checked = current.friend_request_notifications !== false;
-    elements.emailNotificationsToggle.checked = current.email_enabled === true;
+    const internal = /@triviarush\.internal$/i.test(state.user?.email || "");
+    elements.emailNotificationsToggle.closest("label").hidden = internal;
+    elements.emailNotificationsToggle.disabled = internal;
+    elements.emailNotificationsToggle.checked = !internal && current.email_enabled === true;
     elements.pushNotificationsButton.textContent = current.push_enabled
       ? "Disable phone push"
       : "Enable phone push";

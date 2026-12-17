@@ -109,7 +109,7 @@ async function fixture({ missingLaunch = false, overallBest, mythologyBest, rank
   const active = () => d.querySelector(".screen.active")?.id;
   if (signInFailure) await until(() => d.querySelector("#discordSignInDialog").open, "sign-in recovery");
   else if (!missingLaunch) await until(() => !d.querySelector("#startButton").disabled, "startup");
-  return { dom, w, d, calls, click, active, restoreExchange: () => { failure = null; }, setMode: (value) => { mode = value; }, resolveOld: () => finishOld?.(ok({ session_id: "old", score: 99999 })) };
+  return { dom, w, d, client, calls, click, active, restoreExchange: () => { failure = null; }, setMode: (value) => { mode = value; }, resolveOld: () => finishOld?.(ok({ session_id: "old", score: 99999 })) };
 }
 
 const f = await fixture();
@@ -274,3 +274,72 @@ for (const [failure, cached, choice] of [
   } finally { game.dom.window.close(); }
 }
 console.log("PASS Discord recovery requires a choice and resumes with the selected account");
+
+const privacy = await fixture();
+try {
+  const { d, w, click, client } = privacy;
+  const byId = id => d.getElementById(id);
+  const settings = { linked: true, handle: "my.handle", shared: false, blocked: [], request: null };
+  const rpc = client.rpc;
+  const reports = [];
+  client.rpc = async (name, args) => {
+    switch (name) {
+      case "get_player_privacy": return { data: { ...settings } };
+      case "set_discord_visibility": settings.shared = args.p_handle === settings.handle; break;
+      case "set_player_block": settings.blocked = args.p_block ? [args.p_number] : []; break;
+      case "report_player_issue": reports.push(args); return { data: "test-report" };
+      case "request_account_action":
+        settings.request = args.p_action === "cancel" ? null : args.p_action;
+        settings.reference = "test-ref";
+        break;
+      default: return rpc(name,args);
+    }
+    return {data:null};
+  };
+  const action = async selector => {
+    click(selector);
+    await until(() => !byId("privacyControls").disabled,selector);
+    assert.ok(!byId("privacyControls").hidden);
+  };
+  click("#accountButton");
+  await action("#privacyButton");
+  assert.match(byId("handleNotice").textContent,/outside Discord/);
+  assert.equal(settings.shared,false);
+  await action("#toggleHandle");
+  assert.equal(settings.shared,true);
+  await action("#toggleHandle");
+  assert.equal(settings.shared,false);
+  byId("blockNumber").value = "#0123";
+  await action("#blockForm button");
+  assert.match(byId("blockedPlayers").textContent,/Unblock #123/);
+  await action("#blockedPlayers button");
+  assert.equal(settings.blocked.length,0);
+  byId("reportKind").value="bug";
+  byId("reportKind").dispatchEvent(new w.Event("change"));
+  byId("reportDetails").value="A reproducible bug";
+  await action("#reportForm button");
+  assert.equal(reports[0].p_number,null);
+  assert.equal(reports[0].p_kind,"bug");
+  assert.equal(byId("reportDetails").value,"");
+  byId("requestAction").value="delete";
+  byId("requestAction").dispatchEvent(new w.Event("change"));
+  click("#requestForm button");
+  assert.equal(settings.request,null);
+  click("#requestConfirm");
+  await action("#requestForm button");
+  assert.match(byId("requestReceipt").textContent,/test-ref/);
+  await action("#cancelRequest");
+  assert.equal(settings.request,null);
+  byId("reportDetails").value="Private contents";
+  click("#privacyClose");
+  assert.equal(byId("reportDetails").value,"");
+  assert.equal(byId("handleNotice").textContent,"");
+  let finish;
+  client.rpc = () => new Promise(resolve => { finish = resolve; });
+  click("#privacyButton");
+  click("#privacyClose");
+  finish({ data: settings });
+  await pause(1);
+  assert.equal(byId("handleNotice").textContent,"");
+  console.log("PASS Account privacy, explicit sharing, blocking, reporting, request confirmation and late responses");
+} finally { privacy.dom.window.close(); }
