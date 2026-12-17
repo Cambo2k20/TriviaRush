@@ -151,7 +151,7 @@ async function sendEmail(delivery: Delivery) {
 
   const { data, error } = await admin.auth.admin.getUserById(delivery.recipient_id);
   const email = data.user?.email;
-  if (error || !email || !data.user.email_confirmed_at) {
+  if (error || !email || /@triviarush\.internal$/i.test(email.trim()) || !data.user.email_confirmed_at) {
     await markDelivery(delivery.delivery_id, false, "Recipient has no verified email", true);
     return;
   }

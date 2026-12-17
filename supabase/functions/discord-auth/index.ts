@@ -23,15 +23,9 @@ function syntheticEmail(discordUserId: string) {
   return `discord-${discordUserId}@triviarush.internal`;
 }
 
-function sanitiseUsername(raw: string) {
-  const cleaned = raw.replace(/[^a-zA-Z0-9 _-]/g, "").trim();
-  return cleaned.length >= 3 ? cleaned.slice(0, 24) : `Player${Math.floor(1000 + Math.random() * 9000)}`;
-}
-
-async function createProfileWithRetry(userId: string, baseName: string) {
-  let attemptName = sanitiseUsername(baseName);
-
+async function createProfileWithRetry(userId: string) {
   for (let attempt = 0; attempt < 5; attempt += 1) {
+    const attemptName = "Player " + crypto.randomUUID().slice(0, 8);
     const { error } = await admin
       .from("profiles")
       .insert({ id: userId, display_name: attemptName });
@@ -43,8 +37,6 @@ async function createProfileWithRetry(userId: string, baseName: string) {
     if (error.code !== "23505") {
       throw error;
     }
-
-    attemptName = sanitiseUsername(baseName).slice(0, 19) + Math.floor(1000 + Math.random() * 9000);
   }
 
   throw new Error("Could not create a unique display name after several attempts");
@@ -203,8 +195,6 @@ export default {
           email,
           email_confirm: true,
           user_metadata: {
-            discord_id: discordUserId,
-            discord_username: discordDisplayName,
             account_setup_stage: "complete",
             password_setup_complete: true
           }
@@ -215,7 +205,7 @@ export default {
         }
 
         linkedUserId = created.user.id;
-        await createProfileWithRetry(linkedUserId, discordDisplayName);
+        await createProfileWithRetry(linkedUserId);
 
         const { error: linkError } = await admin.from("discord_links").insert({
           discord_user_id: discordUserId,
@@ -231,9 +221,9 @@ export default {
 
       const tokenHash = await issueSignInToken(email, linkedUserId);
 
-      return json({ email, token_hash: tokenHash });
+      return json({ token_hash: tokenHash });
     } catch (error) {
-      console.error("Discord auth failed:", error);
+      console.error("Discord auth failed", error instanceof Error ? error.name : "Request failed");
       return json({ error: "Discord sign-in could not be completed" }, 500);
     }
   }

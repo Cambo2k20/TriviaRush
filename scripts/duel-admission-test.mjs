@@ -88,19 +88,44 @@ export async function testDuelAdmission(db) {
   assert.equal(await as(other, "select public.get_my_discord_identity() as result"), null);
   for (const format of ["all", "live", "turn_based"]) {
     const { rows } = await db.query("select * from public.get_duel_leaderboard_v2($1)", [format]);
-    assert.deepEqual(rows.find(r => r.account_number === host.account_number).discord_identity, handle);
-    assert.deepEqual(rows.find(r => r.account_number === guest.account_number).discord_identity, { display_name: "Legacy Name" });
+    assert.equal(rows.find(r => r.account_number === host.account_number).discord_identity, null);
+    assert.equal(rows.find(r => r.account_number === guest.account_number).discord_identity, null);
   }
   await db.query(`insert into public.game_sessions(player_id, questions_answered, correct_answers, incorrect_answers,
     score, category) values ($1,1,1,0,100,'science')`, [host.id]);
   const ownRank = await as(host, "select discord_identity as result from public.get_my_leaderboard_rank_v2('today','science')");
-  assert.deepEqual(ownRank, handle);
+  assert.equal(ownRank, null);
   await db.exec("set role anon");
   try {
     const { rows } = await db.query("select discord_identity from public.get_leaderboard_v2('all', 'science', 100) where account_number = $1", [host.account_number]);
-    assert.deepEqual(rows[0].discord_identity, handle);
+    assert.equal(rows[0].discord_identity, null);
     await assert.rejects(db.query("select * from public.discord_links"), { code: "42501" });
     await assert.rejects(db.query("select public.get_my_discord_identity()"), { code: "42501" });
   } finally { await db.exec("reset role"); }
 
+
+  const share = (value) => as(host, "select public.set_discord_visibility($1)", [value]);
+  await assert.rejects(share("wrong.handle"));
+  await share(handle.username);
+  for (const rpc of ["get_duel_leaderboard_v2()", "get_leaderboard_v2('all','science',100)"]) {
+    await db.exec("set role anon");
+    try {
+      const { rows } = await db.query(`select discord_identity from public.${rpc} where account_number=$1`,[host.account_number]);
+      assert.deepEqual(rows[0].discord_identity,{username:handle.username});
+    } finally { await db.exec("reset role"); }
+  }
+  await share(null);
+  assert.equal((await as(host,"select public.get_player_privacy() result")).shared,false);
+  await share(handle.username);
+  await db.query("update public.discord_links set discord_handle='new.handle' where user_id=$1",[host.id]);
+  assert.equal((await as(host,"select public.get_player_privacy() result")).shared,false);
+
+  // The real auth.users cascade must preserve the opponent's match summary.
+  const getHistory=()=>as(guest,"select row_to_json(h) as result from public.get_duel_match_history_v2() h where match_id=$1",[turn.match_id]);
+  const original=await getHistory();
+  await db.query("delete from auth.users where id=$1",[host.id]);
+  assert.deepEqual(await getHistory(),{...original,opponent_display_name:"Deleted player",opponent_account_number:null});
+  assert.equal((await db.query("select count(*)::int n from public.discord_links where user_id=$1",[host.id])).rows[0].n,0);
+  await db.query("delete from auth.users where id=$1",[guest.id]);
+  assert.equal((await db.query("select count(*)::int n from trivia_private.departed_scores where match_id=$1",[turn.match_id])).rows[0].n,0);
 }

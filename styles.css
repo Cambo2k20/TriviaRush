@@ -2131,3 +2131,93 @@ dialog ol {
   margin: 14px auto 0;
   display: block;
 }
+
+#privacyButton {
+  width: 100%;
+  margin-bottom: 16px;
+}
+
+#privacyDialog {
+  max-height: calc(100dvh - 24px);
+  overflow-wrap: anywhere;
+}
+
+#privacyDialog h2 {
+  padding-right: 34px;
+  margin-bottom: 12px;
+  line-height: 1.05;
+}
+
+#privacyDialog fieldset {
+  border: 0;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+}
+
+#privacyDialog summary {
+  cursor: pointer;
+  font-weight: 700;
+  padding-block: 16px;
+}
+
+#privacyDialog details {
+  border-top: 1px solid var(--outline);
+}
+
+#privacyDialog h3 {
+  margin: 0;
+}
+
+#privacyDialog p {
+  line-height: 1.5;
+  font-size: .91rem;
+  color: var(--muted);
+  margin: 10px 0;
+}
+
+#privacyDialog :is(a, #privacyStatus, #requestReceipt) {
+  color: var(--cyan);
+}
+
+#privacyDialog #privacyStatus:not(:empty) {
+  padding: 12px;
+  border-radius: 12px;
+  background: #111b3c;
+}
+
+#privacyDialog :is(select, textarea, input:not([type="checkbox"])) {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  border: 1px solid var(--outline);
+  padding: 10px 12px;
+  margin: 6px 0 12px;
+  color: var(--text);
+  font: inherit;
+  border-radius: 12px;
+  background: #10183b;
+}
+
+#privacyDialog label {
+  display: block;
+  font-size: .91rem;
+  line-height: 1.5;
+  margin-bottom: 8px;
+}
+
+#privacyDialog .secondary-button {
+  min-height: 42px;
+  padding: 9px 15px;
+  margin: 0 8px 14px 0;
+  font-size: .94rem;
+}
+
+#privacyDialog #toggleHandle {
+  color: var(--cyan);
+  border-color: #317e93;
+}
+
+#privacyDialog [hidden], .notification-settings label[hidden] {
+  display: none !important;
+}

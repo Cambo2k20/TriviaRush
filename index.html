@@ -10,7 +10,7 @@
   <link rel="apple-touch-icon" href="icons/trivia-rush-192.png">
   <link rel="preload" href="vendor/fonts/baloo-2-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="vendor/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=11">
+  <link rel="stylesheet" href="styles.css?v=12">
   <link rel="stylesheet" href="progression-ui.css?v=1">
   <link rel="stylesheet" href="category-progression-ui.css?v=1">
   <link rel="stylesheet" href="home-redesign.css?v=7">
@@ -642,6 +642,8 @@
       <small id="accountIdentifier">#----</small>
     </div>
 
+    <button id="privacyButton" type="button" class="secondary-button" aria-haspopup="dialog">Privacy &amp; safety</button>
+
     <div id="accountAuthTabs" class="account-tabs" role="tablist" aria-label="Account options">
       <button
         id="showCreateAccountButton"
@@ -944,6 +946,69 @@
       <a href="privacy.html" target="_blank" rel="noopener noreferrer">Privacy Policy</a>
     </nav>
   </dialog>
+  <dialog id="privacyDialog" class="account-dialog" aria-labelledby="privacyTitle">
+    <button type="button" class="dialog-close" id="privacyClose" aria-label="Close privacy and safety">×</button>
+    <h2 id="privacyTitle">Privacy &amp; safety</h2>
+    <p id="privacyStatus" role="status" aria-live="polite"></p>
+    <fieldset id="privacyControls" disabled hidden>
+      <section id="privacyIdentity" hidden>
+        <h3>Leaderboard name</h3>
+        <p>Your game alias is public. Change it in Account. Your Discord username stays private unless you share it.</p>
+        <p id="handleNotice"></p>
+        <button id="toggleHandle" type="button" class="secondary-button"></button>
+      </section>
+      <details>
+        <summary>Report a player or a bug</summary>
+        <form id="reportForm">
+          <label for="reportKind">Issue</label>
+          <select id="reportKind">
+            <option value="conduct">Player behaviour</option>
+            <option value="name">Inappropriate name</option>
+            <option value="bug">Game bug</option>
+          </select>
+          <label id="reportNumberLabel">Player number
+            <input id="reportNumber" inputmode="numeric" maxlength="17" placeholder="#1234" required>
+          </label>
+          <label>What happened?
+            <textarea id="reportDetails" rows="3" maxlength="500" minlength="5" required></textarea>
+          </label>
+          <p>Only the Trivia Rush team reviews reports. Leave out passwords, codes and personal details.</p>
+          <button class="secondary-button" type="submit">Send report</button>
+        </form>
+      </details>
+      <details id="blockPanel">
+        <summary>Blocked players</summary>
+        <p>Blocking removes your friendship and stops new requests, invitations and duels in both directions. Public scores stay visible.</p>
+        <form id="blockForm">
+          <label>Player number
+            <input id="blockNumber" inputmode="numeric" maxlength="17" placeholder="#1234" required>
+          </label>
+          <button class="secondary-button" type="submit">Block player</button>
+        </form>
+        <div id="blockedPlayers"></div>
+      </details>
+      <details>
+        <summary>Unlink or delete an account</summary>
+        <p>We check ownership before acting. Keep your reference and email it to the team to complete verification.</p>
+        <form id="requestForm">
+          <label for="requestAction">Request</label>
+          <select id="requestAction" required>
+            <option value="">Choose an action</option>
+            <option value="unlink" id="unlinkOption">Unlink Discord</option>
+            <option value="delete">Delete my game account</option>
+          </select>
+          <p id="actionWarning"></p>
+          <label><input id="requestConfirm" type="checkbox" required> I understand and want to request this change.</label>
+          <button type="submit" class="secondary-button">Submit request</button>
+        </form>
+        <div id="pendingRequest" hidden>
+          <p id="requestReceipt"></p>
+          <button type="button" id="cancelRequest" class="secondary-button">Cancel request</button>
+        </div>
+      </details>
+    </fieldset>
+    <p>Contact the team at <a href="mailto:cameronnbrown@hotmail.co.uk">cameronnbrown@hotmail.co.uk</a></p>
+  </dialog>
   <dialog id="discordSignInDialog" class="account-dialog" aria-labelledby="discordSignInTitle" aria-describedby="discordSignInStatus">
     <h2 id="discordSignInTitle">Choose how to play</h2>
     <p id="discordSignInStatus" role="status"></p>
@@ -1034,7 +1099,8 @@
   <script src="category-progression-ui.js?v=7"></script>
   <script src="vendor/discord-embedded-app-sdk.js"></script>
   <script src="daily-server.js?v=1"></script>
-  <script src="app.js?v=42"></script>
+  <script src="player-privacy.js?v=1"></script>
+  <script src="app.js?v=43"></script>
   <script src="social-redesign.js?v=5"></script>
   <script src="home-redesign.js?v=7"></script>
   <script src="unified-shell.js?v=1"></script>

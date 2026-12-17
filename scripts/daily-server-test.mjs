@@ -71,7 +71,7 @@ export async function testDailyServer(db) {
       assert.equal(a.status, "complete");
       assert.equal(a.score, 4);
       assert.equal(a.board.length, 1);
-      assert.equal(a.board[0].discord_identity.username, "daily.alice");
+      assert.equal(a.board[0].discord_identity, null);
       assert.equal(a.recap.prompt, pack[2].prompt);
       assert.equal(a.recap.misses, 1);
       const unfinished = await play(bob);
