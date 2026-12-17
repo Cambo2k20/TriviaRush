@@ -10,7 +10,7 @@
   <link rel="apple-touch-icon" href="icons/trivia-rush-192.png">
   <link rel="preload" href="vendor/fonts/baloo-2-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="vendor/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=10">
+  <link rel="stylesheet" href="styles.css?v=11">
   <link rel="stylesheet" href="progression-ui.css?v=1">
   <link rel="stylesheet" href="category-progression-ui.css?v=1">
   <link rel="stylesheet" href="home-redesign.css?v=7">
@@ -606,7 +606,10 @@
     </section>
 
     <footer>
-      <span>Original browser trivia project · Built with HTML, CSS and JavaScript</span>
+      <nav class="legal-links" aria-label="Player information">
+        <a href="terms.html" target="_blank" rel="noopener noreferrer">Terms of Service</a>
+        <a href="privacy.html" target="_blank" rel="noopener noreferrer">Privacy Policy</a>
+      </nav>
       <button id="howToButton" type="button">How to play</button>
     </footer>
   </main>
@@ -936,6 +939,10 @@
       class="account-status"
       aria-live="polite"
     ></p>
+    <nav class="legal-links" aria-label="Account policies">
+      <a href="terms.html" target="_blank" rel="noopener noreferrer">Terms of Service</a>
+      <a href="privacy.html" target="_blank" rel="noopener noreferrer">Privacy Policy</a>
+    </nav>
   </dialog>
   <dialog id="discordSignInDialog" class="account-dialog" aria-labelledby="discordSignInTitle" aria-describedby="discordSignInStatus">
     <h2 id="discordSignInTitle">Choose how to play</h2>
@@ -944,6 +951,10 @@
       <button id="retryDiscordSignIn" class="primary-button" type="button" autofocus>Retry Discord sign-in</button>
       <button id="continueDiscordGuest" class="text-button" type="button">Continue as guest</button>
     </div>
+    <nav class="legal-links" aria-label="Player information">
+      <a href="terms.html" target="_blank" rel="noopener noreferrer">Terms of Service</a>
+      <a href="privacy.html" target="_blank" rel="noopener noreferrer">Privacy Policy</a>
+    </nav>
   </dialog>
   <dialog id="playerNameDialog" class="account-dialog">
     <div class="account-heading">
@@ -1023,7 +1034,7 @@
   <script src="category-progression-ui.js?v=7"></script>
   <script src="vendor/discord-embedded-app-sdk.js"></script>
   <script src="daily-server.js?v=1"></script>
-  <script src="app.js?v=41"></script>
+  <script src="app.js?v=42"></script>
   <script src="social-redesign.js?v=5"></script>
   <script src="home-redesign.js?v=7"></script>
   <script src="unified-shell.js?v=1"></script>

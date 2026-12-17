@@ -114,6 +114,22 @@ async function fixture({ missingLaunch = false, overallBest, mythologyBest, rank
 
 const f = await fixture();
 try {
+  const opened = [];
+  const originalUrl = f.w.location.href;
+  f.w.__discordSdk.commands.openExternalLink = async ({ url }) => opened.push(url);
+  f.click('#accountDialog a[href$="privacy.html"]');
+  f.click('footer a[href$="terms.html"]');
+  assert.deepEqual(opened, [
+    "https://triviarush.cameron-brown00.workers.dev/privacy.html",
+    "https://triviarush.cameron-brown00.workers.dev/terms.html"
+  ]);
+  assert.equal(f.w.location.href, originalUrl, "opening policies must preserve the Activity session");
+  f.w.__discordSdk.commands.openExternalLink = async () => { throw new Error("not supported"); };
+  f.click('#accountDialog a[href$="privacy.html"]');
+  await until(() => f.d.querySelector("#accountDialog .legal-links [role=status]"), "copyable privacy URL");
+  assert.ok(f.d.querySelector("#accountDialog .legal-links [role=status]").textContent.includes(opened[0]));
+  console.log("PASS Discord opens public policies without forwarding launch parameters");
+
   f.click("#startButton");
   await until(() => f.active() === "gameScreen", "first game");
   f.click(".brand");
