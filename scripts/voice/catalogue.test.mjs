@@ -1,0 +1,30 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { bank, plan } from "./pack.mjs";
+import { catalogue, writeCatalogue } from "./catalogue.mjs";
+
+test("pack exports each clip once and excludes grading data and option order", async t => {
+  const folder = await mkdtemp(join(tmpdir(), "voice-index-"));
+  t.after(() => rm(folder, { recursive: true, force: true }));
+  const [card] = bank();
+  const deck = [card, { ...card, id: "other", question: "</script><script>alert(1)</script>" }];
+  await assert.rejects(catalogue(folder, deck), /ENOENT/);
+  for (const clip of plan(deck)) await writeFile(join(folder, clip.file), "ID3" + "x".repeat(500));
+  const result = await writeCatalogue(folder, deck);
+  assert.equal(result.clips, 5);
+  assert.equal(result.choices, 6);
+  const index = JSON.parse(await readFile(join(folder, "catalogue.json"), "utf8"));
+  assert.deepEqual(Object.keys(index.cards[0]), ["id", "category", "question", "choices"]);
+  assert.deepEqual(index, await catalogue(folder, deck.map(c => ({ ...c, choices: [...c.choices].reverse() }))));
+  assert.equal(index.clips[index.cards[0].question].text, card.question);
+  assert.deepEqual(index.cards[0].choices.map(file => index.clips[file].text).sort(), [...card.choices].sort());
+  const html = await readFile(join(folder, "Listen.html"), "utf8");
+  assert.ok(!html.includes(deck[1].question));
+  const embedded = html.match(/<script id="source" type="application\/json">(.*)<\/script>/)[1];
+  assert.deepEqual(JSON.parse(embedded), index);
+  await writeFile(join(folder, plan(deck)[0].file), "truncated");
+  await assert.rejects(catalogue(folder, deck), /Invalid MP3/);
+});

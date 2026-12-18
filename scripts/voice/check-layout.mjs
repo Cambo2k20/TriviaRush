@@ -1,9 +1,12 @@
 import assert from "node:assert/strict";
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 import { chromium } from "playwright-core";
 import { startPreview } from "./serve.mjs";
+import { bank, plan } from "./pack.mjs";
+import { writeCatalogue } from "./catalogue.mjs";
 
 // Empty pack forces the real Solo client to use its browser voice. No Google account in CI.
 const folder = await mkdtemp(join(tmpdir(), "trivia-voice-ui-"));
@@ -61,6 +64,37 @@ try {
   await page.waitForFunction(() => window.utterances.length === 1);
   assert.deepEqual(errors, []);
   console.log("Solo voice preview passed four viewport checks, fallback, replay, mute, pass and reload.");
+
+  // Use short silent MPEG-2 Layer III frames to exercise the file-based listener.
+  const deck = [bank()[0], bank().find(c => c.id === "mythology-102")];
+  const frame = Buffer.alloc(96);
+  frame.set([0xff, 0xf3, 0x44, 0xc4]);
+  const bytes = Buffer.concat(Array(20).fill(frame));
+  for (const clip of plan(deck)) await writeFile(join(folder, clip.file), bytes);
+  await writeCatalogue(folder, deck);
+  const reader = await browser.newPage();
+  reader.setDefaultTimeout(8000);
+  reader.on("pageerror", err => errors.push(err.message));
+  reader.on("request", req => { if (!req.url().startsWith("file:")) errors.push("Network request from the offline listener"); });
+  await reader.goto(pathToFileURL(join(folder, "Listen.html")).href);
+  await reader.getByRole("button", { name: "Next" }).click();
+  assert.equal(await reader.locator("h1").innerText(), deck[1].question);
+  for (const [width, height] of sizes) {
+    await reader.setViewportSize({ width, height });
+    assert.ok(await reader.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  }
+  await reader.locator("#play").click();
+  await reader.getByText("Finished", { exact: true }).waitFor();
+  await reader.locator("#options button").first().click();
+  await reader.locator("#play").click();
+  assert.equal(await reader.locator("#status").innerText(), "");
+  await reader.locator("#category").selectOption({label: deck[0].category});
+  await reader.locator("#search").fill("kelpie");
+  assert.equal(await reader.locator("#position").innerText(), "0 matches");
+  await reader.locator("#category").selectOption("");
+  assert.equal(await reader.locator("h1").innerText(), deck[1].question);
+  assert.deepEqual(errors, []);
+  console.log("Offline recording catalogue passed file playback, stop, search, category and layout checks.");
 } finally {
   await browser?.close();
   server.close();

@@ -6,6 +6,8 @@
     "build:cloudflare": "node scripts/build-cloudflare.mjs",
     "dev:local": "node scripts/serve-local.mjs",
     "voice:pack": "node scripts/voice/generate.mjs",
+    "voice:bank": "node scripts/voice/bank.mjs",
+    "voice:index": "node scripts/voice/catalogue.mjs",
     "voice:playtest": "node scripts/voice/serve.mjs",
     "test:voice": "node --test scripts/voice/*.test.mjs",
     "build:questions": "node scripts/build-question-seed.mjs --write",

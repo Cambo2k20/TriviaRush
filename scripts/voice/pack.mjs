@@ -14,7 +14,7 @@ export function bank() {
           ![question, ...choices].every(s => typeof s === "string" && s.trim() && Buffer.byteLength(s) <= 5000)) {
         throw new Error("Invalid voice card " + id);
       }
-      return { id, question, choices };
+      return { id, category: category.label, question, choices };
     })
   );
 }
