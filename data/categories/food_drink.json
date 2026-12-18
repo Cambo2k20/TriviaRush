@@ -184,8 +184,8 @@
     "easy",
     "Kimchi is a traditional food of which country?",
     "Korea",
-    "Greece",
-    "Mexico",
+    "Japan",
+    "China",
     "unesco_heritage"
   ],
   [
@@ -200,7 +200,7 @@
   [
     "food_drink-023",
     "easy",
-    "Which grain is used to make risotto?",
+    "Which grain comes in varieties called basmati and jasmine?",
     "Rice",
     "Oats",
     "Millet",
@@ -245,7 +245,7 @@
   [
     "food_drink-028",
     "easy",
-    "Which fruit supplies the juice in traditional lemonade?",
+    "Which citrus fruit gives a classic tarte au citron its flavour?",
     "Lemon",
     "Lime",
     "Grapefruit",
@@ -353,7 +353,7 @@
   [
     "food_drink-040",
     "easy",
-    "Which fruit is pressed to produce olive oil?",
+    "Which fruit is traditionally pressed for the oil used in a Greek salad?",
     "Olives",
     "Dates",
     "Figs",
@@ -425,7 +425,7 @@
   [
     "food_drink-048",
     "medium",
-    "Gluten is a network of proteins found especially in which cereal?",
+    "Which of these grains naturally contains gluten?",
     "Wheat",
     "Rice",
     "Maize",
@@ -544,17 +544,17 @@
     "medium",
     "A tagine is associated especially with the cuisine of which country?",
     "Morocco",
-    "Finland",
-    "Japan",
+    "Turkey",
+    "Lebanon",
     "britannica_food"
   ],
   [
     "food_drink-062",
     "medium",
-    "Injera is a fermented flatbread traditionally made with which grain?",
+    "Which tiny grain is the classic base for Ethiopian injera?",
     "Teff",
     "Rye",
-    "Sorghum only",
+    "Barley",
     "britannica_food"
   ],
   [
@@ -562,8 +562,8 @@
     "medium",
     "Which microorganisms are chiefly responsible for souring vegetables during kimchi fermentation?",
     "Lactic acid bacteria",
-    "Baker's yeast only",
-    "Acetic acid moulds",
+    "Baker's yeast",
+    "Acetic acid bacteria",
     "fao_food"
   ],
   [
@@ -634,7 +634,7 @@
     "medium",
     "Arborio is a rice variety commonly used for which dish?",
     "Risotto",
-    "Paella only",
+    "Paella",
     "Sushi",
     "britannica_food"
   ],
@@ -644,7 +644,7 @@
     "Basmati is best described as what kind of rice?",
     "Long-grain aromatic rice",
     "Short-grain sticky rice",
-    "Wild aquatic grass only",
+    "Medium-grain waxy rice",
     "fao_food"
   ],
   [
@@ -668,7 +668,7 @@
   [
     "food_drink-075",
     "medium",
-    "Seitan is made primarily from which wheat component?",
+    "Which protein mixture forms the basis of seitan?",
     "Gluten",
     "Bran",
     "Germ oil",
@@ -733,8 +733,8 @@
     "hard",
     "Cooking en papillote encloses food in what?",
     "A folded paper or foil parcel",
-    "A salt crust only",
-    "A sealed clay jar",
+    "A thick layer of salt",
+    "A sealed clay pot",
     "britannica_food"
   ],
   [
@@ -742,8 +742,8 @@
     "hard",
     "What defines the sous-vide method?",
     "Vacuum-sealed food cooked at controlled low temperature",
-    "Food exposed directly to charcoal",
-    "Dough cooked on a dry griddle",
+    "Open-flame cooking over hot charcoal",
+    "Steam cooking in a bamboo basket",
     "britannica_food"
   ],
   [
@@ -851,7 +851,7 @@
     "A gastrique classically combines caramelised sugar with what?",
     "Vinegar",
     "Cream",
-    "Stock only",
+    "Stock",
     "britannica_food"
   ],
   [

@@ -32,8 +32,9 @@ begin
 
     earned_points := 0;
     if scenario = 'scored' then
-      select correct_index into strict choice from public.trivia_questions
-      where id = (started#>>'{question,question_id}')::bigint;
+      select ordinality - 1 into strict choice from public.trivia_questions q
+      cross join lateral jsonb_array_elements_text(started#>'{question,answers}') with ordinality o(item,ordinality)
+      where q.id = (started#>>'{question,question_id}')::bigint and item = q.answers ->> q.correct_index;
       set local role authenticated;
       earned_points := (public.submit_solo_answer(run_id, 1, choice, gen_random_uuid())->>'points_awarded')::int;
       reset role;

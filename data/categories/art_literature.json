@@ -184,8 +184,8 @@
     "easy",
     "How many lines does a traditional sonnet have?",
     "Fourteen",
-    "Twelve",
     "Sixteen",
+    "Twenty",
     "british_library"
   ],
   [
@@ -445,8 +445,8 @@
     "medium",
     "Art Nouveau is especially known for what kind of lines?",
     "Flowing organic lines",
-    "Rigid military grids",
-    "Only perfect circles",
+    "Parallel straight lines",
+    "Sharp angular lines",
     "tate_art"
   ],
   [
@@ -482,7 +482,7 @@
     "How many panels does a triptych have?",
     "Three",
     "Two",
-    "Four",
+    "Five",
     "met_collection"
   ],
   [
@@ -499,8 +499,8 @@
     "medium",
     "In sculpture, what does contrapposto describe?",
     "A standing pose with weight shifted onto one leg",
-    "A figure carved only in profile",
-    "A group arranged in a circle",
+    "A seated pose with both hands on the knees",
+    "A reclining pose with one arm raised",
     "met_collection"
   ],
   [
@@ -769,8 +769,8 @@
     "hard",
     "Tenebrism uses which visual effect?",
     "Extreme darkness surrounding strongly lit forms",
-    "Many tiny unmixed colour dots",
-    "Distorted linear perspective only",
+    "Overlapping layers of translucent colour",
+    "Distortion of forms through perspective",
     "tate_art"
   ],
   [
@@ -815,7 +815,7 @@
     "How many lines are in a stanza of ottava rima?",
     "Eight",
     "Six",
-    "Ten",
+    "Twelve",
     "british_library"
   ],
   [

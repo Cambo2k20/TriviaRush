@@ -149,7 +149,7 @@
     "How many members were in the core line-up of The Beatles?",
     "Four",
     "Three",
-    "Five",
+    "Six",
     "loc_entertainment"
   ],
   [
@@ -176,7 +176,7 @@
     "How many strings does a standard guitar usually have?",
     "Six",
     "Four",
-    "Eight",
+    "Five",
     "loc_entertainment"
   ],
   [
@@ -337,7 +337,7 @@
     "easy",
     "How many keys does a standard modern piano normally have?",
     "88",
-    "76",
+    "90",
     "96",
     "loc_entertainment"
   ],
@@ -526,8 +526,8 @@
     "medium",
     "Which institution is the central subject of The Crown?",
     "British monarchy",
-    "BBC",
-    "Parliament alone",
+    "British Parliament",
+    "Church of England",
     "bfi"
   ],
   [
@@ -626,7 +626,7 @@
     "A common blues progression spans how many bars?",
     "Twelve",
     "Eight",
-    "Sixteen",
+    "Ten",
     "loc_entertainment"
   ],
   [

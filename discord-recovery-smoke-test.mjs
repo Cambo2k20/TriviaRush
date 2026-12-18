@@ -134,9 +134,11 @@ try {
   f.w.__discordSdk.commands.openExternalLink = async ({ url }) => opened.push(url);
   f.click('#accountDialog a[href$="privacy.html"]');
   f.click('footer a[href$="terms.html"]');
+  f.click('a[href$="terms.html#contact"]');
   assert.deepEqual(opened, [
     "https://triviarush.cameron-brown00.workers.dev/privacy.html",
-    "https://triviarush.cameron-brown00.workers.dev/terms.html"
+    "https://triviarush.cameron-brown00.workers.dev/terms.html",
+    "https://triviarush.cameron-brown00.workers.dev/terms.html#contact"
   ]);
   assert.equal(f.w.location.href, originalUrl, "opening policies must preserve the Activity session");
   f.w.__discordSdk.commands.openExternalLink = async () => { throw new Error("not supported"); };
@@ -471,3 +473,47 @@ for (const keep of [true, false]) {
   } finally { g.dom.window.close(); }
   console.log("PASS Nickname choice, completed room cleanup, resumed Solo, voice input and explicit confirmation before forfeiting");
 }
+
+// Run a miss and a pass through the actual Solo UI, then open the saved review.
+for (const pass of [false, true]) {
+  const prompt = "Who carries a trident?";
+  const choices = ["Hermes", "Poseidon", "Zeus"];
+  const game = await fixture({ mockRpc(name) {
+    const now = Date.now();
+    const clock = { server_now: new Date(now).toISOString(), ends_at: new Date(now + 30000).toISOString() };
+    if (name === "start_solo_game") return { ...clock, run_id: "review-run", duration_seconds: 60,
+      score: 600, streak: 3, questions_answered: 3, correct_answers: 3,
+      question: { position: 4, question_id: 1, category_id: "mythology", category_label: "Mythology", question: prompt, answers: choices } };
+    if (name === "submit_solo_answer") return { ...clock, status: "accepted", is_correct: false, correct_answer: "Poseidon",
+      next_question_at: new Date(now + 450).toISOString(), streak: 0, questions_answered: 4, correct_answers: 3 };
+    if (name === "get_current_solo_question") return { ...clock, status: "completed" };
+    if (name === "finish_solo_game") return { session_id: "saved", score: 600, questions_answered: 4, correct_answers: 3 };
+    if (name === "get_solo_global_xp_summary") return { status: "credited", xp_awarded: 52, total_xp: 62 };
+    if (name === "get_round_review") return [
+      { position: 1, prompt: "Planet?", is_correct: true, correct_answer: "Mars", choice: "Mars", points: 200 },
+      { position: 4, prompt, is_correct: false, correct_answer: "Poseidon", choice: pass ? null : "<img>" }
+    ];
+  }});
+  try {
+    game.click("#startButton");
+    await until(() => game.active() === "gameScreen", "round with streak");
+    const get = s => game.d.querySelector(s);
+    assert.equal(get("#soloMultiplier").textContent, "×1.5");
+    game.click(pass ? "#passButton" : "#answerGrid button");
+    await until(() => get("#answerGrid .correct"), "correct choice after miss");
+    assert.equal(get("#answerGrid .correct").dataset.index, "1");
+    assert.equal(Boolean(get("#answerGrid .wrong")), !pass);
+    assert.equal(get("#soloMultiplier").textContent, "×1");
+    await until(() => !get("#soloReview").hidden && !get("#roundLevel").hidden, "score and XP saved");
+    assert.equal(get("#earnedXp").textContent, "+52 XP");
+    game.click("#soloReview");
+    await until(() => get("#reviewList li"), "own review");
+    assert.ok(get("#reviewList li").classList.contains("miss"));
+    assert.ok(get("#reviewList").textContent.includes(pass ? "Passed" : "<img>"));
+    assert.equal(get("#reviewList img"), null);
+    assert.equal(game.calls.find(c => c.name === "get_round_review").parameters.p_round_id, "review-run");
+    game.click("#reviewClose");
+    assert.equal(get("#reviewDialog").open, false);
+  } finally { game.dom.window.close(); }
+}
+console.log("PASS Solo reveal, pass, next multiplier, XP and private round review");

@@ -19,7 +19,8 @@
   <link rel="stylesheet" href="mobile-shell-polish.css?v=1">
   <link rel="stylesheet" href="mobile-home-hotfix.css?v=1">
   <link rel="stylesheet" href="mode-navigation.css?v=7">
-  <link rel="stylesheet" href="daily-server.css?v=1">
+  <link rel="stylesheet" href="daily-server.css?v=2">
+  <link rel="stylesheet" href="round-feedback.css?v=1">
   <link rel="stylesheet" href="discord-responsive.css?v=14">
 </head>
 <body>
@@ -230,7 +231,7 @@
           <div class="hud-stat-group hud-streak-group">
             <div class="streak-box">
               <span>Streak</span>
-              <strong><span aria-hidden="true">🔥</span> <span id="streakValue">0</span></strong>
+              <strong><span id="streakValue">0</span> <span id="soloMultiplier" class="rush-multiplier" aria-label="Next correct answer multiplier">×1</span></strong>
             </div>
             <div class="hud-context question-context">
               <span>Question</span>
@@ -268,6 +269,11 @@
             <p><strong id="correctTotal">0</strong> of <strong id="answeredTotal">0</strong> correct · Best streak <strong id="bestStreakTotal">0</strong></p>
             <p id="resultXp" aria-live="polite"></p>
           </div>
+          <div id="roundLevel" hidden>
+            <div><strong id="earnedXp"></strong><span id="levelTarget"></span></div>
+            <progress id="levelProgress" max="100" value="0" aria-label="Global level progress"></progress>
+          </div>
+          <button type="button" id="soloReview" data-review="solo" class="review-link" hidden>Review your answers</button>
           <div class="result-tools">
             <details id="roundDetails">
               <summary>Round details</summary>
@@ -423,6 +429,7 @@
           <button id="cancelDuelButton" class="secondary-button" type="button">Cancel room</button>
           <button id="backFromDuelWaitingButton" class="secondary-button" type="button" hidden>Back to challenges</button>
         </div>
+        <button type="button" id="turnReview" data-review="duel" class="review-link" hidden>Review your answers</button>
         <p id="duelWaitingStatus" class="social-status" role="status" aria-live="polite"></p>
       </div>
     </section>
@@ -430,7 +437,7 @@
     <section id="duelGameScreen" class="screen duel-game-screen" aria-labelledby="duelQuestionText">
       <div class="duel-scoreboard">
         <div class="duel-player self">
-          <span>You</span>
+          <span>You <span id="duelMultiplier" class="rush-multiplier">×1</span></span>
           <strong id="duelSelfScore">0</strong>
           <small><span id="duelSelfProgress">0</span> answered</small>
         </div>
@@ -469,6 +476,7 @@
           <div><span>You</span><strong id="duelFinalSelfScore">0</strong></div>
           <div><span id="duelFinalOpponentName">Opponent</span><strong id="duelFinalOpponentScore">0</strong></div>
         </div>
+        <button type="button" id="duelReview" data-review="duel" class="review-link" hidden>Review your answers</button>
         <div class="result-actions">
           <button id="duelRematchButton" class="primary-button" type="button">Create rematch</button>
           <button id="duelResultsHomeButton" class="secondary-button" type="button">Friends &amp; history</button>
@@ -1008,7 +1016,7 @@
         </div>
       </details>
     </fieldset>
-    <p>Contact the team at <a href="mailto:cameronnbrown@hotmail.co.uk">cameronnbrown@hotmail.co.uk</a></p>
+    <p class="legal-links"><a href="terms.html#contact" target="_blank" rel="noopener noreferrer">Contact the Trivia Rush team</a></p>
   </dialog>
   <dialog id="discordSignInDialog" class="account-dialog" aria-labelledby="discordSignInTitle" aria-describedby="discordSignInStatus">
     <h2 id="discordSignInTitle">Choose how to play</h2>
@@ -1053,6 +1061,14 @@
       <button id="playerNameCancelButton" class="text-button" type="button">Cancel</button>
     </div>
   </dialog>
+  <dialog id="reviewDialog" aria-labelledby="reviewTitle">
+    <button id="reviewClose" class="dialog-close" type="button" aria-label="Close review">×</button>
+    <h2 id="reviewTitle">Round review</h2>
+    <p id="reviewStatus" role="status"></p>
+    <button type="button" id="reviewRetry" class="review-link" hidden>Try again</button>
+    <ol id="reviewList" class="answer-review"></ol>
+  </dialog>
+
   <dialog id="dailyServerDialog" class="daily-dialog" aria-labelledby="dailyTitle">
     <button id="dailyClose" class="dialog-close" type="button" aria-label="Close daily challenge">×</button>
     <header>
@@ -1060,15 +1076,24 @@
       <p class="daily-schedule"><time id="dailyDate"></time><span>Resets at 00:00 UTC</span></p>
     </header>
     <p id="dailyMessage" role="status" aria-live="polite"></p>
+    <div id="dailyTrail" hidden aria-label="Your daily answers"></div>
     <section id="dailyPlay" hidden aria-labelledby="dailyPrompt">
-      <div class="daily-question-step"><span id="dailyPosition"></span><span id="dailyCategory"></span></div>
+      <div class="daily-question-step"><span id="dailyPosition"></span><span id="dailyCategory"></span><strong id="dailyTimer" role="timer" hidden></strong></div>
       <progress id="dailyProgress" max="5" aria-label="Questions answered"></progress>
       <h3 id="dailyPrompt" tabindex="-1"></h3>
       <div id="dailyOptions" class="daily-options"></div>
     </section>
+    <article id="dailyReveal" hidden aria-live="polite"></article>
     <section id="dailyResult" hidden aria-labelledby="dailyScoreTitle">
       <h3 id="dailyScoreTitle">Your score</h3>
       <strong id="dailyScore"></strong><span id="dailyPlace"></span>
+      <p id="dailyPoints"></p>
+      <button id="dailyCopy" class="review-link" type="button">Copy result</button>
+      <textarea id="dailyShareText" hidden readonly aria-label="Copy this result"></textarea>
+      <details id="dailyReview" hidden>
+        <summary>Review your answers</summary>
+        <ol class="answer-review" id="dailyReviewList"></ol>
+      </details>
     </section>
     <button id="dailyAction" class="primary-button" type="button" hidden></button>
     <section id="dailyStandings" hidden aria-labelledby="dailyBoardTitle">
@@ -1102,20 +1127,21 @@
       <li>Tap an answer or press A, B, C or 1, 2, 3. For voice, say the answer or “option B”.</li>
       <li>Press P to pass a question.</li>
       <li>Press V to use voice input.</li>
-      <li>Build streaks to increase your score.</li>
+      <li>Earn 100 points per correct answer plus up to 100 for speed. Your fourth consecutive hit scores ×1.5. Add ×0.5 every three hits, up to ×3.</li>
+      <li>A miss or pass breaks your streak. The green tick shows the right answer.</li>
     </ul>
     <p>Some Science and History questions are adapted from <a href="https://the-trivia-api.com/">The Trivia API</a> under <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>.</p>
   </dialog>
   <script src="runtime-config.js?v=1"></script>
   <script src="vendor/supabase.js"></script>
   <script src="social-rpc-bridge.js?v=3"></script>
-  <script src="progression-ui.js?v=3"></script>
+  <script src="progression-ui.js?v=4"></script>
   <script src="category-progression-ui.js?v=7"></script>
   <script src="vendor/discord-embedded-app-sdk.js"></script>
-  <script src="daily-server.js?v=1"></script>
+  <script src="daily-server.js?v=2"></script>
   <script src="player-privacy.js?v=1"></script>
   <script src="voice-answers.js?v=1"></script>
-  <script src="app.js?v=44"></script>
+  <script src="app.js?v=45"></script>
   <script src="social-redesign.js?v=6"></script>
   <script src="home-redesign.js?v=7"></script>
   <script src="unified-shell.js?v=1"></script>

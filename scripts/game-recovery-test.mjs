@@ -28,8 +28,8 @@ export async function testGameRecovery(db) {
   assert.equal((await first("select share_handle_since from public.discord_links where user_id=$1",[host.id])).share_handle_since,null);
 
   const solo = await as(spectator,"start_solo_game('rush_60','science')");
-  const { correct_index } = await first("select correct_index from public.trivia_questions where id=$1",[solo.question.question_id]);
-  const answer = await as(spectator,"submit_solo_answer($1,1,$2,gen_random_uuid())",[solo.run_id,correct_index]);
+  const keySolo = await first("select answers ->> correct_index as answer from public.trivia_questions where id=$1",[solo.question.question_id]);
+  const answer = await as(spectator,"submit_solo_answer($1,1,$2,gen_random_uuid())",[solo.run_id,solo.question.answers.indexOf(keySolo.answer)]);
   const { solo: restored } = await recovery(spectator);
   assert.equal(restored.run_id,solo.run_id);
   assert.equal(restored.ends_at,solo.ends_at);
@@ -59,8 +59,8 @@ export async function testGameRecovery(db) {
     await db.query(`update public.duel_players set current_question_started_at=now()-interval '1 second'
       where match_id=$1`,[room.match_id]);
     const {question}=await as(host,"get_duel_state($1)",[room.match_id]);
-    const key=await first("select correct_index from public.trivia_questions where id=$1",[question.question_id]);
-    const hit=await as(host,"submit_duel_answer($1,1,$2,gen_random_uuid())",[room.match_id,key.correct_index]);
+    const key=await first("select answers ->> correct_index as answer from public.trivia_questions where id=$1",[question.question_id]);
+    const hit=await as(host,"submit_duel_answer($1,1,$2,gen_random_uuid())",[room.match_id,question.answers.indexOf(key.answer)]);
     assert.ok(hit.points_awarded>0);
   }
   await play(forced);

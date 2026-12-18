@@ -76,8 +76,8 @@
     "easy",
     "How many recognised planets orbit the Sun?",
     "Eight",
-    "Seven",
     "Nine",
+    "Eleven",
     "nasa_solar"
   ],
   [
@@ -256,8 +256,8 @@
     "easy",
     "At what temperature does pure water freeze on the Celsius scale?",
     "0°C",
+    "4°C",
     "10°C",
-    "-10°C",
     "smithsonian_science"
   ],
   [
@@ -265,8 +265,8 @@
     "easy",
     "At sea level, at what Celsius temperature does water boil?",
     "100°C",
-    "90°C",
-    "110°C",
+    "80°C",
+    "95°C",
     "smithsonian_science"
   ],
   [
@@ -283,7 +283,7 @@
     "easy",
     "How many bones are normally present in an adult human skeleton?",
     "206",
-    "186",
+    "212",
     "226",
     "genome"
   ],
@@ -751,8 +751,8 @@
     "hard",
     "Which enzyme synthesises new DNA strands during replication?",
     "DNA polymerase",
-    "Amylase",
-    "Lipase",
+    "DNA ligase",
+    "DNA helicase",
     "genome"
   ],
   [
@@ -769,8 +769,8 @@
     "hard",
     "How many nucleotides make up a codon?",
     "Three",
-    "Two",
     "Four",
+    "Six",
     "genome"
   ],
   [
@@ -805,8 +805,8 @@
     "hard",
     "Approximately what is Earth's escape velocity at the surface?",
     "11.2 km/s",
-    "1.12 km/s",
-    "112 km/s",
+    "7.9 km/s",
+    "9.8 km/s",
     "nasa_solar"
   ],
   [

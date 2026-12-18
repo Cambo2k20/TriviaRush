@@ -61,8 +61,8 @@ export async function testGuestOnboardingAndSoloRecovery(db) {
   }
 
   const first = await start();
-  const { rows: [key] } = await db.query("select correct_index from public.trivia_questions where id = $1", [first.question.question_id]);
-  const [{ answer }] = await asGuest("select public.submit_solo_answer($1, 1, $2, gen_random_uuid()) as answer", [first.run_id, key.correct_index]);
+  const { rows: [key] } = await db.query("select answers ->> correct_index as answer from public.trivia_questions where id = $1", [first.question.question_id]);
+  const [{ answer }] = await asGuest("select public.submit_solo_answer($1, 1, $2, gen_random_uuid()) as answer", [first.run_id, first.question.answers.indexOf(key.answer)]);
   assert.ok(answer.points_awarded > 0);
   await assert.rejects(start(), /already has an active game/);
   assert.equal((await creditedResult()).sessions, 0);

@@ -68,7 +68,7 @@
     "How many arms does a typical octopus have?",
     "Eight",
     "Six",
-    "Ten",
+    "Twelve",
     "national_zoo"
   ],
   [
@@ -76,8 +76,8 @@
     "easy",
     "How many walking legs does a spider have?",
     "Eight",
+    "Four",
     "Six",
-    "Ten",
     "nhm_nature"
   ],
   [
@@ -85,8 +85,8 @@
     "easy",
     "How many legs does an adult insect normally have?",
     "Six",
-    "Eight",
     "Four",
+    "Ten",
     "nhm_nature"
   ],
   [
@@ -220,8 +220,8 @@
     "easy",
     "A caterpillar is the larval stage of which animal?",
     "A butterfly or moth",
-    "A beetle only",
-    "A dragonfly",
+    "A beetle or weevil",
+    "A dragonfly or damselfly",
     "nhm_nature"
   ],
   [
@@ -265,8 +265,8 @@
     "easy",
     "What do deciduous trees characteristically do?",
     "Shed their leaves seasonally",
-    "Produce cones only",
-    "Grow without roots",
+    "Keep green leaves through winter",
+    "Replace their leaves continuously",
     "kew_plants"
   ],
   [
@@ -391,8 +391,8 @@
     "medium",
     "Approximately how long is an African elephant's pregnancy?",
     "About 22 months",
-    "About 9 months",
-    "About 36 months",
+    "About 12 months",
+    "About 18 months",
     "national_zoo"
   ],
   [
@@ -463,7 +463,7 @@
     "medium",
     "How many hearts does an octopus have?",
     "Three",
-    "One",
+    "Two",
     "Five",
     "national_zoo"
   ],
@@ -517,8 +517,8 @@
     "medium",
     "A honeybee's waggle dance communicates information about what?",
     "A food source's direction and distance",
-    "The queen's age",
-    "The hive's temperature only",
+    "The age of the hive’s queen",
+    "The temperature inside the nest",
     "national_zoo"
   ],
   [
@@ -607,8 +607,8 @@
     "medium",
     "What is an epiphyte?",
     "A plant growing on another plant without taking its nutrients",
-    "A plant that eats only insects",
-    "A fungus living inside rock",
+    "A plant that feeds by trapping insects",
+    "A plant that takes nutrients from its host",
     "kew_plants"
   ],
   [
@@ -644,7 +644,7 @@
     "Which plant tissue carries water upward from the roots?",
     "Xylem",
     "Phloem",
-    "Cambium only",
+    "Cambium",
     "kew_plants"
   ],
   [
@@ -815,7 +815,7 @@
     "Which dormant state helps some tardigrades survive extreme conditions?",
     "Cryptobiosis",
     "Metamorphosis",
-    "Aestivation only",
+    "Pupation",
     "nhm_nature"
   ],
   [
@@ -859,7 +859,7 @@
     "hard",
     "What does the term gymnosperm indicate about a plant's seeds?",
     "They are not enclosed in an ovary",
-    "They form only underwater",
+    "They develop inside a fruit",
     "They contain no embryo",
     "kew_plants"
   ],
@@ -869,7 +869,7 @@
     "Plants using CAM photosynthesis usually open their stomata when?",
     "At night",
     "At midday",
-    "Only during rain",
+    "During daylight",
     "kew_plants"
   ],
   [
