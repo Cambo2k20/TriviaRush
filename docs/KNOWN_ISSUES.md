@@ -43,7 +43,7 @@ Record platform, viewport, number of players, phase, expected and actual behavio
 | --- | --- |
 | N1, N5 | [Party reliability](../supabase/migrations/20261218093242_party_reliability.sql) uses connected competitors for the counter and early reveal. Explicit Leave is immediate. A silent drop can still take 16 seconds to detect. See [party tests](../scripts/party-rush-test.mjs). |
 | N2, B21 | The hour-long check remains. [Silent renewal](../server-membership.js) and limited grace for existing games address interruptions. See [access rules](DECISIONS.md). |
-| N3 | Visible party cards now contribute to private per-server question history. Saved winners and awards remain [proposed](ROADMAP.md). |
+| N3 | Visible party cards now contribute to private per-server question history. Private results are tracked in [#72](https://github.com/Cambo2k20/TriviaRush/pull/72). Check [the roadmap](ROADMAP.md) for scope. |
 | B14 | A verified interrupted registration can be recovered when the account carries the matching admin-created marker. [Sign-up tests](../tests/discord-signup.test.ts) cover this guard. Older unmarked accounts need separate investigation. |
 | B26, N10 | [Responsive fixes](../discord-responsive.css) and [lifeline styles](../party-rush.css) shipped in [#71](https://github.com/Cambo2k20/TriviaRush/pull/71). Repeat the [viewport checks](DESIGN_SYSTEM.md) after layout changes. |
 | N6, N12 | The shared lobby is for Discord servers. The first player can wait alone, invite someone or choose Other modes. Direct messages and the web use the regular menu. |

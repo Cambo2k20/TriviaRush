@@ -2,9 +2,9 @@
 
 [Project overview](PROJECT_OVERVIEW.md) · [Known issues](KNOWN_ISSUES.md) · [Release history](CHANGELOG.md)
 
-**Last reviewed 18 December 2026.** Phase 4, party reliability, shipped in [#71](https://github.com/Cambo2k20/TriviaRush/pull/71). No further development phase is marked approved here.
+**Last reviewed 18 December 2026.** Phase 4, party reliability, shipped in [#71](https://github.com/Cambo2k20/TriviaRush/pull/71). Phase 5A, private party history, follows in [#72](https://github.com/Cambo2k20/TriviaRush/pull/72).
 
-## Delivered
+## Delivered through Phase 4
 
 | Milestone | What players can do | Evidence |
 | --- | --- | --- |
@@ -17,21 +17,21 @@
 
 Phase numbers have been reused. The second independent assessment called its social proposals “Phase 4”. The historical `phase-5-*` guides cover earlier progression and challenge work. Use the milestone **name** and linked change when comparing plans.
 
-## Recommended next step · Party night history
+## Phase 5A · Private party history
 
-**Proposed.** The group can see a winner for 30 seconds, then the lobby resets. A useful next release would let someone open the lobby tomorrow and answer “Who won last night, and how high did we climb?”
+The [Phase 5A change](https://github.com/Cambo2k20/TriviaRush/pull/72) adds a private list of completed games. Participants can answer “Who won our last game?” and “How high did we climb?” from the lobby. The `party_seen` record alone cannot reconstruct earlier results. The history view needs both the database migration and the updated lobby.
 
-Start with recent results and a server best. The existing `party_seen` record contains only question exposure. It cannot reconstruct winners, participant scores or awards from past games.
+## Candidate follow-up · A personal party summary
+
+**Proposed.** Give each player a short summary above their own game list. Start with this week's Party Rush wins and their best Climb in this server. Use completed games the player is already allowed to see. A public server table would need a separate decision about visibility.
 
 | Proposed behaviour | Acceptance check |
 | --- | --- |
-| Save a completed game once | Two clients poll the final step, the host returns to the lobby and the room is later removed. Exactly one result remains. |
-| Preserve fair outcomes | Equal first-place scores retain all winners. A spectator never earns a placement. An abandoned room never produces a winner. |
-| Distinguish co-op outcomes | Banking at 2,000, falling back to 2,000 and reaching 100,000 display distinct outcomes and the correct final value. |
-| Keep results within the server | A player in another server cannot read the result. Recheck aliases, handle consent, blocks and account deletion against saved results. |
-| Protect existing progress | Solo rankings, duel rankings and XP stay the same after a party finish. Joining another game in the same room creates a separate result. |
-
-Before storing results, settle who can see them, how long they remain and how a mid-game departure affects eligibility. Start coverage with the first qualifying finish after release. Avoid creating historical results from guesses.
+| Count each game once | Opening the list again, changing pages or reusing a room never adds another win. |
+| Make wins understandable | Agree how shared first place and a zero-score draw count. Explain the rule beside the figure. |
+| Keep co-op outcomes distinct | A team that banks 2,000 and a team that falls back to 2,000 show the same final value with different endings. |
+| Respect access | Changing servers or accounts clears the old summary. A spectator gains no record. Verify membership, blocks and unlinking. |
+| Preserve scoring | No new XP or changes to Solo and duel rankings. Calculate across all eligible games, including results beyond page one. |
 
 ## Other candidates
 

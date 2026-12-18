@@ -53,7 +53,7 @@ Server play also requires a membership check through [discord-auth](../supabase/
 
 The private `party_seen` table records the latest showing per guild and question. It stores three fields, `guild_id`, `question_id` and `seen_at`. A swap records the replacement when it appears. An unused spare or unreached step remains fresh. Party draws prefer cards unseen in the server and also consider the team's Solo and duel history.
 
-This reduces repeats without retaining a permanent list of participants or their answers. Finished party scores and awards are temporary. Persistent history, rivalry records and changes to XP would need their own design.
+This record contains no player names, scores or answers. The separate history design in D08 governs completed results.
 
 ## D07 · Keep published games reproducible
 
@@ -62,3 +62,11 @@ This reduces repeats without retaining a permanent list of participants or their
 Stable question IDs link play history to the bank. New Solo and duel rounds store dealt cards, including option order. A daily pack is shared within a server and UTC date. Keep existing attempts on their original rules when rolling out changes.
 
 Follow the [question standards](QUESTION_STANDARDS.md) for source checks, playtesting and scoped updates. Preserve previous results across releases, including when correcting a card.
+
+## D08 · Limit party history to participants
+
+**Phase 5A design · [#72](https://github.com/Cambo2k20/TriviaRush/pull/72)**
+
+Friends can look back at a game without making their activity visible to the whole server. The [history migration](https://github.com/Cambo2k20/TriviaRush/blob/dda8e27d9e5159ad32437b0989e88eba0630598a/supabase/migrations/20261218095611_party_history.sql) saves a completed game once, keyed by room and start time. Results survive room cleanup. There is no backfill for earlier games.
+
+Readers need current verified membership and a place in that game. Names come from current profiles. Blocked names are hidden and account removal or Discord unlinking permanently detaches the player's identity from saved results. Preserve those boundaries when designing summaries or rivalry records.

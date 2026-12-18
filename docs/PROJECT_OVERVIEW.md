@@ -4,7 +4,7 @@ Trivia Rush is a quiz game for friends in a Discord voice call. Open the same Ac
 
 Design first for **2–4 friends**, check a group of six, and protect the existing 16-player limit. A successful evening means a player can join, understand their next action and play another game without organising a new room.
 
-This guide follows [the 18 December 2026 release](https://github.com/Cambo2k20/TriviaRush/pull/71). For later changes, check [the changelog](CHANGELOG.md) and current `main`.
+This guide covers [Phase 4](https://github.com/Cambo2k20/TriviaRush/pull/71) and identifies changes specific to [Phase 5A](https://github.com/Cambo2k20/TriviaRush/pull/72). For release status, check [the changelog](CHANGELOG.md) and current `main`.
 
 ## Start here
 
@@ -30,6 +30,7 @@ This guide follows [the 18 December 2026 release](https://github.com/Cambo2k20/T
 | Area | Client | Server or data |
 | --- | --- | --- |
 | Lobby, category picks and results | [party-rush.js](../party-rush.js) | [Party scoring and rooms](../supabase/migrations/20261218044706_party_rush.sql), [current admission, views and dealing](../supabase/migrations/20261218093242_party_reliability.sql) |
+| Private party history · Phase 5A | [party-history.js](https://github.com/Cambo2k20/TriviaRush/blob/dda8e27d9e5159ad32437b0989e88eba0630598a/party-history.js) | [Completion trigger and access checks](https://github.com/Cambo2k20/TriviaRush/blob/dda8e27d9e5159ad32437b0989e88eba0630598a/supabase/migrations/20261218095611_party_history.sql), [history tests](https://github.com/Cambo2k20/TriviaRush/blob/dda8e27d9e5159ad32437b0989e88eba0630598a/scripts/party-history-test.mjs) |
 | The Climb | [the-climb.js](../the-climb.js) | [Voting and co-op turns](../supabase/migrations/20261218053948_three_climb_lifelines.sql), [ladder fixture](../data/climb-ladder.json) |
 | Daily challenge | [daily-server.js](../daily-server.js) | [Daily pack and recap](../supabase/migrations/20261218011901_timed_server_challenge.sql), [current attempt handling](../supabase/migrations/20261218093242_party_reliability.sql) |
 | Solo, duels and voice | [app.js](../app.js), [voice-answers.js](../voice-answers.js) | [Scoring and private reviews](../supabase/migrations/20261218011857_gameplay_and_daily_rounds.sql), [recovery and settlement](../supabase/migrations/20261218003511_recover_games_and_settle_duels.sql) |
