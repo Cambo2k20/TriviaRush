@@ -1,5 +1,6 @@
 import { testGameplay, testChoiceMigration } from "./gameplay-test.mjs";
 import { testPartyRush } from "./party-rush-test.mjs";
+import { testLifelineMigration } from "./climb-test.mjs";
 import { testGameRecovery } from "./game-recovery-test.mjs";
 import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
@@ -144,6 +145,8 @@ try {
     const sql = readFileSync(resolve(directory, filename), "utf8");
     if (filename.endsWith("_rebalance_question_choices.sql")) {
       await testChoiceMigration(fresh, sql);
+    } else if (filename.endsWith("_three_climb_lifelines.sql")) {
+      await testLifelineMigration(fresh,sql);
     } else if (filename.endsWith("_player_privacy.sql")) {
       await exercisePrivacyMigration(fresh,sql);
     } else {
