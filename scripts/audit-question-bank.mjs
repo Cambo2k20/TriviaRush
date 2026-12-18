@@ -90,8 +90,9 @@ const questions = manifest.categories.flatMap((category) => {
 
 const keyHashResults = {};
 for (const [category, expectedHash] of Object.entries(manifest.frozen_key_hashes || {})) {
+  // The frozen hashes cover the original underscore IDs, even after a category grows.
   const keys = questions
-    .filter((question) => question.category === category)
+    .filter((question) => question.category === category && /_\d{3}$/.test(question.key))
     .map((question) => question.key)
     .sort();
   const actualHash = md5(keys.join(","));

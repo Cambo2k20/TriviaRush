@@ -35,7 +35,7 @@ This existing record in [science.json](../data/categories/science.json) shows th
 The fields are **stable ID**, **difficulty**, **prompt**, **correct answer**, **first distractor**, **second distractor** and **source key**. Author the correct answer first. The [builder](../scripts/build-question-seed-core.mjs) distributes stored answer positions across the bank. The game shuffles choices when dealing cards.
 
 - Use the category ID, a hyphen and at least three digits for a new card. Check unused IDs first. Science already contains `science-126` despite having 125 cards.
-- Keep published IDs stable. The legacy ranges `got_`, `myth_`, `hp_` and `mcu_` cover 001–100. The manifest hashes protect lists of IDs. Avoid replacing a frozen hash just to pass a check.
+- Keep published IDs stable. The legacy ranges `got_`, `myth_`, `hp_` and `mcu_` cover 001–100. The audit hashes the original underscore IDs in each category. Append new cards with hyphenated IDs such as `mythology-101` and leave the existing 400 IDs, ranges and hashes intact. The compiler checks every new ID, prompt, source and difficulty against the manifest.
 - Update the category's `target` counts with the batch. Use `added_on` on a new batch source to preserve the order of earlier cards. The builder falls back to the manifest's `verified_at` date and sorts by addition date.
 
 ## Check, playtest and publish

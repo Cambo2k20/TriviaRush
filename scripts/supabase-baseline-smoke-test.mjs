@@ -1,3 +1,4 @@
+import { bankTarget, categoryTargets } from "./question-bank-targets.mjs";
 import { testGameplay, testChoiceMigration } from "./gameplay-test.mjs";
 import { testPartyRush } from "./party-rush-test.mjs";
 import { testPartyUpgrade } from "./party-upgrade-test.mjs";
@@ -54,7 +55,7 @@ const counts = await db.query(`
 const row = counts.rows[0];
 
 assert(row.categories === 14, "Local baseline must seed 14 active categories.");
-assert(row.questions === 1450, "Local baseline must seed 1,450 active questions.");
+assert(row.questions === bankTarget, `Local baseline must seed ${bankTarget} active questions.`);
 assert(row.game_modes === 4, "Local baseline must seed four active game modes.");
 assert(row.global_levels === 50, "Local baseline must seed 50 global levels.");
 assert(row.category_levels === 50, "Local baseline must seed 50 category levels.");
@@ -131,11 +132,12 @@ async function assertCoverage(player, answered, available) {
   assert(mythology.available_questions === available, "Coverage must use the current active bank.");
   assert(progress.categories.filter((category) => category !== mythology).every((category) => category.distinct_questions_answered === 0), "Other categories should start at zero.");
 }
-await assertCoverage(host, 3, 100);
-await assertCoverage(guest, 1, 100);
+const mythologyTarget = categoryTargets.get("mythology");
+await assertCoverage(host, 3, mythologyTarget);
+await assertCoverage(guest, 1, mythologyTarget);
 await db.exec("update public.trivia_questions set is_active = false where question_key = 'myth_001'");
-await assertCoverage(host, 2, 99);
-await assertCoverage(guest, 1, 99);
+await assertCoverage(host, 2, mythologyTarget - 1);
+await assertCoverage(guest, 1, mythologyTarget - 1);
 
 await db.close();
 
