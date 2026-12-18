@@ -22,6 +22,49 @@
   const inGame = data => data && !["lobby","final"].includes(data.phase);
   const climb = window.createClimbPanel({el,button,labels,name,player,playing});
 
+  // Build both the live and saved summaries from numeric results alone.
+  // Never copy rendered roster text, private identities, prompts or answers.
+  function resultControl({mode,players,questions=15,outcome,cleared,points}) {
+    const self=players.find(p=>p.you);
+    if (!self) return document.createDocumentFragment();
+    let text;
+    if (mode==="climb") {
+      const finish={summit:"Summit reached",bank:"Banked",miss:"Missed",timeout:"Time ran out"}[outcome];
+      text="Trivia Rush · The Climb\n"+finish+" · "+cleared+"/12 cleared · "+points.toLocaleString("en-GB")+" pts";
+    } else {
+      const shared=players.some(p=>!p.you && p.rank===self.rank);
+      const rank=(shared?"Tied for #":"#")+self.rank+" of "+players.length;
+      const wins=self.rounds_won==null?"":self.rounds_won+(self.rounds_won===1?" round":" rounds")+" won · ";
+      text="Trivia Rush · Party Rush\n"+rank+" · "+wins+self.hits+"/"+questions+" correct · "+self.score.toLocaleString("en-GB")+" pts";
+    }
+    const group=el("div","pr-copy");
+    const copy=el("button","party-subtle","Copy result");
+    copy.type="button";
+    const status=el("small");
+    status.setAttribute("role","status");
+    const field=el("textarea");
+    field.readOnly=true;
+    field.hidden=true;
+    field.setAttribute("aria-label","Result to copy");
+    copy.addEventListener("click",async()=>{
+      copy.disabled=true;
+      try {
+        await navigator.clipboard.writeText(text);
+        field.hidden=true;
+        status.textContent="Copied without names or answers.";
+      } catch {
+        if (!group.isConnected) return;
+        field.value=text;
+        field.hidden=false;
+        status.textContent="Copy the selected text to share your result.";
+        field.focus();
+        field.select();
+      } finally { copy.disabled=false; }
+    });
+    group.append(copy,status,field);
+    return group;
+  }
+
   function awards(players, questions) {
     const panel = el("div", "pr-awards");
     function award(title, value, units, lower = false) {
@@ -320,14 +363,14 @@
         rules.append(el("summary","","How to play"),el("p","","The game with the most votes wins. The host’s vote breaks ties. With no deciding vote, Party Rush starts."),el("p","",coop ?
           "The captain rotates each question. Only the captain can bank points or spend a shared lifeline. A miss drops you to the last checkpoint, 100 after question 4 or 2,000 after question 8. At zero, the captain’s selection counts, then the leading team choice. An unresolved tie or no answer counts as a miss." :
           "When all connected players answer or time runs out, everyone sees the results. Earn 100 for a correct answer, up to 100 for speed, 25 for fastest correct and 50 for every third hit in a streak. No points for a miss or timeout."));
-        if (!coop) rules.append(el("p","","Most points in a round wins it. Tied rounds award no win. After three rounds, total points break a tie on rounds won. Equal totals share the result. Picks rotate through connected players in lobby order."));
+        if (!coop) rules.append(el("p","","Each round goes from easy to medium to hard. Most points in a round wins it. Tied rounds award no win. After three rounds, total points break a tie on rounds won. Equal totals share the result. Picks rotate through connected players in lobby order."));
         rules.append(el("p","","To avoid repeats, both modes remember when this server last saw each question."));
         rules.append(el("p","","Verified server members can see Party Rush standings and winners under game aliases. The Climb shows a team record without names. Only participants can open a full result."));
         body.append(rules);
       } else if (phase==="pick") {
         const canPick = d.picker === d.me;
         title(canPick ? "Your pick!" : d.picker ? name(player(d,d.picker))+" is picking" : "Picking a category");
-        note("Three questions in one category. If time runs out, the game picks for you.");
+        note("Easy, medium, then hard. If time runs out, the game picks for you.");
         const stack = el("div","pr-options");
         d.categories.forEach((cat,i) => {
           const b = button("", "pick","pr-option",i);
@@ -343,7 +386,9 @@
       } else if (phase==="question" || phase==="reveal") {
         const show = phase==="reveal", q=d.question;
         const mine = show ? me.choice : d.mine;
-        body.append(el("div","pr-topic",d.category+" · Question "+(d.best_of_three?((d.number-1)%3+1)+" of 3":d.number+" of 15")));
+        const difficulty={easy:"Easy",medium:"Medium",hard:"Hard"}[q.difficulty];
+        body.append(el("div","pr-topic",d.category+" · Question "+(d.best_of_three?((d.number-1)%3+1)+" of 3":d.number+" of 15")+
+          (difficulty?" · "+difficulty:"")));
         title(q.prompt);
         const stack = el("div","pr-options");
         q.options.forEach((option,i) => {
@@ -387,7 +432,14 @@
         if (d.best_of_three && winners.length===1 && players.some(p=>p.rank>1&&p.rounds_won===won)) note("Total points broke the tie on rounds won.");
         if (host) body.append(button("Back to lobby","back","pr-primary"));
         else note("Returning to the lobby together.");
-        body.append(awards(players,d.number));
+      }
+      if (phase==="final") {
+        const c=d.climb;
+        if (me.playing) body.append(resultControl({
+          mode:c?"climb":"rush",players:players.map(p=>({...p,you:p.seat===d.me})),questions:d.number,
+          outcome:c?.result,cleared:c?.result==="summit"?12:d.number-1,points:c?.points
+        }));
+        if (!c) body.append(awards(players,d.number));
       }
       stage.replaceChildren(header,body);
       if (me && !me.playing && inGame(d)) kicker.textContent += " · SPECTATING";
@@ -598,7 +650,7 @@
       };
       if (kind==="competition") return standings.open({stage,active,close,load});
       window.openPartyHistory({
-        stage, el, seconds, close, active, summary:standings.summary({active,load}),
+        stage, el, seconds, close, active, resultControl, summary:standings.summary({active,load}),
         loadCollection:page=>collection({p_guild:s.guild,p_page:page}),
         load:before=>history({p_guild:s.guild,p_before:before})
       });

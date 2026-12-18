@@ -372,7 +372,7 @@ assert("friends and duels screen opens", window.document.querySelector("#socialS
 assert("permanent account sees social content", window.document.querySelector("#socialContent")?.hidden === false);
 assert("social dashboard RPC called", rpcCalls.some((c) => c.name === "get_social_dashboard"));
 assert("direct challenge RPC called", rpcCalls.some((c) => c.name === "get_duel_invitations"));
-assert("private match history v2 RPC called", rpcCalls.some((c) => c.name === "get_duel_match_history_v2"));
+assert("private paged history RPC called", rpcCalls.some((c) => c.name === "get_duel_history_page" && c.params.p_match_format === "all"));
 assert("duel leaderboard shows Discord handle", window.document.querySelector("#duelLeaderboard").textContent.includes("Discord @duel.handle"));
 assert("filtered duel leaderboard RPC called", rpcCalls.some((c) => c.name === "get_duel_leaderboard_v2"));
 assert("turn-based challenge dashboard RPC called", rpcCalls.some((c) => c.name === "get_turn_challenges"));

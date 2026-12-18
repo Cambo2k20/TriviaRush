@@ -9,7 +9,7 @@ const checks = [
   [
     "production loads the Home mobile hotfix after shell polish",
     index.includes('href="mobile-home-hotfix.css?v=1"') &&
-      index.indexOf('mobile-shell-polish.css?v=1') < index.indexOf('mobile-home-hotfix.css?v=1')
+      index.indexOf('mobile-shell-polish.css?v=2') < index.indexOf('mobile-home-hotfix.css?v=1')
   ],
   [
     "labelled mobile navigation icons restore an explicit font size",

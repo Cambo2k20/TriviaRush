@@ -52,15 +52,15 @@ For the detailed report, run `node scripts/audit-question-bank.mjs --output ques
 
 ## Editorial review queue
 
-The second assessment flagged these pairs for manual comparison. Check whether knowing one answer gives away the other before replacing any card.
+Phase 6 review on 18 December 2026 compared the prompts, correct answers and difficulties for all 16 cards with the live bank. They matched. Five pairs repeat a fact or give away an answer. Three ask different things about the same subject. The review covers overlap only. Verify replacement facts and sources separately before publication. The bank is unchanged.
 
-| Cards | Shared subject |
-| --- | --- |
-| `science-078` and `geography-021` | Pacific Ocean |
-| `geography-054` and `geography-087` | Dead Sea |
-| `entertainment-065` and `got_001` | Westeros |
-| `hp_040` and `hp_041` | Phoenix-feather wand cores |
-| `hp_033` and `hp_042` | Sirius Black |
-| `gaming-002` and `gaming-040` | Sonic |
-| `mcu_049` and `mcu_050` | Captain Marvel |
-| `mcu_079` and `mcu_080` | Quantum Realm |
+| Cards | Finding | Recommendation |
+| --- | --- | --- |
+| `science-078` and `geography-021` | Both ask for the largest ocean and give the same choices. | Keep the Geography card. Replace the Science prompt with a different medium fact. |
+| `geography-054` and `geography-087` | Both identify the Dead Sea from the lowest exposed land elevation. | Retain the medium version. Replace the hard card with a different feature. |
+| `entertainment-065` and `got_001` | Both locate King’s Landing on the same continent. Adding Winterfell leaves the answer unchanged. | Keep the dedicated category card and replace the Entertainment prompt. |
+| `hp_040` and `hp_041` | The second prompt gives away the shared feather core when the first offers one feather option. | Keep `hp_040`. Replace `hp_041` with an unrelated medium fact. |
+| `hp_033` and `hp_042` | The second card reverses Harry’s relationship to Sirius. Each prompt supplies the other answer. | Retain `hp_033` and replace `hp_042`. |
+| `gaming-002` and `gaming-040` | Sega’s mascot and the character in Green Hill Zone require different clues. | Keep both for now. Consider widening the second card’s distractors. |
+| `mcu_049` and `mcu_050` | Identifying a film heroine and matching a civilian name to an alias use separate clues. | Keep both. Avoid grouping them in a curated set. |
+| `mcu_079` and `mcu_080` | The prompts refer to different films and events. The second asks for a mechanism but gives a location as the answer. | Keep the first and clarify the second in the next wording pass. |

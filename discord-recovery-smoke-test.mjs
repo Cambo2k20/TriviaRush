@@ -13,7 +13,7 @@ async function until(predicate, label) {
   throw new Error(`Timed out: ${label}`);
 }
 
-async function fixture({ recovery, mockRpc, previousDuel, speech, party = false, missingLaunch = false, overallBest, mythologyBest, rankUnavailable = false, score = 100, answered = 1, signInFailure, cached = "permanent" } = {}) {
+async function fixture({ recovery, mockRpc, previousDuel, speech, party = false, missingLaunch = false, overallBest, mythologyBest, rankUnavailable = false, score = 100, answered = 1, signInFailure, cached = "permanent", missingData = false } = {}) {
   const dom = new JSDOM(html, {
     url: `https://1527828246291550268.discordsays.com/${missingLaunch ? "" : "?frame_id=test&instance_id=test&platform=desktop"}`,
     runScripts: "outside-only", pretendToBeVisual: true, virtualConsole: new VirtualConsole()
@@ -80,6 +80,10 @@ async function fixture({ recovery, mockRpc, previousDuel, speech, party = false,
     } }),
     rpc: async (name, parameters) => {
       calls.push({ name, parameters });
+      if (missingData && (name==="get_question_categories" || name==="get_leaderboard_v2" && parameters.p_limit===20) &&
+          calls.filter(c=>c.name===name && c.parameters?.p_limit===parameters?.p_limit).length===1) {
+        return {data:null,error:{code:"PGRST202",message:"Missing database function"}};
+      }
       if (name === "get_game_recovery") return ok(recovery || {});
       if (name === "party_rush" && !verified) return { data: null, error: { code: "PT403" } };
       const reply = mockRpc?.(name,parameters);
@@ -133,8 +137,25 @@ async function fixture({ recovery, mockRpc, previousDuel, speech, party = false,
   const click = (selector) => d.querySelector(selector).click();
   const active = () => d.querySelector(".screen.active")?.id;
   if (signInFailure) await until(() => d.querySelector("#discordSignInDialog").open, "sign-in recovery");
+  else if (missingData) await until(()=>d.querySelector("#startStatus button"),"question retry");
   else if (!missingLaunch) await until(() => !d.querySelector("#startButton").disabled, "startup");
   return { dom, w, d, client, calls, click, active, restoreExchange: () => { failure = null; }, setMode: (value) => { mode = value; }, resolveOld: () => finishOld?.(ok({ session_id: "old", score: 99999 })) };
+}
+
+{
+  const game=await fixture({missingData:true});
+  try {
+    const {d,click}=game;
+    assert.doesNotMatch(d.querySelector("#startStatus").textContent,/phase|database|migration/i);
+    click("#startStatus button");
+    await until(()=>!d.querySelector("#startButton").disabled,"restored question bank");
+    click("#leaderboardButton");
+    await until(()=>!d.querySelector("#leaderboardRetryButton").hidden,"ranking retry");
+    assert.match(d.querySelector("#leaderboardStatus").textContent,/temporarily unavailable/);
+    click("#leaderboardRetryButton");
+    await until(()=>d.querySelector("#leaderboardRetryButton").hidden,"rankings restored");
+    console.log("PASS In-app retries restore questions and rankings without migration instructions");
+  } finally {game.dom.window.close();}
 }
 
 const f = await fixture();
@@ -544,7 +565,7 @@ console.log("PASS Solo reveal, pass, next multiplier, XP and private round revie
       membership_expires_at: new Date(now+(phase==="question"?60000:3600000)).toISOString(),
       server_now: new Date(now).toISOString(), deadline: phase === "lobby" ? null : new Date(now+15000).toISOString(),
       categories: ["Science","Gaming","History"].map(label=>({label})), category: "Science",
-      question: { prompt: "Which is a planet?", options: ["Moon","Earth","Sun"], answer: phase === "reveal" ? "Earth" : null },
+      question: { prompt: "Which is a planet?", difficulty:"easy", options: ["Moon","Earth","Sun"], answer: phase === "reveal" ? "Earth" : null },
       players: [
         { ...defaults, seat: 1, name: "Tester", rank: 1,
           ...(phase === "reveal" ? { choice: 1, ms: 1500, points: 215, score: 215, fastest: true, streak: 1, hits: 1 } : {}) },
@@ -594,7 +615,7 @@ console.log("PASS Solo reveal, pass, next multiplier, XP and private round revie
     assert.deepEqual(calls.filter(c=>c.scope?.includes("guilds.members.read")).map(c=>c.prompt),["none","none"]);
     assert.equal(get("#partyCount").textContent,"0 / 2 in");
     assert.equal(get("#partyStage .pr-kicker").textContent,"ROUND 1 / 3");
-    assert.match(get("#partyStage .pr-topic").textContent,/Question 1 of 3/);
+    assert.match(get("#partyStage .pr-topic").textContent,/Question 1 of 3 · Easy/);
     assert.equal(get(".ps-controls"),null);
     assert.match(get("#partyPlayers").textContent,/SamLeft/);
     assert.match(get("#partyPlayers").textContent,/ChrisReconnecting/);
@@ -662,11 +683,20 @@ console.log("PASS Solo reveal, pass, next multiplier, XP and private round revie
     assert.equal(get(".ph-game").open,true);
     assert.equal(get(".ph-game img"),null);
     assert.match(get(".ph-detail").textContent,/Quick Draw · 0.35s/);
+    let copied;
+    Object.defineProperty(w.navigator,"clipboard",{value:{writeText:async text=>{copied=text;}}});
+    assert.equal(copied,undefined);
+    click(".ph-game .pr-copy button");
+    await until(()=>get(".pr-copy small").textContent.includes("Copied"),"historical result copied");
+    assert.equal(copied,"Trivia Rush · Party Rush\nTied for #1 of 2 · 3/15 correct · 500 pts");
     click(".ph-pages button");
     await until(()=>get(".ph-team"),"older Climb");
     assert.equal(historyCalls()[1].parameters.p_before,"95");
     assert.match(get(".ph-game").textContent,/Missed question 10/);
     assert.match(get(".ph-game").textContent,/Swap Question · Second Chance/);
+    click(".ph-game summary");
+    click(".ph-game .pr-copy button");
+    assert.equal(copied,"Trivia Rush · The Climb\nMissed · 9/12 cleared · 2,000 pts");
     get("#partyDialog").dispatchEvent(new w.Event("cancel",{cancelable:true}));
     assert.ok(get(open)&&get("#partyDialog").open);
     response="failure";
@@ -769,8 +799,8 @@ console.log("PASS Solo reveal, pass, next multiplier, XP and private round revie
   const summary={
     last_win:{names:["<img>","Maya"],score:2750},
     week_start:"2026-12-14T00:00:00Z",week_end:"2026-12-21T00:00:00Z",
-    weekly:[{name:"<img>",rank:1,games:4,wins:2,best:2750,you:true}],
-    records:{score:{names:["<img>"],count:1,value:2750}},
+    weekly:[{name:"<img>",rank:1,games:4,wins:2,diff:3,average:140.2,best:2750,you:true}],
+    records:{score:{names:["<img>"],count:1,value:2750},round:{names:["Maya"],count:1,value:720}},
     climb:{points:2000,cleared:10,outcome:"miss"},
     me:{games:4,wins:2,weekly_wins:2,weekly_rank:1,best:2750,hits:45,streak:7,climbs:3,
       banked:1,summits:0,climb:{points:2000,cleared:8,outcome:"bank"}}
@@ -802,9 +832,11 @@ console.log("PASS Solo reveal, pass, next multiplier, XP and private round revie
     await until(()=>get(".pc-table"),"weekly table");
     assert.match(get(".pc-table .pc-you").textContent,/<img> \(you\)/);
     assert.equal(get(".pc-table img"),null);
+    assert.match(get(".pc-table .pc-you").textContent,/4 games2\+3140\.20/);
     assert.match(get(".pc-body").textContent,/14 Dec.*20 Dec UTC/);
     click(".pc-nav button:nth-child(2)");
     assert.match(get(".pc-body").textContent,/Missed Q11/);
+    assert.match(get(".pc-body").textContent,/Best round720 ptsMaya/);
     click(".pc-nav button:nth-child(3)");
     assert.match(get(".pc-body").textContent,/75%/);
     assert.match(get(".pc-body").textContent,/Banked/);
@@ -885,6 +917,11 @@ console.log("PASS Solo reveal, pass, next multiplier, XP and private round revie
     click('[data-party="confirm"]');
     await until(()=>get(".cl-score"),"shared banked result");
     assert.equal(get(".cl-score").textContent,"10 points");
+    click("#partyStage .pr-copy button");
+    const field=get(".pr-copy textarea");
+    await until(()=>!field.hidden,"manual copy when clipboard is unavailable");
+    assert.equal(field.value,"Trivia Rush · The Climb\nBanked · 1/12 cleared · 10 pts");
+    assert.equal(field.selectionEnd,field.value.length);
     assert.equal(received("bank").length,1);
     console.log("PASS Mode vote, captain choices, 12-step ladder, lifeline cancellation and bank confirmation");
   } finally {party.dom.window.close();}

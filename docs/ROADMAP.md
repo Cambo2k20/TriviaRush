@@ -2,7 +2,7 @@
 
 [Project overview](PROJECT_OVERVIEW.md) · [Known issues](KNOWN_ISSUES.md) · [Release history](CHANGELOG.md)
 
-**Last reviewed 18 December 2026.** The latest release adds best-of-three Party Rush, lobby challenges and friend presence. Further ideas below are proposals.
+**Last reviewed 18 December 2026.** The latest release is Phase 6, gameplay balance and polish. Further ideas below are proposals.
 
 ## Delivered
 
@@ -18,6 +18,7 @@
 | Phase 5B · Server standings | See weekly wins, server records and the last winner, plus personal stats and a private history summary | [#74](https://github.com/Cambo2k20/TriviaRush/pull/74) |
 | Phase 5C · Private rivalries and awards | Compare scores with each Party Rush opponent and revisit all seven awards | [#75](https://github.com/Cambo2k20/TriviaRush/pull/75) |
 | Best-of-three Party Rush and lobby social controls | Take turns choosing categories, add friends, challenge players and see friend status | [#76](https://github.com/Cambo2k20/TriviaRush/pull/76) |
+| Phase 6 · Gameplay balance and polish | Play escalating rounds, compare weekly results and best rounds, copy party summaries, page through lifetime duels and retry failed loads | [Rules](GAME_DESIGN.md#party-rush) |
 
 Phase numbers have been reused. The second independent assessment called its social proposals “Phase 4”. The historical `phase-5-*` guides cover earlier progression and challenge work. Use the milestone **name** and linked change when comparing plans.
 
@@ -35,8 +36,7 @@ These are planning estimates for a small friend group. They are open to revision
 
 | Candidate | Player benefit | Relative effort | What comes first |
 | --- | --- | --- | --- |
-| Duel history totals | See which matches count towards win rate | Small | Resolve B18 in [known issues](KNOWN_ISSUES.md) |
-| Shareable party result | Copy a spoiler-free summary with one action | Small | Choose safe display names and keep sharing player-initiated |
+| Question replacements | Reduce repeated facts | Small | Verify replacements for the [five overlapping pairs](QUESTION_STANDARDS.md#editorial-review-queue) |
 | Beaten-score alerts | Let a player know when a record changes | Medium | Agree on opt-in alert limits |
 | Fairer Pass, shared fastest bonus or double points in the final round | Test tactical choices and comebacks | Small per experiment | Trial one change at a time against [current rules](GAME_DESIGN.md) |
 | Closest-number questions, server packs or Daily Climb | Add variety after repeated games | Larger | Prototype one format and review content quality, fairness and moderation needs |
