@@ -616,11 +616,13 @@ console.log("PASS Solo reveal, pass, next multiplier, XP and private round revie
     await until(()=>get(vote),"mode ballot");
     click(vote);
     await until(()=>get('[data-mode="climb"] [data-party="start"]'),"climb selected");
+    assert.match(get(".pr-facts").textContent,/3lifelines/);
     click('[data-party="start"]');
     await until(()=>get('[data-party="lock"]'),"co-op turn");
     assert.equal(received("start")[0].parameters.p_pick,1);
     assert.equal(d.querySelectorAll(".cl-ladder li").length,12);
-    assert.equal(d.querySelectorAll(".cl-lifelines button").length,4);
+    assert.deepEqual([...d.querySelectorAll(".cl-lifelines button")].map(b=>b.textContent),
+      ["50/50","Second Chance","Swap Question"]);
     assert.equal(get('[data-party="lock"]').disabled,true);
     click('[data-party="suggest"][data-pick="2"]');
     await until(()=>get('[data-party="lock"]:enabled'),"captain can confirm selection");

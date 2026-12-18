@@ -31,10 +31,9 @@ Play as one team. Discuss each question and tap an answer to suggest it. Change 
 
 The [12 question values](data/climb-ladder.json) are 10, 20, 50, 100, 250, 500, 1,000, 2,000, 5,000, 10,000, 50,000 and 100,000. Each correct answer replaces the team score with that value. Every four questions the difficulty goes up. Questions 4 and 8 secure 100 and 2,000 points. A miss ends the game at the last checkpoint, or zero before the first. The captain can bank the current winnings before locking in a new answer.
 
-The captain controls four shared lifelines. Each can be used once per game.
+The captain controls three shared lifelines. Each can be used once per game.
 
 - **50/50** removes one incorrect option, leaving two choices.
-- **Ask the Server** pauses the question for an anonymous 12-second poll of everyone else in this Activity, including spectators. It shows actual votes only and sends no Discord messages.
 - **Second Chance** gives the team 30 seconds to try again after a miss on the current question.
 - **Swap Question** replaces the current question with a fresh one at the same difficulty and restarts the timer.
 
@@ -85,6 +84,7 @@ Apply the following migrations from `supabase/migrations/` in order on top of Ph
 3. `20261218011905_rebalance_question_choices.sql` preserves dealt cards and updates 158 question records. It stops if the existing question text or choices differ from the expected bank.
 4. `*_party_rush.sql` creates private party state, the authenticated party operation and idle cleanup. It reuses the existing `discord-auth` server membership check.
 5. `*_the_climb.sql` adds mode ballots and co-op play to the same party operation. It preserves active Party Rush games. Existing clients can finish a Party Rush game and relaunch to join The Climb.
+6. `*_three_climb_lifelines.sql` retires the in-game poll. It resumes any paused question with its saved time and keeps lobby voting and team suggestions.
 
 Publish the frontend immediately after the database changes. Relaunch any open Discord Activities to load the new lobby. Existing results do not need a backfill. Use `supabase/seed.sql` only when setting up a fresh local database.
 

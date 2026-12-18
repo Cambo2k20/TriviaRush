@@ -1,6 +1,6 @@
 (() => {
   "use strict";
-  const actions = ["pick", "answer", "play", "watch", "start", "back", "mode", "suggest", "lock", "poll"];
+  const actions = ["pick", "answer", "play", "watch", "start", "back", "mode", "suggest", "lock"];
   const labels = ["A", "B", "C"];
   const el = (tag, style, text) => {
     const node = document.createElement(tag);
@@ -228,7 +228,7 @@
       const ready = d.players.filter(p=>p.ready).length;
       const phase = d.phase;
       const key = JSON.stringify([d.step,d.host,d.mine,ready,me.ready,d.picker,player(d,d.picker)?.name,
-        d.mode,d.votes,d.vote,d.climb?.suggestions,d.climb?.ballots,d.climb?.voted,s.confirm]);
+        d.mode,d.votes,d.vote,d.climb?.suggestions,s.confirm]);
       if (s.stageKey === key) return;
       s.stageKey = key;
       const focus = document.activeElement?.dataset;
@@ -270,7 +270,7 @@
         note(coop ? "Reach 100,000 together. Suggest an answer, then let your captain lock it in." :
           "Take turns picking categories. Answer faster than your friends to win.");
         const stats = el("div","pr-facts");
-        const facts = coop ? [["12","questions"],["4","lifelines"],["45s","per question"]] :
+        const facts = coop ? [["12","questions"],[climb.lifelineCount,"lifelines"],["45s","per question"]] :
           [["5","rounds"],["15","questions"],["15s","per question"]];
         for (const [number,unit] of facts) {
           const group = el("div");
@@ -370,7 +370,7 @@
       if (!clock) return;
       const label = (s.data.phase==="final" ? "Lobby in " : "") + n+"s";
       if (clock.textContent !== label) clock.textContent = label;
-      clock.classList.toggle("urgent",n<=4 && ["pick","question","poll"].includes(s.data.phase));
+      clock.classList.toggle("urgent",n<=4 && ["pick","question"].includes(s.data.phase));
       const count = stage.querySelector(".pr-countdown");
       if (count && count.textContent!==String(n)) count.textContent = n ? String(n) : "Go!";
       if (!remaining) stage.querySelectorAll("button").forEach(b=>{b.disabled=true;});
@@ -401,7 +401,7 @@
         if (data.phase==="question") tone?.(500,0.045);
       }
       tick(s);
-      const delay = data.phase==="lobby" ? 1600 : data.phase==="pick" || data.phase==="poll" ? 750 : data.phase==="question" ? 1100 : 2600;
+      const delay = data.phase==="lobby" ? 1600 : data.phase==="pick" ? 750 : data.phase==="question" ? 1100 : 2600;
       // Aim the next read at the common server deadline, independent of the
       // last regular poll. The database decides whether time has elapsed.
       queue(s, data.deadline ? Math.min(delay,Math.max(65,s.end-performance.now()+12)) : delay);

@@ -249,7 +249,6 @@ button.party-entry { background: #252550; border-color: #5e5b9f; }
 #partyDialog[data-mode="climb"] #partyStage,
 #partyDialog[data-mode="climb"] #partyStage .pr-body { gap: 13px; }
 #partyDialog[data-mode="climb"] .pr-body { margin-top: 0; }
-#partyDialog[data-phase="poll"] #partyStage h2 { font-size: clamp(1.45rem,3.1vw,2.05rem); }
 .cl-strip {
   display: grid; grid-template-columns: 1.4fr 1fr 1fr; text-align: center;
   background: #0c1d38bb; border-radius: 14px; padding: 10px 0; border: 1px solid #387581;
@@ -274,7 +273,7 @@ button.party-entry { background: #252550; border-color: #5e5b9f; }
 #partyDialog[data-mode="climb"] .party-row { padding-block: 7px; }
 #partyDialog .pr-option.removed { text-decoration: line-through; opacity: .53; }
 #partyDialog .pr-option .cl-tally { font-size: .78rem; flex-shrink: 0; color: inherit; }
-.cl-lifelines { display: grid; grid-template-columns: .65fr 1.2fr 1.2fr 1.2fr; gap: 7px; }
+.cl-lifelines { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 7px; }
 #partyDialog .cl-lifelines button {
   font-size: .84rem; font-weight: 700; padding: .45rem; color: var(--pr-mint);
   background: #18374a; border-color: #398586;
@@ -295,7 +294,7 @@ button.party-entry { background: #252550; border-color: #5e5b9f; }
   #partyDialog .cl-lifelines button { font-size: .77rem; }
 }
 @media (max-width: 710px) {
-  .cl-lifelines { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .cl-lifelines { grid-template-columns: .75fr 1fr 1fr; }
   #partyDialog[data-mode="climb"] .pr-kicker { font-size: .72rem; letter-spacing: .05em; }
   #partyDialog[data-mode="climb"]:not([data-phase="lobby"]) #partyPlayers { max-height: none; }
   #partyDialog[data-mode="climb"] #partyStandings { padding-top: 16px; }
