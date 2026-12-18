@@ -101,12 +101,13 @@
       } else note(!me.playing ? "Watching · You can play next game." :
         d.mine==null?"Suggest an answer. The captain makes the final call.":"You suggested "+labels[d.mine]+". You can change your pick.");
       const tools=el("div","cl-lifelines");
+      if (!captain) tools.append(el("small","cl-captain-only","Lifelines · Captain only"));
       for (const [key,[label,info]] of Object.entries(lifelines)) {
         const used=c.used.includes(key);
         const b=button(label,key,"party-subtle");
         b.disabled=!captain || used || (key==="fifty" && c.removed.length>0);
         if (used) b.classList.add("spent");
-        b.title=used?"Already used":info;
+        b.title=used?"Already used":!captain?"Captain only":info;
         tools.append(b);
       }
       body.append(tools);

@@ -123,7 +123,7 @@ async function fixture({ recovery, mockRpc, previousDuel, speech, party = false,
         clientId = "123";
         async ready() {}
         async subscribeToLayoutModeUpdatesCompat(handler) { w.changeLayout = handler; }
-        commands = { authorize: async () => { calls.push({ name: "authorize" }); return { code: "test" }; }, setConfig: async () => ({}) };
+        commands = { authorize: async args => { calls.push({ name: "authorize", ...args }); return { code: "test" }; }, setConfig: async () => ({}) };
       } };
       continue;
     }
@@ -536,13 +536,18 @@ console.log("PASS Solo reveal, pass, next multiplier, XP and private round revie
     const defaults = { ready: true, playing: phase !== "lobby", level: 4, online: true, score: 0, hits: 0, streak: 0 };
     return {
       phase, number: 1, step: phase+"-step", host: 1, me: 1, picker: 1,
+      membership_expires_at: new Date(now+(phase==="question"?60000:3600000)).toISOString(),
       server_now: new Date(now).toISOString(), deadline: phase === "lobby" ? null : new Date(now+15000).toISOString(),
       categories: ["Science","Gaming","History"].map(label=>({label})), category: "Science",
       question: { prompt: "Which is a planet?", options: ["Moon","Earth","Sun"], answer: phase === "reveal" ? "Earth" : null },
       players: [
         { ...defaults, seat: 1, name: "Tester", rank: 1,
           ...(phase === "reveal" ? { choice: 1, ms: 1500, points: 215, score: 215, fastest: true, streak: 1, hits: 1 } : {}) },
-        { ...defaults, seat: 2, name: "<img>", rank: 2, points: 0 }
+        { ...defaults, seat: 2, name: "<img>", rank: 2, points: 0 },
+        ...(phase==="question" ? [
+          { ...defaults, seat: 3, name: "Sam", online: false, left: true, locked: true },
+          { ...defaults, seat: 4, name: "Chris", online: false, left: false }
+        ] : [])
       ]
     };
   }});
@@ -562,6 +567,11 @@ console.log("PASS Solo reveal, pass, next multiplier, XP and private round revie
     assert.equal(commands().at(-1).p_step,"lobby-step");
     click(control("pick"));
     await until(()=>get(control("answer")), "ready to answer");
+    await until(()=>calls.filter(c=>c.name==="discord-auth").length===2, "silent renewal");
+    assert.deepEqual(calls.filter(c=>c.scope?.includes("guilds.members.read")).map(c=>c.prompt),["none","none"]);
+    assert.equal(get("#partyCount").textContent,"0 / 2 in");
+    assert.match(get("#partyPlayers").textContent,/SamLeft/);
+    assert.match(get("#partyPlayers").textContent,/ChrisReconnecting/);
     assert.equal(get(".pr-option.right"),null);
     click("#partyLeave");
     assert.equal(get("#partyExit").hidden,false);

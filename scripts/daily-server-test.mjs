@@ -109,6 +109,11 @@ export async function testDailyServer(db) {
   const nextPack = (await db.query("select questions from trivia_private.daily_server_challenges where guild_id=$1 and challenge_day=$2", [guild,day])).rows[0].questions;
   assert.ok(nextPack.every(q => !pack.some(old => old.prompt === q.prompt)));
   await db.query("update trivia_private.daily_server_members set expires_at=now() where player_id=$1 and guild_id=$2", [alice,guild]);
+  const expiring = await play(alice);
+  assert.equal(expiring.question.position, 1);
+  assert.ok(Date.parse(expiring.membership_expires_at) <= Date.parse(expiring.server_now));
+  await assert.rejects(play(alice, guild, "start", day), { code: "PT403" });
+  await db.query("update trivia_private.daily_server_members set expires_at=now()-interval '181 seconds' where player_id=$1 and guild_id=$2", [alice,guild]);
   await assert.rejects(play(alice), { code: "PT403" });
   await grant(alice, "101");
   assert.equal((await play(alice)).question.position, 1);
@@ -151,7 +156,11 @@ export async function testDailyServer(db) {
       assert.equal((await timed(id, "next", i)).deadline, opened.deadline);
       assert.equal((await timed(id, "answer", i, 0)).deadline, opened.deadline);
       await age(id, id === alice ? 1200 : 7000);
+      if (id === alice && i === 2) {
+        await db.query("update trivia_private.daily_server_members set expires_at=now() where player_id=$1 and guild_id=$2", [id,timedGuild]);
+      }
       current = await timed(id, "answer", i + 1, key(i));
+      if (id === alice && i === 2) await grant(alice, "101", timedGuild);
       assert.equal(current.review.length, i + 1);
       assert.equal(current.review[i].is_correct, true);
       assert.equal(current.review[i].correct_answer, cards[i].correct_answer);

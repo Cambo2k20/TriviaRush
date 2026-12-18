@@ -15,10 +15,10 @@ const get = id => d.querySelector("#daily" + id);
 const tick = () => new Promise(resolve => setTimeout(resolve, 0));
 const guild = "123456789012345678";
 const user = { id: "player", is_anonymous: false };
-let authorizations = 0;
+const prompts = [];
 const sdk = {
   guildId: guild, clientId: "application", commands: { authorize: async args => {
-    authorizations++;
+    prompts.push(args.prompt);
     assert.deepEqual([...args.scope], ["identify", "guilds.members.read"]);
     return { code: "one-time-code" };
   } }
@@ -36,6 +36,7 @@ const ready = {
 const playing = { ...ready, status: "playing", question: {
   position: 1, prompt: "Which moon orbits Earth?", category: "Science", options: ["Europa", "The Moon", "Phobos"]
 } };
+window.eval(readFileSync("server-membership.js", "utf8"));
 window.eval(readFileSync("daily-server.js", "utf8"));
 const daily = window.createDailyServerChallenge({
   getContext: () => context,
@@ -66,18 +67,20 @@ get("Close").click();
 context = { sdk, user };
 get("OnlineButton").click();
 await tick();
-assert.equal(authorizations, 0, "Opening the board cannot silently request more Discord permissions");
+assert.deepEqual(prompts, ["none"], "Only silent authorization is allowed before pressing Verify");
 assert.equal(get("Action").textContent, "Verify server membership");
 get("Action").click();
 await tick();
 assert.equal(get("Action").textContent, "Retry verification");
+assert.deepEqual(prompts, ["none", undefined]);
 allow = true;
-next = ready;
+next = { ...ready, membership_expires_at: "2026-12-06T12:05Z" };
 get("Action").click();
 await tick();
 assert.equal(get("Standings").hidden, false);
 assert.equal(get("BoardEmpty").hidden, false);
 assert.equal(get("Action").textContent, "Start today’s five");
+assert.deepEqual(prompts, ["none", undefined, undefined, "none"], "Renew a nearly expired membership silently");
 assert.ok(calls.every(p => p.p_action === "view"));
 
 next = playing;
@@ -189,5 +192,24 @@ assert.equal(get("Board").children.length, 0);
 assert.equal(get("Recaps").children.length, 0);
 assert.equal(get("ShareText").value, "");
 assert.equal(get("Trail").children.length, 0);
+// Closing a dialog or switching Discord accounts before a code arrives
+// must never verify the replacement session or replay an old request.
+let release;
+context = { sdk, user };
+member = false;
+read = null;
+sdk.commands.authorize = args => new Promise(resolve => {
+  assert.equal(args.prompt, "none");
+  release = resolve;
+});
+open();
+await tick();
+const priorCalls = calls.length;
+context = { sdk, user: { id: "new-player" } };
+daily.reset();
+release({ code: "one-time-code" });
+await tick();
+assert.equal(member, false);
+assert.equal(calls.length, priorCalls);
 window.close();
 console.log("PASS Daily server UI gates, consent, retry, resume, scores, recaps and account switch");
