@@ -140,6 +140,7 @@ async function main() {
     "party-history.js",
     "party-competition.js",
     "party-competition.css",
+    "party-collection.css",
     "server-membership.js",
     "the-climb.js",
     "party-rush.css",

@@ -4,7 +4,7 @@ Trivia Rush is a quiz game for friends in a Discord voice call. Open the same Ac
 
 Design first for **2–4 friends**, check a group of six, and protect the existing 16-player limit. A successful evening means a player can join, understand their next action and play another game without organising a new room.
 
-This guide covers the repository through Phase 5B ([#74](https://github.com/Cambo2k20/TriviaRush/pull/74)) on 18 December 2026. For later changes, check [the changelog](CHANGELOG.md) and current `main`.
+This guide covers the repository through Phase 5C ([#75](https://github.com/Cambo2k20/TriviaRush/pull/75)) on 18 December 2026. For later changes, check [the changelog](CHANGELOG.md) and current `main`.
 
 ## Start here
 
@@ -31,6 +31,7 @@ This guide covers the repository through Phase 5B ([#74](https://github.com/Camb
 | --- | --- | --- |
 | Lobby, category picks and results | [party-rush.js](../party-rush.js) | [Party scoring and rooms](../supabase/migrations/20261218044706_party_rush.sql), [current admission, views and dealing](../supabase/migrations/20261218093242_party_reliability.sql) |
 | Private party history | [party-history.js](../party-history.js) | [Completion trigger and access checks](../supabase/migrations/20261218095611_party_history.sql), [history tests](../scripts/party-history-test.mjs) |
+| Rivalries and awards | [party-history.js](../party-history.js) | [Private comparisons and totals](../supabase/migrations/20261218104313_party_collection.sql), [collection tests](../scripts/party-collection-test.mjs) |
 | Server standings and personal stats | [party-competition.js](../party-competition.js) | [Eligibility, ranking and records](../supabase/migrations/20261218102016_party_competition.sql), [competition tests](../scripts/party-competition-test.mjs) |
 | The Climb | [the-climb.js](../the-climb.js) | [Voting and co-op turns](../supabase/migrations/20261218053948_three_climb_lifelines.sql), [ladder fixture](../data/climb-ladder.json) |
 | Daily challenge | [daily-server.js](../daily-server.js) | [Daily pack and recap](../supabase/migrations/20261218011901_timed_server_challenge.sql), [current attempt handling](../supabase/migrations/20261218093242_party_reliability.sql) |

@@ -2,7 +2,7 @@
 
 [Project overview](PROJECT_OVERVIEW.md) · [Known issues](KNOWN_ISSUES.md) · [Release history](CHANGELOG.md)
 
-**Last reviewed 18 December 2026.** The latest milestone is Phase 5B, server standings. Further ideas below are proposals.
+**Last reviewed 18 December 2026.** The latest milestone is Phase 5C, private rivalries and award collections. Further ideas below are proposals.
 
 ## Delivered
 
@@ -16,6 +16,7 @@
 | Phase 4 · Party reliability | Continue through brief membership interruptions, leave or reconnect clearly and see fewer repeat cards | [#71](https://github.com/Cambo2k20/TriviaRush/pull/71) |
 | Phase 5A · Private party history | Revisit completed games you played on the current server, including awards and Climb outcomes | [#72](https://github.com/Cambo2k20/TriviaRush/pull/72) |
 | Phase 5B · Server standings | See weekly wins, server records and the last winner, plus personal stats and a private history summary | [#74](https://github.com/Cambo2k20/TriviaRush/pull/74) |
+| Phase 5C · Private rivalries and awards | Compare scores with each Party Rush opponent and revisit all seven awards | [#75](https://github.com/Cambo2k20/TriviaRush/pull/75) |
 
 Phase numbers have been reused. The second independent assessment called its social proposals “Phase 4”. The historical `phase-5-*` guides cover earlier progression and challenge work. Use the milestone **name** and linked change when comparing plans.
 
@@ -25,9 +26,7 @@ Phase numbers have been reused. The second independent assessment called its soc
 
 The [server standings](GAME_DESIGN.md#server-standings) cover new results across rooms in the same server. Only verified members can read them. Earlier games still contribute to the participant's own private totals. See [D09](DECISIONS.md#d09--share-new-server-standings-under-game-aliases).
 
-## Possible next step · Phase 5C
-
-**Proposed.** Compare Party Rush finishes between two players who played together, and let players revisit the awards they earned. Decide how to count ties and departures, who can see comparisons and how blocks and unlinking affect them. Keep co-op outcomes separate from head-to-head results.
+The [private collection](GAME_DESIGN.md#rivalries-and-awards) compares only players who finished a Party Rush together, including any recorded departures. The Climb stays separate.
 
 ## Other candidates
 

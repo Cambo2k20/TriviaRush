@@ -78,3 +78,11 @@ Readers need current verified membership and a place in that game. Names come fr
 Verified members of the same Discord server can compare weekly Party Rush results, see server records and check the last winner across rooms. Use current game aliases, hide blocked names in both directions and omit Discord handles, account identifiers and team rosters. Require current membership even when a player can finish an existing game during a grace period.
 
 Only games completed after the migration enter shared standings. The migration leaves existing results marked private. D08 still governs full results. Personal stats include the caller's own saved history in this server, even from before standings launched.
+
+## D10 · Keep rivalries and award collections private
+
+**Accepted · [#75](https://github.com/Cambo2k20/TriviaRush/pull/75)**
+
+A verified player can compare their own results with people they faced in this server. Use D08's private history for these views. A player cannot look up two other people or see another player's collection. Match opponents by their linked account and display their current game alias. Exclude a pair if either player blocked the other or if a link has been removed.
+
+Compare recorded final scores even after a departure. Ties are draws, including a zero draw. Use the saved awards directly so a shared winner receives one credit regardless of room size. Keep each player's own awards when another player leaves or unlinks. The Climb has no opposing players.

@@ -2,7 +2,7 @@
 
 [Project overview](PROJECT_OVERVIEW.md) · [Decisions](DECISIONS.md) · [Possible changes](ROADMAP.md)
 
-These rules cover Phase 5B, [#74](https://github.com/Cambo2k20/TriviaRush/pull/74). Scores, attempts and deadlines belong to the server. A reconnect resumes the server's state.
+These rules cover Phase 5C, [#75](https://github.com/Cambo2k20/TriviaRush/pull/75). Scores, attempts and deadlines belong to the server. A reconnect resumes the server's state.
 
 | Mode | Players | Goal | Clock |
 | --- | --- | --- | --- |
@@ -27,6 +27,16 @@ After sign-in and any recovery prompt, players in the same server Activity enter
 Open **Party history** in the lobby to revisit completed games you played in this server. Results appear newest first, five at a time. Starting a game returns the group to play.
 
 Party Rush saves places, scores, correct answer totals, best streaks and awards. The Climb saves the team, ending, questions cleared, points and lifelines used. A player who started and later disconnected keeps their result if the game finishes. Spectators and unfinished games have no entry. Party results award no XP and leave Solo and duel rankings unchanged.
+
+### Rivalries and awards
+
+The **Rivalries** and **Awards** tabs in Party history use all your saved Party Rush games in this server. Both follow the [private history rules](DECISIONS.md#d10--keep-rivalries-and-award-collections-private).
+
+Each finished race gives you one win, draw or loss against each opponent. If three players score 900, 700 and 700, the leader gets two rivalry wins. Each runner-up gets one loss and one draw. A tied first can earn a Champion award while counting as a draw between those players.
+
+Rivals appear six per page, most shared games first, then most recent finish. The last score shows your points first. Read the five most recent results from left to right, newest last.
+
+Each award counts once per winning player per race. Quick Draw and Confidently Wrong keep the shortest winning time. Eventually keeps the longest. Champion, Mastermind, On Fire and Comeback King keep the highest score, correct count, streak and places gained respectively.
 
 ### Server standings
 
