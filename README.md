@@ -4,24 +4,55 @@ Trivia Rush is a browser-based trivia game with 14 controlled question categorie
 
 ## Current state
 
-- 1,400 sourced questions: 100 per category, split 40 Easy / 40 Medium / 20 Hard.
+- 1,450 sourced questions across 14 categories. History and Science each have 125 cards. The other categories each have 100.
 - Server-owned question order, clocks, answer validation, streaks and scoring.
-- Solo, live 1v1 and asynchronous turn-based play.
+- Solo, live 1v1 and asynchronous turn-based play. New rounds favour unseen questions, then older ones. Live duels deal the deck at join so both players’ histories count.
+- Answer choices shuffle once per round and stay fixed through retries and reconnects. Both players in a duel see the same options.
+- Misses and passes reveal the correct answer. The results screen offers a private review with misses first. Solo results show XP, level progress and a comparison with your previous best.
 - Permanent accounts, friend requests, private match history and filtered rankings.
 - Installable PWA with in-app notifications and optional Web Push.
 - Global and category progression are implemented and covered across solo, live-duel and turn-based flows.
 
+## Discord parties
+
+Open Trivia Rush in a Discord server to join the party for that Activity instance. The game handles a saved Solo game, duel or nickname prompt first. The first active player hosts. If the host leaves or loses connection, another player takes over. Select **Other modes** to go Home and **Discord party** to rejoin from Home or Online. Guests, direct messages and the standalone site keep the regular menu.
+
+**Vote for a game** by selecting Party Rush or The Climb. Each player gets one vote and can change it until the host starts. The game with the most votes wins. The host breaks ties with their vote. Without a deciding vote the default is Party Rush. Both games support 2–16 players and spectators.
+
+**Party Rush** supports 2–16 players. Choose **Sit out** to watch. Late arrivals watch until the next game. Players take turns picking one of three categories, with an automatic pick after 12 seconds. Each of five rounds has three questions in a different category. Everyone sees the same choices and has 15 seconds per question. Answers lock on the first tap and appear together when everyone answers or time runs out.
+
+A correct answer earns 100 points plus up to 100 for speed. The fastest correct answer earns another 25 and every third consecutive correct answer earns 50. Ties share places. Each round shows the standings and the final screen gives awards. The host can return everyone to the lobby or wait for the automatic return after 30 seconds. Scores belong to this party game and do not award XP or affect existing leaderboards.
+
+The server checks linked Discord membership using the same permission as Daily. The Discord SDK supplies the Activity instance ID to separate parties within that server. The database checks server membership, not presence in the specific instance. Players see game aliases and levels by default. Shared handles and available Discord avatars respect the account sharing setting. The client polls for updates while the party is open. An hourly job removes rooms idle for more than an hour.
+
+## The Climb
+
+Play as one team. Discuss each question and tap an answer to suggest it. Change your pick as often as you like. A rotating captain locks in the final choice. Each turn lasts 45 seconds. At zero, the captain’s current selection counts. If they have no selection, the leading team pick counts. A tie without a captain’s pick or no answer counts as a miss.
+
+The [12 question values](data/climb-ladder.json) are 10, 20, 50, 100, 250, 500, 1,000, 2,000, 5,000, 10,000, 50,000 and 100,000. Each correct answer replaces the team score with that value. Every four questions the difficulty goes up. Questions 4 and 8 secure 100 and 2,000 points. A miss ends the game at the last checkpoint, or zero before the first. The captain can bank the current winnings before locking in a new answer.
+
+The captain controls four shared lifelines. Each can be used once per game.
+
+- **50/50** removes one incorrect option, leaving two choices.
+- **Ask the Server** pauses the question for an anonymous 12-second poll of everyone else in this Activity, including spectators. It shows actual votes only and sends no Discord messages.
+- **Second Chance** gives the team 30 seconds to try again after a miss on the current question.
+- **Swap Question** replaces the current question with a fresh one at the same difficulty and restarts the timer.
+
 ## Daily server challenge
 
-Open **Daily server challenge** from Home or Online inside a Discord server. Each server gets five shared questions per UTC day. Players can resume their single attempt until midnight UTC. Each correct answer earns one point and tied scores share a leaderboard place. Finish to see the question the most players missed. Yesterday’s recap is available before starting today’s round.
+Open **Daily server challenge** from Home or Online inside a Discord server. Each server gets five shared questions per UTC day. Players can resume their single attempt until midnight UTC. The first player to start creates the shared question set for that server.
 
-Opening this mode can ask for Discord’s `guilds.members.read` permission. The `discord-auth` Edge Function checks membership for the current server and matches it to the player’s linked Discord account. Apply `20261206054659_daily_server_challenges.sql` before releasing the updated Edge Function and frontend. The first player to start creates the server’s question set.
+Each new challenge gives you 15 seconds per question. The timer continues if you disconnect. Once you lock in an answer or time expires, read the correct answer and choose **Next question** to start the next timer. Correct answers earn 100 points plus up to 20 for speed. The leaderboard ranks by correct answers, then points, then shortest total answering time. Exact ties share a place. Use **Copy result** to share a spoiler-free score and emoji grid. The game never posts it automatically.
+
+Finish to see the question the most players missed. Yesterday’s recap is available before starting today’s round.
+
+Opening this mode can ask for Discord’s `guilds.members.read` permission. The `discord-auth` Edge Function checks membership for the current server and matches it to the player’s linked Discord account.
 
 ## Repository layout
 
 | Path | Purpose |
 | --- | --- |
-| `index.html`, `app.js`, `styles.css` | GitHub Pages frontend |
+| `index.html`, `app.js`, `styles.css` | Cloudflare frontend |
 | `manifest.webmanifest`, `sw.js`, `icons/` | PWA and notification assets |
 | `data/` | Controlled category manifest, sources and question records |
 | `scripts/` | Seed generation, validation and smoke tests |
@@ -47,9 +78,17 @@ public credentials at runtime and cannot silently fall through to production.
 
 ## Database deployment
 
-SQL files are stored in `supabase/sql/` so the repository root remains focused on the web application. Moving them did **not** execute or redeploy anything in Supabase.
+Apply the following migrations from `supabase/migrations/` in order on top of Phase 1 before publishing the frontend.
 
-Use the rollout guide for the relevant checkpoint:
+1. `20261218011857_gameplay_and_daily_rounds.sql` adds saved card order, shared draws and completed-round review.
+2. `20261218011901_timed_server_challenge.sql` adds timed play for newly created server days. Existing packs keep the original one-point, untimed rules for everyone until midnight UTC.
+3. `20261218011905_rebalance_question_choices.sql` preserves dealt cards and updates 158 question records. It stops if the existing question text or choices differ from the expected bank.
+4. `*_party_rush.sql` creates private party state, the authenticated party operation and idle cleanup. It reuses the existing `discord-auth` server membership check.
+5. `*_the_climb.sql` adds mode ballots and co-op play to the same party operation. It preserves active Party Rush games. Existing clients can finish a Party Rush game and relaunch to join The Climb.
+
+Publish the frontend immediately after the database changes. Relaunch any open Discord Activities to load the new lobby. Existing results do not need a backfill. Use `supabase/seed.sql` only when setting up a fresh local database.
+
+The historical rollout guides are available here.
 
 - `docs/phase-5-category-rollout.md`
 - `docs/phase-5-turn-based-rollout.md`
@@ -58,7 +97,7 @@ Do not rerun historical migrations merely because their repository path changed.
 
 ## Security model
 
-- Browsers never receive answer keys.
+- The game API reveals the correct answer only after a choice is locked or a question has expired. Completed-round reviews are scoped to the player who submitted the answers.
 - Competitive game state is validated and finalised server-side.
 - Answer submissions are idempotent for safe retries.
 - Private multiplayer and notification tables are protected by RLS.

@@ -1,0 +1,530 @@
+(() => {
+  "use strict";
+  const actions = ["pick", "answer", "play", "watch", "start", "back", "mode", "suggest", "lock", "poll"];
+  const labels = ["A", "B", "C"];
+  const el = (tag, style, text) => {
+    const node = document.createElement(tag);
+    if (style) node.className = style;
+    if (text != null) node.textContent = text;
+    return node;
+  };
+  function button(title, kind, style = "party-subtle", index) {
+    const item = el("button", style, title);
+    item.type = "button";
+    item.dataset.party = kind;
+    if (index != null) item.dataset.pick = index;
+    return item;
+  }
+  const seconds = ms => (ms / 1000).toFixed(2) + "s";
+  const player = (data, id) => data.players.find(p => p.seat === id);
+  const name = p => p?.handle ? "@" + p.handle : p?.name || "Player";
+  const playing = data => data.players.filter(p => p.playing);
+  const inGame = data => data && !["lobby","final"].includes(data.phase);
+  const climb = window.createClimbPanel({el,button,labels,name,player,playing});
+
+  function awards(players) {
+    const panel = el("div", "pr-awards");
+    function award(title, value, units, lower = false) {
+      const list = players.filter(p => Number.isFinite(value(p)));
+      if (!list.length) return;
+      const best = (lower ? Math.min : Math.max)(...list.map(value));
+      if (best === 0 && !lower && units !== "s") return;
+      const winners = list.filter(p => value(p) === best);
+      const box = el("div", "pr-award");
+      box.append(el("small", "", title), el("strong", "", winners.map(name).join(", ")),
+        el("span", "", units === "s" ? seconds(best) : best + units));
+      panel.append(box);
+    }
+    award("Champion", p => p.score, " pts");
+    award("Quick Draw", p => p.stats.quick, "s", true);
+    award("Mastermind", p => p.hits, " / 15");
+    award("On Fire", p => p.stats.best, " in a row");
+    award("Eventually", p => p.stats.slow, "s");
+    award("Confidently Wrong", p => p.stats.wrong, "s", true);
+    award("Comeback King", p => p.stats.climb, " places");
+    return panel;
+  }
+
+  window.createPartyRush = function ({ getContext, request, verify, withTimeout, onToggle, tone }) {
+    const $ = id => document.getElementById("party" + id);
+    const dialog = $("Dialog"), stage = $("Stage"), list = $("Players");
+    if (!dialog) return;
+    const entries = new Map();
+    let current = null;
+
+    function available() {
+      const { sdk, user } = getContext();
+      return Boolean(sdk?.guildId && sdk.instanceId && user?.id && !user.is_anonymous);
+    }
+    function refreshEntries() {
+      if (!entries.size && !available()) return;
+      document.querySelectorAll("[data-open-daily]").forEach(daily => {
+        if (!entries.has(daily)) {
+          const link = button("", "join", "daily-entry party-entry");
+          const copy = el("span");
+          copy.append(el("strong", "", "Discord party"), el("small", "", "Party Rush or The Climb"));
+          link.append(el("span", "daily-entry-icon", "ϟ"), copy, el("span", "", "›"));
+          link.addEventListener("click", open);
+          entries.set(daily, link);
+        }
+        const link = entries.get(daily);
+        if (link.nextElementSibling !== daily || !link.parentNode) daily.before(link);
+        link.hidden = !available();
+      });
+    }
+    const live = s => {
+      const { sdk, user } = getContext();
+      return current === s && dialog.open && s.user === user?.id && s.guild === sdk?.guildId && s.instance === sdk?.instanceId;
+    };
+    const params = (s, action, choice) => ({
+      p_guild: s.guild, p_instance: s.instance, p_client: s.client,
+      p_action: "v2:"+action, p_step: s.data?.step ?? null, p_pick: choice ?? null
+    });
+
+    function message(text, retry) {
+      const panel = $("Notice");
+      panel.hidden = !text;
+      panel.replaceChildren();
+      if (text) panel.append(el("span", "", text));
+      if (retry) panel.append(button(retry, "retry"));
+    }
+    function reset() {
+      const s = current;
+      current = null;
+      if (s) {
+        clearTimeout(s.poll);
+        clearInterval(s.timer);
+        if (s.listen) {
+          Promise.resolve(s.sdk.unsubscribe?.("ACTIVITY_INSTANCE_PARTICIPANTS_UPDATE", s.listen)).catch(() => {});
+        }
+        if (getContext().user?.id === s.user && s.data) {
+          void Promise.resolve(request(params(s, "leave"))).catch(() => {});
+        }
+      }
+      if (dialog.open) dialog.close();
+      list.replaceChildren();
+      stage.replaceChildren();
+      $("Ladder").replaceChildren();
+      $("Exit").hidden = true;
+      message("");
+      refreshEntries();
+      if (s) onToggle?.();
+    }
+    function open() {
+      refreshEntries();
+      if (dialog.open || !available()) return;
+      const { sdk, user } = getContext();
+      const s = current = {
+        sdk, user: user.id, guild: sdk.guildId, instance: sdk.instanceId, client: crypto.randomUUID(),
+        data: null, serial: 0, pending: false, failures: 0, faces: new Map(), rosterKey: "", stageKey: ""
+      };
+      dialog.dataset.phase = "joining";
+      $("Standings").hidden = true;
+      $("Connection").textContent = "Connecting";
+      $("Leave").textContent = "Other modes";
+      stage.replaceChildren(el("small","pr-kicker","DISCORD PARTY"), el("h2","","Joining the lobby…"),
+        el("p","","Discord may ask you to confirm your server membership."));
+      dialog.showModal();
+      onToggle?.();
+      s.timer = setInterval(() => tick(s), 90);
+      void send(s, "join");
+      watchParticipants(s);
+    }
+
+    // The SDK supplies avatar images locally. A handle is shown only if the
+    // player enabled sharing. Discord credentials and IDs never go in a link.
+    function watchParticipants(s) {
+      const update = async ({ participants }) => {
+        if (!live(s) || !Array.isArray(participants)) return;
+        if (s.data?.phase === "lobby" && !s.pending) queue(s, 100);
+        if (!crypto.subtle) return;
+        const faces = new Map();
+        for (const p of participants) {
+          if (!/^[0-9]{1,20}$/.test(p.id) || !/^(a_)?[0-9a-f]{32}$/.test(p.avatar)) continue;
+          const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s.instance + ":" + p.id));
+          const key = Array.from(new Uint8Array(digest), n => n.toString(16).padStart(2, "0")).join("");
+          faces.set(key, "https://cdn.discordapp.com/avatars/" + p.id + "/" + p.avatar + ".png?size=64");
+        }
+        if (!live(s)) return;
+        s.faces = faces;
+        s.rosterKey = "";
+        if (s.data) drawRoster(s);
+      };
+      s.listen = payload => { void update(payload).catch(() => {}); };
+      const get = s.sdk.commands.getActivityInstanceConnectedParticipants || s.sdk.commands.getInstanceConnectedParticipants;
+      // Presence hints only. Auth, seats, scoring and host transfer are server-owned.
+      if (get) Promise.resolve().then(() => get.call(s.sdk.commands)).then(s.listen).catch(() => {});
+      if (s.sdk.subscribe) Promise.resolve().then(() => live(s) &&
+        s.sdk.subscribe("ACTIVITY_INSTANCE_PARTICIPANTS_UPDATE", s.listen)).catch(() => {});
+    }
+
+    function drawRoster(s) {
+      const d = s.data, lobby = d.phase === "lobby", reveal = d.phase === "reveal";
+      const ranked = ["standings", "final"].includes(d.phase);
+      const rows = d.players;
+      const key = JSON.stringify([d.phase,d.host,rows,d.picker,d.number,d.climb?.suggestions,d.climb?.points]);
+      if (key === s.rosterKey) return;
+      s.rosterKey = key;
+      const old = new Map([...list.children].map(item => [item.dataset.seat, item.getBoundingClientRect().top]));
+      $("Standings").hidden = false;
+      $("Ladder").hidden = !d.climb;
+      if (d.climb) climb.ladder($("Ladder"),d);
+      $("ListTitle").textContent = lobby ? "In the party" : reveal ? "Everyone’s answers" : "Standings";
+      $("Count").textContent = lobby ? rows.filter(p => p.ready).length + " / 16" :
+        d.phase === "question" ? rows.filter(p => p.locked).length + " / " + playing(d).length + " in" :
+        playing(d).length + " playing";
+      $("Invite").hidden = !lobby || !s.sdk.commands.openInviteDialog;
+      if (d.climb) {
+        $("ListTitle").textContent = "Your team";
+        $("Count").textContent = playing(d).length+" playing";
+      }
+      const items = rows.map(p => {
+        const item = el("li", "party-row" + (p.seat===d.me ? " self" : "") + (p.online ? "" : " away"));
+        item.dataset.seat = p.seat;
+        if (lobby || d.climb) {
+          const icon = el("span", "pr-avatar", name(p).replace(/^@/,"").slice(0,2).toUpperCase());
+          icon.dataset.colour = String(p.seat%4);
+          if (s.faces.has(p.avatar_key)) {
+            const img = el("img");
+            img.alt = "";
+            img.referrerPolicy = "no-referrer";
+            img.onerror = () => img.remove();
+            img.src = s.faces.get(p.avatar_key);
+            icon.append(img);
+          }
+          item.append(icon);
+        } else {
+          item.append(el("span","pr-rank",p.playing ? "#" + p.rank : "–"));
+        }
+        const copy = el("div","pr-row-copy");
+        copy.append(el("strong","",name(p)+(p.seat===d.me ? " (you)" : "")));
+        let info = lobby ? "Level " + p.level + (p.seat===d.host ? " · Host" : "") :
+          !p.playing ? "Watching" : !p.online ? "Reconnecting" : p.hits + " correct";
+        if (p.playing && reveal) info = p.choice == null ? "Time out" :
+          labels[p.choice] + " · " + seconds(p.ms) + (p.fastest ? " · Fastest" : "");
+        if (p.playing && d.phase==="question" && p.locked) info = "Locked in";
+        if (ranked && p.movement) info += " · " + (p.movement>0 ? "▲ " : "▼ ") + Math.abs(p.movement);
+        if (d.climb && p.playing && p.online) info = p.seat===d.picker ? "Captain" : "Teammate";
+        copy.append(el("small","",info));
+        const detail = d.climb ? labels[d.climb.suggestions[p.seat]] || "" : lobby ? (p.ready ? "Playing" : "Watching") :
+          p.playing ? (reveal ? "+" + p.points : p.score.toLocaleString()) : "";
+        const value = el("b",d.climb || lobby && p.ready || reveal && p.points ? "pr-mint" : reveal && p.playing ? "pr-red" : "",detail);
+        item.append(copy,value);
+        return item;
+      });
+      list.replaceChildren(...items);
+      if (reveal && !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+        for (const row of items) {
+          const delta = old.get(row.dataset.seat) - row.getBoundingClientRect().top;
+          if (delta) row.animate?.([{transform:"translateY("+delta+"px)"},{transform:"translateY(0)"}],{duration:380,easing:"ease-out"});
+        }
+      }
+    }
+
+    function drawStage(s) {
+      const d = s.data, me = player(d,d.me), host = d.host === d.me;
+      const players = playing(d);
+      const round = Math.ceil(d.number/3);
+      const ready = d.players.filter(p=>p.ready).length;
+      const phase = d.phase;
+      const key = JSON.stringify([d.step,d.host,d.mine,ready,me.ready,d.picker,player(d,d.picker)?.name,
+        d.mode,d.votes,d.vote,d.climb?.suggestions,d.climb?.ballots,d.climb?.voted,s.confirm]);
+      if (s.stageKey === key) return;
+      s.stageKey = key;
+      const focus = document.activeElement?.dataset;
+      dialog.dataset.phase = phase;
+      dialog.dataset.mode = d.mode || "rush";
+      $("Leave").textContent = inGame(d) ? "Leave" : "Other modes";
+      const header = el("div","pr-meta");
+      const kicker = el("span","pr-kicker",phase==="lobby" ? "UP NEXT · "+(d.mode==="climb"?"THE CLIMB":"PARTY RUSH") : d.climb ?
+        (phase==="final" ? "THE CLIMB" : "THE CLIMB · "+d.number+" / 12") :
+        phase==="final" ? "FINAL RESULTS" : "ROUND " + round + " / 5");
+      header.append(kicker);
+      const body = el("div","pr-body");
+      const title = text => body.append(el("h2","",text));
+      const note = text => body.append(el("p","",text));
+      if (d.deadline) {
+        const clock = el("span","pr-time");
+        clock.setAttribute("role","timer");
+        header.append(clock);
+      }
+      if (d.climb) {
+        climb.render(s,body);
+      } else if (phase === "lobby") {
+        const coop = d.mode==="climb";
+        title("Vote for a game");
+        const modes = el("div","pr-modes");
+        for (const [i,label] of ["Party Rush","The Climb"].entries()) {
+          const count = d.votes?.[i] || 0;
+          const mode = button("","mode","pr-mode",i);
+          mode.disabled = !me.ready;
+          mode.setAttribute("aria-pressed",String(d.vote===i));
+          const mark = el("span","pr-mark");
+          mark.setAttribute("aria-hidden","true");
+          mark.append(el("span"));
+          mode.append(mark,el("small","",i ? "CO-OP" : "VERSUS"),el("b","",label),
+            el("span","pr-votes",(d.vote===i?"✓ You · ":"")+count+(count===1?" vote":" votes")));
+          modes.append(mode);
+        }
+        body.append(modes);
+        note(coop ? "Reach 100,000 together. Suggest an answer, then let your captain lock it in." :
+          "Take turns picking categories. Answer faster than your friends to win.");
+        const stats = el("div","pr-facts");
+        const facts = coop ? [["12","questions"],["4","lifelines"],["45s","per question"]] :
+          [["5","rounds"],["15","questions"],["15s","per question"]];
+        for (const [number,unit] of facts) {
+          const group = el("div");
+          group.append(el("b","",number),el("small","",unit));
+          stats.append(group);
+        }
+        body.append(stats);
+        const bar = el("div","pr-actions");
+        if (host && me.ready) {
+          const start = button(ready<2 ? "Waiting for another player" :
+            "Start "+(coop?"The Climb":"Party Rush")+" · "+ready+" players","start","pr-primary",coop?1:0);
+          start.disabled = ready<2;
+          bar.append(start);
+        } else {
+          bar.append(el("strong","pr-hint",me.ready ? "Waiting for "+name(player(d,d.host))+" to start" : "You’re watching"));
+        }
+        const toggle = button(me.ready ? "Sit out" : ready>=16 ? "Party full" : "Join game",me.ready?"watch":"play");
+        toggle.disabled = !me.ready && ready>=16;
+        bar.append(toggle);
+        body.append(bar);
+        const rules = el("details","pr-rules");
+        rules.append(el("summary","","How to play"),el("p","","The game with the most votes wins. The host’s vote breaks ties. With no deciding vote, Party Rush starts."),el("p","",coop ?
+          "The captain rotates each question. Only the captain can bank points or spend a shared lifeline. A miss drops you to the last checkpoint, 100 after question 4 or 2,000 after question 8. At zero, the captain’s selection counts, then the leading team choice. An unresolved tie or no answer counts as a miss." :
+          "100 for a correct answer, up to 100 for speed, 25 for fastest correct and 50 for every third hit in a streak. No points for a miss or timeout."));
+        body.append(rules);
+      } else if (phase==="pick") {
+        const canPick = d.picker === d.me;
+        title(canPick ? "Your pick!" : d.picker ? name(player(d,d.picker))+" is picking" : "Picking a category");
+        note("Three questions in one category. If time runs out, the game picks for you.");
+        const stack = el("div","pr-options");
+        d.categories.forEach((cat,i) => {
+          const b = button("", "pick","pr-option",i);
+          b.append(el("span","pr-key",labels[i]),el("span","",cat.label));
+          b.disabled = !canPick;
+          stack.append(b);
+        });
+        body.append(stack);
+      } else if (phase==="ready") {
+        title(d.category);
+        note(me.playing ? "Get ready for three questions." : "You’re watching. Join in next game.");
+        body.append(el("div","pr-countdown"));
+      } else if (phase==="question" || phase==="reveal") {
+        const show = phase==="reveal", q=d.question;
+        const mine = show ? me.choice : d.mine;
+        body.append(el("div","pr-topic",d.category+" · Question "+d.number+" of 15"));
+        title(q.prompt);
+        const stack = el("div","pr-options");
+        q.options.forEach((option,i) => {
+          const selected = mine===i, right = show && option===q.answer;
+          const style = right ? " right" : selected ? (show?" wrong":" selected") : "";
+          const b = button("", "answer", "pr-option"+style, i);
+          b.disabled = show || !me.playing || mine!=null;
+          b.append(el("span","pr-key",right ? "✓" : show && selected ? "✕" : labels[i]),el("span","",option));
+          if (selected) b.append(el("small","","You"));
+          stack.append(b);
+        });
+        body.append(stack);
+        const feedback = !me.playing ? "Watching · You can play next game" : show ?
+          me.points ? "+"+me.points+" points"+(me.fastest?" · Fastest correct":"")+(me.streak%3===0?" · Streak bonus":"")
+          : mine==null?"Time’s up":"Incorrect" : mine!=null ? "Locked in · Waiting for the others" : "Pick one answer";
+        const status = el("p",show && me.points ? "pr-mint" : "",feedback);
+        status.setAttribute("role","status");
+        body.append(status);
+      } else if (phase==="standings") {
+        title("Round "+round+" complete");
+        const leaders=players.filter(p=>p.rank===1);
+        note(leaders.length>1 ? "Tied for first · "+leaders.map(name).join(", ") : name(leaders[0])+" leads the party");
+        const top = el("ol","pr-top");
+        for (const p of players.slice(0,3)) {
+          const row=el("li");
+          row.append(el("b","","#"+p.rank),el("strong","",name(p)),el("span","",p.score.toLocaleString()+" pts"));
+          top.append(row);
+        }
+        body.append(top);
+        note("Next up · Round "+(round+1));
+      } else {
+        const winners=players.filter(p=>p.rank===1);
+        title(winners.length>1?"It’s a tie!": winners[0]?.seat===d.me ? "You win!" : name(winners[0])+" wins!");
+        note(winners.map(name).join(", ")+" · "+(winners[0]?.score ?? 0).toLocaleString()+" points");
+        if (host) body.append(button("Back to lobby","back","pr-primary"));
+        else note("Returning to the lobby together.");
+        body.append(awards(players));
+      }
+      stage.replaceChildren(header,body);
+      if (me && !me.playing && inGame(d)) kicker.textContent += " · SPECTATING";
+      if (focus?.party && actions.includes(focus.party)) {
+        const next=[...stage.querySelectorAll("button")].find(btn=>btn.dataset.party===focus.party && btn.dataset.pick===focus.pick);
+        if (next && !next.disabled) next.focus({preventScroll:true});
+      }
+    }
+
+    function tick(s) {
+      if (!live(s) || !s.data?.deadline) return;
+      const remaining = Math.max(0,s.end-performance.now());
+      const n = Math.ceil(remaining/1000);
+      const clock = stage.querySelector(".pr-time");
+      if (!clock) return;
+      const label = (s.data.phase==="final" ? "Lobby in " : "") + n+"s";
+      if (clock.textContent !== label) clock.textContent = label;
+      clock.classList.toggle("urgent",n<=4 && ["pick","question","poll"].includes(s.data.phase));
+      const count = stage.querySelector(".pr-countdown");
+      if (count && count.textContent!==String(n)) count.textContent = n ? String(n) : "Go!";
+      if (!remaining) stage.querySelectorAll("button").forEach(b=>{b.disabled=true;});
+    }
+    function queue(s, delay) {
+      clearTimeout(s.poll);
+      s.poll = setTimeout(() => { if (live(s) && !s.pending) void send(s, s.data?"view":"join"); },delay);
+    }
+
+    function accept(s,data,latency) {
+      const different = s.data?.step !== data.step;
+      if (different || s.data?.picker!==data.picker) s.confirm=null;
+      s.data=data;
+      s.failures=0;
+      s.end = performance.now() + Date.parse(data.deadline)-Date.parse(data.server_now)-Math.min(400,latency/2);
+      $("Connection").textContent = "Connected";
+      message("");
+      drawStage(s);
+      drawRoster(s);
+      if (different) {
+        dialog.scrollTop = 0;
+        if (!inGame(data)) $("Exit").hidden = true;
+        if ($("Exit").hidden) stage.focus({preventScroll:true});
+        if (data.phase==="reveal" && player(data,data.me)?.playing) {
+          const hit = data.climb ? ["hit","summit"].includes(data.climb.result) : player(data,data.me).points;
+          tone?.(hit ? 690 : 220,0.09);
+        }
+        if (data.phase==="question") tone?.(500,0.045);
+      }
+      tick(s);
+      const delay = data.phase==="lobby" ? 1600 : data.phase==="pick" || data.phase==="poll" ? 750 : data.phase==="question" ? 1100 : 2600;
+      // Aim the next read at the common server deadline, independent of the
+      // last regular poll. The database decides whether time has elapsed.
+      queue(s, data.deadline ? Math.min(delay,Math.max(65,s.end-performance.now()+12)) : delay);
+    }
+
+    async function send(s, kind, choice, allowVerify=true) {
+      if (!live(s) || s.pending) return;
+      clearTimeout(s.poll);
+      const start = performance.now();
+      const serial = ++s.serial;
+      const fresh = () => live(s) && s.serial === serial;
+      s.pending = kind!=="view";
+      if (s.pending) {
+        stage.querySelectorAll("button").forEach(b=>{b.disabled=true;});
+        s.stageKey="";
+        if (kind==="answer") {
+          stage.querySelectorAll(".pr-option")[choice]?.classList.add("selected");
+          stage.querySelector("[role=status]").textContent="Locking in…";
+        }
+      }
+      let verifying=false;
+      try {
+        let response = await request(params(s,kind,choice));
+        if (!fresh()) return;
+        if (response?.error?.code==="PT403" && allowVerify) {
+          verifying=true;
+          s.pending=true;
+          $("Connection").textContent = "Verifying";
+          message("Allow Discord to verify that you’re a member of this server.");
+          const { code } = await withTimeout(s.sdk.commands.authorize({
+            client_id: s.sdk.clientId, response_type: "code", scope: ["identify","guilds.members.read"]
+          }), 60000);
+          if (!fresh()) return;
+          const checked = await verify(code,s.guild);
+          if (!fresh()) return;
+          if (!checked?.data?.verified || checked.error) throw new Error("Membership required");
+          verifying=false;
+          // Resume at the stored step. Never silently submit an old answer.
+          response = await request(params(s,"join"));
+          if (!fresh()) return;
+        }
+        if (response?.error) throw response.error;
+        if (!response?.data?.step || !player(response.data,response.data.me)) throw new Error("No seat");
+        accept(s,response.data,performance.now()-start);
+      } catch (error) {
+        if (!fresh()) return;
+        const code=error?.code;
+        if (verifying || ["PT403","PT410","PT423","22023"].includes(code)) {
+          s.data=null;
+          s.stageKey="";
+          s.rosterKey="";
+          $("Connection").textContent = "Paused";
+          stage.replaceChildren(el("small","pr-kicker","DISCORD PARTY"),el("h2","","Party Rush"));
+          list.replaceChildren();
+          $("Standings").hidden=true;
+          $("Exit").hidden=true;
+          $("Leave").textContent="Other modes";
+          message(code==="PT423" ? "You can’t join this party with your current block settings." :
+            code==="PT410" ? "This session ended or you joined from another device." :
+            "Server membership couldn’t be verified. You can retry or play another mode.", "Rejoin party");
+          return;
+        }
+        $("Connection").textContent = "Reconnecting";
+        if (!s.data) stage.replaceChildren(el("h2","","Party Rush"));
+        message(code==="PT409" ? "The party changed. Refreshing your place…" :
+          "Connection interrupted. Checking what the server saved…", "Retry");
+        queue(s,code==="PT409" ? 240 : Math.min(5000,650 * 2**Math.min(3,s.failures++)));
+      } finally {
+        if (fresh()) s.pending=false;
+      }
+    }
+
+    function askLeave() {
+      const s=current;
+      if (!s) return;
+      if (inGame(s.data) && player(s.data,s.data.me)?.playing) {
+        $("Exit").hidden=false;
+        $("Exit").querySelector("button").focus();
+      } else reset();
+    }
+    $("Leave").addEventListener("click",askLeave);
+    dialog.addEventListener("cancel",e=>{
+      e.preventDefault();
+      if (!$("Exit").hidden) $("Exit").hidden=true;
+      else askLeave();
+    });
+    dialog.addEventListener("close",()=>{if (!dialog.open && current) reset();});
+    dialog.addEventListener("click",event=>{
+      const b=event.target.closest("button[data-party]");
+      if (!b || b.disabled || !current) return;
+      const kind=b.dataset.party;
+      if (kind==="stay") { $("Exit").hidden=true; stage.focus(); return; }
+      if (kind==="leave") return reset();
+      if (kind==="retry") return void send(current,current.data?"view":"join");
+      if (kind==="confirm" && current.confirm) {
+        const action=current.confirm;
+        current.confirm=null;
+        return void send(current,action);
+      }
+      if (kind==="cancel" || climb.needsConfirmation(kind)) {
+        current.confirm=kind==="cancel"?null:kind;
+        drawStage(current);
+        stage.querySelector('[data-party="confirm"]')?.focus({preventScroll:true});
+        return;
+      }
+      if (actions.includes(kind)) void send(current,kind,b.dataset.pick==null?null:Number(b.dataset.pick));
+    });
+    dialog.addEventListener("keydown",e=>{
+      if (e.repeat || e.altKey || e.ctrlKey || e.metaKey || !$("Exit").hidden || current?.confirm) return;
+      const i = ["1","2","3","a","b","c"].indexOf(e.key.toLowerCase());
+      if (i>=0) stage.querySelectorAll(".pr-option")[i%3]?.click();
+    });
+    $("Invite").addEventListener("click",async()=>{
+      const s=current;
+      if (!s) return;
+      try { await s.sdk.commands.openInviteDialog(); }
+      catch { if (live(s)) message("Friends can join from this Activity in Discord."); }
+    });
+    document.addEventListener("visibilitychange",()=>{
+      if (current && !document.hidden && current.data && !current.pending) queue(current,0);
+    });
+    window.addEventListener("pagehide",reset);
+    document.addEventListener("DOMContentLoaded",()=>setTimeout(refreshEntries,0),{once:true});
+    return { open, reset };
+  };
+})();

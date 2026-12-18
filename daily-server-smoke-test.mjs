@@ -124,6 +124,59 @@ assert.equal(get("Board").querySelector("img"), null);
 assert.match(get("Recaps").textContent, /1 of 2 missed it/);
 assert.match(get("Recaps").textContent, /Every finisher got all five right/);
 
+// Timed packs use the server deadline and do not request the next question
+// while the player is reading the reveal.
+const previous = { position: 1, prompt: "Which moon?", choice: "Europa", correct_answer: "The Moon", is_correct: false, bonus: 0 };
+next = { ...playing, timed: true, deadline: "2026-12-06T12:00:15Z" };
+get("Refresh").click();
+await tick();
+assert.equal(get("Timer").textContent, "15s");
+assert.equal(get("Trail").children.length, 5);
+assert.equal(get("Progress").hidden, true);
+next = { ...ready, timed: true, position: 1, status: "reveal", review: [previous] };
+get("Options").children[0].click();
+await tick();
+assert.equal(get("Reveal").hidden, false);
+assert.match(get("Reveal").textContent, /The Moon/);
+assert.equal(get("Timer").hidden, true);
+assert.equal(get("Trail").children[0].className, "miss");
+assert.equal(get("Options").children.length, 0);
+next = { ...playing, timed: true, question: { ...playing.question, position: 2 }, deadline: "2026-12-06T12:00:15Z", review: [previous] };
+get("Action").click();
+await tick();
+assert.deepEqual(calls.at(-1), { p_guild_id: guild, p_action: "next", p_position: 1, p_day: ready.day });
+// An expired clock re-reads state without sending a guess.
+next = { ...next, deadline: ready.server_now };
+get("Refresh").click();
+await tick();
+assert.equal(get("Timer").textContent, "0s");
+assert.ok([...get("Options").children].every(button => button.disabled));
+const numCalls = calls.length;
+next = { ...ready, timed: true, position: 2, status: "reveal", review: [previous, { ...previous, position: 2, choice: null }] };
+await new Promise(resolve => setTimeout(resolve, 85));
+assert.equal(calls.length, numCalls + 1);
+assert.equal(calls.at(-1).p_action, "view");
+assert.match(get("Reveal").textContent, /Time ran out/);
+next = { ...playing, timed: true, question: { ...playing.question, position: 3 }, deadline: "2026-12-06T12:00:15Z" };
+get("Action").click();
+await tick();
+const shared = [];
+Object.defineProperty(window.navigator, "clipboard", { value: { writeText: async text => shared.push(text) } });
+next = { ...completed, timed: true, points: 456, elapsed_ms: 23000, board: [],
+  review: [previous, ...Array.from({ length: 4 }, (_, j) => ({ ...previous, choice: "The Moon", position: j+2, is_correct: true, bonus: 14 }))] };
+get("Options").children[1].click();
+await tick();
+get("Copy").click();
+await tick();
+assert.equal(shared.length, 1);
+assert.match(shared[0], /🟥🟩🟩🟩🟩 4\/5 · 456 pts/);
+assert.doesNotMatch(shared[0], /Moon|Europa|123456789|daily.alice/);
+window.navigator.clipboard.writeText = async () => { throw new Error("Clipboard blocked"); };
+get("Copy").click();
+await tick();
+assert.equal(get("ShareText").value, shared[0]);
+assert.equal(get("ShareText").hidden, false);
+
 let oldResponse;
 read = () => new Promise(resolve => { oldResponse = resolve; });
 get("Refresh").click();
@@ -134,5 +187,7 @@ await tick();
 assert.equal(get("ServerDialog").open, false);
 assert.equal(get("Board").children.length, 0);
 assert.equal(get("Recaps").children.length, 0);
+assert.equal(get("ShareText").value, "");
+assert.equal(get("Trail").children.length, 0);
 window.close();
 console.log("PASS Daily server UI gates, consent, retry, resume, scores, recaps and account switch");

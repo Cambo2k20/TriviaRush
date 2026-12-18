@@ -92,7 +92,7 @@
   [
     "gaming-011",
     "easy",
-    "Which company makes the Nintendo Switch?",
+    "Which company launched the Switch console in 2017?",
     "Nintendo",
     "Valve",
     "Atari",
@@ -236,7 +236,7 @@
   [
     "gaming-027",
     "easy",
-    "Which game series stars the Doom Slayer fighting demons?",
+    "Which shooter series began in 1993 with a marine battling demons on Phobos?",
     "Doom",
     "Quake Champions",
     "Wolfenstein",
@@ -353,10 +353,10 @@
   [
     "gaming-040",
     "easy",
-    "Which hedgehog character collects golden rings?",
+    "Which hedgehog races through Green Hill Zone in the original 1991 Mega Drive game?",
     "Sonic",
-    "Shadow only",
-    "Knuckles",
+    "Shadow",
+    "Silver",
     "strong_museum"
   ],
   [
@@ -371,7 +371,7 @@
   [
     "gaming-042",
     "medium",
-    "Which princess gives The Legend of Zelda series its name?",
+    "What is the name of the princess of Hyrule in Breath of the Wild?",
     "Zelda",
     "Peach",
     "Daisy",
@@ -481,8 +481,8 @@
     "medium",
     "In which year did the original Xbox launch?",
     "2001",
-    "1996",
-    "2006",
+    "1998",
+    "2002",
     "xbox"
   ],
   [
@@ -526,8 +526,8 @@
     "medium",
     "In which year did Valve launch Steam?",
     "2003",
-    "1998",
-    "2008",
+    "1999",
+    "2002",
     "strong_museum"
   ],
   [
@@ -643,8 +643,8 @@
     "medium",
     "How many playable species are in the original StarCraft?",
     "Three",
-    "Four",
     "Two",
+    "Five",
     "strong_museum"
   ],
   [
@@ -724,7 +724,7 @@
     "hard",
     "Who designed Atari's Pong arcade game?",
     "Allan Alcorn",
-    "Nolan Bushnell alone",
+    "Nolan Bushnell",
     "Ralph Baer",
     "strong_museum"
   ],
@@ -884,7 +884,7 @@
   [
     "gaming-099",
     "hard",
-    "In which programming language was the original Java Edition of Minecraft written?",
+    "In which programming language was the original PC version of Minecraft written?",
     "Java",
     "C++",
     "C#",

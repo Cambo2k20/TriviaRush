@@ -1,6 +1,7 @@
 // The only network implementation used here is the in-memory stub below.
 import assert from "node:assert/strict";
 const env = {
+  SITE_URL: "https://cambo2k20.github.io/TriviaRush/",
   SUPABASE_URL: "https://local.test", SUPABASE_SERVICE_ROLE_KEY: "test-only",
   NOTIFICATION_FROM_EMAIL: "game@example.test", NOTIFICATION_DISPATCH_SECRET: "test-cron",
   RESEND_API_KEY: "test-only", DISCORD_CLIENT_SECRET: "test-only", DISCORD_CLIENT_ID: "test-app"
@@ -38,12 +39,14 @@ Deno.test("new profiles use neutral aliases and queued internal addresses never 
         case "/auth/v1/admin/users/"+id: return Response.json(fakeUser());
         case "/rest/v1/rpc/prepare_notification_dispatch": return empty();
         case "/rest/v1/rpc/claim_notification_deliveries":
-          return Response.json([{recipient_id:id,delivery_id:"test",channel:"email",title:"Game",body:"Test"}]);
+          return Response.json([{recipient_id:id,delivery_id:"test",channel:"email",title:"Game",body:"Test",data:{duel:"ABC12345"}}]);
         case "/rest/v1/rpc/complete_notification_delivery":
           completed.push((await req.json()).p_success);
           return empty();
         case "/emails":
-          recipients.push(...(await req.json()).to);
+          const message = await req.json();
+          assert(message.html.includes('href="https://triviarush.cameron-brown00.workers.dev/?duel=ABC12345"'));
+          recipients.push(...message.to);
           return Response.json({});
         default: throw new Error("Unexpected request "+url.pathname);
       }

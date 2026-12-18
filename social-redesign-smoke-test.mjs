@@ -161,7 +161,7 @@ const rpcData = {
     { outcome: "win", opponent_display_name: "Sam", player_score: 682, opponent_score: 0, match_format: "live", completed_at: "2026-07-14T10:00:00Z", category_id: "science", duration_seconds: 60 },
     { outcome: "cancelled", opponent_display_name: "Alex", match_format: "turn_based", completed_at: "2026-07-13T10:00:00Z" },
     { outcome: "win", opponent_display_name: "CamboTest", player_score: 540, opponent_score: 320, match_format: "live", completed_at: "2026-07-12T10:00:00Z" },
-    { outcome: "loss", opponent_display_name: "Morgan", player_score: 200, opponent_score: 450, match_format: "live", completed_at: "2026-07-11T10:00:00Z" },
+    { outcome: "forfeit", opponent_display_name: "Morgan", player_score: 600, opponent_score: 450, match_format: "live", completed_at: "2026-07-11T10:00:00Z" },
     { outcome: "draw", opponent_display_name: "Sam", player_score: 500, opponent_score: 500, match_format: "turn_based", completed_at: "2026-07-10T10:00:00Z" }
   ],
   get_duel_leaderboard_v2: [{ leaderboard_rank: 1, display_name: "Cambo", wins: 7, draws: 1, losses: 4 }],
@@ -268,6 +268,7 @@ await new Promise((resolve) => window.setTimeout(resolve, 0));
 assert("History summary is derived from real RPC rows", window.document.querySelector("#socialTotalMatches")?.textContent === "7" && window.document.querySelector("#socialTotalWins")?.textContent === "3");
 assert("History initially limits rendered matches", window.document.querySelectorAll("#recentMatchesList .social-history-row").length === 5 && window.document.querySelector(".social-load-older")?.hidden === false);
 window.document.querySelector(".social-load-older").click();
+assert("A forfeited lead is recorded as a loss", window.document.querySelectorAll("#recentMatchesList .social-match-result")[5].textContent === "Loss");
 assert("Load older matches reveals the next cached page", window.document.querySelectorAll("#recentMatchesList .social-history-row").length === 7);
 
 window.document.querySelector('[data-history-format="turn_based"]').click();

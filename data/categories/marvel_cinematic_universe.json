@@ -94,8 +94,8 @@
     "easy",
     "How many Infinity Stones are there in total?",
     "Six",
-    "Five",
     "Seven",
+    "Nine",
     "marvel_mcu"
   ],
   [
@@ -119,7 +119,7 @@
   [
     "mcu_014",
     "easy",
-    "Who is Black Panther's alter ego?",
+    "What is the real name of the hero who becomes Black Panther in Captain America: Civil War?",
     "T'Challa",
     "Killmonger",
     "N'Jobu",
@@ -275,7 +275,7 @@
     "What object does Doctor Strange wear that manipulates time?",
     "The Eye of Agamotto",
     "The Infinity Gauntlet",
-    "The Time Stone loose",
+    "The Cloak of Levitation",
     "marvel_mcu"
   ],
   [
@@ -317,7 +317,7 @@
   [
     "mcu_036",
     "medium",
-    "What is the name of the first Avenger, whose research legacy inspires the modern Super Soldier program?",
+    "Which character receives the super-soldier serum from Dr Erskine in 1943?",
     "Steve Rogers",
     "Bucky Barnes",
     "Sam Wilson",
@@ -371,7 +371,7 @@
   [
     "mcu_042",
     "medium",
-    "What villain does Tony Stark accidentally create that turns against humanity in Age of Ultron?",
+    "Which artificial intelligence built by Tony Stark and Bruce Banner tries to destroy humanity?",
     "Ultron",
     "Abomination",
     "Vision",
@@ -416,7 +416,7 @@
   [
     "mcu_047",
     "medium",
-    "Who does Thanos sacrifice on Vormir to obtain the Soul Stone?",
+    "Who is sacrificed on Vormir for the Soul Stone in Avengers: Infinity War?",
     "Gamora",
     "Nebula",
     "Mantis",
@@ -715,8 +715,8 @@
     "medium",
     "What mechanic do the Avengers use in Endgame to retrieve the Infinity Stones from the past?",
     "The Quantum Realm",
-    "The Time Stone alone",
-    "A wormhole",
+    "The Time Stone",
+    "The Bifrost",
     "marvel_mcu"
   ],
   [
@@ -758,7 +758,7 @@
   [
     "mcu_085",
     "hard",
-    "Who is revealed to be Nick Fury's Skrull ally disguised as him for much of the MCU, revealed in Spider-Man: Far From Home?",
+    "Who secretly poses as Nick Fury in Spider-Man: Far From Home?",
     "Talos",
     "Yon-Rogg",
     "Ronan",
@@ -857,10 +857,10 @@
   [
     "mcu_096",
     "hard",
-    "What is the true source of Wanda Maximoff's reality-altering power that creates the Hex over Westview in WandaVision?",
+    "In WandaVision, what power does Wanda use to create the Hex around Westview?",
     "Her own untrained chaos magic",
-    "A fragment of the Mind Stone",
-    "The Darkhold",
+    "Agatha Harkness’s stolen magic",
+    "The spells in the Darkhold",
     "marvel_mcu"
   ],
   [
@@ -875,7 +875,7 @@
   [
     "mcu_098",
     "hard",
-    "What title does Wanda Maximoff take on after being corrupted by dark magic in Multiverse of Madness?",
+    "At the end of WandaVision, what legendary title does Agatha give Wanda?",
     "The Scarlet Witch",
     "The Sorceress Supreme",
     "The Chaos Queen",
@@ -893,10 +893,10 @@
   [
     "mcu_100",
     "hard",
-    "Who is revealed to secretly control the Time Variance Authority, first appearing at the end of Loki season one?",
-    "Kang the Conqueror, as He Who Remains",
+    "Who do Loki and Sylvie meet at the Citadel at the End of Time in the season one finale?",
+    "He Who Remains",
     "Immortus",
     "Doctor Doom",
-    "marvel_mcu"
+    "marvel_he_who_remains"
   ]
 ]

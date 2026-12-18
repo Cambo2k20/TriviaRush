@@ -1,3 +1,6 @@
+import { testGameplay, testChoiceMigration } from "./gameplay-test.mjs";
+import { testPartyRush } from "./party-rush-test.mjs";
+import { testGameRecovery } from "./game-recovery-test.mjs";
 import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { PGlite } from "@electric-sql/pglite";
@@ -139,7 +142,9 @@ try {
     // PGlite has no background workers. test:solo-cron applies this migration on native PostgreSQL.
     if (filename === "20261128202202_finalise_overdue_solo_runs.sql") continue;
     const sql = readFileSync(resolve(directory, filename), "utf8");
-    if (filename.endsWith("_player_privacy.sql")) {
+    if (filename.endsWith("_rebalance_question_choices.sql")) {
+      await testChoiceMigration(fresh, sql);
+    } else if (filename.endsWith("_player_privacy.sql")) {
       await exercisePrivacyMigration(fresh,sql);
     } else {
       await fresh.exec(sql);
@@ -150,6 +155,9 @@ try {
   await testSoloQuestionOrder(fresh);
   await testDuelAdmission(fresh);
   await testDailyServer(fresh);
+  await testGameRecovery(fresh);
+  await testGameplay(fresh);
+  await testPartyRush(fresh);
 } finally {
   await fresh.close();
 }

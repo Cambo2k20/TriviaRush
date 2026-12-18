@@ -4,8 +4,8 @@
     "easy",
     "How many players does a football team normally have on the pitch?",
     "Eleven",
+    "Seven",
     "Nine",
-    "Thirteen",
     "ifab"
   ],
   [
@@ -32,7 +32,7 @@
     "How many rings appear on the Olympic symbol?",
     "Five",
     "Four",
-    "Six",
+    "Seven",
     "olympics"
   ],
   [
@@ -76,8 +76,8 @@
     "easy",
     "A standard marathon is approximately how long?",
     "26.2 miles",
-    "20.1 miles",
-    "30.5 miles",
+    "27.5 miles",
+    "31.1 miles",
     "olympics"
   ],
   [
@@ -103,8 +103,8 @@
     "easy",
     "How many fielding players does a baseball team normally use?",
     "Nine",
+    "Six",
     "Eight",
-    "Ten",
     "olympics"
   ],
   [
@@ -112,8 +112,8 @@
     "easy",
     "How many stumps make up a cricket wicket?",
     "Three",
-    "Two",
     "Four",
+    "Six",
     "olympics"
   ],
   [
@@ -121,8 +121,8 @@
     "easy",
     "How many holes are played in a standard full round of golf?",
     "Eighteen",
-    "Twelve",
-    "Twenty",
+    "Nine",
+    "Fifteen",
     "randa"
   ],
   [
@@ -130,7 +130,7 @@
     "easy",
     "How many players from one volleyball team are normally on court?",
     "Six",
-    "Five",
+    "Four",
     "Seven",
     "olympics"
   ],
@@ -185,7 +185,7 @@
     "In many sports, how many successes make a hat-trick?",
     "Three",
     "Two",
-    "Four",
+    "Five",
     "olympics"
   ],
   [
@@ -193,8 +193,8 @@
     "easy",
     "How far is the football penalty mark from the goal line?",
     "12 yards",
-    "10 yards",
     "15 yards",
+    "18 yards",
     "ifab"
   ],
   [
@@ -254,10 +254,10 @@
   [
     "sport-029",
     "easy",
-    "How many points is a basketball shot worth from beyond the three-point line?",
+    "How many points is a successful basketball shot from outside the arc worth?",
     "Three",
+    "One",
     "Two",
-    "Four",
     "olympics"
   ],
   [
@@ -274,8 +274,8 @@
     "easy",
     "The Paralympic Games are primarily for athletes with what?",
     "Disabilities",
-    "Professional contracts only",
-    "Military rank",
+    "Professional contracts",
+    "Junior rankings",
     "olympics"
   ],
   [
@@ -293,7 +293,7 @@
     "How many points is the black ball worth in snooker?",
     "Seven",
     "Five",
-    "Eight",
+    "Six",
     "olympics"
   ],
   [
@@ -355,7 +355,7 @@
     "easy",
     "Which equipment is used to propel a traditional rowing boat?",
     "Oars",
-    "Paddles only",
+    "Paddles",
     "Poles",
     "olympics"
   ],
@@ -373,8 +373,8 @@
     "medium",
     "How many minutes are in a regulation football match before added time?",
     "Ninety",
+    "Sixty",
     "Eighty",
-    "One hundred",
     "ifab"
   ],
   [
@@ -382,16 +382,16 @@
     "medium",
     "How many penalties does each team initially take in a standard shoot-out?",
     "Five",
-    "Three",
-    "Seven",
+    "Six",
+    "Eight",
     "ifab"
   ],
   [
     "sport-044",
     "medium",
-    "Which confederation organises the UEFA Champions League?",
+    "Which confederation runs Europe’s men’s Champions League in football?",
     "UEFA",
-    "FIFA directly",
+    "CONCACAF",
     "CONMEBOL",
     "ifab"
   ],
@@ -419,7 +419,7 @@
     "How many players does a rugby league team field?",
     "Thirteen",
     "Fifteen",
-    "Twelve",
+    "Eighteen",
     "world_rugby"
   ],
   [
@@ -436,8 +436,8 @@
     "medium",
     "How many legal deliveries are in a standard cricket over?",
     "Six",
+    "Four",
     "Five",
-    "Eight",
     "olympics"
   ],
   [
@@ -463,8 +463,8 @@
     "medium",
     "How many tournaments form tennis's calendar Grand Slam?",
     "Four",
-    "Three",
     "Five",
+    "Eight",
     "itf"
   ],
   [
@@ -517,8 +517,8 @@
     "medium",
     "How many strikes normally retire a baseball batter?",
     "Three",
+    "One",
     "Two",
-    "Four",
     "olympics"
   ],
   [
@@ -526,8 +526,8 @@
     "medium",
     "How many innings does each team normally play in Major League Baseball?",
     "Nine",
-    "Seven",
     "Ten",
+    "Twelve",
     "olympics"
   ],
   [
@@ -554,7 +554,7 @@
     "A top-level volleyball match is normally best of how many sets?",
     "Five",
     "Three",
-    "Seven",
+    "Nine",
     "olympics"
   ],
   [
@@ -572,7 +572,7 @@
     "How many points normally win a badminton game?",
     "Twenty-one",
     "Fifteen",
-    "Twenty-five",
+    "Eleven",
     "olympics"
   ],
   [
@@ -589,8 +589,8 @@
     "medium",
     "How many red balls begin a standard frame of snooker?",
     "Fifteen",
-    "Twelve",
-    "Sixteen",
+    "Six",
+    "Ten",
     "olympics"
   ],
   [
@@ -616,8 +616,8 @@
     "medium",
     "How many points is the outer bull worth in darts?",
     "Twenty-five",
+    "Thirty",
     "Fifty",
-    "Twenty",
     "olympics"
   ],
   [
@@ -625,8 +625,8 @@
     "medium",
     "How many different strokes are used in an individual swimming medley?",
     "Four",
+    "Two",
     "Three",
-    "Five",
     "olympics"
   ],
   [
@@ -643,7 +643,7 @@
     "medium",
     "How many events make up a decathlon?",
     "Ten",
-    "Eight",
+    "Seven",
     "Twelve",
     "olympics"
   ],
@@ -652,8 +652,8 @@
     "medium",
     "How many events make up a heptathlon?",
     "Seven",
-    "Six",
-    "Nine",
+    "Five",
+    "Eight",
     "olympics"
   ],
   [
@@ -679,8 +679,8 @@
     "medium",
     "How many disciplines are represented in a modern pentathlon?",
     "Five",
-    "Four",
     "Six",
+    "Eight",
     "olympics"
   ],
   [
@@ -724,8 +724,8 @@
     "hard",
     "Which numbered Law of the Game covers offside in football?",
     "Law 11",
-    "Law 7",
-    "Law 14",
+    "Law 12",
+    "Law 15",
     "ifab"
   ],
   [
@@ -733,8 +733,8 @@
     "hard",
     "What is the permitted circumference range for a regulation football?",
     "68–70 cm",
+    "63–65 cm",
     "58–60 cm",
-    "78–80 cm",
     "ifab"
   ],
   [
@@ -743,7 +743,7 @@
     "How many players from each rugby union team normally form a full scrum?",
     "Eight",
     "Six",
-    "Seven",
+    "Nine",
     "world_rugby"
   ],
   [
@@ -751,8 +751,8 @@
     "hard",
     "How long is a cricket pitch?",
     "22 yards",
-    "20 yards",
     "24 yards",
+    "30 yards",
     "olympics"
   ],
   [
@@ -760,8 +760,8 @@
     "hard",
     "What is the height of a tennis net at its centre?",
     "3 feet",
-    "3 feet 6 inches",
     "2 feet 6 inches",
+    "4 feet",
     "itf"
   ],
   [
@@ -769,8 +769,8 @@
     "hard",
     "What is the standard diameter of a golf hole?",
     "4.25 inches",
+    "4.5 inches",
     "5 inches",
-    "3.5 inches",
     "randa"
   ],
   [
@@ -859,8 +859,8 @@
     "hard",
     "In snooker, what is the radius of the baulk-line D?",
     "11.5 inches",
-    "10 inches",
-    "12.5 inches",
+    "8.5 inches",
+    "10.5 inches",
     "olympics"
   ],
   [
@@ -877,8 +877,8 @@
     "hard",
     "In chess, may a king castle through an attacked square?",
     "No",
-    "Yes, always",
-    "Only queenside",
+    "Yes, on either side",
+    "Yes, on the queenside",
     "fide"
   ],
   [

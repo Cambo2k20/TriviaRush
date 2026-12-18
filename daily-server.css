@@ -56,6 +56,7 @@
 .daily-question-step, .daily-board-header { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; }
 .daily-question-step { color: var(--muted); font-size: .85rem; }
 #dailyProgress { accent-color: #47dfcf; width: 100%; height: .45rem; margin: .4rem 0 .9rem; }
+#dailyProgress[hidden] + #dailyPrompt { margin-top: .8rem; }
 #dailyPrompt { font-size: clamp(1.3rem, 4vw, 1.65rem); overflow-wrap: anywhere; }
 .daily-options { display: grid; gap: .55rem; margin-top: .9rem; }
 .daily-options button {
@@ -79,3 +80,47 @@
 #dailyPlace { margin-left: .7rem; }
 #dailyRecaps article + article { margin-top: 1rem; }
 #dailyRecaps small { color: var(--muted); }
+
+#dailyTrail { display: grid; grid-template-columns: repeat(5,1fr); gap: .4rem; margin-block: .85rem; }
+#dailyTrail span {
+  padding: .35rem; border-radius: .5rem; font-weight: 800; font-size: .85rem; text-align: center;
+  background: #263a55; color: #aec2dc; border: 1px solid transparent;
+}
+#dailyTrail .current { border-color: var(--yellow); color: var(--yellow); }
+#dailyTrail .hit { background: #1c5348; color: #89f7d1; }
+#dailyTrail .miss { background: #572e42; color: #ffb3bb; }
+.daily-question-step { align-items: center; flex-wrap: wrap; }
+#dailyTimer {
+  --ring: #6ee4ce;
+  display: grid; place-items: center; flex: none; border-radius: 50%;
+  width: 2.6rem; height: 2.6rem; color: var(--ring);
+  font-size: .9rem; font-variant-numeric: tabular-nums;
+  background: radial-gradient(closest-side,#142139 81%,transparent 83%),
+             conic-gradient(var(--ring) var(--remaining),#334865 0);
+}
+#dailyTimer.urgent { --ring: #ff939e; }
+#dailyReveal {
+  margin-bottom: .8rem; padding: 1rem; border-left: 3px solid #ff93a1;
+  border-radius: 10px; background: #1c3049; overflow-wrap: anywhere;
+}
+#dailyReveal p { margin: .5rem 0; line-height: 1.45; }
+#dailyReveal small { display: block; color: #cad6e5; }
+#dailyReveal h3 { color: #ffadb8; }
+#dailyReveal.hit { border-color: #78efc7; }
+#dailyReveal.hit h3, #dailyReveal strong { color: #8ff5db; }
+#dailyReveal strong { display: block; margin: .4rem 0; }
+#dailyReview summary { margin-top: .85rem; cursor: pointer; color: #abeee1; font-weight: 700; }
+#dailyShareText {
+  display: block; width: 100%; min-height: 5.5rem; background: #142139; color: white;
+  font: inherit; padding: .6rem; margin-top: .5rem; border: 1px solid #576f88; border-radius: .6rem;
+}
+#dailyPoints { margin: .3rem 0 .75rem; }
+#dailyPoints:empty { display: none; }
+#dailyBoard strong { text-align: right; }
+#dailyBoard strong small { font-weight: 500; font-size: .72rem; }
+#dailyPlace { display: inline-block; }
+@media (max-width: 420px) {
+  #dailyBoard li { padding-inline: 0; grid-template-columns: 1.75rem 1fr auto; }
+  #dailyPlace { font-size: .8rem; margin-left: .35rem; }
+  #dailyBoard strong small { max-width: 6rem; }
+}

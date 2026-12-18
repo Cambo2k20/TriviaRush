@@ -44,6 +44,9 @@ export async function testDailyServer(db) {
   assert.equal((await db.query("select count(*)::int as n from trivia_private.daily_server_attempts")).rows[0].n, 0);
   await assert.rejects(play(alice, guild, "answer", day, 1, 0), { code: "PT409" });
 
+  // Model a pack issued before the timed release. Its members keep the old rules.
+  await db.query(`insert into trivia_private.daily_server_challenges(guild_id, challenge_day, questions, timed)
+    values ($1, $2, trivia_private.daily_question_pack($1,$2), false)`, [guild,day]);
   let a = await play(alice, guild, "start", day);
   let b = await play(bob, guild, "start", day);
   const pack = (await db.query(`select questions from trivia_private.daily_server_challenges
@@ -90,8 +93,8 @@ export async function testDailyServer(db) {
   await assert.rejects(play(bob, otherGuild), { code: "PT403" });
 
   // Simulate the UTC rollover without depending on the machine's time zone.
-  await db.query(`insert into trivia_private.daily_server_challenges
-    select guild_id,challenge_day-1,questions from trivia_private.daily_server_challenges where guild_id=$1`, [guild]);
+  await db.query(`insert into trivia_private.daily_server_challenges(guild_id,challenge_day,questions,timed)
+    select guild_id,challenge_day-1,questions,timed from trivia_private.daily_server_challenges where guild_id=$1`, [guild]);
   await db.query(`insert into trivia_private.daily_server_attempts
     select guild_id,challenge_day-1,player_id,choices,score,finished_at from trivia_private.daily_server_attempts
     where guild_id=$1`, [guild]);
@@ -109,5 +112,64 @@ export async function testDailyServer(db) {
   await assert.rejects(play(alice), { code: "PT403" });
   await grant(alice, "101");
   assert.equal((await play(alice)).question.position, 1);
+  // New packs use server time. Dismissals, stale tabs and late requests must
+  // neither reveal a future card nor restart an existing timer.
+  const timedGuild = "909000000000000000";
+  await grant(alice, "101", timedGuild);
+  await grant(bob, "102", timedGuild);
+  const timed = (id, action = "view", position, choice) =>
+    play(id, timedGuild, action, day, position, choice);
+  let current = await timed(alice, "start");
+  const firstQuestion = current.question;
+  assert.equal(current.timed, true);
+  assert.equal(Date.parse(current.deadline) - Date.parse(current.server_now), 15000);
+  assert.equal((await timed(alice, "start")).deadline, current.deadline);
+  assert.equal(current.review, undefined);
+  const cards = (await db.query("select questions from trivia_private.daily_server_challenges where guild_id=$1", [timedGuild])).rows[0].questions;
+  const key = i => cards[i].options.indexOf(cards[i].correct_answer);
+  const age = (player, ms) => db.query(`update trivia_private.daily_server_attempts
+    set opened_at=clock_timestamp()-$3 * interval '1 millisecond' where guild_id=$1 and player_id=$2`,[timedGuild,player,ms]);
+  await age(alice, 15500);
+  const missed = await timed(alice, "answer", 1, key(0));
+  assert.equal(missed.status, "reveal");
+  assert.equal(missed.question, undefined);
+  assert.equal(missed.review.length, 1);
+  assert.equal(missed.review[0].choice, null);
+  assert.equal(missed.review[0].is_correct, false);
+  await assert.rejects(timed(alice, "answer", 2, key(1)), { code: "PT409" });
+  assert.equal((await timed(alice, "next", 2)).status, "reveal");
+  for (const id of [alice,bob]) {
+    if (id === bob) {
+      const started = await timed(bob, "start");
+      assert.deepEqual(started.question, firstQuestion);
+      await age(bob, 18000);
+      assert.equal((await timed(bob)).status, "reveal");
+    }
+    for (let i = 1; i < 5; i++) {
+      const opened = await timed(id, "next", i);
+      assert.equal(opened.question.position, i + 1);
+      assert.equal((await timed(id, "next", i)).deadline, opened.deadline);
+      assert.equal((await timed(id, "answer", i, 0)).deadline, opened.deadline);
+      await age(id, id === alice ? 1200 : 7000);
+      current = await timed(id, "answer", i + 1, key(i));
+      assert.equal(current.review.length, i + 1);
+      assert.equal(current.review[i].is_correct, true);
+      assert.equal(current.review[i].correct_answer, cards[i].correct_answer);
+      assert.ok(current.review[i].bonus > 0);
+      assert.deepEqual((await timed(id, "answer", i + 1, (key(i) + 1) % 3)).review, current.review);
+    }
+    assert.equal(current.status, "complete");
+    assert.equal(current.score, 4);
+    assert.equal(current.points, 400 + current.review.reduce((sum, r) => sum + r.bonus, 0));
+    assert.equal(current.recap.prompt, cards[0].prompt);
+  }
+  assert.deepEqual(current.board.map(r => r.place), [1, 2]);
+  assert.equal(current.board[1].is_you, true);
+  assert.ok(current.board[0].points > current.board[1].points);
+  await db.query("update trivia_private.daily_server_attempts set points=440 where guild_id=$1", [timedGuild]);
+  assert.deepEqual((await timed(alice)).board.map(r => r.place), [1, 2]);
+  await db.query("update trivia_private.daily_server_attempts set elapsed_ms=30000 where guild_id=$1", [timedGuild]);
+  assert.deepEqual((await timed(alice)).board.map(r => r.place), [1, 1]);
+  console.log("PASS Daily server deadlines, reconnects, choice locking, reveal privacy, speed and tied places");
   console.log("PASS Daily server membership, shared questions, resume, replay, ties, recap and UTC rollover");
 }

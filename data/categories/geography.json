@@ -328,8 +328,8 @@
     "easy",
     "How many constituent countries make up the United Kingdom?",
     "Four",
-    "Three",
     "Five",
+    "Eight",
     "undata"
   ],
   [
@@ -344,7 +344,7 @@
   [
     "geography-039",
     "easy",
-    "The Gobi Desert lies mainly in Mongolia and which other country?",
+    "Which of these countries contains part of the Gobi Desert?",
     "China",
     "India",
     "Kazakhstan",
@@ -587,7 +587,7 @@
   [
     "geography-066",
     "medium",
-    "Which South American country is landlocked?",
+    "Which of these South American countries is landlocked?",
     "Bolivia",
     "Uruguay",
     "Ecuador",
@@ -614,7 +614,7 @@
   [
     "geography-069",
     "medium",
-    "Which central European country is landlocked?",
+    "Which of these European countries has no coastline?",
     "Austria",
     "Portugal",
     "Netherlands",
@@ -650,7 +650,7 @@
   [
     "geography-073",
     "medium",
-    "Which country's national flag is square rather than rectangular?",
+    "Which of these countries has a square national flag?",
     "Switzerland",
     "Belgium",
     "Austria",

@@ -85,8 +85,8 @@
     "easy",
     "What does RAM hold while a computer is actively working?",
     "Temporary working data",
-    "Printed documents",
-    "Permanent firmware only",
+    "Permanent boot instructions",
+    "Long-term file archives",
     "computer_history"
   ],
   [
@@ -166,8 +166,8 @@
     "easy",
     "Cloud storage keeps files primarily where?",
     "On remote servers",
-    "Only in printer memory",
-    "Inside a keyboard",
+    "On a local backup drive",
+    "In the device’s memory",
     "computer_history"
   ],
   [
@@ -175,8 +175,8 @@
     "easy",
     "What is a backup?",
     "A separate copy of data",
-    "A deleted file",
-    "A screen capture only",
+    "A shortcut to a file",
+    "A log of file names",
     "computer_history"
   ],
   [
@@ -202,8 +202,8 @@
     "easy",
     "What is a database designed to store?",
     "Organised data",
-    "Only executable programs",
-    "Electrical current",
+    "Network connections",
+    "Processor cycles",
     "computer_history"
   ],
   [
@@ -218,10 +218,10 @@
   [
     "technology-025",
     "easy",
-    "In a client-server system, which side requests a service?",
+    "In a network application, what is the usual name for the program that requests a service?",
     "Client",
-    "Server rack",
-    "Router cable",
+    "Server",
+    "Gateway",
     "ietf"
   ],
   [
@@ -299,10 +299,10 @@
   [
     "technology-034",
     "easy",
-    "What can a QR code encode?",
+    "What does the pattern of squares in a QR code represent?",
     "Machine-readable information",
-    "Only sound waves",
-    "Processor instructions only",
+    "A magnetic signal",
+    "An electrical current",
     "computer_history"
   ],
   [
@@ -355,8 +355,8 @@
     "easy",
     "What does open-source software make available?",
     "Its source code",
-    "Every user's password",
-    "Only printed manuals",
+    "Its signing keys",
+    "Its user database",
     "computer_history"
   ],
   [
@@ -410,7 +410,7 @@
     "How many bits are in an IPv6 address?",
     "128",
     "32",
-    "256",
+    "64",
     "ietf"
   ],
   [
@@ -436,8 +436,8 @@
     "medium",
     "Which device connects hosts within a typical Ethernet LAN?",
     "Switch",
-    "Printer",
-    "Modem alone",
+    "Repeater",
+    "Modem",
     "ietf"
   ],
   [
@@ -455,7 +455,7 @@
     "What does encryption transform plaintext into?",
     "Ciphertext",
     "Source code",
-    "Metadata only",
+    "Metadata",
     "ietf"
   ],
   [
@@ -526,7 +526,7 @@
     "medium",
     "JSON objects store values using what structure?",
     "Key-value pairs",
-    "Only numbered rows",
+    "Numbered rows",
     "Binary opcodes",
     "mdn"
   ],
@@ -571,8 +571,8 @@
     "medium",
     "What does a Git commit record?",
     "A repository snapshot",
-    "A live network session",
-    "A deleted branch only",
+    "A network session",
+    "A list of deleted branches",
     "git"
   ],
   [
@@ -607,7 +607,7 @@
     "medium",
     "Which feature defines code blocks in Python?",
     "Indentation",
-    "Curly braces only",
+    "Curly braces",
     "Line numbers",
     "python"
   ],
@@ -661,8 +661,8 @@
     "medium",
     "Which technology stores data in an SSD?",
     "Flash memory",
-    "Magnetic tape only",
-    "Optical film",
+    "Magnetic platters",
+    "Optical discs",
     "computer_history"
   ],
   [
@@ -724,8 +724,8 @@
     "hard",
     "How many layers are in the OSI reference model?",
     "Seven",
+    "Four",
     "Five",
-    "Nine",
     "ietf"
   ],
   [
@@ -778,7 +778,7 @@
     "hard",
     "How many bits does a standard UUID contain?",
     "128",
-    "64",
+    "192",
     "256",
     "ietf"
   ],
@@ -814,17 +814,17 @@
     "hard",
     "RSA is primarily associated with which kind of cryptography?",
     "Public-key cryptography",
-    "Lossless compression",
-    "Checksums only",
+    "Symmetric-key cryptography",
+    "Cryptographic hashing",
     "ietf"
   ],
   [
     "technology-092",
     "hard",
-    "How long is a SHA-256 digest?",
+    "How many bits are in a 32-byte cryptographic digest?",
     "256 bits",
     "128 bits",
-    "512 bytes",
+    "512 bits",
     "ietf"
   ],
   [
@@ -832,7 +832,7 @@
     "hard",
     "What does Git use to identify content-addressed objects?",
     "Cryptographic hashes",
-    "Sequential row numbers only",
+    "Sequential numbers",
     "File extensions",
     "git"
   ],

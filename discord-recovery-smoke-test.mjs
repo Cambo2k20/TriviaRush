@@ -13,7 +13,7 @@ async function until(predicate, label) {
   throw new Error(`Timed out: ${label}`);
 }
 
-async function fixture({ missingLaunch = false, overallBest, mythologyBest, rankUnavailable = false, score = 100, answered = 1, signInFailure, cached = "permanent" } = {}) {
+async function fixture({ recovery, mockRpc, previousDuel, speech, party = false, missingLaunch = false, overallBest, mythologyBest, rankUnavailable = false, score = 100, answered = 1, signInFailure, cached = "permanent" } = {}) {
   const dom = new JSDOM(html, {
     url: `https://1527828246291550268.discordsays.com/${missingLaunch ? "" : "?frame_id=test&instance_id=test&platform=desktop"}`,
     runScripts: "outside-only", pretendToBeVisual: true, virtualConsole: new VirtualConsole()
@@ -22,6 +22,11 @@ async function fixture({ missingLaunch = false, overallBest, mythologyBest, rank
   const d = w.document;
   w.HTMLDialogElement.prototype.showModal ??= function () { this.open = true; };
   w.HTMLDialogElement.prototype.close ??= function () { this.open = false; };
+  if (previousDuel) w.localStorage.setItem("triviaRushActiveDuel", JSON.stringify(previousDuel));
+  if (speech) w.SpeechRecognition = class extends w.EventTarget {
+    start() { speech.current = this; this.dispatchEvent(new w.Event("start")); }
+    stop() { this.dispatchEvent(new w.Event("end")); }
+  };
   const calls = [];
   let mode = "success";
   let run = 0;
@@ -46,7 +51,13 @@ async function fixture({ missingLaunch = false, overallBest, mythologyBest, rank
   const user = { id: "test-user", email: "test@example.test", is_anonymous: false, user_metadata: { password_setup_complete: true } };
   const guest = { id: "guest-user", is_anonymous: true };
   const existing = cached === "guest" ? guest : cached === "permanent" ? user : null;
+  let verified = false;
   const client = {
+    functions: { invoke: async (fn, { body }) => {
+      calls.push({ name: fn, body });
+      verified = body.action === "daily_server_access" && body.guild_id === "123456789";
+      return ok({ verified });
+    } },
     auth: {
       onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }),
       getSession: async () => ok({ session: existing && { user: existing } }),
@@ -56,12 +67,23 @@ async function fixture({ missingLaunch = false, overallBest, mythologyBest, rank
         return ok({ session: { user: guest } });
       }
     },
-    from: () => ({ select() { return this; }, eq(_key, id) { this.id = id; return this; }, async maybeSingle() {
+    from: () => ({
+      update(profile) { this.profile = profile; return this; },
+      async single() {
+        calls.push({ name: "save-name", id: this.id, values: this.profile });
+        if (this.profile.display_name === "Taken") return { error: { code: "23505" } };
+        return ok({ id: this.id, ...this.profile, account_number: 1 });
+      },
+      select() { return this; }, eq(_key, id) { this.id = id; return this; }, async maybeSingle() {
       calls.push({ name: "profile", id: this.id });
-      return ok({ id: this.id, display_name: "Tester", account_number: 1 });
+      return ok({ id: this.id, display_name: recovery?.choose_nickname ? "Player abc01234" : "Tester", account_number: 1 });
     } }),
     rpc: async (name, parameters) => {
       calls.push({ name, parameters });
+      if (name === "get_game_recovery") return ok(recovery || {});
+      if (name === "party_rush" && !verified) return { data: null, error: { code: "PT403" } };
+      const reply = mockRpc?.(name,parameters);
+      if (reply !== undefined) return ok(reply);
       if (name === "get_question_categories") return ok([{ category_id: "mythology", label: "Mythology", question_count: 100 }]);
       if (name === "get_my_leaderboard_rank_v2") {
         if (rankUnavailable) return { error: { message: "Unavailable" }, data: null };
@@ -96,6 +118,9 @@ async function fixture({ missingLaunch = false, overallBest, mythologyBest, rank
     if (script === "vendor/supabase.js") continue;
     if (script === "vendor/discord-embedded-app-sdk.js" && !missingLaunch) {
       w.DiscordEmbeddedApp = { DiscordSDK: class {
+        guildId = party ? "123456789" : null;
+        instanceId = party ? "i-room" : null;
+        clientId = "123";
         async ready() {}
         async subscribeToLayoutModeUpdatesCompat(handler) { w.changeLayout = handler; }
         commands = { authorize: async () => { calls.push({ name: "authorize" }); return { code: "test" }; }, setConfig: async () => ({}) };
@@ -119,9 +144,11 @@ try {
   f.w.__discordSdk.commands.openExternalLink = async ({ url }) => opened.push(url);
   f.click('#accountDialog a[href$="privacy.html"]');
   f.click('footer a[href$="terms.html"]');
+  f.click('a[href$="terms.html#contact"]');
   assert.deepEqual(opened, [
     "https://triviarush.cameron-brown00.workers.dev/privacy.html",
-    "https://triviarush.cameron-brown00.workers.dev/terms.html"
+    "https://triviarush.cameron-brown00.workers.dev/terms.html",
+    "https://triviarush.cameron-brown00.workers.dev/terms.html#contact"
   ]);
   assert.equal(f.w.location.href, originalUrl, "opening policies must preserve the Activity session");
   f.w.__discordSdk.commands.openExternalLink = async () => { throw new Error("not supported"); };
@@ -343,3 +370,270 @@ try {
   assert.equal(byId("handleNotice").textContent,"");
   console.log("PASS Account privacy, explicit sharing, blocking, reporting, request confirmation and late responses");
 } finally { privacy.dom.window.close(); }
+
+const savedId = "00000000-0000-4000-8000-000000000001";
+for (const keep of [true, false]) {
+  const g = await fixture({ recovery: { choose_nickname: true }, previousDuel: { matchId: savedId } });
+  try {
+    const { d, calls, click, w } = g;
+    await until(() => d.querySelector("#playerNameDialog").open, "nickname prompt");
+    assert.equal(w.localStorage.getItem("triviaRushActiveDuel"), null);
+    assert(!calls.some(c => c.name === "get_duel_state"));
+    const input = d.querySelector("#playerNameInput");
+    assert.equal(input.value, "");
+    if (keep) {
+      click("#playerNameCancelButton");
+      await until(() => calls.some(c => c.name === "keep_game_alias"), "retain alias");
+      assert(!calls.some(c => c.name === "save-name"));
+    } else {
+      input.value = "Taken";
+      click("#playerNameConfirmButton");
+      await until(() => !d.querySelector("#playerNameError").hidden, "duplicate name feedback");
+      input.value = "QuizCat";
+      click("#playerNameConfirmButton");
+      await until(() => d.querySelector("#accountButtonText").textContent === "QuizCat", "saved nickname");
+      assert.equal(calls.findLast(c => c.name === "save-name").id, "test-user");
+    }
+    assert(!calls.some(c => c.name === "set_discord_visibility"));
+    await until(() => !d.querySelector("#playerNameDialog").open, "closed prompt");
+  } finally { g.dom.window.close(); }
+}
+
+{
+  const speech = {};
+  const now = new Date().toISOString();
+  const solo = { run_id: "old-run", category_id: "mythology", ends_at: new Date(Date.now()+30000).toISOString(),
+    score: 720, questions_answered: 5, correct_answers: 4, streak: 2 };
+  const g = await fixture({
+    speech, recovery: { server_now: now, solo },
+    mockRpc(name) {
+      if (name === "get_current_solo_question") return { status: "active", server_now: now, ...solo,
+        question: { position: 6, question_id: 40, category_label: "Mythology", question: "How many?", answers: ["Three","Two","Four"] } };
+      if (name === "submit_solo_answer") return { status: "accepted", is_correct: true, points_awarded: 150, score: 870 };
+    }
+  });
+  try {
+    const { w, d, calls, click } = g;
+    await until(() => g.active() === "gameScreen" && d.querySelector("#questionNumber").textContent === "6", "resume question");
+    assert.equal(d.querySelector("#scoreValue").textContent, "720");
+    assert.ok(Number(d.querySelector("#timerValue").textContent) <= 30);
+    assert(!calls.some(c => c.name === "start_solo_game"));
+    assert.equal(calls.find(c => c.name === "get_current_solo_question").parameters.p_run_id, solo.run_id);
+    click("#voiceButton");
+    const say = (...transcripts) => speech.current.dispatchEvent(Object.assign(new w.Event("result"), {
+      results: [transcripts.map(transcript => ({transcript}))]
+    }));
+    say("the");
+    assert(!calls.some(c => c.name === "submit_solo_answer"));
+    say("three","two");
+    await until(() => calls.some(c => c.name === "submit_solo_answer"), "voice answer");
+    assert.equal(calls.find(c => c.name === "submit_solo_answer").parameters.p_selected_index, 0);
+    const match = w.matchTriviaVoiceAnswer;
+    for (const text of ["", "an", "the", "world", "I think one of them"]) {
+      assert.equal(match(text, ["Second World War","First World War","The Great War"]),null);
+    }
+    assert.equal(match("option three",["Three","Two","Four"]),2);
+    assert.equal(match("Option B.",["Three","Two","Four"]),1);
+    assert.equal(match("3",["Three","Two","Four"]),0);
+    assert.equal(match("0°C",["10°C","0°C","-10°C"]),1);
+    const bank = JSON.parse(readFileSync("data/questions.json","utf8"));
+    let count=0;
+    for (const category of bank.categories.filter(c=>c.status==="active")) {
+      const rows = JSON.parse(readFileSync("data/categories/"+category.id+".json","utf8"));
+      for (const [id, , , a, b, c] of rows) {
+        for (const choices of [[a,b,c],[b,c,a],[c,a,b]]) {
+          choices.forEach((choice,i) => assert.equal(match(choice, choices),i,id+" / "+choice));
+        }
+        count++;
+      }
+    }
+    console.log("PASS Exact voice matching for all three choices in all positions on",count,"questions");
+  } finally { g.dom.window.close(); }
+}
+
+{
+  let status="countdown";
+  const duel={ match_id: savedId, room_code: "ROOM1234", match_format: "live", is_host: false, status };
+  const g = await fixture({ recovery: {duel}, mockRpc(name, params) {
+    if (name === "get_duel_state") return {
+      ...duel, status, server_now: new Date().toISOString(), ends_at: new Date(Date.now()+50000).toISOString(),
+      self: {outcome: status === "completed" ? "forfeit" : null,score: 400}, opponent: {display_name:"Friend",score:100},
+      result_reason: status === "completed" ? "forfeit" : null
+    };
+    if (name === "leave_live_duel") {
+      if (!params.p_forfeit) { status="active"; return {status:"confirm_forfeit"}; }
+      status="completed";
+      return {status};
+    }
+  }});
+  try {
+    await until(() => g.active()==="duelGameScreen","reconnect countdown");
+    assert(g.w.localStorage.getItem("triviaRushActiveDuel"));
+    g.click("#leaveDuelButton");
+    g.click("#stayDuelButton");
+    assert(!g.calls.some(c=>c.name==="leave_live_duel"));
+    g.click("#leaveDuelButton");
+    g.click("#confirmLeaveDuel");
+    await until(() => g.d.querySelector("#confirmLeaveDuel").textContent==="Forfeit duel","reconfirm if countdown ends");
+    assert.equal(status,"active");
+    g.click("#confirmLeaveDuel");
+    await until(() => g.active()==="duelResultsScreen","forfeit results");
+    assert.equal(g.d.querySelector("#duelResultTitle").textContent,"You forfeited");
+    assert.equal(g.w.localStorage.getItem("triviaRushActiveDuel"),null);
+  } finally { g.dom.window.close(); }
+  console.log("PASS Nickname choice, completed room cleanup, resumed Solo, voice input and explicit confirmation before forfeiting");
+}
+
+// Run a miss and a pass through the actual Solo UI, then open the saved review.
+for (const pass of [false, true]) {
+  const prompt = "Who carries a trident?";
+  const choices = ["Hermes", "Poseidon", "Zeus"];
+  const game = await fixture({ mockRpc(name) {
+    const now = Date.now();
+    const clock = { server_now: new Date(now).toISOString(), ends_at: new Date(now + 30000).toISOString() };
+    if (name === "start_solo_game") return { ...clock, run_id: "review-run", duration_seconds: 60,
+      score: 600, streak: 3, questions_answered: 3, correct_answers: 3,
+      question: { position: 4, question_id: 1, category_id: "mythology", category_label: "Mythology", question: prompt, answers: choices } };
+    if (name === "submit_solo_answer") return { ...clock, status: "accepted", is_correct: false, correct_answer: "Poseidon",
+      next_question_at: new Date(now + 450).toISOString(), streak: 0, questions_answered: 4, correct_answers: 3 };
+    if (name === "get_current_solo_question") return { ...clock, status: "completed" };
+    if (name === "finish_solo_game") return { session_id: "saved", score: 600, questions_answered: 4, correct_answers: 3 };
+    if (name === "get_solo_global_xp_summary") return { status: "credited", xp_awarded: 52, total_xp: 62 };
+    if (name === "get_round_review") return [
+      { position: 1, prompt: "Planet?", is_correct: true, correct_answer: "Mars", choice: "Mars", points: 200 },
+      { position: 4, prompt, is_correct: false, correct_answer: "Poseidon", choice: pass ? null : "<img>" }
+    ];
+  }});
+  try {
+    game.click("#startButton");
+    await until(() => game.active() === "gameScreen", "round with streak");
+    const get = s => game.d.querySelector(s);
+    assert.equal(get("#soloMultiplier").textContent, "×1.5");
+    game.click(pass ? "#passButton" : "#answerGrid button");
+    await until(() => get("#answerGrid .correct"), "correct choice after miss");
+    assert.equal(get("#answerGrid .correct").dataset.index, "1");
+    assert.equal(Boolean(get("#answerGrid .wrong")), !pass);
+    assert.equal(get("#soloMultiplier").textContent, "×1");
+    await until(() => !get("#soloReview").hidden && !get("#roundLevel").hidden, "score and XP saved");
+    assert.equal(get("#earnedXp").textContent, "+52 XP");
+    game.click("#soloReview");
+    await until(() => get("#reviewList li"), "own review");
+    assert.ok(get("#reviewList li").classList.contains("miss"));
+    assert.ok(get("#reviewList").textContent.includes(pass ? "Passed" : "<img>"));
+    assert.equal(get("#reviewList img"), null);
+    assert.equal(game.calls.find(c => c.name === "get_round_review").parameters.p_round_id, "review-run");
+    game.click("#reviewClose");
+    assert.equal(get("#reviewDialog").open, false);
+  } finally { game.dom.window.close(); }
+}
+console.log("PASS Solo reveal, pass, next multiplier, XP and private round review");
+
+{
+  const party = await fixture({ party: true, mockRpc: (name, params) => {
+    if (name !== "party_rush") return;
+    const phase = ({ start: "pick", pick: "question", answer: "reveal" })[params.p_action.slice(3)] ?? "lobby";
+    const now = Date.now();
+    const defaults = { ready: true, playing: phase !== "lobby", level: 4, online: true, score: 0, hits: 0, streak: 0 };
+    return {
+      phase, number: 1, step: phase+"-step", host: 1, me: 1, picker: 1,
+      server_now: new Date(now).toISOString(), deadline: phase === "lobby" ? null : new Date(now+15000).toISOString(),
+      categories: ["Science","Gaming","History"].map(label=>({label})), category: "Science",
+      question: { prompt: "Which is a planet?", options: ["Moon","Earth","Sun"], answer: phase === "reveal" ? "Earth" : null },
+      players: [
+        { ...defaults, seat: 1, name: "Tester", rank: 1,
+          ...(phase === "reveal" ? { choice: 1, ms: 1500, points: 215, score: 215, fastest: true, streak: 1, hits: 1 } : {}) },
+        { ...defaults, seat: 2, name: "<img>", rank: 2, points: 0 }
+      ]
+    };
+  }});
+  try {
+    const { d, calls, click } = party;
+    const control = action => '[data-party="' + action + '"]';
+    const get = selector => d.querySelector(selector);
+    const commands = () => calls.filter(c=>c.name === "party_rush").map(c=>c.parameters);
+    await until(()=>get("#partyDialog[open] [data-party=start]"), "verified auto-join");
+    assert.equal(commands()[0].p_instance,"i-room");
+    assert.equal(commands()[0].p_guild,"123456789");
+    assert.equal(calls.filter(c=>c.name==="discord-auth").length,1);
+    assert.equal(get("#partyPlayers img"),null);
+    assert.match(get("#partyPlayers").textContent,/<img>/);
+    click(control("start"));
+    await until(()=>get(control("pick")), "host category pick");
+    assert.equal(commands().at(-1).p_step,"lobby-step");
+    click(control("pick"));
+    await until(()=>get(control("answer")), "ready to answer");
+    assert.equal(get(".pr-option.right"),null);
+    click("#partyLeave");
+    assert.equal(get("#partyExit").hidden,false);
+    click(control("stay"));
+    const answer = get('[data-party="answer"][data-pick="1"]');
+    answer.click();
+    answer.click();
+    await until(()=>get(".pr-option.right"), "party answer reveal");
+    assert.equal(commands().filter(c=>c.p_action==="v2:answer").length,1);
+    assert.equal(commands().at(-1).p_step,"question-step");
+    assert.equal(commands().at(-1).p_pick,1);
+    assert.match(get("#partyStage").textContent,/215 points/);
+    click("#partyLeave");
+    click(control("leave"));
+    assert.equal(get("#partyDialog").open,false);
+    assert.equal(commands().at(-1).p_action,"v2:leave");
+    click("#startScreen .party-entry");
+    await until(()=>get("#partyDialog[open] [data-party=start]"), "rejoin via Home");
+    assert.notEqual(commands().at(-1).p_client,commands()[0].p_client);
+    click("#partyLeave");
+    assert.equal(party.active(),"startScreen");
+    assert.equal(get("#partyDialog").open,false);
+    console.log("PASS Discord auto-join, server verification, category picks, single-answer lock, leave and rejoin");
+  } finally { party.dom.window.close(); }
+}
+
+{
+  // Test the rendered actions separately from the full SQL match.
+  let phase="lobby", mode="rush", mine=null, version=1;
+  const party=await fixture({party:true,mockRpc:(name,p)=>{
+    if (name!=="party_rush") return;
+    const act=p.p_action.slice(3);
+    if (act==="mode") mode=p.p_pick===1?"climb":"rush";
+    if (act==="start") {phase="question";version++;}
+    if (act==="suggest") mine=p.p_pick;
+    if (act==="bank") {phase="final";version++;}
+    const roster=[1,2].map(seat=>({seat,name:"Friend"+seat,online:true,ready:true,playing:phase!=="lobby",level:1}));
+    const climb=phase==="lobby"?null:{
+      ladder:JSON.parse(readFileSync("data/climb-ladder.json","utf8")).prizes,checkpoints:[4,8],target:20,
+      points:10,safe:0,removed:[],used:[],suggestions:mine==null?{}:{1:mine},result:phase==="final"?"bank":null
+    };
+    return {mode,phase,climb,mine,players:roster,me:1,host:1,picker:1,number:2,
+      step:String(version),votes:mode==="rush"?[0,0]:[0,1],vote:mode==="rush"?null:1,
+      category:"History",question:{prompt:"Pick a letter",options:["X","Y","Z"]},
+      server_now:new Date().toISOString(),deadline:phase==="lobby"?null:new Date(Date.now()+45000).toISOString()};
+  }});
+  try {
+    const {d,click,calls}=party;
+    const get=sel=>d.querySelector(sel);
+    const received=action=>calls.filter(c=>c.parameters?.p_action==="v2:"+action);
+    const vote='[data-party="mode"][data-pick="1"]';
+    await until(()=>get(vote),"mode ballot");
+    click(vote);
+    await until(()=>get('[data-mode="climb"] [data-party="start"]'),"climb selected");
+    click('[data-party="start"]');
+    await until(()=>get('[data-party="lock"]'),"co-op turn");
+    assert.equal(received("start")[0].parameters.p_pick,1);
+    assert.equal(d.querySelectorAll(".cl-ladder li").length,12);
+    assert.equal(d.querySelectorAll(".cl-lifelines button").length,4);
+    assert.equal(get('[data-party="lock"]').disabled,true);
+    click('[data-party="suggest"][data-pick="2"]');
+    await until(()=>get('[data-party="lock"]:enabled'),"captain can confirm selection");
+    assert.equal(get('[data-party="lock"]').dataset.pick,"2");
+    click('[data-party="swap"]');
+    click('[data-party="cancel"]');
+    assert.equal(received("swap").length,0);
+    click('[data-party="bank"]');
+    assert.equal(received("bank").length,0);
+    click('[data-party="confirm"]');
+    await until(()=>get(".cl-score"),"shared banked result");
+    assert.equal(get(".cl-score").textContent,"10 points");
+    assert.equal(received("bank").length,1);
+    console.log("PASS Mode vote, captain choices, 12-step ladder, lifeline cancellation and bank confirmation");
+  } finally {party.dom.window.close();}
+}

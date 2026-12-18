@@ -46,7 +46,7 @@ jobs:
         run: npm ci
 
       - name: Verify question bank
-        run: npm run test:questions
+        run: npm run test:questions && npm run test:content
 
       - name: Verify authoritative database flow
         run: npm run test:database
@@ -106,7 +106,7 @@ jobs:
         run: node mode-navigation-smoke-test.mjs
 
       - name: Verify Discord recovery and layout
-        run: node discord-recovery-smoke-test.mjs && node discord-responsive-layout-smoke-test.mjs
+        run: node discord-recovery-smoke-test.mjs && node discord-responsive-layout-smoke-test.mjs && node daily-server-smoke-test.mjs
 
       - name: Verify Cloudflare distribution
         run: npm run test:cloudflare

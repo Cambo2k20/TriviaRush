@@ -1010,9 +1010,8 @@
     if (["win", "won", "victory"].includes(raw)) return "win";
     if (["loss", "lost", "defeat"].includes(raw)) return "loss";
     if (["cancelled", "canceled", "declined", "expired"].includes(raw)) return "cancelled";
-    if (raw === "forfeit") {
-      return Number(match.player_score || 0) >= Number(match.opponent_score || 0) ? "win" : "loss";
-    }
+    // The server already records the winner as "win", regardless of score.
+    if (raw === "forfeit") return "loss";
     if (raw === "draw") return "draw";
     return raw || "cancelled";
   }
