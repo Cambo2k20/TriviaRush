@@ -32,6 +32,7 @@ Use the existing CSS variables. The party dialog has its own palette scoped to `
 | Reveal | Mark the correct answer with a tick. Identify the player's own pick and mark a wrong pick with a cross. Show times and awards only when the server releases them. |
 | The Climb | Keep **Playing for**, **Team** and **Safe** distinct. Teammates suggest. The captain locks in, uses a lifeline or banks. Label captain-only controls and strike through spent lifelines. |
 | Roster | Distinguish **Watching**, **Reconnecting** and **Left** in text. Keep initials when an avatar is unavailable. |
+| Server standings | Keep the last winner below the start controls. Mark the player's row with **(you)** and personal stats with **Only you**. Keep the roster live and return to play when a game starts. |
 | Results | Lead with the outcome. Keep XP, personal-best feedback and review within reach in eligible modes. |
 | Failure | State what happened and give a safe next action. A failed save needs a way to check server state. A forfeit needs an explicit warning and a safe way to stay. |
 
@@ -46,7 +47,7 @@ Keep keyboard focus visible. Use native buttons and dialogs, announce meaningful
 | Shared shell and navigation | [unified-shell.css](../unified-shell.css), [mode-navigation.css](../mode-navigation.css) |
 | Home and friends | [home-redesign.css](../home-redesign.css), [social-redesign.css](../social-redesign.css) |
 | Questions, streak and review | [styles.css](../styles.css), [round-feedback.css](../round-feedback.css) |
-| Party and Daily | [party-rush.css](../party-rush.css), [daily-server.css](../daily-server.css) |
+| Party and Daily | [party-rush.css](../party-rush.css), [party-competition.css](../party-competition.css), [daily-server.css](../daily-server.css) |
 | Discord layout and final overrides | [discord-layout.js](../discord-layout.js), [discord-responsive.css](../discord-responsive.css) |
 
 At 980 px and wider, Home uses three columns for 15 category choices. At 760 px and wider, the ranking list and footer share one scroll area. The party dialog compacts at 820 px wide or 680 px high and stacks the roster below the stage at 710 px wide or less. Respect safe-area insets. Picture-in-picture asks the player to expand while existing timers continue.

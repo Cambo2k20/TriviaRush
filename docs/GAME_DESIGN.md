@@ -2,7 +2,7 @@
 
 [Project overview](PROJECT_OVERVIEW.md) · [Decisions](DECISIONS.md) · [Possible changes](ROADMAP.md)
 
-These rules reflect the code through [#72](https://github.com/Cambo2k20/TriviaRush/pull/72). Scores, attempts and deadlines belong to the server. A reconnect resumes the server's state.
+These rules cover Phase 5B. Scores, attempts and deadlines belong to the server. A reconnect resumes the server's state.
 
 | Mode | Players | Goal | Clock |
 | --- | --- | --- | --- |
@@ -26,7 +26,15 @@ After sign-in and any recovery prompt, players in the same server Activity enter
 
 Open **Party history** in the lobby to revisit completed games you played in this server. Results appear newest first, five at a time. Starting a game returns the group to play.
 
-Party Rush saves places, scores, correct answer totals, best streaks and awards. The Climb saves the team, ending, questions cleared, points and lifelines used. A player who started and later disconnected keeps their result if the game finishes. Spectators and unfinished games have no entry. Party results give no XP or leaderboard credit.
+Party Rush saves places, scores, correct answer totals, best streaks and awards. The Climb saves the team, ending, questions cleared, points and lifelines used. A player who started and later disconnected keeps their result if the game finishes. Spectators and unfinished games have no entry. Party results award no XP and leave Solo and duel rankings unchanged.
+
+### Server standings
+
+Verified server members can see the last Party Rush winner and open **Server standings**. Shared results use current game aliases and cover only games completed since the [standings migration](../supabase/migrations/20261218100728_party_competition.sql). The lobby and roster remain active while browsing.
+
+- **This week** runs from Monday at 00:00 UTC until the following Monday. The finish time determines the week. A positive first-place tie gives each winner one win. A zero draw counts as a game but awards no wins and leaves the previous winner in the lobby. Rank by wins, then highest single score that week. Equal results share a rank. Show the first 25 players plus the viewer's place.
+- **Records** shows the highest Party Rush score, longest streak and fastest correct answer. Joint holders share the record. The best Climb uses the team's final prize, then questions cleared, then the most recent finish. Show how that run ended. Banking 2,000 and falling back to 2,000 are different outcomes.
+- **My stats** includes the player's private history in this server across all pages. Party Rush accuracy counts all 15 questions per completed game, including missed turns. Keep Climb banks, summit wins and best results separate. **Party history** also shows the player's weekly wins and best Climb.
 
 ## Party Rush
 

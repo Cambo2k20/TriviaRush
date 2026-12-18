@@ -39,7 +39,15 @@ Party Rush and The Climb share a private record of the last time a question was 
 
 Choose **Party history** in the Discord lobby to see games you played in this server, newest first. Open a result for the full standings and awards or the team’s Climb outcome, points, questions cleared and lifelines used. You remain in the lobby while reading. Starting a game automatically returns everyone to play.
 
-Only verified participants can read a match. Spectators and abandoned games have no saved result. A player who disconnects or leaves after starting keeps their place in a completed game. History uses current aliases, hides blocked players’ names and detaches accounts permanently when unlinked or deleted. Results survive room cleanup and give no XP or leaderboard credit.
+Only verified participants can read a match. Spectators and abandoned games have no saved result. A player who disconnects or leaves after starting keeps their place in a completed game. History uses current aliases, hides blocked players’ names and detaches accounts permanently when unlinked or deleted. Results survive room cleanup. Party games award no XP and leave Solo and duel rankings unchanged.
+
+### Server standings
+
+Choose **Server standings** in the lobby to see this week's Party Rush table, server records and **My stats**. The lobby shows the last Party Rush winner. Verified members of the same Discord server can see these shared results under game aliases. Only games completed since standings launched count towards them.
+
+Weeks start on Monday at 00:00 UTC. Each player tied for first with a positive score earns a win. A scoreless draw counts as a game and awards no wins. Best single score breaks ties on wins, then players share rank. The Climb has a separate team record measured by the final prize and then questions cleared.
+
+Only you can see your personal stats, which include all your saved games in this server. **Party history** summarises your wins this week and your best Climb across all pages.
 
 ## The Climb
 
@@ -103,6 +111,7 @@ Apply the following migrations from `supabase/migrations/` in order after Phase 
 6. `*_three_climb_lifelines.sql` retires the in-game poll. It resumes any paused question with its saved time and keeps lobby voting and team suggestions.
 7. `*_party_reliability.sql` adds private server question history, membership grace periods and service-only lookup for interrupted Discord registrations. Deploy the matching `discord-auth` Edge Function after this migration. Retry only recovers a confirmed internal account with the matching admin-created signup marker. Run `deno test --allow-env tests` to exercise sign-in and membership with simulated requests.
 8. `*_party_history.sql` saves completed games alongside the last scored answer or bank action. It exposes a read-only history operation, with five results per page. Install before releasing the lobby button. There is no backfill of earlier parties.
+9. `*_party_competition.sql` enables server standings for future finishes and exposes `get_party_competition` to verified members. Apply it before publishing the standings panel. Existing results remain private.
 
 Publish the frontend immediately after the database changes. Relaunch any open Discord Activities to load the new lobby. Existing results do not need a backfill. Use `supabase/seed.sql` only when setting up a fresh local database.
 

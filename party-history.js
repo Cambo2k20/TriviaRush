@@ -13,7 +13,7 @@
     ["comeback", "Comeback King"]
   ];
 
-  window.openPartyHistory = function ({stage, el, seconds, close, active, load}) {
+  window.openPartyHistory = function ({stage, el, seconds, close, active, load, summary}) {
     const panel = el("section","ph-panel");
     const header = el("div","pr-meta");
     const title = el("h2","","Party history");
@@ -30,7 +30,7 @@
     header.append(el("span","pr-kicker","THIS SERVER"),control("← Lobby",close));
     title.tabIndex = -1;
     list.setAttribute("aria-live","polite");
-    panel.append(header,title,el("p","","Games you played in this server"),list);
+    panel.append(header,title,el("p","","Games you played in this server"),summary,list);
     stage.replaceChildren(panel);
 
     function rushPlayer(p) {

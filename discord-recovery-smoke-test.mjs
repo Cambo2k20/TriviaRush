@@ -121,7 +121,7 @@ async function fixture({ recovery, mockRpc, previousDuel, speech, party = false,
         guildId = party ? "123456789" : null;
         instanceId = party ? "i-room" : null;
         clientId = "123";
-        async ready() {}
+        async ready() { w.testPartySdk=this; }
         async subscribeToLayoutModeUpdatesCompat(handler) { w.changeLayout = handler; }
         commands = { authorize: async args => { calls.push({ name: "authorize", ...args }); return { code: "test" }; }, setConfig: async () => ({}) };
       } };
@@ -661,6 +661,80 @@ console.log("PASS Solo reveal, pass, next multiplier, XP and private round revie
     assert.ok(get("[data-party=pick]")&&!get(".ph-panel"));
     assert.ok(!calls.some(c=>c.parameters?.p_action==="v2:leave"));
     console.log("PASS Party history, pagination, awards, Climb, errors and new game during a pending read");
+  } finally {party.dom.window.close();}
+}
+
+{
+  let mode="stats",finish;
+  const summary={
+    last_win:{names:["<img>","Maya"],score:2750},
+    week_start:"2026-12-14T00:00:00Z",week_end:"2026-12-21T00:00:00Z",
+    weekly:[{name:"<img>",rank:1,games:4,wins:2,best:2750,you:true}],
+    records:{score:{names:["<img>"],count:1,value:2750}},
+    climb:{points:2000,cleared:10,outcome:"miss"},
+    me:{games:4,wins:2,weekly_wins:2,weekly_rank:1,best:2750,hits:45,streak:7,climbs:3,
+      banked:1,summits:0,climb:{points:2000,cleared:8,outcome:"bank"}}
+  };
+  const party=await fixture({party:true,mockRpc:(name,p)=>{
+    if (name==="party_rush") return {
+      mode:"rush",step:"lobby",phase:"lobby",players:[{name:"Alex",ready:true,seat:1,online:true,level:2}],
+      me:1,host:1,server_now:new Date().toISOString(),number:0
+    };
+    if (name==="get_party_history") return {games:[]};
+    if (name!=="get_party_competition") return;
+    if (p.p_lobby_only) return {last_win:summary.last_win};
+    if (mode==="late") return new Promise(resolve=>{finish=resolve;});
+    if (mode==="fail") throw new Error("Disconnected");
+    if (mode==="empty") return {...summary,weekly:[],records:{},climb:null,me:{games:0,climbs:0}};
+    return summary;
+  }});
+  try {
+    const {w,d,click,calls}=party;
+    const get=sel=>d.querySelector(sel);
+    const open='[data-party="competition"]';
+    const back='.pc-panel .pr-meta button';
+    const requests=()=>calls.filter(c=>c.name==="get_party_competition");
+    await until(()=>get(".pc-last")?.textContent.includes("Maya"),"lobby winners");
+    assert.equal(requests()[0].parameters.p_guild,"123456789");
+    assert.equal(requests()[0].parameters.p_lobby_only,true);
+    assert.equal(get(".pc-entry img"),null);
+    click(open);
+    await until(()=>get(".pc-table"),"weekly table");
+    assert.match(get(".pc-table .pc-you").textContent,/<img> \(you\)/);
+    assert.equal(get(".pc-table img"),null);
+    assert.match(get(".pc-body").textContent,/14 Dec.*20 Dec UTC/);
+    click(".pc-nav button:nth-child(2)");
+    assert.match(get(".pc-body").textContent,/Missed Q11/);
+    click(".pc-nav button:nth-child(3)");
+    assert.match(get(".pc-body").textContent,/75%/);
+    assert.match(get(".pc-body").textContent,/Banked/);
+    assert.equal(requests().length,2);
+    click(back);
+    assert.equal(d.activeElement,get(open));
+    click('[data-party="history"]');
+    await until(()=>get(".pc-summary strong"),"private summary");
+    assert.match(get(".pc-summary").textContent,/this week2.*2,000 pts/);
+    click(".ph-panel .pr-meta button");
+    mode="fail";
+    click(open);
+    await until(()=>get(".pc-body button"),"standings retry");
+    mode="empty";
+    click(".pc-body button");
+    await until(()=>get(".ph-empty"),"empty week");
+    const escape=new w.KeyboardEvent("keydown",{key:"Escape",bubbles:true,cancelable:true});
+    get(".pc-nav button").dispatchEvent(escape);
+    assert.ok(escape.defaultPrevented && get("#partyDialog").open);
+    assert.equal(d.activeElement,get(open));
+    mode="late";
+    click(open);
+    await until(()=>finish,"pending stats");
+    w.testPartySdk.guildId="999";
+    await until(()=>!get("#partyDialog").open,"clear party on server change");
+    finish(summary);
+    await pause(20);
+    assert.equal(get("#partyStage").textContent,"");
+    assert.ok(!get(".pc-table"));
+    console.log("PASS Server competition lobby, aliases, standings, personal summary, retry and stale server reads");
   } finally {party.dom.window.close();}
 }
 

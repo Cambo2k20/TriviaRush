@@ -2,7 +2,7 @@
 
 [Project overview](PROJECT_OVERVIEW.md) · [Known issues](KNOWN_ISSUES.md) · [Release history](CHANGELOG.md)
 
-**Last reviewed 18 December 2026.** The latest merged milestone is Phase 5A, private party history. Further ideas below are proposals.
+**Last reviewed 18 December 2026.** The latest milestone is Phase 5B, server standings. Further ideas below are proposals.
 
 ## Delivered
 
@@ -15,6 +15,7 @@
 | Phase 3C · The Climb | Vote for co-op, rotate captains and use three shared lifelines | [#69](https://github.com/Cambo2k20/TriviaRush/pull/69) and [#70](https://github.com/Cambo2k20/TriviaRush/pull/70) |
 | Phase 4 · Party reliability | Continue through brief membership interruptions, leave or reconnect clearly and see fewer repeat cards | [#71](https://github.com/Cambo2k20/TriviaRush/pull/71) |
 | Phase 5A · Private party history | Revisit completed games you played on the current server, including awards and Climb outcomes | [#72](https://github.com/Cambo2k20/TriviaRush/pull/72) |
+| Phase 5B · Server standings | See weekly wins, server records and the last winner, plus personal stats and a private history summary | [Standings rules](GAME_DESIGN.md#server-standings) |
 
 Phase numbers have been reused. The second independent assessment called its social proposals “Phase 4”. The historical `phase-5-*` guides cover earlier progression and challenge work. Use the milestone **name** and linked change when comparing plans.
 
@@ -22,17 +23,11 @@ Phase numbers have been reused. The second independent assessment called its soc
 
 [Party history](../supabase/migrations/20261218095611_party_history.sql) lets participants look back at their own games. A player can answer “Who won our last game?” and “How high did we climb?” from the lobby. The private question record, `party_seen`, cannot reconstruct results from before this change.
 
-## Recommended next step · A personal party summary
+The [server standings](GAME_DESIGN.md#server-standings) cover new results across rooms in the same server. Only verified members can read them. Earlier games still contribute to the participant's own private totals. See [D09](DECISIONS.md#d09--share-new-server-standings-under-game-aliases).
 
-**Proposed.** Give each player a short summary above their own game list. Start with this week's Party Rush wins and their best Climb in this server. Use completed games the player is already allowed to see. A public server table would need a separate decision about visibility.
+## Possible next step · Phase 5C
 
-| Proposed behaviour | Acceptance check |
-| --- | --- |
-| Count each game once | Opening the list again, changing pages or reusing a room never adds another win. |
-| Make wins understandable | Agree how shared first place and a zero-score draw count. Explain the rule beside the figure. |
-| Keep co-op outcomes distinct | A team that banks 2,000 and a team that falls back to 2,000 show the same final value with different endings. |
-| Respect access | Changing servers or accounts clears the old summary. A spectator gains no record. Verify membership, blocks and unlinking. |
-| Preserve scoring | No new XP or changes to Solo and duel rankings. Calculate across all eligible games, including results beyond page one. |
+**Proposed.** Compare Party Rush finishes between two players who played together, and let players revisit the awards they earned. Decide how to count ties and departures, who can see comparisons and how blocks and unlinking affect them. Keep co-op outcomes separate from head-to-head results.
 
 ## Other candidates
 
@@ -42,9 +37,8 @@ These are planning estimates for a small friend group. They are open to revision
 | --- | --- | --- | --- |
 | Add friends or challenge from the roster | Skip account-number lookup during a call | Medium | Check blocks, duplicate requests and private identities |
 | Accurate friend presence and history totals | Know who is available and trust the record | Medium | Resolve B17 and B18 in [known issues](KNOWN_ISSUES.md) |
-| Rivalry records | Compare head-to-head performances across evenings | Medium | Define how tied finishes, duels and departures count. Exclude co-op from versus records. |
 | Shareable party result | Copy a spoiler-free summary with one action | Small | Choose safe display names and keep sharing player-initiated |
-| Weekly league and beaten-score alerts | Give the group a reason to return | Medium to large | Agree on scoring, reset time and opt-in alert limits |
+| Beaten-score alerts | Let a player know when a record changes | Medium | Agree on opt-in alert limits |
 | Fairer Pass, shared fastest bonus or double points in the final round | Test tactical choices and comebacks | Small per experiment | Trial one change at a time against [current rules](GAME_DESIGN.md) |
 | Closest-number questions, server packs or Daily Climb | Add variety after repeated games | Larger | Prototype one format and review content quality, fairness and moderation needs |
 
