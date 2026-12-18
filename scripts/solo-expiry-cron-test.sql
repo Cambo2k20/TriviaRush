@@ -16,6 +16,9 @@ declare
   run_id uuid;
   choice integer;
   earned_points integer;
+  host_player uuid := gen_random_uuid();
+  guest_player uuid := gen_random_uuid();
+  live jsonb;
 begin
   foreach scenario in array array['scored', 'empty', 'still playing'] loop
     player := gen_random_uuid();
@@ -42,6 +45,15 @@ begin
     insert into solo_cron_test.fixture
       select scenario, player, run_id, earned_points, ends_at from public.game_runs where id = run_id;
   end loop;
+  -- Disconnect both participants before either can poll the final result.
+  insert into auth.users(id) values(host_player),(guest_player);
+  insert into public.profiles(id,display_name) values(host_player,'Live host'),(guest_player,'Live guest');
+  perform set_config('request.jwt.claim.sub',host_player::text,true);
+  live := public.create_duel('science',30);
+  perform set_config('request.jwt.claim.sub',guest_player::text,true);
+  perform public.join_duel(live->>'room_code');
+  insert into solo_cron_test.fixture select 'disconnected duel', host_player, id, 0, ends_at
+    from public.duel_matches where id=(live->>'match_id')::uuid;
 end
 $setup$;
 
@@ -52,6 +64,7 @@ declare
   scored solo_cron_test.fixture%rowtype;
   empty_run solo_cron_test.fixture%rowtype;
   job bigint;
+  duel_job bigint;
   after_time timestamptz;
   tick_end timestamptz;
   timeout_at timestamptz := clock_timestamp() + interval '4 minutes';
@@ -66,13 +79,17 @@ begin
   select * into strict empty_run from solo_cron_test.fixture where scenario = 'empty';
   select jobid into strict job from cron.job
     where jobname = 'finalise-overdue-solo-runs' and active and schedule = '* * * * *';
+  select jobid into strict duel_job from cron.job
+    where jobname = 'settle-overdue-live-duels' and active and schedule = '* * * * *';
   after_time := greatest(scored.deadline, empty_run.deadline);
 
   for tick in 1..2 loop
     loop
       select min(end_time) into tick_end from cron.job_run_details
         where jobid = job and start_time >= after_time and status = 'succeeded';
-      exit when tick_end is not null;
+      exit when tick_end is not null and exists (
+        select 1 from cron.job_run_details where jobid=duel_job and start_time>=after_time and status='succeeded'
+      );
       if clock_timestamp() > timeout_at then raise exception 'Timed out waiting for scheduled tick %', tick; end if;
       perform pg_sleep(1);
     end loop;
@@ -111,6 +128,13 @@ begin
     if not exists (select 1 from public.game_runs r join solo_cron_test.fixture f on f.run = r.id
       where f.scenario = 'still playing' and r.status = 'active' and r.completed_session_id is null)
       then raise exception 'Unexpired round was touched'; end if;
+    if not exists (select 1 from solo_cron_test.fixture f
+      join public.duel_matches m on m.id=f.run where f.scenario='disconnected duel'
+      and m.status='completed' and m.completed_at=f.deadline and m.result_reason='draw'
+      and (select count(*) from public.game_sessions where duel_match_id=m.id)=2
+      and exists (select 1 from cron.job_run_details where jobid=duel_job
+        and status='succeeded' and start_time>=f.deadline))
+      then raise exception 'Disconnected duel was not settled exactly once'; end if;
     raise notice 'PASS scheduled tick %: one session, % points, % global XP, % Science XP', tick, scored.score, global_xp, science_xp;
   end loop;
 end

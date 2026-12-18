@@ -10,7 +10,7 @@
   <link rel="apple-touch-icon" href="icons/trivia-rush-192.png">
   <link rel="preload" href="vendor/fonts/baloo-2-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="vendor/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=12">
+  <link rel="stylesheet" href="styles.css?v=13">
   <link rel="stylesheet" href="progression-ui.css?v=1">
   <link rel="stylesheet" href="category-progression-ui.css?v=1">
   <link rel="stylesheet" href="home-redesign.css?v=7">
@@ -20,7 +20,7 @@
   <link rel="stylesheet" href="mobile-home-hotfix.css?v=1">
   <link rel="stylesheet" href="mode-navigation.css?v=7">
   <link rel="stylesheet" href="daily-server.css?v=1">
-  <link rel="stylesheet" href="discord-responsive.css?v=13">
+  <link rel="stylesheet" href="discord-responsive.css?v=14">
 </head>
 <body>
   <audio id="soloMusic" preload="none" loop>
@@ -454,6 +454,7 @@
         <div id="duelAnswerGrid" class="answer-grid" role="group" aria-label="Duel answer choices"></div>
         <div class="game-actions">
           <button id="duelPassButton" class="secondary-button" type="button">Pass</button>
+          <button id="leaveDuelButton" class="secondary-button" type="button" hidden>Leave duel</button>
         </div>
         <div id="duelFeedback" class="feedback" aria-live="polite"></div>
       </article>
@@ -1021,19 +1022,32 @@
       <a href="privacy.html" target="_blank" rel="noopener noreferrer">Privacy Policy</a>
     </nav>
   </dialog>
-  <dialog id="playerNameDialog" class="account-dialog">
+  <dialog id="leaveDuelDialog" class="account-dialog" aria-labelledby="leaveDuelTitle" aria-describedby="leaveDuelHint">
+    <div class="account-heading">
+      <div>
+        <h2 id="leaveDuelTitle">Leave this duel?</h2>
+        <p id="leaveDuelHint"></p>
+      </div>
+    </div>
+    <p id="leaveDuelError" class="account-status error" role="alert" hidden></p>
+    <div class="account-actions">
+      <button id="stayDuelButton" class="primary-button" type="button" autofocus>Stay</button>
+      <button id="confirmLeaveDuel" class="secondary-button" type="button">Leave duel</button>
+    </div>
+  </dialog>
+  <dialog id="playerNameDialog" class="account-dialog" aria-labelledby="playerNameTitle" aria-describedby="playerNameHint">
     <div class="account-heading">
       <span class="account-icon" aria-hidden="true">🏷️</span>
       <div>
-        <h2>Choose your name</h2>
-        <p>Pick a public leaderboard name (3–24 characters).</p>
+        <h2 id="playerNameTitle">Choose your name</h2>
+        <p id="playerNameHint">Pick a public leaderboard name (3–24 characters).</p>
       </div>
     </div>
     <div class="account-field">
       <label for="playerNameInput">Leaderboard name</label>
       <input id="playerNameInput" type="text" minlength="3" maxlength="24" autocomplete="off">
     </div>
-    <p id="playerNameError" class="account-status error" hidden></p>
+    <p id="playerNameError" class="account-status error" role="alert" hidden></p>
     <div class="account-actions">
       <button id="playerNameConfirmButton" class="primary-button" type="button">Confirm</button>
       <button id="playerNameCancelButton" class="text-button" type="button">Cancel</button>
@@ -1085,7 +1099,7 @@
     </p>
 
     <ul>
-      <li>Tap an answer or press 1, 2 or 3.</li>
+      <li>Tap an answer or press A, B, C or 1, 2, 3. For voice, say the answer or “option B”.</li>
       <li>Press P to pass a question.</li>
       <li>Press V to use voice input.</li>
       <li>Build streaks to increase your score.</li>
@@ -1100,8 +1114,9 @@
   <script src="vendor/discord-embedded-app-sdk.js"></script>
   <script src="daily-server.js?v=1"></script>
   <script src="player-privacy.js?v=1"></script>
-  <script src="app.js?v=43"></script>
-  <script src="social-redesign.js?v=5"></script>
+  <script src="voice-answers.js?v=1"></script>
+  <script src="app.js?v=44"></script>
+  <script src="social-redesign.js?v=6"></script>
   <script src="home-redesign.js?v=7"></script>
   <script src="unified-shell.js?v=1"></script>
   <script src="mode-navigation.js?v=4"></script>

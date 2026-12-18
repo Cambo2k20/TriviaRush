@@ -136,6 +136,7 @@ async function main() {
     "manifest.webmanifest",
     "sw.js",
     "app.js",
+    "voice-answers.js",
     "runtime-config.js",
     "styles.css",
     "vendor/supabase.js",

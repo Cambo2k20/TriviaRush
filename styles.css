@@ -2221,3 +2221,22 @@ dialog ol {
 #privacyDialog [hidden], .notification-settings label[hidden] {
   display: none !important;
 }
+
+#duelGameScreen .game-actions {
+  display: flex;
+  gap: 10px;
+}
+
+#duelGameScreen .game-actions > button {
+  flex: 1;
+  min-width: 0;
+}
+
+#confirmLeaveDuel, #leaveDuelButton {
+  color: #ffb2bc;
+  border-color: #ff80945c;
+}
+
+#leaveDuelDialog .account-actions {
+  margin-top: 20px;
+}

@@ -22,7 +22,7 @@ jobs:
     env:
       SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
       PROJECT_REF: kgdnuzasbeavpqharbpf
-      SITE_URL: https://cambo2k20.github.io/TriviaRush/
+      SITE_URL: https://triviarush.cameron-brown00.workers.dev/
       DISPATCH_SECRET: ${{ secrets.NOTIFICATION_DISPATCH_SECRET }}
     steps:
       - uses: actions/checkout@v4

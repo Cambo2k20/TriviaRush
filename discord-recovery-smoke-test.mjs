@@ -13,7 +13,7 @@ async function until(predicate, label) {
   throw new Error(`Timed out: ${label}`);
 }
 
-async function fixture({ missingLaunch = false, overallBest, mythologyBest, rankUnavailable = false, score = 100, answered = 1, signInFailure, cached = "permanent" } = {}) {
+async function fixture({ recovery, mockRpc, previousDuel, speech, missingLaunch = false, overallBest, mythologyBest, rankUnavailable = false, score = 100, answered = 1, signInFailure, cached = "permanent" } = {}) {
   const dom = new JSDOM(html, {
     url: `https://1527828246291550268.discordsays.com/${missingLaunch ? "" : "?frame_id=test&instance_id=test&platform=desktop"}`,
     runScripts: "outside-only", pretendToBeVisual: true, virtualConsole: new VirtualConsole()
@@ -22,6 +22,11 @@ async function fixture({ missingLaunch = false, overallBest, mythologyBest, rank
   const d = w.document;
   w.HTMLDialogElement.prototype.showModal ??= function () { this.open = true; };
   w.HTMLDialogElement.prototype.close ??= function () { this.open = false; };
+  if (previousDuel) w.localStorage.setItem("triviaRushActiveDuel", JSON.stringify(previousDuel));
+  if (speech) w.SpeechRecognition = class extends w.EventTarget {
+    start() { speech.current = this; this.dispatchEvent(new w.Event("start")); }
+    stop() { this.dispatchEvent(new w.Event("end")); }
+  };
   const calls = [];
   let mode = "success";
   let run = 0;
@@ -56,12 +61,22 @@ async function fixture({ missingLaunch = false, overallBest, mythologyBest, rank
         return ok({ session: { user: guest } });
       }
     },
-    from: () => ({ select() { return this; }, eq(_key, id) { this.id = id; return this; }, async maybeSingle() {
+    from: () => ({
+      update(profile) { this.profile = profile; return this; },
+      async single() {
+        calls.push({ name: "save-name", id: this.id, values: this.profile });
+        if (this.profile.display_name === "Taken") return { error: { code: "23505" } };
+        return ok({ id: this.id, ...this.profile, account_number: 1 });
+      },
+      select() { return this; }, eq(_key, id) { this.id = id; return this; }, async maybeSingle() {
       calls.push({ name: "profile", id: this.id });
-      return ok({ id: this.id, display_name: "Tester", account_number: 1 });
+      return ok({ id: this.id, display_name: recovery?.choose_nickname ? "Player abc01234" : "Tester", account_number: 1 });
     } }),
     rpc: async (name, parameters) => {
       calls.push({ name, parameters });
+      if (name === "get_game_recovery") return ok(recovery || {});
+      const reply = mockRpc?.(name,parameters);
+      if (reply !== undefined) return ok(reply);
       if (name === "get_question_categories") return ok([{ category_id: "mythology", label: "Mythology", question_count: 100 }]);
       if (name === "get_my_leaderboard_rank_v2") {
         if (rankUnavailable) return { error: { message: "Unavailable" }, data: null };
@@ -343,3 +358,116 @@ try {
   assert.equal(byId("handleNotice").textContent,"");
   console.log("PASS Account privacy, explicit sharing, blocking, reporting, request confirmation and late responses");
 } finally { privacy.dom.window.close(); }
+
+const savedId = "00000000-0000-4000-8000-000000000001";
+for (const keep of [true, false]) {
+  const g = await fixture({ recovery: { choose_nickname: true }, previousDuel: { matchId: savedId } });
+  try {
+    const { d, calls, click, w } = g;
+    await until(() => d.querySelector("#playerNameDialog").open, "nickname prompt");
+    assert.equal(w.localStorage.getItem("triviaRushActiveDuel"), null);
+    assert(!calls.some(c => c.name === "get_duel_state"));
+    const input = d.querySelector("#playerNameInput");
+    assert.equal(input.value, "");
+    if (keep) {
+      click("#playerNameCancelButton");
+      await until(() => calls.some(c => c.name === "keep_game_alias"), "retain alias");
+      assert(!calls.some(c => c.name === "save-name"));
+    } else {
+      input.value = "Taken";
+      click("#playerNameConfirmButton");
+      await until(() => !d.querySelector("#playerNameError").hidden, "duplicate name feedback");
+      input.value = "QuizCat";
+      click("#playerNameConfirmButton");
+      await until(() => d.querySelector("#accountButtonText").textContent === "QuizCat", "saved nickname");
+      assert.equal(calls.findLast(c => c.name === "save-name").id, "test-user");
+    }
+    assert(!calls.some(c => c.name === "set_discord_visibility"));
+    await until(() => !d.querySelector("#playerNameDialog").open, "closed prompt");
+  } finally { g.dom.window.close(); }
+}
+
+{
+  const speech = {};
+  const now = new Date().toISOString();
+  const solo = { run_id: "old-run", category_id: "mythology", ends_at: new Date(Date.now()+30000).toISOString(),
+    score: 720, questions_answered: 5, correct_answers: 4, streak: 2 };
+  const g = await fixture({
+    speech, recovery: { server_now: now, solo },
+    mockRpc(name) {
+      if (name === "get_current_solo_question") return { status: "active", server_now: now, ...solo,
+        question: { position: 6, question_id: 40, category_label: "Mythology", question: "How many?", answers: ["Three","Two","Four"] } };
+      if (name === "submit_solo_answer") return { status: "accepted", is_correct: true, points_awarded: 150, score: 870 };
+    }
+  });
+  try {
+    const { w, d, calls, click } = g;
+    await until(() => g.active() === "gameScreen" && d.querySelector("#questionNumber").textContent === "6", "resume question");
+    assert.equal(d.querySelector("#scoreValue").textContent, "720");
+    assert.ok(Number(d.querySelector("#timerValue").textContent) <= 30);
+    assert(!calls.some(c => c.name === "start_solo_game"));
+    assert.equal(calls.find(c => c.name === "get_current_solo_question").parameters.p_run_id, solo.run_id);
+    click("#voiceButton");
+    const say = (...transcripts) => speech.current.dispatchEvent(Object.assign(new w.Event("result"), {
+      results: [transcripts.map(transcript => ({transcript}))]
+    }));
+    say("the");
+    assert(!calls.some(c => c.name === "submit_solo_answer"));
+    say("three","two");
+    await until(() => calls.some(c => c.name === "submit_solo_answer"), "voice answer");
+    assert.equal(calls.find(c => c.name === "submit_solo_answer").parameters.p_selected_index, 0);
+    const match = w.matchTriviaVoiceAnswer;
+    for (const text of ["", "an", "the", "world", "I think one of them"]) {
+      assert.equal(match(text, ["Second World War","First World War","The Great War"]),null);
+    }
+    assert.equal(match("option three",["Three","Two","Four"]),2);
+    assert.equal(match("Option B.",["Three","Two","Four"]),1);
+    assert.equal(match("3",["Three","Two","Four"]),0);
+    assert.equal(match("0°C",["10°C","0°C","-10°C"]),1);
+    const bank = JSON.parse(readFileSync("data/questions.json","utf8"));
+    let count=0;
+    for (const category of bank.categories.filter(c=>c.status==="active")) {
+      const rows = JSON.parse(readFileSync("data/categories/"+category.id+".json","utf8"));
+      for (const [id, , , a, b, c] of rows) {
+        for (const choices of [[a,b,c],[b,c,a],[c,a,b]]) {
+          choices.forEach((choice,i) => assert.equal(match(choice, choices),i,id+" / "+choice));
+        }
+        count++;
+      }
+    }
+    console.log("PASS Exact voice matching for all three choices in all positions on",count,"questions");
+  } finally { g.dom.window.close(); }
+}
+
+{
+  let status="countdown";
+  const duel={ match_id: savedId, room_code: "ROOM1234", match_format: "live", is_host: false, status };
+  const g = await fixture({ recovery: {duel}, mockRpc(name, params) {
+    if (name === "get_duel_state") return {
+      ...duel, status, server_now: new Date().toISOString(), ends_at: new Date(Date.now()+50000).toISOString(),
+      self: {outcome: status === "completed" ? "forfeit" : null,score: 400}, opponent: {display_name:"Friend",score:100},
+      result_reason: status === "completed" ? "forfeit" : null
+    };
+    if (name === "leave_live_duel") {
+      if (!params.p_forfeit) { status="active"; return {status:"confirm_forfeit"}; }
+      status="completed";
+      return {status};
+    }
+  }});
+  try {
+    await until(() => g.active()==="duelGameScreen","reconnect countdown");
+    assert(g.w.localStorage.getItem("triviaRushActiveDuel"));
+    g.click("#leaveDuelButton");
+    g.click("#stayDuelButton");
+    assert(!g.calls.some(c=>c.name==="leave_live_duel"));
+    g.click("#leaveDuelButton");
+    g.click("#confirmLeaveDuel");
+    await until(() => g.d.querySelector("#confirmLeaveDuel").textContent==="Forfeit duel","reconfirm if countdown ends");
+    assert.equal(status,"active");
+    g.click("#confirmLeaveDuel");
+    await until(() => g.active()==="duelResultsScreen","forfeit results");
+    assert.equal(g.d.querySelector("#duelResultTitle").textContent,"You forfeited");
+    assert.equal(g.w.localStorage.getItem("triviaRushActiveDuel"),null);
+  } finally { g.dom.window.close(); }
+  console.log("PASS Nickname choice, completed room cleanup, resumed Solo, voice input and explicit confirmation before forfeiting");
+}

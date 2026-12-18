@@ -173,6 +173,7 @@
     soloMusicEnabled: false,
     hostEnabled: false,
     recognition: null,
+    voiceQuestion: null,
     listening: false,
     selectedCategory: "mixed",
     user: null,
@@ -215,6 +216,14 @@
   };
 
   const elements = {
+    playerNameTitle: document.querySelector("#playerNameTitle"),
+    playerNameHint: document.querySelector("#playerNameHint"),
+    leaveDuelButton: document.querySelector("#leaveDuelButton"),
+    leaveDuelDialog: document.querySelector("#leaveDuelDialog"),
+    leaveDuelHint: document.querySelector("#leaveDuelHint"),
+    leaveDuelError: document.querySelector("#leaveDuelError"),
+    stayDuelButton: document.querySelector("#stayDuelButton"),
+    confirmLeaveDuel: document.querySelector("#confirmLeaveDuel"),
     playerNameDialog: document.querySelector("#playerNameDialog"),
     playerNameInput: document.querySelector("#playerNameInput"),
     playerNameError: document.querySelector("#playerNameError"),
@@ -440,10 +449,16 @@
     const player = discordPlayer || await getBrowserPlayer();
     if (version === state.accountVersion) setPlayer(player);
     await loadPlayerProfile();
+    const account = state.accountVersion;
+    const recovery = readRecovery();
     await loadQuestionCategories();
+    if (account !== state.accountVersion) return;
     updateAccountUI();
-    await refreshNotificationRuntime();
-    await handleDuelLink();
+    void refreshNotificationRuntime();
+    const saved = await recovery;
+    if (account !== state.accountVersion || state.starting || state.recoveryMode ||
+        !elements.startScreen.classList.contains("active") || document.querySelector("dialog[open]")) return;
+    await handleDuelLink(saved);
   }
 
   function setPlayer(user) {
@@ -459,6 +474,15 @@
     state.recoveryMode = false;
     state.homeBest = null;
     if (previousId) {
+      if (elements.playerNameDialog.open) elements.playerNameDialog.close();
+      if (state.starting || (state.runId && !state.gameEnded)) {
+        cancelAnimationFrame(state.timerFrame);
+        stopRecognition();
+        stopSpeaking();
+        resetGame();
+        state.starting = false;
+        showScreen(elements.startScreen);
+      }
       localStorage.removeItem("triviaRushPlayerName");
       stopDuelRuntime();
       state.duelState = null;
@@ -618,94 +642,86 @@
       return false;
     }
 
-    // Phase 3: profile creation is delegated to saveProfileUsername so the
-    // insert logic, duplicate-name handling and localStorage write exist in
-    // exactly one place.
-    while (!state.profile) {
-      const displayName = await requestPlayerName();
-
-      if (!displayName) {
-        return false;
-      }
-
-      try {
-        await saveProfileUsername(
-          displayName
-        );
-      } catch (error) {
-        const isDuplicateName =
-          String(
-            error?.message || ""
-          ).includes("already being used");
-
-        if (isDuplicateName) {
-          localStorage.removeItem(
-            "triviaRushPlayerName"
-          );
-          alert(
-            "That player name is already being used. Choose another name."
-          );
-          continue;
-        }
-
-        console.error(
-          "Could not create player profile:",
-          error
-        );
-        alert(
-          `The player profile could not be created.\n\n${error?.message || error}`
-        );
-        return false;
-      }
-    }
-
-    updateAccountUI();
-    return true;
+    return requestPlayerName(false);
   }
 
-  function requestPlayerName() {
-      return new Promise((resolve) => {
-        const savedName = localStorage.getItem("triviaRushPlayerName") || "";
-        elements.playerNameInput.value = savedName;
-        elements.playerNameError.hidden = true;
-        elements.playerNameError.textContent = "";
-  
-        const cleanup = () => {
-          elements.playerNameConfirmButton.removeEventListener("click", onConfirm);
-          elements.playerNameCancelButton.removeEventListener("click", onCancel);
-          elements.playerNameDialog.removeEventListener("cancel", onCancel);
-        };
-  
-        const onConfirm = () => {
-          const cleanedName = elements.playerNameInput.value.trim();
-          if (cleanedName.length < 3 || cleanedName.length > 24) {
-            elements.playerNameError.textContent = "Your player name must be between 3 and 24 characters.";
-            elements.playerNameError.hidden = false;
-            return;
-          }
-          localStorage.setItem("triviaRushPlayerName", cleanedName);
-          cleanup();
-          elements.playerNameDialog.close();
-          resolve(cleanedName);
-        };
-  
-        const onCancel = () => {
-          cleanup();
-          if (elements.playerNameDialog.open) {
-            elements.playerNameDialog.close();
-          }
-          resolve(null);
-        };
-  
-        elements.playerNameConfirmButton.addEventListener("click", onConfirm);
-        elements.playerNameCancelButton.addEventListener("click", onCancel);
-        elements.playerNameDialog.addEventListener("cancel", onCancel);
-  
-        if (!elements.playerNameDialog.open) {
-          elements.playerNameDialog.showModal();
+  // Reuse profile creation for the Discord alias prompt. Never prefill a
+  // Discord handle, change its sharing setting or copy another player's name.
+  function requestPlayerName(aliasPrompt) {
+    const version = state.accountVersion;
+    const dialog = elements.playerNameDialog;
+    const input = elements.playerNameInput;
+    const confirm = elements.playerNameConfirmButton;
+    const cancel = elements.playerNameCancelButton;
+    const error = elements.playerNameError;
+    elements.playerNameTitle.textContent = aliasPrompt ? "What should friends call you?" : "Choose your name";
+    elements.playerNameHint.textContent = aliasPrompt
+      ? "Pick a public nickname for matches and leaderboards (3–24 characters). Your Discord sharing settings stay the same."
+      : "Pick a public leaderboard name (3–24 characters).";
+    input.value = aliasPrompt ? "" : localStorage.getItem("triviaRushPlayerName") || "";
+    input.placeholder = aliasPrompt ? state.profile.display_name : "";
+    confirm.textContent = aliasPrompt ? "Save nickname" : "Confirm";
+    cancel.textContent = aliasPrompt ? "Keep " + state.profile.display_name : "Cancel";
+    error.hidden = true;
+    input.disabled = confirm.disabled = cancel.disabled = false;
+
+    return new Promise(resolve => {
+      let saved = false;
+      const showError = message => {
+        error.textContent = message;
+        error.hidden = false;
+        input.focus();
+      };
+      const onConfirm = async () => {
+        if (!dialog.open || confirm.disabled || version !== state.accountVersion) return;
+        const name = input.value.trim();
+        if (name.length < 3 || name.length > 24) {
+          showError("Use a name between 3 and 24 characters.");
+          return;
         }
-      });
-    }
+        input.disabled = confirm.disabled = cancel.disabled = true;
+        try {
+          await saveProfileUsername(name);
+          if (version !== state.accountVersion) return;
+          saved = true;
+          dialog.close();
+        } catch (e) {
+          if (version !== state.accountVersion) return;
+          input.disabled = confirm.disabled = cancel.disabled = false;
+          showError(e.message?.includes("already being used")
+            ? "That name is taken. Try another." : "Couldn’t save your name. Please try again.");
+        }
+      };
+      const onCancel = async () => {
+        if (confirm.disabled || version !== state.accountVersion) return;
+        if (aliasPrompt) {
+          input.disabled = confirm.disabled = cancel.disabled = true;
+          const result = await readOptionalRpc("keep_game_alias");
+          if (version !== state.accountVersion) return;
+          if (result.error) setStartStatus("You kept your alias. We’ll ask again when you’re connected.");
+        }
+        dialog.close();
+      };
+      const onKey = event => { if (event.key === "Enter") void onConfirm(); };
+      const escape = event => {
+        if (confirm.disabled) event.preventDefault();
+      };
+      dialog.addEventListener("close", () => {
+        confirm.removeEventListener("click", onConfirm);
+        cancel.removeEventListener("click", onCancel);
+        input.removeEventListener("keydown", onKey);
+        dialog.removeEventListener("cancel", escape);
+        resolve(saved && version === state.accountVersion);
+      }, { once: true });
+      confirm.addEventListener("click", onConfirm);
+      cancel.addEventListener("click", onCancel);
+      input.addEventListener("keydown", onKey);
+      dialog.addEventListener("cancel", escape);
+      dialog.showModal();
+      input.focus();
+    });
+  }
+
   function openAccountDialog(
     clearStatus = true
   ) {
@@ -2019,6 +2035,12 @@
     elements.backFromDuelWaitingButton?.addEventListener("click", openSocialScreen);
     elements.addFriendButton?.addEventListener("click", addFriend);
     elements.historyOpponentFilter?.addEventListener("change", loadDuelHistory);
+    elements.leaveDuelButton.addEventListener("click", () => confirmDuelExit());
+    elements.stayDuelButton.addEventListener("click", () => elements.leaveDuelDialog.close());
+    elements.confirmLeaveDuel.addEventListener("click", leaveLiveDuel);
+    elements.leaveDuelDialog.addEventListener("cancel", event => {
+      if (elements.confirmLeaveDuel.disabled) event.preventDefault();
+    });
     elements.duelPassButton?.addEventListener("click", () => submitDuelAnswer(null));
     elements.duelRematchButton?.addEventListener("click", createRematch);
     elements.duelResultsHomeButton?.addEventListener("click", openSocialScreen);
@@ -2401,10 +2423,12 @@
       return;
     }
 
+    const account = state.accountVersion;
     state.starting = true;
     const profileReady =
       await ensurePlayerProfile();
 
+    if (account !== state.accountVersion) return;
     if (!profileReady) {
       state.starting = false;
       return;
@@ -2434,6 +2458,7 @@
     ];
 
     for (const value of values) {
+      if (account !== state.accountVersion) return;
       elements.countdownNumber.textContent =
         value;
 
@@ -2447,7 +2472,7 @@
       );
     }
 
-    await startGame();
+    if (account === state.accountVersion) await startGame();
   }
 
   function resetGame() {
@@ -2492,7 +2517,8 @@
   async function startGame() {
     elements.countdownNumber.textContent = "STARTING…";
 
-    const { data, error } = await supabaseClient.rpc(
+    const version = state.accountVersion;
+    const { data, error } = await readOptionalRpc(
       "start_solo_game",
       {
         p_game_mode: "rush_60",
@@ -2500,11 +2526,16 @@
       }
     );
 
+    if (version !== state.accountVersion) return;
     if (error || !data?.run_id || !data?.question) {
+      // Another tab may have started a round or the response may have been lost.
+      const recovery = await readRecovery();
+      if (version !== state.accountVersion) return;
+      if (recovery?.solo) return resumeSolo(recovery);
       console.error("Could not start the game:", error);
       showScreen(elements.startScreen);
       setStartStatus(
-        error?.message || "The game could not be started. Please try again.",
+        "Couldn’t start or resume a round. Check your connection and try again.",
         true
       );
       state.starting = false;
@@ -2569,7 +2600,7 @@
     elements.feedback.textContent = "";
     elements.feedback.className = "feedback";
 
-    const { data, error } = await supabaseClient.rpc(
+    const { data, error } = await readOptionalRpc(
       "get_current_solo_question",
       { p_run_id: state.runId }
     );
@@ -3817,7 +3848,33 @@
     return Boolean(state.user && state.profile && state.user.is_anonymous === false);
   }
 
-  async function handleDuelLink() {
+  function readRecovery() {
+    if (!state.profile) return null;
+    const id = readSavedDuel()?.matchId;
+    const saved = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(id) ? id : null;
+    return readOptionalRpc("get_game_recovery", { p_saved_match: saved })
+      .then(({ data, error }) => error ? null : data);
+  }
+
+  function resumeSolo({ solo, server_now }) {
+    resetGame();
+    state.starting = false;
+    state.selectedCategory = solo.category_id;
+    elements.categorySelect.value = solo.category_id;
+    void captureRoundBest();
+    state.runId = solo.run_id;
+    state.locked = true;
+    state.serverEndsAtMs = Date.parse(solo.ends_at);
+    syncServerClock(server_now);
+    applyAuthoritativeStats(solo);
+    elements.answerGrid.replaceChildren();
+    elements.questionText.textContent = "Resuming your round…";
+    showScreen(elements.gameScreen);
+    timerLoop();
+    if (!state.gameEnded) void nextQuestion();
+  }
+
+  async function handleDuelLink(recovery) {
     const url = new URL(window.location.href);
     const challengeId = url.searchParams.get("challenge")?.trim();
     if (challengeId) {
@@ -3845,14 +3902,16 @@
     const roomCode = url.searchParams.get("duel")?.trim().toUpperCase();
 
     if (!roomCode) {
-      const savedDuel = readSavedDuel();
-      if (savedDuel && isPermanentAccount()) {
-        enterDuelRoom(
-          savedDuel.matchId,
-          savedDuel.roomCode || "",
-          savedDuel.isHost,
-          savedDuel.matchFormat || "live"
-        );
+      // A direct invitation wins over recovery. A completed match in old
+      // local storage is never enough to reopen yesterday’s results.
+      const duel = recovery?.duel;
+      if (recovery && !duel) localStorage.removeItem("triviaRushActiveDuel");
+      if (recovery?.solo && (!duel || duel.status === "waiting")) {
+        resumeSolo(recovery);
+      } else if (duel && isPermanentAccount()) {
+        enterDuelRoom(duel.match_id, duel.room_code, duel.is_host, duel.match_format);
+      } else if (recovery?.choose_nickname && state.profile && isPermanentAccount()) {
+        if (await requestPlayerName(true)) void loadHomeRankings();
       }
       return;
     }
@@ -4797,6 +4856,7 @@
     elements.duelWaitingDescription.textContent = "Share this code or link. The match starts automatically when both players arrive.";
     elements.duelWaitingCode.hidden = false;
     elements.copyDuelLinkButton.hidden = false;
+    elements.cancelDuelButton.textContent = "Cancel room";
     elements.startTurnChallengeButton.hidden = true;
     elements.declineTurnChallengeButton.hidden = true;
     elements.backFromDuelWaitingButton.hidden = true;
@@ -4843,6 +4903,13 @@
   function enterDuelRoom(matchId, roomCode, isHost, matchFormat = "live") {
     stopDuelRuntime();
     state.activeDuelId = matchId;
+    state.duelState = null;
+    elements.duelAnswerGrid.replaceChildren();
+    elements.duelQuestionText.textContent = "Waiting for the match…";
+    elements.duelCategoryBadge.textContent = "";
+    elements.duelQuestionNumber.textContent = "1";
+    elements.duelFeedback.textContent = "";
+    elements.leaveDuelButton.hidden = matchFormat !== "live";
     state.activeDuelCode = roomCode;
     state.activeDuelFormat = matchFormat;
     state.duelQuestion = null;
@@ -4861,6 +4928,8 @@
     resetDuelWaitingUI();
     elements.duelWaitingCode.textContent = roomCode || "";
     elements.cancelDuelButton.hidden = !isHost;
+    elements.backFromDuelWaitingButton.hidden = isHost || matchFormat !== "live";
+    elements.backFromDuelWaitingButton.textContent = matchFormat === "live" ? "Back to friends" : "Back to challenges";
     elements.duelWaitingStatus.textContent = matchFormat === "turn_based"
       ? "Loading challenge…"
       : isHost
@@ -4907,13 +4976,13 @@
     const rpcName = state.activeDuelFormat === "turn_based"
       ? "get_turn_challenge_state"
       : "get_duel_state";
-    const { data, error } = await supabaseClient.rpc(rpcName, {
+    const { data, error } = await readOptionalRpc(rpcName, {
       p_match_id: matchId
     });
     if (state.accountVersion !== version || state.activeDuelId !== matchId) return;
     state.duelRefreshPending = false;
 
-    if (error) {
+    if (error || !data) {
       console.warn("Could not refresh duel:", error);
       const target = elements.duelGameScreen.classList.contains("active")
         ? elements.duelFeedback
@@ -4946,6 +5015,9 @@
     if (data.status === "waiting") {
       showScreen(elements.duelWaitingScreen);
       elements.duelWaitingCode.textContent = data.room_code;
+      elements.cancelDuelButton.hidden = !data.is_host && !data.can_accept;
+      elements.cancelDuelButton.textContent = data.can_accept ? "Decline" : "Cancel room";
+      elements.backFromDuelWaitingButton.hidden = !!data.is_host;
       elements.duelWaitingStatus.textContent = data.can_accept
         ? "Accept this direct challenge from the Friends & duels screen."
         : "Waiting for an opponent…";
@@ -4969,6 +5041,7 @@
         && ["countdown", "active"].includes(data.self?.round_status)
       : data.status === "countdown" || data.status === "active";
     if (timedRound) {
+      elements.leaveDuelButton.textContent = data.status === "countdown" ? "Leave room" : "Leave duel";
       showScreen(elements.duelGameScreen);
       startDuelTimer();
     }
@@ -5021,7 +5094,7 @@
       button.className = "answer-button";
       const key = document.createElement("span");
       key.className = "answer-key";
-      key.textContent = String(index + 1);
+      key.textContent = String.fromCharCode(65 + index);
       const label = document.createElement("span");
       label.textContent = answer;
       button.append(key, label);
@@ -5034,7 +5107,7 @@
     const roundIsActive = state.activeDuelFormat === "turn_based"
       ? state.duelState?.self?.round_status === "active"
       : state.duelState?.status === "active";
-    if (state.duelLocked || !state.duelQuestion || !roundIsActive) {
+    if (elements.leaveDuelDialog.open || state.duelLocked || !state.duelQuestion || !roundIsActive) {
       return;
     }
 
@@ -5055,7 +5128,7 @@
       const rpcName = state.activeDuelFormat === "turn_based"
         ? "submit_turn_challenge_answer"
         : "submit_duel_answer";
-      const { data, error } = await supabaseClient.rpc(rpcName, parameters);
+      const { data, error } = await readOptionalRpc(rpcName, parameters);
       if (version !== state.accountVersion || parameters.p_match_id !== state.activeDuelId) return;
       if (!error) {
         response = data;
@@ -5142,7 +5215,8 @@
   }
 
   async function copyDuelInviteLink() {
-    const url = new URL(window.location.href);
+    // Discord launch parameters and recovery tokens belong to this tab only.
+    const url = new URL(isDiscordActivity() ? "https://triviarush.cameron-brown00.workers.dev/" : window.location.pathname, window.location.origin);
     url.searchParams.set("duel", state.activeDuelCode);
     try {
       await navigator.clipboard.writeText(url.toString());
@@ -5157,7 +5231,13 @@
       await cancelTurnChallenge();
       return;
     }
-    const { error } = await supabaseClient.rpc("cancel_duel", { p_match_id: state.activeDuelId });
+    if (state.duelState?.can_accept) {
+      confirmDuelExit();
+      return;
+    }
+    const matchId = state.activeDuelId;
+    const { error } = await readOptionalRpc("cancel_duel", { p_match_id: matchId });
+    if (matchId !== state.activeDuelId) return;
     if (error) {
       elements.duelWaitingStatus.textContent = error.message;
       return;
@@ -5166,8 +5246,48 @@
     openSocialScreen();
   }
 
+  function confirmDuelExit(forfeit = state.duelState?.status === "active") {
+    if (state.activeDuelFormat !== "live" || !state.activeDuelId) return;
+    elements.leaveDuelError.hidden = true;
+    elements.leaveDuelHint.textContent = forfeit
+      ? "Leaving now counts as a loss, even if you’re ahead. The timer is still running."
+      : "Leave before the round starts and neither player gets a loss.";
+    elements.confirmLeaveDuel.dataset.forfeit = String(forfeit);
+    elements.confirmLeaveDuel.textContent = forfeit ? "Forfeit duel" : "Leave room";
+    elements.confirmLeaveDuel.disabled = elements.stayDuelButton.disabled = false;
+    if (!elements.leaveDuelDialog.open) elements.leaveDuelDialog.showModal();
+    elements.stayDuelButton.focus();
+  }
+
+  async function leaveLiveDuel() {
+    const matchId = state.activeDuelId;
+    if (!matchId || state.activeDuelFormat !== "live" || !elements.leaveDuelDialog.open) return;
+    elements.confirmLeaveDuel.disabled = elements.stayDuelButton.disabled = true;
+    const { data, error } = await readOptionalRpc("leave_live_duel", {
+      p_match_id: matchId, p_forfeit: elements.confirmLeaveDuel.dataset.forfeit === "true"
+    });
+    if (matchId !== state.activeDuelId) return;
+    elements.confirmLeaveDuel.disabled = elements.stayDuelButton.disabled = false;
+    if (error || !data) {
+      elements.leaveDuelError.hidden = false;
+      elements.leaveDuelError.textContent = "Couldn’t confirm the result. Check your connection and retry.";
+      return;
+    }
+    if (data.status === "confirm_forfeit") {
+      confirmDuelExit(true);
+      return;
+    }
+    elements.leaveDuelDialog.close();
+    if (data.status === "cancelled") {
+      openSocialScreen();
+      setSocialStatus("You left the room. No result was recorded.");
+    } else {
+      await refreshDuelState();
+    }
+  }
+
   function showDuelResults(data) {
-    stopDuelRuntime(false);
+    stopDuelRuntime();
     state.duelState = data;
     const self = data.self || {};
     const opponent = data.opponent || {};
@@ -5183,10 +5303,10 @@
       : outcome === "draw"
         ? "It's a draw"
         : outcome === "forfeit"
-          ? "Connection forfeited"
+          ? "You forfeited"
           : "Opponent wins";
     elements.duelResultMessage.textContent = data.result_reason === "forfeit"
-      ? "The match was decided because one player did not reconnect before time expired."
+      ? (outcome === "forfeit" ? "You left the duel. This counts as a loss." : "Your opponent forfeited the duel.")
       : data.match_format === "turn_based"
         ? "Both private rounds used the same questions, order and server-validated scoring."
         : "Final scores were validated by the server.";
@@ -5202,7 +5322,8 @@
     showScreen(elements.duelResultsScreen);
   }
 
-  function stopDuelRuntime(clearMatch = true) {
+  function stopDuelRuntime() {
+    if (elements.leaveDuelDialog.open) elements.leaveDuelDialog.close();
     if (state.duelPollTimer !== null) {
       window.clearInterval(state.duelPollTimer);
       state.duelPollTimer = null;
@@ -5218,14 +5339,13 @@
       state.duelSubscription = null;
     }
     state.duelRefreshPending = false;
-    if (clearMatch) {
-      state.activeDuelId = null;
-      state.activeDuelCode = null;
-      state.activeDuelFormat = "live";
-      state.duelQuestion = null;
-      state.notificationDispatchKey = null;
-      localStorage.removeItem("triviaRushActiveDuel");
-    }
+    state.duelLocked = true;
+    state.activeDuelId = null;
+    state.activeDuelCode = null;
+    state.activeDuelFormat = "live";
+    state.duelQuestion = null;
+    state.notificationDispatchKey = null;
+    localStorage.removeItem("triviaRushActiveDuel");
   }
 
   async function createRematch() {
@@ -5258,37 +5378,19 @@
   }
 
   function handleKeyboard(event) {
-    if (
-      elements.accountDialog?.open ||
-      elements.howToDialog?.open
-    ) {
+    if (event.repeat || event.ctrlKey || event.metaKey || event.altKey ||
+        document.querySelector("dialog[open]")) return;
+    const key = event.key.toLowerCase();
+    const position = ["1", "2", "3", "a", "b", "c"].indexOf(key);
+    if (elements.duelGameScreen.classList.contains("active")) {
+      if (position >= 0) void submitDuelAnswer(position % 3);
+      else if (key === "p") void submitDuelAnswer(null);
       return;
     }
-
-    if (elements.duelGameScreen?.classList.contains("active")) {
-      if (["1", "2", "3"].includes(event.key)) {
-        void submitDuelAnswer(Number(event.key) - 1);
-      } else if (event.key.toLowerCase() === "p") {
-        void submitDuelAnswer(null);
-      }
-      return;
-    }
-
-    if (!elements.gameScreen.classList.contains("active")) {
-      return;
-    }
-
-    if (["1", "2", "3"].includes(event.key)) {
-      selectAnswer(Number(event.key) - 1);
-    } else if (
-      event.key.toLowerCase() === "p"
-    ) {
-      passQuestion();
-    } else if (
-      event.key.toLowerCase() === "v"
-    ) {
-      toggleVoiceRecognition();
-    }
+    if (!elements.gameScreen.classList.contains("active")) return;
+    if (position >= 0) void selectAnswer(position % 3);
+    else if (key === "p") void passQuestion();
+    else if (key === "v") toggleVoiceRecognition();
   }
 
   function syncSoloMusic() {
@@ -5378,7 +5480,7 @@
   function configureSpeechRecognition() {
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 
-    if (!SpeechRecognition) {
+    if (!SpeechRecognition || !window.matchTriviaVoiceAnswer) {
       elements.voiceButton.disabled = true;
       elements.voiceButtonText.textContent = "Voice input unavailable";
       return;
@@ -5387,7 +5489,7 @@
     state.recognition = new SpeechRecognition();
     state.recognition.lang = "en-GB";
     state.recognition.interimResults = false;
-    state.recognition.maxAlternatives = 3;
+    state.recognition.maxAlternatives = 1;
 
     state.recognition.addEventListener("start", () => {
       state.listening = true;
@@ -5409,11 +5511,9 @@
     });
 
     state.recognition.addEventListener("result", (event) => {
-      const transcript = [...event.results[0]]
-        .map((result) => result.transcript)
-        .join(" ");
-
-      processVoiceAnswer(transcript);
+      if (state.voiceQuestion !== state.currentQuestion) return;
+      const result = event.results[event.resultIndex || 0];
+      processVoiceAnswer(result?.[0]?.transcript || "");
     });
   }
 
@@ -5423,12 +5523,13 @@
     }
 
     if (state.listening) {
-      stopRecognition();
+      state.recognition.stop();
       return;
     }
 
     stopSpeaking();
     try {
+      state.voiceQuestion = state.currentQuestion;
       state.recognition.start();
     } catch (error) {
       console.warn("Speech recognition could not start:", error);
@@ -5436,47 +5537,20 @@
   }
 
   function stopRecognition() {
+    state.voiceQuestion = null;
     if (state.recognition && state.listening) {
       state.recognition.stop();
     }
   }
 
   function processVoiceAnswer(transcript) {
-    if (!state.currentQuestion || state.locked) {
+    if (!state.currentQuestion || state.locked || state.gameEnded) return;
+    const index = window.matchTriviaVoiceAnswer(transcript, state.currentQuestion.answers);
+    if (index !== null) {
+      void selectAnswer(index);
       return;
     }
-
-    const spoken = normaliseText(transcript);
-    const numberMap = {
-      "one": 0,
-      "1": 0,
-      "first": 0,
-      "two": 1,
-      "2": 1,
-      "second": 1,
-      "three": 2,
-      "3": 2,
-      "third": 2
-    };
-
-    const numberMatch = Object.entries(numberMap).find(([word]) => spoken.split(" ").includes(word));
-    if (numberMatch) {
-      selectAnswer(numberMatch[1]);
-      return;
-    }
-
-    const answerMatches = state.currentQuestion.answers.map((answer, index) => ({
-      index,
-      normalised: normaliseText(answer)
-    }));
-
-    const exact = answerMatches.find((item) => spoken.includes(item.normalised) || item.normalised.includes(spoken));
-    if (exact) {
-      selectAnswer(exact.index);
-      return;
-    }
-
-    elements.feedback.textContent = `Heard “${transcript}” — please try again or tap an answer.`;
+    elements.feedback.textContent = "Try the full answer or say “option A”, “option B” or “option C”.";
   }
 
   function playTone(frequency, duration) {
@@ -5559,14 +5633,6 @@
     } finally {
       window.clearTimeout(timer);
     }
-  }
-
-  function normaliseText(value) {
-    return value
-      .toLowerCase()
-      .replace(/[^\p{L}\p{N}\s]/gu, "")
-      .replace(/\s+/g, " ")
-      .trim();
   }
 
   function escapeHtml(value) {
