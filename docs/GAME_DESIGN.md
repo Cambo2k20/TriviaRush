@@ -2,7 +2,7 @@
 
 [Project overview](PROJECT_OVERVIEW.md) · [Decisions](DECISIONS.md) · [Possible changes](ROADMAP.md)
 
-These rules cover Phase 6. Scores, attempts and deadlines belong to the server. A reconnect resumes the server's state.
+These rules cover Phase 6 ([#78](https://github.com/Cambo2k20/TriviaRush/pull/78)). Scores, attempts and deadlines belong to the server. A reconnect resumes the server's state.
 
 | Mode | Players | Goal | Clock |
 | --- | --- | --- | --- |

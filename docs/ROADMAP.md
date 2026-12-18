@@ -18,7 +18,7 @@
 | Phase 5B · Server standings | See weekly wins, server records and the last winner, plus personal stats and a private history summary | [#74](https://github.com/Cambo2k20/TriviaRush/pull/74) |
 | Phase 5C · Private rivalries and awards | Compare scores with each Party Rush opponent and revisit all seven awards | [#75](https://github.com/Cambo2k20/TriviaRush/pull/75) |
 | Best-of-three Party Rush and lobby social controls | Take turns choosing categories, add friends, challenge players and see friend status | [#76](https://github.com/Cambo2k20/TriviaRush/pull/76) |
-| Phase 6 · Gameplay balance and polish | Play escalating rounds, compare weekly results and best rounds, copy party summaries, page through lifetime duels and retry failed loads | [Rules](GAME_DESIGN.md#party-rush) |
+| Phase 6 · Gameplay balance and polish | Play escalating rounds, compare weekly results and best rounds, copy party summaries, page through lifetime duels and retry failed loads | [#78](https://github.com/Cambo2k20/TriviaRush/pull/78) |
 
 Phase numbers have been reused. The second independent assessment called its social proposals “Phase 4”. The historical `phase-5-*` guides cover earlier progression and challenge work. Use the milestone **name** and linked change when comparing plans.
 

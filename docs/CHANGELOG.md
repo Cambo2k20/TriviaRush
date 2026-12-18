@@ -8,7 +8,7 @@ Selected changes merged into `main`, newest first. Dates follow repository histo
 
 ### Gameplay balance and polish · Phase 6
 
-- [Phase 6](../supabase/migrations/20261218113601_phase_6_balance_and_polish.sql) deals easy, medium and hard questions in order, ranks weekly ties by round difference and points per question, and adds Best round.
+- [Phase 6](../supabase/migrations/20261218115122_phase_6_balance_and_polish.sql) deals easy, medium and hard questions in order, ranks weekly ties by round difference and points per question, and adds Best round. [#78](https://github.com/Cambo2k20/TriviaRush/pull/78)
 - **Online → History** shows filtered lifetime totals and loads older matches in pages of five. Participants can copy anonymous results for Party Rush and The Climb from the final or saved game.
 - Added retries for unavailable questions and clearer ranking errors. [Reviewed eight pairs](QUESTION_STANDARDS.md#editorial-review-queue) without changing published cards.
 

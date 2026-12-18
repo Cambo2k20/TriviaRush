@@ -101,12 +101,12 @@ Resolve roster actions against the current verified room, step, connection and t
 
 ## D13 · Compare six and nine question matches fairly
 
-**Accepted · Phase 6**
+**Accepted · [#78](https://github.com/Cambo2k20/TriviaRush/pull/78)**
 
 A two-round sweep gives a player fewer chances to score than a three-round win. Use weekly wins, round difference and points per question, in order. Give equal results the same rank. Keep original match scores and use a separate three-question record from the first measured round. Draw from each difficulty in turn so every round follows the same progression.
 
 ## D14 · Keep personal results under player control
 
-**Accepted · Phase 6**
+**Accepted · [#78](https://github.com/Cambo2k20/TriviaRush/pull/78)**
 
 Calculate lifetime duel statistics and pages on the server for the same signed-in player and filters. Paging must never change the scope of a win rate. Copy party results only on request, with no names, account identifiers or answers. Keep a manual copy option for embedded clients.
