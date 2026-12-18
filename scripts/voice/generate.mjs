@@ -24,7 +24,7 @@ export async function pending(folder, clips = plan()) {
   return missing;
 }
 
-function gcloudToken() {
+export function gcloudToken() {
   // No token files, browser keys or credential output. Use an existing gcloud session.
   try {
     return execFileSync("gcloud", ["auth", "print-access-token"], {
@@ -34,6 +34,23 @@ function gcloudToken() {
   } catch {
     throw new Error("Use an authenticated gcloud session or Google Cloud Shell.");
   }
+}
+
+export async function synthesise({ project, access, request, send = fetch }) {
+  const response = await send("https://texttospeech.googleapis.com/v1/text:synthesize", {
+    method: "POST", redirect: "error", signal: AbortSignal.timeout(20000),
+    headers: { Authorization: "Bearer " + access, "x-goog-user-project": project, "Content-Type": "application/json" },
+    body: JSON.stringify(request)
+  });
+  if (!response.ok) {
+    const error = new Error("Speech request failed (HTTP " + response.status + ").");
+    error.status = response.status;
+    throw error;
+  }
+  const { audioContent } = await response.json();
+  const audio = Buffer.from(audioContent || "", "base64");
+  if (!looksLikeMP3(audio)) throw new Error("Expected MP3 data from Cloud Text-to-Speech.");
+  return audio;
 }
 
 export async function generate({ folder = directory, project, write = false,
@@ -49,16 +66,7 @@ export async function generate({ folder = directory, project, write = false,
   if (!access) throw new Error("No Google Cloud session.");
   for (const [index, { file, request }] of missing.entries()) {
     if (index) await pause(350);
-    const response = await send("https://texttospeech.googleapis.com/v1/text:synthesize", {
-      method: "POST", redirect: "error", signal: AbortSignal.timeout(20000),
-      headers: { Authorization: "Bearer " + access, "x-goog-user-project": project, "Content-Type": "application/json" },
-      body: JSON.stringify(request)
-    });
-    // Fail closed. Never log a provider response, retry a potentially billed request or save partial audio.
-    if (!response.ok) throw new Error("Synthesis stopped at clip " + (index + 1) + " (HTTP " + response.status + ").");
-    const { audioContent } = await response.json();
-    const audio = Buffer.from(audioContent || "", "base64");
-    if (!looksLikeMP3(audio)) throw new Error("Expected MP3 data from Cloud Text-to-Speech.");
+    const audio = await synthesise({ project, access, request, send });
     const target = join(folder, file);
     await writeFile(target + ".part", audio);
     await rename(target + ".part", target);

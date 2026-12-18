@@ -6,6 +6,19 @@ export const directory = fileURLToPath(new URL("../../artifacts/solo-voice/", im
 const load = name => JSON.parse(readFileSync(new URL("../../data/" + name + ".json", import.meta.url)));
 const { categories } = load("questions");
 
+export function bank() {
+  return categories.filter(c => c.status === "active").flatMap(category =>
+    load("categories/" + category.id).map(([id, , question, ...row]) => {
+      const choices = row.slice(0, 3);
+      if (choices.length !== 3 || new Set(choices).size !== 3 ||
+          ![question, ...choices].every(s => typeof s === "string" && s.trim() && Buffer.byteLength(s) <= 5000)) {
+        throw new Error("Invalid voice card " + id);
+      }
+      return { id, question, choices };
+    })
+  );
+}
+
 // Existing cards only. Include the demo, number strings, names and multi-word options.
 const ids = [
   "mythology-102", "sport-002", "history-024", "entertainment-038", "gaming-059",
