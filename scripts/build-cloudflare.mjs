@@ -17,6 +17,8 @@ const ENTRYPOINTS = [
   "index.html",
   "terms.html",
   "privacy.html",
+  // The Online account prompt loads this from social-rpc-bridge.js at runtime.
+  "social-auth-guard.css",
   "manifest.webmanifest",
   "sw.js"
 ];
