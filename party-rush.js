@@ -22,6 +22,21 @@
   const inGame = data => data && !["lobby","final"].includes(data.phase);
   const climb = window.createClimbPanel({el,button,labels,name,player,playing});
 
+  // Explain the server's placement. Older 15-question games used total points.
+  function explainResult(players) {
+    const first=players.find(p=>p.rank===1);
+    if (first?.rounds_won==null) return "";
+    const others=players.filter(p=>p!==first);
+    if (others.some(p=>p.rank===1)) return "First place is shared because rounds won and total points are tied.";
+    const tied=others.some(p=>p.rounds_won===first.rounds_won);
+    const result=others.length===1 ? "The match ended "+first.rounds_won+"–"+others[0].rounds_won+" on rounds." :
+      "The player with the most round wins takes the match.";
+    const reason=tied ? "Total points broke the tie on rounds won." :
+      result+" Total points only break ties.";
+    const bonuses=others.some(p=>(p.hits<first.hits && p.score>first.score) || (p.hits>first.hits && p.score<first.score));
+    return reason+(bonuses ? " Speed and streak bonuses can give a higher score for fewer correct answers." : "");
+  }
+
   // Build both the live and saved summaries from numeric results alone.
   // Never copy rendered roster text, private identities, prompts or answers.
   function resultControl({mode,players,questions=15,outcome,cleared,points}) {
@@ -75,7 +90,7 @@
       const winners = list.filter(p => value(p) === best);
       const box = el("div", "pr-award");
       box.append(el("small", "", title), el("strong", "", winners.map(name).join(", ")),
-        el("span", "", units === "s" ? seconds(best) : best + (best===1 && units===" places" ? " place" : units)));
+        el("span", "", units === "s" ? seconds(best) : best.toLocaleString("en-GB") + (best===1 && units===" places" ? " place" : units)));
       panel.append(box);
     }
     award("Champion", p => p.rank===1 ? p.score : null, " pts");
@@ -94,7 +109,7 @@
     if (!dialog) return;
     const membership = window.createServerMembership({ getContext, verify });
     const standings = window.createPartyCompetition({el,button,seconds});
-    const roster = window.createPartySocial({el,name});
+    const roster = window.createPartySocial({el,name,list,dialog});
     const entries = new Map();
     let current = null;
 
@@ -265,11 +280,11 @@
         }
         item.append(copy,value);
         if (lobby && p.seat!==d.me && p.online && p.friend) {
-          item.append(roster.controls(p,kind=>void submitSocial(s,kind,p.seat),()=>openChallenge(s,p)));
+          item.append(...roster.controls(p,kind=>void submitSocial(s,kind,p.seat),()=>openChallenge(s,p)));
         }
         return item;
       });
-      list.replaceChildren(...items);
+      roster.replaceRows(items);
       if (reveal && !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
         for (const row of items) {
           const delta = old.get(row.dataset.seat) - row.getBoundingClientRect().top;
@@ -335,7 +350,7 @@
         }
         body.append(modes);
         note(coop ? "Reach 100,000 together. Suggest an answer, then let your captain lock it in." :
-          "Best of three. Win two rounds to take the match. The first player in the lobby picks first, then you take turns.");
+          "Best of three. Win two rounds to take the match. The first to join picks a category, then you take turns.");
         const stats = el("div","pr-facts");
         const facts = coop ? [["12","questions"],[climb.lifelineCount,"lifelines"],["45s","per question"]] :
           [["3","rounds max"],["3","questions per round"],["15s","per question"]];
@@ -429,7 +444,7 @@
         const won=winners[0]?.rounds_won;
         note(winners.map(name).join(", ")+" · "+(d.best_of_three ? won+(won===1?" round":" rounds")+" won · ":"")+
           (winners[0]?.score ?? 0).toLocaleString()+" points");
-        if (d.best_of_three && winners.length===1 && players.some(p=>p.rank>1&&p.rounds_won===won)) note("Total points broke the tie on rounds won.");
+        if (d.best_of_three) note(explainResult(players));
         if (host) body.append(button("Back to lobby","back","pr-primary"));
         else note("Returning to the lobby together.");
       }
@@ -633,7 +648,7 @@
       s.stageKey="";
       drawStage(s);
       dialog.scrollTop=0;
-      if (target==="challenge") list.querySelector('[data-seat="'+s.target+'"] .ps-challenge')?.focus();
+      if (target==="challenge") list.querySelector('[data-seat="'+s.target+'"] .ps-toggle')?.focus();
       else stage.querySelector('[data-party="'+target+'"]')?.focus({preventScroll:true});
     }
     function openPanel(s,kind) {
@@ -650,7 +665,7 @@
       };
       if (kind==="competition") return standings.open({stage,active,close,load});
       window.openPartyHistory({
-        stage, el, seconds, close, active, resultControl, summary:standings.summary({active,load}),
+        stage, el, seconds, close, active, resultControl, explainResult, summary:standings.summary({active,load}),
         loadCollection:page=>collection({p_guild:s.guild,p_page:page}),
         load:before=>history({p_guild:s.guild,p_before:before})
       });
@@ -668,12 +683,17 @@
     // Repeated native dialog cancellations can become non-cancelable in Chrome.
     // Handle the panel shortcut before Escape can dismiss the whole party.
     dialog.addEventListener("keydown",e=>{
+      if (e.key==="Escape" && roster.dismiss(true)) {
+        e.preventDefault();
+        return;
+      }
       if (e.key!=="Escape" || (!current?.panel && !e.repeat && !current?.socialBusy)) return;
       e.preventDefault();
       if (!e.repeat && current?.panel) closePanel(current);
     });
     dialog.addEventListener("cancel",e=>{
       e.preventDefault();
+      if (roster.dismiss(true)) return;
       if (current?.panel) closePanel(current);
       else if (!$("Exit").hidden) $("Exit").hidden=true;
       else askLeave();

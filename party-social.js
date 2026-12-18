@@ -1,7 +1,7 @@
 (() => {
   "use strict";
 
-  window.createPartySocial = function ({el, name}) {
+  window.createPartySocial = function ({el, name, list, dialog}) {
     function action(text,handler,style="party-subtle") {
       const b=el("button",style,text);
       b.type="button";
@@ -9,10 +9,43 @@
       return b;
     }
 
+    function dismiss(restoreFocus=false) {
+      const toggle=list.querySelector('.ps-toggle[aria-expanded="true"]');
+      if (!toggle) return false;
+      toggle.setAttribute("aria-expanded","false");
+      toggle.nextElementSibling.hidden=true;
+      if (restoreFocus) toggle.focus({preventScroll:true});
+      return true;
+    }
+    dialog.addEventListener("click",e=>{
+      if (!e.target.closest(".ps-toggle, .ps-controls")) dismiss();
+    });
+    dialog.addEventListener("focusin",e=>{
+      if (!e.target.closest('.ps-toggle[aria-expanded="true"], .ps-controls')) dismiss();
+    });
+
     function controls(p,submit,challenge) {
       const box=el("div","ps-controls");
+      box.id="ps-actions-"+p.seat;
+      box.hidden=true;
       box.setAttribute("role","group");
       box.setAttribute("aria-label",name(p));
+      const toggle=action("•••",()=>{
+        const open=box.hidden;
+        dismiss();
+        if (!open) return;
+        box.hidden=false;
+        toggle.setAttribute("aria-expanded","true");
+        box.scrollIntoView?.({block:"nearest"});
+      },"ps-toggle");
+      toggle.title="Actions for "+name(p)+(p.friend==="incoming"?" · Friend request":"");
+      toggle.setAttribute("aria-label",toggle.title);
+      toggle.setAttribute("aria-expanded","false");
+      toggle.setAttribute("aria-controls",box.id);
+      if (p.friend==="incoming") toggle.classList.add("ps-incoming");
+      box.addEventListener("click",e=>{
+        if (e.target.closest("button")) dismiss(true);
+      },true);
       if (p.friend==="incoming") {
         box.append(action("Accept",()=>submit("accept")),action("Decline",()=>submit("decline")));
       } else if (p.friend==="none") {
@@ -21,7 +54,29 @@
         box.append(el("small","",p.friend==="friends"?"Friends":"Request sent"));
       }
       box.append(action("Challenge",challenge,"ps-challenge"));
-      return box;
+      return [toggle,box];
+    }
+
+    // A presence update can replace every row while using the keyboard.
+    function replaceRows(items) {
+      const expanded=list.querySelector('.ps-toggle[aria-expanded="true"]')?.closest("li");
+      const active=document.activeElement;
+      const focused=active?.closest("#partyPlayers li");
+      const index=focused ? [...focused.querySelectorAll("button")].indexOf(active) : -1;
+      list.replaceChildren(...items);
+      const find=row=>items.find(item=>item.dataset.seat===row.dataset.seat);
+      if (expanded) {
+        const toggle=find(expanded)?.querySelector(".ps-toggle");
+        if (toggle && toggle.isConnected) {
+          toggle.setAttribute("aria-expanded","true");
+          toggle.nextElementSibling.hidden=false;
+        }
+      }
+      if (focused && index>=0) {
+        const buttons=find(focused)?.querySelectorAll("button");
+        const next=buttons?.[index];
+        (next?.textContent===active.textContent ? next : buttons?.[0])?.focus({preventScroll:true});
+      }
     }
 
     function invitation(invite,join) {
@@ -76,6 +131,6 @@
       stage.closest("dialog").scrollTop=0;
       title.focus({preventScroll:true});
     }
-    return {controls,invitation,open};
+    return {controls,invitation,open,dismiss,replaceRows};
   };
 })();

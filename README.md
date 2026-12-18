@@ -102,7 +102,11 @@ npm install
 npm test
 ```
 
-`npm test` validates the question bank, executes the authoritative database flows with PGlite and runs the frontend smoke suite.
+`npm test` checks the bank, the deployment list below, database flows in PGlite, local configuration, the frontend and the Cloudflare build. Pull requests also run the following checks.
+
+- `npm run test:edge` runs the Discord and privacy tests with Deno and simulated requests.
+- `npm run test:lobby` checks the lobby in headless Google Chrome. It requires Chrome installed locally.
+- `npm run test:solo-cron` checks two real expiry job executions in Docker.
 
 For a Docker-backed local database and a frontend that is safely wired to it,
 follow `docs/local-supabase-development.md`. The local server injects local
@@ -110,22 +114,26 @@ public credentials at runtime and cannot silently fall through to production.
 
 ## Database deployment
 
-Apply the following migrations from `supabase/migrations/` in order after Phase 1, including `20261218003511_recover_games_and_settle_duels.sql` for recovery and duel settlement.
+Apply only missing migrations from `supabase/migrations/` in timestamp order. This list starts with Phase 1. A `*` stands for the migration timestamp.
 
-1. `20261218011857_gameplay_and_daily_rounds.sql` adds saved card order, shared draws and completed-round review.
-2. `20261218011901_timed_server_challenge.sql` adds timed play for newly created server days. Existing packs keep the original one-point, untimed rules for everyone until midnight UTC.
-3. `20261218011905_rebalance_question_choices.sql` preserves dealt cards and updates 158 question records. It stops if the existing question text or choices differ from the expected bank.
-4. `*_party_rush.sql` creates private party state, the authenticated party operation and idle cleanup. It reuses the existing `discord-auth` server membership check.
-5. `*_the_climb.sql` adds mode ballots and co-op play to the same party operation. It preserves active Party Rush games. Existing clients can finish a Party Rush game and relaunch to join The Climb.
-6. `*_three_climb_lifelines.sql` retires the in-game poll. It resumes any paused question with its saved time and keeps lobby voting and team suggestions.
-7. `*_party_reliability.sql` adds private server question history, membership grace periods and service-only lookup for interrupted Discord registrations. Deploy the matching `discord-auth` Edge Function after this migration. Retry only recovers a confirmed internal account with the matching admin-created signup marker. Run `deno test --allow-env tests` to exercise sign-in and membership with simulated requests.
-8. `*_party_history.sql` saves completed games alongside the last scored answer or bank action. It exposes a read-only history operation, with five results per page. Install before releasing the lobby button. There is no backfill of earlier parties.
-9. `*_party_competition.sql` enables server standings for future finishes and exposes `get_party_competition` to verified members. Apply it before publishing the standings panel. Existing results remain private.
-10. `*_party_collection.sql` adds the read-only `get_party_collection` operation for the caller’s rivalries and award totals. Apply it before publishing the new history tabs. It uses existing results and requires no data backfill.
-11. `*_party_series_and_social.sql` enables best-of-three games, lobby social actions and friend presence. Existing games in progress keep their original length. Apply before publishing the lobby and social scripts.
-12. `*_phase_6_balance_and_polish.sql` deals Party Rush by difficulty, records best rounds, updates weekly standings and serves private duel history through `get_duel_history_page`. Apply before publishing the new client. Existing dealt questions and recorded points stay intact.
+1. `20261218003511_recover_games_and_settle_duels.sql` adds recovery and duel settlement.
+2. `20261218011857_gameplay_and_daily_rounds.sql` adds saved card order, shared draws and completed-round review.
+3. `20261218011901_timed_server_challenge.sql` adds timed play for newly created server days. Existing packs keep the original one-point, untimed rules for everyone until midnight UTC.
+4. `20261218011905_rebalance_question_choices.sql` preserves dealt cards and updates 158 question records. It stops if the existing question text or choices differ from the expected bank.
+5. `*_party_rush.sql` creates private party state, the authenticated party operation and idle cleanup. It reuses the existing `discord-auth` server membership check.
+6. `*_the_climb.sql` adds mode ballots and co-op play to the same party operation. It preserves active Party Rush games. Existing clients can finish a Party Rush game and relaunch to join The Climb.
+7. `*_three_climb_lifelines.sql` retires the in-game poll. It resumes any paused question with its saved time and keeps lobby voting and team suggestions.
+8. `*_party_reliability.sql` adds private server question history, membership grace periods and service-only lookup for interrupted Discord registrations. Deploy the matching `discord-auth` Edge Function after this migration. Retry only recovers a confirmed internal account with the matching admin-created signup marker. Run `npm run test:edge` to exercise sign-in and membership with simulated requests.
+9. `*_party_history.sql` saves completed games alongside the last scored answer or bank action. It exposes a read-only history operation, with five results per page. Install before releasing the lobby button. There is no backfill of earlier parties.
+10. `*_party_competition.sql` enables server standings for future finishes and exposes `get_party_competition` to verified members. Apply it before publishing the standings panel. Existing results remain private.
+11. `*_party_collection.sql` adds the read-only `get_party_collection` operation for the caller’s rivalries and award totals. Apply it before publishing the new history tabs. It uses existing results and requires no data backfill.
+12. `*_party_series_and_social.sql` enables best-of-three games, lobby social actions and friend presence. Existing games in progress keep their original length. Apply before publishing the lobby and social scripts.
+13. `*_phase_6_balance_and_polish.sql` deals Party Rush by difficulty, records best rounds, updates weekly standings and serves private duel history through `get_duel_history_page`. Apply before publishing the new client. Existing dealt questions and recorded points stay intact.
+14. `*_add_mythology_batch_01.sql` adds 25 Mythology questions.
+15. `*_refresh_questions_and_expand_geography.sql` replaces five overlapping questions, saves older cards and adds 25 Geography questions.
+16. `*_phase_7a_review_integrity.sql` restores four archived Duel cards, flags conflicting choices in reviews and preserves older cards on future edits. Grades, points and XP stay unchanged.
 
-Publish the frontend immediately after the database changes. Relaunch any open Discord Activities to load the new lobby. Existing results do not need a backfill. Use `supabase/seed.sql` only when setting up a fresh local database.
+Publish the frontend after the database changes. Relaunch open Discord Activities to load the new lobby. Use `supabase/seed.sql` only when setting up a fresh local database.
 
 The historical rollout guides are available here.
 

@@ -20,7 +20,7 @@ After sign-in and any recovery prompt, players in the same server Activity enter
 - Each connected, ready player can change their vote until the host starts. The mode with more votes wins. The host's vote breaks a tie. Without a deciding vote, Party Rush wins.
 - **Sit out** makes a player a spectator. Late arrivals watch until the next game. Starting needs at least two players.
 - **Leave** immediately removes the player from the live answer count. A silent connection becomes **Reconnecting** after 16 seconds. Rejoining an active game restores the seat and score.
-- In the lobby, choose **Add friend**, **Accept** or **Decline** on a player's row. Choose **Challenge** to set the duel format, category and duration. Confirming leaves the party. A live invite offers **Join duel** to the recipient. A turn-based challenge becomes playable after the sender finishes.
+- In the lobby, open **•••** on a player's row to add a friend or accept or decline their request. A gold dot marks an incoming request. Escape closes the actions and returns focus to the player. Choose **Challenge** to set the duel format, category and duration. Confirming leaves the party. A live invite offers **Join duel** to the recipient. A turn-based challenge becomes playable after the sender finishes.
 - The host can take everyone back to the lobby from the final screen. Otherwise the final lasts 30 seconds.
 
 ### Party history
@@ -55,7 +55,7 @@ The first ready player in lobby order chooses the first category. Each round the
 
 A three-second countdown starts the round. Everyone gets the same three questions in sequence. New rounds draw one easy, one medium and one hard card in order. Unseen and oldest-first selection applies within each difficulty. The first tap locks. Other players see who has answered, with choices hidden until the reveal. Each question ends when all connected competitors answer or the deadline passes. Spectators alone cannot close a question early.
 
-The five-second reveal shows choices, times and points. The player with the most points in that round wins it. A tie for first gives nobody a round win. A second round win ends the match immediately after the reveal. Otherwise, standings appear for six seconds between rounds. After round three, rank by round wins, then total points. Equal results share a place.
+The five-second reveal shows choices, times and points. The player with the most points in that round wins it. A tie for first gives nobody a round win. A second round win ends the match immediately after the reveal. Otherwise, standings appear for six seconds between rounds. After round three, rank by round wins, then total points. Equal results share a place. Speed and streak bonuses can put a player with fewer correct answers ahead on points. A player can still lose 2–1 with a higher total if most of those points came from a single round.
 
 | Scoring component | Points |
 | --- | --- |
@@ -126,6 +126,6 @@ A miss or pass earns zero and breaks the streak. In Solo, use A/B/C, 1/2/3 or ta
 
 - **Live duel.** Both players receive the same deck. Cancelling before play starts ends the room. Confirming Leave during play forfeits the match. A lost connection alone does not forfeit. Scores decide at the deadline and equal scores draw.
 - **Turn-based challenge.** The challenger plays first. The invitee has 72 hours from the end of that turn to start their own clock. The target score stays hidden until both turns finish.
-- **Review and progression.** The private review shows the player's submitted answers, misses first. Eligible Solo and duel answers earn 10, 15 or 25 category XP for easy, medium or hard hits. Global XP also factors in performance. Daily and party points stay separate.
+- **Review and progression.** The private review shows the player's submitted answers, misses first. If the available answer order conflicts with the recorded grade, the review labels the original choice unavailable and keeps the grade and points. Eligible Solo and duel answers earn 10, 15 or 25 category XP for easy, medium or hard hits. Global XP also factors in performance. Daily and party points stay separate.
 
 See [answer handling](../supabase/migrations/20261218011857_gameplay_and_daily_rounds.sql), [duel settlement](../supabase/migrations/20261218003511_recover_games_and_settle_duels.sql) and [turn-based rules](phase-5-turn-based-rollout.md).

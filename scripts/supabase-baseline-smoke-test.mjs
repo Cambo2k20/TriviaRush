@@ -1,7 +1,7 @@
 import { testMythologyBatch, testMythologyDraw } from "./mythology-batch-test.mjs";
 import { prepareQuestionRefresh, testQuestionRefresh } from "./geography-expansion-test.mjs";
 import { bankTarget, categoryTargets } from "./question-bank-targets.mjs";
-import { testGameplay, testChoiceMigration } from "./gameplay-test.mjs";
+import { testGameplay, testChoiceMigration, testReviewUpgrade } from "./gameplay-test.mjs";
 import { testPartyRush } from "./party-rush-test.mjs";
 import { testPartyUpgrade } from "./party-upgrade-test.mjs";
 import { testSeriesUpgrade } from "./party-series-social-test.mjs";
@@ -167,6 +167,8 @@ try {
       await testSeriesUpgrade(fresh,sql);
     } else if (filename.endsWith("_refresh_questions_and_expand_geography.sql")) {
       await testQuestionRefresh(fresh, sql, reviewed);
+    } else if (filename.endsWith("_phase_7a_review_integrity.sql")) {
+      await testReviewUpgrade(fresh, sql);
     } else if (filename.endsWith("_player_privacy.sql")) {
       await exercisePrivacyMigration(fresh,sql);
     } else {

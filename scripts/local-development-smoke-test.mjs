@@ -1,4 +1,5 @@
-import { readFile } from "node:fs/promises";
+import { readFile, readdir } from "node:fs/promises";
+import { deepStrictEqual } from "node:assert/strict";
 import path from "node:path";
 import { JSDOM } from "jsdom";
 import {
@@ -8,6 +9,16 @@ import {
 } from "./serve-local.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
+
+// Compare the deployment sequence by name so hosted migration timestamps
+// can be reconciled without loosening the order or completeness check.
+const migrations = (await readdir(path.join(ROOT, "supabase", "migrations")))
+  .filter(file => /^\d{14}_.+\.sql$/.test(file) && file >= "20261218003511_").sort()
+  .map(file => file.slice(15));
+const readme = await readFile(path.join(ROOT, "README.md"), "utf8");
+const deployment = readme.split("## Database deployment")[1]?.split("\n## ")[0] ?? "";
+const names = Array.from(deployment.matchAll(/^\d+\. `(?:\*|\d{14})_([a-z0-9_]+\.sql)`/gm), m => m[1]);
+deepStrictEqual(names, migrations, "List each migration from Phase 1 onwards in README deployment order");
 
 function assert(condition, message) {
   if (!condition) throw new Error(message);

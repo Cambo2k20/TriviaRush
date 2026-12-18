@@ -2,7 +2,7 @@
 
 [Project overview](PROJECT_OVERVIEW.md) · [Known issues](KNOWN_ISSUES.md) · [Release history](CHANGELOG.md)
 
-**Last reviewed 18 December 2026.** The latest content release brings the bank to 1,500 questions. Phase 6 covers gameplay balance and polish. Further ideas below are proposals.
+**Last reviewed 18 December 2026.** The latest content release brings the bank to 1,500 questions. Phase 7A covers historical review accuracy, lobby layout and release checks. Further ideas below are proposals.
 
 ## Delivered
 
@@ -21,6 +21,7 @@
 | Phase 6 · Gameplay balance and polish | Play escalating rounds, compare weekly results and best rounds, copy party summaries, page through lifetime duels and retry failed loads | [#78](https://github.com/Cambo2k20/TriviaRush/pull/78) |
 | Mythology expansion | Play 25 more Mythology questions across three difficulty levels | [#77](https://github.com/Cambo2k20/TriviaRush/pull/77) |
 | Geography expansion and question refresh | Play 25 more Geography cards and five new questions in place of repeated facts | [#79](https://github.com/Cambo2k20/TriviaRush/pull/79) |
+| Phase 7A · Reliability and polish | See clear historical reviews, use compact lobby actions and understand results when the points leader loses | [#80](https://github.com/Cambo2k20/TriviaRush/pull/80) |
 
 Phase numbers have been reused. The second independent assessment called its social proposals “Phase 4”. The historical `phase-5-*` guides cover earlier progression and challenge work. Use the milestone **name** and linked change when comparing plans.
 

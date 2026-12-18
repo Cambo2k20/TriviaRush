@@ -54,11 +54,12 @@ Use Node.js 22 to match [CI](../.github/workflows/verify.yml). Run commands from
 | Exercise migrations with PGlite | `npm run test:baseline` |
 | Check browser flows and the distribution boundary | `npm run test:frontend` and `npm run test:cloudflare` |
 | Exercise real scheduled Solo settlement with Docker | `npm run test:solo-cron` |
-| Check Edge Functions with stubbed network calls | `deno test --allow-env tests` |
+| Check Edge Functions with stubbed network calls | `npm run test:edge` |
+| Check the six-player party lobby and results in Chrome | `npm run test:lobby` |
 
 For interactive testing, follow [local Supabase development](local-supabase-development.md) and use `npm run dev:local`. A generic file server can load production configuration. Keep database resets and the [sanitised seed](../supabase/seed.sql) local.
 
-For an approved release, check the pull request's latest commit. Apply any required forward migrations and matching Edge Functions in dependency order. Verify the [Cloudflare build](cloudflare-dist-deployment.md) against the merged commit. Merging frontend code alone does not apply database migrations. Keep credentials, private exports and test data out of the repository.
+For an approved release, check the pull request's latest commit. Compare the [privacy page](../privacy.html) with any shared fields, including standings, records and identity rules. Apply any required forward migrations and matching Edge Functions in dependency order. Verify the [Cloudflare build](cloudflare-dist-deployment.md) against the merged commit. Merging frontend code alone does not apply database migrations. Keep credentials, private exports and test data out of the repository.
 
 ## Keep the guides current
 

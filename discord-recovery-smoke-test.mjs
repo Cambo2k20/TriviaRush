@@ -522,6 +522,8 @@ for (const pass of [false, true]) {
     if (name === "get_solo_global_xp_summary") return { status: "credited", xp_awarded: 52, total_xp: 62 };
     if (name === "get_round_review") return [
       { position: 1, prompt: "Planet?", is_correct: true, correct_answer: "Mars", choice: "Mars", points: 200 },
+      { position: 2, prompt: "Older hit?", is_correct: true, correct_answer: "Rose", choice: null, choice_unavailable: true, points: 150 },
+      { position: 3, prompt: "Older miss?", is_correct: false, correct_answer: "Luck", choice: null, choice_unavailable: true, points: 0 },
       { position: 4, prompt, is_correct: false, correct_answer: "Poseidon", choice: pass ? null : "<img>" }
     ];
   }});
@@ -540,6 +542,9 @@ for (const pass of [false, true]) {
     game.click("#soloReview");
     await until(() => get("#reviewList li"), "own review");
     assert.ok(get("#reviewList li").classList.contains("miss"));
+    assert.match(get("#reviewList li").textContent, /Incorrect · Original choice unavailable/);
+    assert.match(get("#reviewList li:last-child").textContent, /Correct · Original choice unavailable.*Rose.*\+150/);
+    assert.equal(get("#reviewList").textContent.includes("Passed"), pass);
     assert.ok(get("#reviewList").textContent.includes(pass ? "Passed" : "<img>"));
     assert.equal(get("#reviewList img"), null);
     assert.equal(game.calls.find(c => c.name === "get_round_review").parameters.p_round_id, "review-run");
@@ -590,6 +595,15 @@ console.log("PASS Solo reveal, pass, next multiplier, XP and private round revie
     assert.match(get("#partyPlayers").textContent,/<img>/);
     assert.match(get("#partyStage").textContent,/Best of three/);
     assert.equal(party.d.querySelectorAll(".ps-controls").length,1);
+    assert.ok(get(".ps-controls").hidden);
+    click(".ps-toggle");
+    assert.equal(get(".ps-toggle").getAttribute("aria-expanded"),"true");
+    assert.equal(get(".ps-controls").hidden,false);
+    get(".ps-controls button").dispatchEvent(new party.dom.window.KeyboardEvent("keydown",{key:"Escape",bubbles:true,cancelable:true}));
+    assert.equal(get("#partyDialog").open,true);
+    assert.ok(get(".ps-controls").hidden);
+    assert.equal(d.activeElement,get(".ps-toggle"));
+    click(".ps-toggle");
     click(".ps-controls .party-subtle");
     await until(()=>get(".ps-controls small")?.textContent==="Request sent","outgoing request");
     const add=calls.find(c=>c.name==="party_social").parameters;
@@ -597,6 +611,7 @@ console.log("PASS Solo reveal, pass, next multiplier, XP and private round revie
     assert.equal(add.p_step,"lobby-step");
     assert.equal(add.p_client,commands()[0].p_client);
     assert.ok(calls.some(c=>c.name==="dispatch-notifications"));
+    click(".ps-toggle");
     click(".ps-challenge");
     assert.equal(get(".ps-panel h2").textContent,"Challenge <img>");
     assert.equal(get(".ps-panel img"),null);
@@ -605,6 +620,7 @@ console.log("PASS Solo reveal, pass, next multiplier, XP and private round revie
     format.dispatchEvent(new party.dom.window.Event("change"));
     assert.match(get(".ps-form p").textContent,/72 hours/);
     click(".ps-panel .pr-meta button");
+    assert.equal(d.activeElement,get(".ps-toggle"));
     assert.equal(calls.filter(c=>c.name==="party_social").length,1);
     click(control("start"));
     await until(()=>get(control("pick")), "host category pick");

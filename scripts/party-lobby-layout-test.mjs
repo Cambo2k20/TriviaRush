@@ -1,0 +1,99 @@
+import assert from "node:assert/strict";
+import { chromium } from "playwright-core";
+import { startLocalServer } from "./serve-local.mjs";
+
+// Render the shipped dialog and styles. No Discord session or remote API.
+process.env.TRIVIA_RUSH_LOCAL_SUPABASE_URL = "http://127.0.0.1:54321";
+process.env.TRIVIA_RUSH_LOCAL_SUPABASE_KEY = "layout-only";
+const { server, url } = await startLocalServer({ port: 0 });
+let browser;
+try {
+  browser = await chromium.launch({ channel: "chrome", headless: true });
+  const page = await browser.newPage({ viewport: { width: 1024, height: 576 }, locale: "en-GB" });
+  page.setDefaultTimeout(5000);
+  const errors = [];
+  page.on("pageerror", e => errors.push(e.message));
+  await page.route("**/*", route => {
+    const path = new URL(route.request().url());
+    if (path.origin !== url) return route.abort();
+    if (route.request().resourceType() === "script" &&
+        !/^\/(server-membership|the-climb|party-(history|competition|social|rush))\.js$/.test(path.pathname)) {
+      return route.fulfill({ contentType: "application/javascript", body: "" });
+    }
+    return route.continue();
+  });
+  await page.goto(url);
+  await page.evaluate(() => {
+    const sdk = { guildId: "test", instanceId: "layout", commands: { openInviteDialog() {} },
+      subscribe: (_, listener) => { window.updateRoster = listener; } };
+    const players = ["Alex","Maya","Casey","Nico","Sam","River"].map((name,i) => ({
+      seat:i+1, name, level:12+i, online:true, ready:i<4, playing:false,
+      friend:[null,"incoming","outgoing","friends","none","none"][i]
+    }));
+    const results = players.slice(0,2).map((p,i) => ({
+      ...p, playing:true, rank:i+1, you:i===0, rounds_won:2-i, hits:6-i, score:1075+15*i,
+      best:4, stats:{best:4,quick:1550+100*i}, awards:{}
+    }));
+    let final=false;
+    const game = window.createPartyRush({
+      getContext: () => ({user:{id:"fixture"},sdk}),
+      request: async ({p_action}) => {
+        if (p_action==="v2:start") final=true;
+        if (p_action==="v2:view") players[3].level=20;
+        const phase=final?"final":"lobby";
+        return {data:{phase,step:phase,host:1,me:1,mode:"rush",number:final?9:0,best_of_three:true,
+          players:final?results:players, votes:[3,1],vote:0,invite:{name:"River",seconds:60},
+          server_now:new Date().toISOString()}};
+      },
+      competition: async () => ({data:{me:{},last_win:{names:["Maya"],score:1260}}}),
+      history: async () => ({data:{games:[{players:results,mode:"rush",questions:9,finished_at:new Date().toISOString()}]}})
+    });
+    game.open();
+  });
+  const start = page.locator("[data-party=start]");
+  await start.waitFor();
+  await page.evaluate(() => document.fonts.ready);
+  const checkVisible = async selector => {
+    const visible = await page.locator(selector).evaluate(node => {
+      const r = node.getBoundingClientRect();
+      return r.width>0 && r.height>0 && r.top>=0 && r.bottom<=innerHeight && r.left>=0 && r.right<=innerWidth &&
+        node.contains(document.elementFromPoint(r.left+r.width/2,r.bottom-2));
+    });
+    assert.ok(visible, selector+" must fit without scrolling");
+  };
+  for (const selector of ["[data-party=start]",".ps-invite button",".pc-entry","#partyInvite",".party-row:last-child"]) {
+    await checkVisible(selector);
+  }
+  assert.equal(await page.locator(".ps-toggle").count(),5);
+  const incoming = page.locator(".ps-incoming");
+  await incoming.focus();
+  await page.keyboard.press("Enter");
+  await page.evaluate(() => window.updateRoster({ participants:[] }));
+  await page.getByText("Level 20",{exact:true}).waitFor();
+  assert.equal(await incoming.getAttribute("aria-expanded"),"true");
+  await page.keyboard.press("Escape");
+  assert.equal(await incoming.getAttribute("aria-expanded"),"false");
+  assert.equal(await incoming.evaluate(node => node===document.activeElement),true);
+  await page.locator(".ps-toggle").last().click();
+  await checkVisible(".ps-controls:not([hidden]) .ps-challenge");
+  await page.locator("#partyListTitle").click();
+  assert.equal(await page.locator(".ps-controls:visible").count(),0);
+  for (const [width,height] of [[390,844],[800,600],[1280,800],[1024,576]]) {
+    await page.setViewportSize({width,height});
+    assert.ok(await page.locator("#partyDialog").evaluate(d => d.scrollWidth<=d.clientWidth));
+    await checkVisible("[data-party=start]");
+  }
+  await page.locator("[data-party=history]").click();
+  await page.locator(".ph-game summary").click();
+  assert.match(await page.locator(".ph-reason").innerText(),/2–1.*fewer correct answers/);
+  await page.locator(".ph-panel .pr-meta button").click();
+  await start.click();
+  await page.locator(".pr-award").first().waitFor();
+  assert.match(await page.locator(".pr-award").first().innerText(),/1,075 pts/);
+  assert.match(await page.locator("#partyStage").innerText(),/2–1.*fewer correct answers/);
+  assert.deepEqual(errors,[]);
+  console.log("PASS 6-player lobby, invitation, responsive controls, menu focus, placements, award and history in Chrome");
+} finally {
+  await browser?.close();
+  server.close();
+}
