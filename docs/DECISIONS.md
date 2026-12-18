@@ -73,7 +73,7 @@ Readers need current verified membership and a place in that game. Names come fr
 
 ## D09 · Share new server standings under game aliases
 
-**Accepted · [Phase 5B](../supabase/migrations/20261218100728_party_competition.sql)**
+**Accepted · [#74](https://github.com/Cambo2k20/TriviaRush/pull/74)**
 
 Verified members of the same Discord server can compare weekly Party Rush results, see server records and check the last winner across rooms. Use current game aliases, hide blocked names in both directions and omit Discord handles, account identifiers and team rosters. Require current membership even when a player can finish an existing game during a grace period.
 

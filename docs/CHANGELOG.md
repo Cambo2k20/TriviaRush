@@ -8,7 +8,7 @@ Selected changes merged into `main`, newest first. Dates follow repository histo
 
 ### Server standings · Phase 5B
 
-- Verified members see weekly Party Rush standings, records and the last winner under game aliases. The [migration](../supabase/migrations/20261218100728_party_competition.sql) limits these shared views to new games.
+- Verified members see weekly Party Rush standings, records and the last winner under game aliases. The [migration](../supabase/migrations/20261218102016_party_competition.sql) limits these shared views to new games. [#74](https://github.com/Cambo2k20/TriviaRush/pull/74)
 - **My stats** and the summary in **Party history** are private to the player. Full results remain available only to verified participants.
 
 ### Private party history · Phase 5A

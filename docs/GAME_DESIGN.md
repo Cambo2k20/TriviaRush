@@ -2,7 +2,7 @@
 
 [Project overview](PROJECT_OVERVIEW.md) · [Decisions](DECISIONS.md) · [Possible changes](ROADMAP.md)
 
-These rules cover Phase 5B. Scores, attempts and deadlines belong to the server. A reconnect resumes the server's state.
+These rules cover Phase 5B, [#74](https://github.com/Cambo2k20/TriviaRush/pull/74). Scores, attempts and deadlines belong to the server. A reconnect resumes the server's state.
 
 | Mode | Players | Goal | Clock |
 | --- | --- | --- | --- |
@@ -30,7 +30,7 @@ Party Rush saves places, scores, correct answer totals, best streaks and awards.
 
 ### Server standings
 
-Verified server members can see the last Party Rush winner and open **Server standings**. Shared results use current game aliases and cover only games completed since the [standings migration](../supabase/migrations/20261218100728_party_competition.sql). The lobby and roster remain active while browsing.
+Verified server members can see the last Party Rush winner and open **Server standings**. Shared results use current game aliases and cover only games completed since the [standings migration](../supabase/migrations/20261218102016_party_competition.sql). The lobby and roster remain active while browsing.
 
 - **This week** runs from Monday at 00:00 UTC until the following Monday. The finish time determines the week. A positive first-place tie gives each winner one win. A zero draw counts as a game but awards no wins and leaves the previous winner in the lobby. Rank by wins, then highest single score that week. Equal results share a rank. Show the first 25 players plus the viewer's place.
 - **Records** shows the highest Party Rush score, longest streak and fastest correct answer. Joint holders share the record. The best Climb uses the team's final prize, then questions cleared, then the most recent finish. Show how that run ended. Banking 2,000 and falling back to 2,000 are different outcomes.
