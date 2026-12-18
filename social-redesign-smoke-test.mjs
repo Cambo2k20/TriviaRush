@@ -264,16 +264,25 @@ acceptButton?.click();
 assert("friend request acceptance preserves the existing handler", acceptClicks === 1);
 
 window.document.querySelector('[data-social-tab="history"]').click();
+// The app now publishes filtered server pages separately from the social cache.
+function deliver({format="all",more=false}={}) {
+  const matches=rpcData.get_duel_match_history_v2.filter(m=>m.outcome!=="cancelled" && (format==="all"||m.match_format===format));
+  const page={total:matches.length,wins:matches.filter(m=>m.outcome==="win").length,draws:1,losses:2,
+    matches:matches.slice(0,more?10:5),more:!more && matches.length>5};
+  window.dispatchEvent(new window.CustomEvent("trivia-rush:history-page",{detail:{page,format}}));
+}
+window.addEventListener("trivia-rush:history-request",e=>deliver(e.detail));
+deliver();
 await new Promise((resolve) => window.setTimeout(resolve, 0));
-assert("History summary is derived from real RPC rows", window.document.querySelector("#socialTotalMatches")?.textContent === "7" && window.document.querySelector("#socialTotalWins")?.textContent === "3");
+assert("Lifetime history summary excludes cancellations", window.document.querySelector("#socialTotalMatches")?.textContent === "6" && window.document.querySelector("#socialTotalWins")?.textContent === "3");
 assert("History initially limits rendered matches", window.document.querySelectorAll("#recentMatchesList .social-history-row").length === 5 && window.document.querySelector(".social-load-older")?.hidden === false);
 window.document.querySelector(".social-load-older").click();
-assert("A forfeited lead is recorded as a loss", window.document.querySelectorAll("#recentMatchesList .social-match-result")[5].textContent === "Loss");
-assert("Load older matches reveals the next cached page", window.document.querySelectorAll("#recentMatchesList .social-history-row").length === 7);
+assert("A forfeited lead is recorded as a loss", window.document.querySelectorAll("#recentMatchesList .social-match-result")[4].textContent === "Loss");
+assert("Load older matches reveals another page", window.document.querySelectorAll("#recentMatchesList .social-history-row").length === 6);
 
 window.document.querySelector('[data-history-format="turn_based"]').click();
 assert("history format filter updates its accessible state", window.document.querySelector('[data-history-format="turn_based"]')?.getAttribute("aria-pressed") === "true");
-assert("history format filter restricts rows", window.document.querySelectorAll("#recentMatchesList .social-history-row").length === 3);
+assert("history format filter restricts rows and lifetime results", window.document.querySelectorAll("#recentMatchesList .social-history-row").length === 2 && window.document.querySelector("#socialTotalMatches").textContent === "2");
 window.document.querySelector("#recentMatchesList .social-row-button")?.click();
 assert("history View opens focused match details", window.document.querySelector("#historyMatchDialog")?.open === true);
 
@@ -292,7 +301,7 @@ const redesignIndex = index.indexOf("social-redesign.js?v=");
 assert("social RPC bridge caches existing data contracts", window.triviaRushSocialRpcCache instanceof window.Map && window.triviaRushSocialRpcCache.size === Object.keys(rpcData).length);
 assert(
   "production page links the social assets in execution order",
-  index.includes('href="social-redesign.css?v=2"') &&
+  index.includes('href="social-redesign.css?v=3"') &&
     bridgeIndex >= 0 &&
     appIndex >= 0 &&
     redesignIndex >= 0 &&

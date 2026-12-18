@@ -6,13 +6,11 @@
 
 ## Current limitations
 
-Start with history accuracy. Test changes with two accounts and switch between them on the same device.
+Test account changes with two accounts on the same device. Repeat the Discord checks below after layout changes.
 
 | ID | What a player encounters | Where to look and how to check a fix |
 | --- | --- | --- |
-| B18 | History totals and win rate use the most recent 30 returned matches. Showing more rows only expands that set. | Follow `loadDuelHistory` in [app.js](../app.js) to `renderHistory` in [social-redesign.js](../social-redesign.js). Test 31 or more matches with mixed formats, forfeits and cancellations. Label the period or provide separate all-time totals. |
-| B25 | Two error messages still tell players to deploy a “Phase 4A” or “Phase 2” migration. | Simulate missing question-bank and leaderboard setup in [app.js](../app.js). Give the player a recovery action and keep setup detail in diagnostics. |
-| B28, N7 | The [page description](../index.html) references GitHub Pages. Discord duel links and policy links use a fixed Workers hostname. | Check `copyDuelInviteLink` and policy link handling in [app.js](../app.js) before a domain change. Test a copied invite from both Discord and the web. |
+| B28, N7 | Discord duel links and policy links use a fixed Workers hostname. Phase 6 corrected the page description. | Check `copyDuelInviteLink` and policy link handling in [app.js](../app.js) before a domain change. Test a copied invite from both Discord and the web. |
 | N8 | Older rounds without a card snapshot can display edited question text or choices in a review. | Inspect `get_round_review` in [the gameplay migration](../supabase/migrations/20261218011857_gameplay_and_daily_rounds.sql). Test one older round and one snapshotted round after an edit. Keep original scores intact. |
 
 ## Gameplay trade-offs
@@ -22,7 +20,7 @@ These are current rules. Changing them would affect how friends compare scores o
 - **B11 · Pass.** Passing in Solo scores zero and resets the streak. Guessing still has a chance of scoring. A limited number of streak-preserving passes is a [proposal](ROADMAP.md).
 - **B12 and N4 · Timing.** Server timings include network delay. The Party Rush fastest bonus uses exact recorded milliseconds. Compare two clients with different simulated latency before changing the tie rule.
 - **B23 · Duel rankings.** Wins sort first. A frequent player can outrank someone with a better win rate. Check small and large samples before changing the order.
-- **N9 · Difficulty.** A Party Rush category or daily pack can include several hard questions. Only The Climb guarantees the three rising tiers. See the [editorial review queue](QUESTION_STANDARDS.md) for possible repeated facts.
+- **N9 · Difficulty.** Daily packs can still contain several hard questions. Party Rush now deals easy, medium and hard in sequence. See the [review findings](QUESTION_STANDARDS.md#editorial-review-queue) for repeated facts.
 
 ## Verify in Discord
 
@@ -39,6 +37,8 @@ Record platform, viewport, number of players, phase, expected and actual behavio
 
 | ID | Current status and evidence |
 | --- | --- |
+| B18 | [Private pages](../scripts/duel-admission-test.mjs) and [account-switch tests](../social-page-integration-smoke-test.mjs) cover 37 completed matches, equal finish times, cancellation, forfeits and filter changes. |
+| B25 | [Recovery tests](../discord-recovery-smoke-test.mjs) confirm players can retry loading questions and rankings without seeing migration instructions. |
 | B16, B17 | The [lobby roster](../party-social.js) supports requests and challenges. Only accepted friends receive status based on active tabs and games. [Regression tests](../scripts/party-series-social-test.mjs) cover blocks, similar aliases, stale activity and multiple tabs. |
 | N1, N5 | [Party reliability](../supabase/migrations/20261218093242_party_reliability.sql) uses connected competitors for the counter and early reveal. Explicit Leave is immediate. A silent drop can still take 16 seconds to detect. See [party tests](../scripts/party-rush-test.mjs). |
 | N2, B21 | The hour-long check remains. [Silent renewal](../server-membership.js) and limited grace for existing games address interruptions. See [access rules](DECISIONS.md). |

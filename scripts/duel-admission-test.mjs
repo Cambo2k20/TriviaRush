@@ -17,6 +17,45 @@ export async function testDuelAdmission(db) {
     }
   }
   const create = player => as(player, "select public.create_duel() as result");
+  const page=(user,format="all",opponent=null,last=null)=>as(user,
+    "select public.get_duel_history_page($1,$2,$3,$4) result",
+    [opponent,format,last?.played_at??null,last?.match_id??null]);
+  await db.exec("set role anon");
+  try {await assert.rejects(db.query("select public.get_duel_history_page()"),{code:"42501"});}
+  finally {await db.exec("reset role");}
+  await assert.rejects(page(host,"bad"),{code:"22023"});
+  await assert.rejects(page(host,"all",null,{match_id:host.id}),{code:"22023"});
+  await db.exec("begin");
+  try {
+    // Equal timestamps span pages. The timestamp alone cannot be the cursor.
+    await db.query(`with games as (
+      insert into public.duel_matches(room_code,host_id,guest_id,game_mode,category_id,match_format,status,completed_at)
+      select 'HIST'||lpad(i::text,4,'0'),$1,$2,'rush_60','science',
+        case when i%2=0 then 'live' else 'turn_based' end,
+        case when i>37 then 'cancelled' else 'completed' end,now()-interval '1 minute'
+      from generate_series(1,38) i returning id,room_code
+    ) insert into public.duel_players(match_id,player_id,player_role,outcome)
+      select id,$1,'host',(array['win','loss','draw','forfeit'])[1+((right(room_code,4)::int-1)%4)] from games
+      union all select id,$2,'guest','draw' from games`,[host.id,guest.id]);
+    let data=await page(host);
+    assert.deepEqual([data.total,data.wins,data.draws,data.losses,data.matches.length],[37,10,9,18,5]);
+    const ids=[];
+    for (;;) {
+      ids.push(...data.matches.map(m=>m.match_id));
+      if (!data.more) break;
+      assert.ok(ids.length<37);
+      data=await page(host,"all",null,data.matches.at(-1));
+      assert.equal(data.total,37);
+    }
+    assert.equal(new Set(ids).size,37);
+    assert.deepEqual(ids,[...ids].sort().reverse());
+    assert.equal((await page(host,"live")).total,18);
+    assert.equal((await page(host,"turn_based",guest.account_number)).total,19);
+    assert.equal((await page(host,"all",other.account_number)).total,0);
+    assert.equal((await page(other)).total,0);
+    assert.equal((await page(guest)).draws,37);
+    console.log("PASS Private lifetime duel totals, forfeits, cancelled matches, account filters and eight stable pages");
+  } finally {await db.exec("rollback");}
   const join = (player, room) => as(player, "select public.join_duel($1) as result", [room.room_code]);
   async function expire(room, status) {
     await db.query(`update public.duel_matches set status = $2, starts_at = now() - interval '62 seconds',
@@ -128,6 +167,10 @@ export async function testDuelAdmission(db) {
   const original=await getHistory();
   await db.query("delete from auth.users where id=$1",[host.id]);
   assert.deepEqual(await getHistory(),{...original,opponent_display_name:"Deleted player",opponent_account_number:null});
+  const deleted=(await page(guest,"turn_based")).matches.find(m=>m.match_id===turn.match_id);
+  assert.equal(deleted.opponent_display_name,"Deleted player");
+  assert.equal(deleted.opponent_account_number,null);
+  assert.equal(deleted.opponent_score,original.opponent_score);
   assert.equal((await db.query("select count(*)::int n from public.discord_links where user_id=$1",[host.id])).rows[0].n,0);
   await db.query("delete from auth.users where id=$1",[guest.id]);
   assert.equal((await db.query("select count(*)::int n from trivia_private.departed_scores where match_id=$1",[turn.match_id])).rows[0].n,0);

@@ -69,7 +69,7 @@
         const table=el("table","pc-table");
         table.setAttribute("aria-label","Weekly Party Rush standings");
         const labels=table.createTHead().insertRow();
-        for (const label of ["Rank","Player","Wins","Played","Best"]) {
+        for (const label of ["Rank","Player","Wins","Diff","Pts/Q"]) {
           const th=el("th","",label);
           th.scope="col";
           labels.append(th);
@@ -82,14 +82,18 @@
           if (p.rank===1 && p.wins) rank.className="pc-first";
           const alias=el("th","",p.name+(p.you?" (you)":""));
           alias.scope="row";
-          row.append(rank,alias,el("td","pc-wins",number(p.wins)),el("td","",number(p.games)),el("td","",number(p.best)));
+          alias.append(el("small","",number(p.games)+(p.games===1?" game":" games")));
+          const difference=p.diff==null?"—":(p.diff>0?"+":"")+number(p.diff);
+          const average=p.average==null?"—":p.average.toFixed(2);
+          row.append(rank,alias,el("td","pc-wins",number(p.wins)),el("td","",difference),el("td","",average));
         }
         body.append(table);
         if (data.weekly.length>=25) body.append(el("small","","Top 25 and your place"));
       } else {
         body.append(empty("A fresh week","Finish Party Rush to put your name on the board."));
       }
-      body.append(el("p","","Shared first earns one win each. A scoreless draw earns none. Best single score breaks ties, then players share rank."),
+      body.append(el("p","","Most wins first. Ties go to round difference (wins minus losses), then points per question, including misses. Drawn rounds are neutral."),
+        el("small","","Shared first earns one win each. A scoreless draw earns none."),
         el("small","","Resets every Monday at 00:00 UTC"));
     }
     function records(body,data) {
@@ -102,10 +106,10 @@
       const grid=el("div","pc-grid");
       const record=(label,item,format)=>metric(label,item?format(item.value):"—",
         item?names(item.names,item.count):"Unclaimed");
-      grid.append(record("Highest score",r.score,points),record("Longest streak",r.streak,n=>n+" in a row"),
+      grid.append(record("Best round",r.round,points),record("Highest score",r.score,points),record("Longest streak",r.streak,n=>n+" in a row"),
         record("Quick Draw",r.fastest,seconds),
         metric("Best Climb",c?points(c.points):"—",c?finish(c)+" · "+c.cleared+"/12 cleared":"Unclaimed","coop"));
-      body.append(grid,el("p","","Quick Draw tracks the fastest correct answer. The Climb uses the team’s final prize, then questions cleared."));
+      body.append(grid,el("p","","Best round covers three questions. Highest score covers an entire match. Quick Draw tracks the fastest correct answer. The Climb uses the team’s final prize, then questions cleared."));
     }
     function personal(body,{me}) {
       body.append(heading("Your party stats","Only you"));

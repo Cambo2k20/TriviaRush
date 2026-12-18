@@ -4,7 +4,7 @@ Trivia Rush is a quiz game for friends in a Discord voice call. Open the same Ac
 
 Design first for **2–4 friends**, check a group of six, and protect the existing 16-player limit. A successful evening means a player can join, understand their next action and play another game without organising a new room.
 
-This guide covers the repository through best-of-three Party Rush and lobby challenges ([#76](https://github.com/Cambo2k20/TriviaRush/pull/76)) on 18 December 2026. For later changes, check [the changelog](CHANGELOG.md) and current `main`.
+This guide covers the repository through Phase 6 ([#78](https://github.com/Cambo2k20/TriviaRush/pull/78)) on 18 December 2026. For later changes, check [the changelog](CHANGELOG.md) and current `main`.
 
 ## Start here
 
@@ -29,7 +29,7 @@ This guide covers the repository through best-of-three Party Rush and lobby chal
 
 | Area | Client | Server or data |
 | --- | --- | --- |
-| Lobby, category picks and results | [party-rush.js](../party-rush.js) | [Round scoring, rankings and results](../supabase/migrations/20261218111741_party_series_and_social.sql), [question dealing](../supabase/migrations/20261218093242_party_reliability.sql) |
+| Lobby, category picks and results | [party-rush.js](../party-rush.js) | [Best of three](../supabase/migrations/20261218111741_party_series_and_social.sql), [difficulty, scoring and ranking](../supabase/migrations/20261218115122_phase_6_balance_and_polish.sql) |
 | Roster actions and friend presence | [party-social.js](../party-social.js), [app.js](../app.js) | [Party and social functions](../supabase/migrations/20261218111741_party_series_and_social.sql), [series and social tests](../scripts/party-series-social-test.mjs) |
 | Private party history | [party-history.js](../party-history.js) | [Completion trigger and access checks](../supabase/migrations/20261218095611_party_history.sql), [history tests](../scripts/party-history-test.mjs) |
 | Rivalries and awards | [party-history.js](../party-history.js) | [Private comparisons and totals](../supabase/migrations/20261218104313_party_collection.sql), [collection tests](../scripts/party-collection-test.mjs) |
@@ -37,7 +37,8 @@ This guide covers the repository through best-of-three Party Rush and lobby chal
 | The Climb | [the-climb.js](../the-climb.js) | [Voting and co-op turns](../supabase/migrations/20261218053948_three_climb_lifelines.sql), [ladder fixture](../data/climb-ladder.json) |
 | Daily challenge | [daily-server.js](../daily-server.js) | [Daily pack and recap](../supabase/migrations/20261218011901_timed_server_challenge.sql), [current attempt handling](../supabase/migrations/20261218093242_party_reliability.sql) |
 | Solo, duels and voice | [app.js](../app.js), [voice-answers.js](../voice-answers.js) | [Scoring and private reviews](../supabase/migrations/20261218011857_gameplay_and_daily_rounds.sql), [recovery and settlement](../supabase/migrations/20261218003511_recover_games_and_settle_duels.sql) |
-| Friends, history and account controls | [social-redesign.js](../social-redesign.js), [player-privacy.js](../player-privacy.js) | [Baseline functions](../supabase/migrations/20260718172854_remote_schema_baseline.sql), [privacy controls](../supabase/migrations/20261217220024_player_privacy.sql) |
+| Lifetime duel history | [app.js](../app.js), [social-redesign.js](../social-redesign.js) | [Private history and paging](../supabase/migrations/20261218115122_phase_6_balance_and_polish.sql), [tests](../scripts/duel-admission-test.mjs) |
+| Friends and account controls | [social-redesign.js](../social-redesign.js), [player-privacy.js](../player-privacy.js) | [Baseline functions](../supabase/migrations/20260718172854_remote_schema_baseline.sql), [privacy controls](../supabase/migrations/20261217220024_player_privacy.sql) |
 | Progress and alerts | [Global](../progression-ui.js) and [category](../category-progression-ui.js) progress, [service worker](../sw.js) | [Database migrations](../supabase/migrations/), [notification dispatcher](../supabase/functions/dispatch-notifications/index.ts) |
 | Question content | [Category files](../data/categories/), [manifest](../data/questions.json) | [Seed builder](../scripts/build-question-seed.mjs), [content audit](../scripts/audit-question-bank.mjs) |
 

@@ -83,7 +83,8 @@ const rpcData = {
   },
   get_duel_invitations: [{host_display_name:"Sam",host_account_number:1002,room_code:"PRIVATE",duration_seconds:60,category_id:"mixed"}],
   get_turn_challenges: { active: [], recent_closed: [] },
-  get_duel_match_history_v2: [match("Former Opponent")],
+  get_duel_history_page: {total:37,wins:20,draws:7,losses:10,more:true,
+    matches:[{...match("Former Opponent"),match_id:"first"}]},
   get_duel_leaderboard_v2: [],
   get_notifications: [],
   get_notification_preferences: [{
@@ -97,6 +98,7 @@ const rpcData = {
 };
 
 const heartbeats = [];
+const historyRequests = [];
 const client = {
   auth: {
     onAuthStateChange: (callback) => {
@@ -128,8 +130,9 @@ const client = {
   }),
   rpc: async (name,params) => {
     if (name==="update_friend_presence") heartbeats.push(params);
+    if (name==="get_duel_history_page") historyRequests.push(params);
     const data = rpcData[name] ?? [];
-    if (delayed && ["get_duel_match_history_v2", "get_social_dashboard"].includes(name)) await delayed;
+    if (delayed && ["get_duel_history_page", "get_social_dashboard"].includes(name)) await delayed;
     return { data, error: null };
   }
 };
@@ -175,6 +178,37 @@ await tick();
 assert("Returning to the tab restores presence",heartbeats.at(-1)?.p_visible===true);
 const hasPrivateRows = () => ["#friendsList", "#duelHistory", "#socialScreen", "#historyMatchDetails"]
   .some(selector => /Sam|Former Opponent/.test(d.querySelector(selector)?.textContent || ""));
+const totals=()=>["socialTotalMatches","socialTotalWins","socialWinRate"].map(id=>d.getElementById(id).textContent).join("/");
+assert("Totals come from the whole history while only one page is open",totals()==="37/20/54%");
+const initial=rpcData.get_duel_history_page;
+rpcData.get_duel_history_page=null;
+d.querySelector(".social-load-older").click();
+await tick();
+assert("A failed page preserves loaded rows and offers a retry",
+  d.querySelector(".social-load-older").textContent==="Try again" && totals()==="37/20/54%");
+rpcData.get_duel_history_page={...initial,more:false,matches:[match("Older Opponent")]};
+d.querySelector(".social-load-older").click();
+await tick();
+assert("Older uses both server cursor fields and appends rows",historyRequests.at(-1).p_before_id==="first" &&
+  historyRequests.at(-1).p_before_time===initial.matches[0].played_at &&
+  d.querySelectorAll("#recentMatchesList .social-history-row").length===2 && d.querySelector(".social-load-older").hidden);
+let late;
+delayed=new Promise(resolve=>{late=resolve;});
+d.querySelector('[data-history-format="turn_based"]').click();
+delayed=null;
+rpcData.get_duel_history_page={total:1,wins:1,draws:0,losses:0,more:false,matches:[match("Former Opponent")]};
+d.querySelector('[data-history-format="live"]').click();
+await tick();
+late();
+await tick();
+assert("A newer format resets the cursor and wins a response race",historyRequests.at(-1).p_match_format==="live" &&
+  !historyRequests.at(-1).p_before_id && totals()==="1/1/100%" &&
+  !d.querySelector("#recentMatchesList").textContent.includes("Older Opponent"));
+d.querySelector("#historyOpponentFilter").value="14";
+d.querySelector("#historyOpponentFilter").dispatchEvent(new window.Event("change"));
+await tick();
+assert("The opponent filter keeps the format and scopes the totals",
+  historyRequests.at(-1).p_opponent_account_number===14 && d.querySelector(".social-history-heading").textContent.includes("#14"));
 d.querySelector("#recentMatchesList button").click();
 assert("Account A match details are open", d.querySelector("#historyMatchDialog").open && hasPrivateRows());
 
@@ -187,7 +221,7 @@ assert("A direct switch clears private rows, dialog and cached RPCs immediately"
   !hasPrivateRows() && !d.querySelector("#historyMatchDialog").open && window.triviaRushSocialRpcCache.size === 0);
 rpcData.get_social_dashboard = { friends: [{ player_id: "new-friend", display_name: "New Friend", account_number: 20 }] };
 rpcData.get_duel_invitations = [];
-rpcData.get_duel_match_history_v2 = [match("New Opponent")];
+rpcData.get_duel_history_page = {total:1,wins:1,draws:0,losses:0,more:false,matches:[match("New Opponent")]};
 delayed = null;
 await tick();
 release();

@@ -9,9 +9,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../styles.css?v=8">
   <link rel="stylesheet" href="../home-redesign.css?v=3">
-  <link rel="stylesheet" href="../social-redesign.css?v=1">
+  <link rel="stylesheet" href="../social-redesign.css?v=3">
   <link rel="stylesheet" href="../unified-shell.css?v=1">
-  <link rel="stylesheet" href="../mobile-shell-polish.css?v=1">
+  <link rel="stylesheet" href="../mobile-shell-polish.css?v=2">
 </head>
 <body class="home-redesign-active">
   <main class="app-shell">
@@ -122,7 +122,20 @@
     const visualClient = window.supabase.createClient("fixture", "fixture");
     Promise.all(Object.keys(visualData).map((name) => visualClient.rpc(name, name === "get_duel_match_history_v2" ? { p_match_format: "all" } : {})));
   </script>
-  <script src="../social-redesign.js?v=1"></script>
+  <script src="../social-redesign.js?v=8"></script>
+  <script>
+    function previewHistory({format="all",more=false}={}) {
+      const rows=visualData.get_duel_match_history_v2.filter(row=>row.outcome!=="cancelled" &&
+        (format==="all" || row.match_format===format));
+      const count=outcome=>rows.filter(row=>row.outcome===outcome).length;
+      const page={total:rows.length,wins:count("win"),draws:count("draw"),losses:count("loss"),
+        matches:rows.slice(0,more?rows.length:5).map(row=>({...row,played_at:row.completed_at})),
+        more:!more && rows.length>5};
+      window.dispatchEvent(new CustomEvent("trivia-rush:history-page",{detail:{page,format}}));
+    }
+    window.addEventListener("DOMContentLoaded",()=>previewHistory());
+    window.addEventListener("trivia-rush:history-request",event=>previewHistory(event.detail));
+  </script>
   <script src="../unified-shell.js?v=1"></script>
 </body>
 </html>

@@ -82,6 +82,7 @@ export async function testPartyRush(db) {
       state=await tick();
       assert.equal(state.phase,"question");
       assert.equal(state.number,n);
+      assert.equal(state.question.difficulty,["easy","medium","hard"][index]);
       assert.equal(state.question.answer,null);
       assert.equal(state.question.id,undefined);
       assert.equal(await seenCount(),n);
@@ -213,8 +214,8 @@ export async function testPartyRush(db) {
 
   // Fill a server's category except for three known cards. A second room
   // must use those first and another guild must not inherit this history.
-  const ids = (await query(`select id from public.trivia_questions where is_active and category_id=$1
-    and id not in (select question_id from trivia_private.party_seen where guild_id=$2) order by id limit 3`,
+  const ids = (await query(`select distinct on (difficulty) id from public.trivia_questions where is_active and category_id=$1
+    and id not in (select question_id from trivia_private.party_seen where guild_id=$2) order by difficulty,id`,
     [category,guild])).rows.map(r=>r.id);
   assert.equal(ids.length,3);
   await db.exec("begin");
