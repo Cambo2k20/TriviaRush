@@ -24,7 +24,12 @@ const VAPID_PRIVATE_KEY = Deno.env.get("VAPID_PRIVATE_KEY") ?? "";
 const VAPID_SUBJECT = Deno.env.get("VAPID_SUBJECT") ?? "mailto:notifications@example.com";
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY") ?? "";
 const NOTIFICATION_FROM_EMAIL = Deno.env.get("NOTIFICATION_FROM_EMAIL") ?? "";
-const SITE_URL = new URL(Deno.env.get("SITE_URL") ?? "https://cambo2k20.github.io/TriviaRush/");
+// Some installations still have the old GitHub Pages address in their
+// initial VAPID configuration. Do not require regenerating push keys.
+const publicSite = "https://triviarush.cameron-brown00.workers.dev/";
+const configuredSite = new URL(Deno.env.get("SITE_URL") || publicSite);
+const SITE_URL = configuredSite.hostname === "cambo2k20.github.io"
+  ? new URL(publicSite) : configuredSite;
 const CRON_SECRET = Deno.env.get("NOTIFICATION_DISPATCH_SECRET") ?? "";
 
 const admin = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, {

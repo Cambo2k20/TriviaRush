@@ -1,3 +1,4 @@
+import { testGameRecovery } from "./game-recovery-test.mjs";
 import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { PGlite } from "@electric-sql/pglite";
@@ -150,6 +151,7 @@ try {
   await testSoloQuestionOrder(fresh);
   await testDuelAdmission(fresh);
   await testDailyServer(fresh);
+  await testGameRecovery(fresh);
 } finally {
   await fresh.close();
 }
