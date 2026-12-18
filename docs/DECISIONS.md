@@ -70,3 +70,11 @@ Follow the [question standards](QUESTION_STANDARDS.md) for source checks, playte
 Friends can look back at a game without making their activity visible to the whole server. The [history migration](../supabase/migrations/20261218095611_party_history.sql) saves a completed game once, keyed by room and start time. Results survive room cleanup. There is no backfill for earlier games.
 
 Readers need current verified membership and a place in that game. Names come from current profiles. Blocked names are hidden and account removal or Discord unlinking permanently detaches the player's identity from saved results. Preserve those boundaries when designing summaries or rivalry records.
+
+## D09 · Share new server standings under game aliases
+
+**Accepted · [#74](https://github.com/Cambo2k20/TriviaRush/pull/74)**
+
+Verified members of the same Discord server can compare weekly Party Rush results, see server records and check the last winner across rooms. Use current game aliases, hide blocked names in both directions and omit Discord handles, account identifiers and team rosters. Require current membership even when a player can finish an existing game during a grace period.
+
+Only games completed after the migration enter shared standings. The migration leaves existing results marked private. D08 still governs full results. Personal stats include the caller's own saved history in this server, even from before standings launched.

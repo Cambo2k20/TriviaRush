@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { testClimb } from "./climb-test.mjs";
 import { testPartyHistory } from "./party-history-test.mjs";
+import { testCompetition } from "./party-competition-test.mjs";
 
 export async function testPartyRush(db) {
   const guild = "123456789012345678";
@@ -229,4 +230,5 @@ export async function testPartyRush(db) {
   console.log("PASS Connected answers, explicit leave, reconnects, bounded membership, server-specific coverage and recycling");
   await testClimb({query,one,people,rpc,seenCount});
   await testPartyHistory({db,query,one,as,people,grant,guild});
+  await testCompetition({db,query,one,as,people,grant,guild});
 }

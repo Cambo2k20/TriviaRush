@@ -525,6 +525,7 @@
     getContext: () => ({ sdk: discordSdk, user: state.user }),
     request: params => readOptionalRpc("party_rush", params),
     history: params => readOptionalRpc("get_party_history", params),
+    competition: params => readOptionalRpc("get_party_competition", params),
     verify: verifyServer,
     onToggle: syncSoloMusic,
     tone: playTone

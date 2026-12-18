@@ -6,6 +6,11 @@ Selected changes merged into `main`, newest first. Dates follow repository histo
 
 ## 18 December 2026
 
+### Server standings · Phase 5B
+
+- Verified members see weekly Party Rush standings, records and the last winner under game aliases. The [migration](../supabase/migrations/20261218102016_party_competition.sql) limits these shared views to new games. [#74](https://github.com/Cambo2k20/TriviaRush/pull/74)
+- **My stats** and the summary in **Party history** are private to the player. Full results remain available only to verified participants.
+
 ### Private party history · Phase 5A
 
 - Added a lobby history of completed Party Rush and Climb games. Results survive room cleanup and are visible to verified participants. The [database migration](../supabase/migrations/20261218095611_party_history.sql) precedes the lobby update. Earlier games have no backfill. [#72](https://github.com/Cambo2k20/TriviaRush/pull/72)

@@ -45,11 +45,12 @@
     return panel;
   }
 
-  window.createPartyRush = function ({ getContext, request, history, verify, onToggle, tone }) {
+  window.createPartyRush = function ({ getContext, request, history, competition, verify, onToggle, tone }) {
     const $ = id => document.getElementById("party" + id);
     const dialog = $("Dialog"), stage = $("Stage"), list = $("Players");
     if (!dialog) return;
     const membership = window.createServerMembership({ getContext, verify });
+    const standings = window.createPartyCompetition({el,button,seconds});
     const entries = new Map();
     let current = null;
 
@@ -118,7 +119,7 @@
       const { sdk, user } = getContext();
       const s = current = {
         sdk, user: user.id, guild: sdk.guildId, instance: sdk.instanceId, client: crypto.randomUUID(),
-        data: null, serial: 0, pending: false, failures: 0, faces: new Map(), rosterKey: "", stageKey: ""
+        data: null, serial: 0, previewVersion: 0, pending: false, failures: 0, faces: new Map(), rosterKey: "", stageKey: ""
       };
       dialog.dataset.phase = "joining";
       $("Standings").hidden = true;
@@ -231,9 +232,9 @@
       const ready = d.players.filter(p=>p.ready).length;
       const phase = d.phase;
       // Keep the live roster and polling while browsing. A new game always
-      // takes over the stage, even if a history request is still in flight.
-      if (phase==="lobby" && s.historyOpen) return;
-      s.historyOpen=false;
+      // takes over the stage, even if a panel request is still in flight.
+      if (phase==="lobby" && s.panel) return;
+      s.panel=null;
       const key = JSON.stringify([d.step,d.host,d.mine,ready,me.ready,d.picker,player(d,d.picker)?.name,
         d.mode,d.votes,d.vote,d.climb?.suggestions,s.confirm]);
       if (s.stageKey === key) return;
@@ -299,11 +300,13 @@
         toggle.disabled = !me.ready && ready>=16;
         bar.append(toggle);
         body.append(bar);
+        body.append(standings.entry(s.lastWin));
         const rules = el("details","pr-rules");
         rules.append(el("summary","","How to play"),el("p","","The game with the most votes wins. The host’s vote breaks ties. With no deciding vote, Party Rush starts."),el("p","",coop ?
           "The captain rotates each question. Only the captain can bank points or spend a shared lifeline. A miss drops you to the last checkpoint, 100 after question 4 or 2,000 after question 8. At zero, the captain’s selection counts, then the leading team choice. An unresolved tie or no answer counts as a miss." :
           "When all connected players answer or time runs out, everyone sees the results. Earn 100 for a correct answer, up to 100 for speed, 25 for fastest correct and 50 for every third hit in a streak. No points for a miss or timeout."));
         rules.append(el("p","","To avoid repeats, both modes remember when this server last saw each question."));
+        rules.append(el("p","","Verified server members can see Party Rush standings and winners under game aliases. The Climb shows a team record without names. Only participants can open a full result."));
         body.append(rules);
       } else if (phase==="pick") {
         const canPick = d.picker === d.me;
@@ -372,7 +375,11 @@
     }
 
     function tick(s) {
-      if (!live(s) || !s.data?.deadline) return;
+      if (!live(s)) {
+        if (current===s) reset(false);
+        return;
+      }
+      if (!s.data?.deadline) return;
       const remaining = Math.max(0,s.end-performance.now());
       const n = Math.ceil(remaining/1000);
       const clock = stage.querySelector(".pr-time");
@@ -399,8 +406,16 @@
       s.end = performance.now() + Date.parse(data.deadline)-Date.parse(data.server_now)-Math.min(400,latency/2);
       $("Connection").textContent = "Connected";
       message("");
+      if (different) {
+        s.lastWin=null;
+        s.nextPreview=0;
+      }
       drawStage(s);
       drawRoster(s);
+      if (data.phase==="lobby" && !s.panel && performance.now()>=s.nextPreview) {
+        s.nextPreview=performance.now()+60000;
+        void refreshWinner(s,data.step);
+      }
       if (different) {
         dialog.scrollTop = 0;
         if (!inGame(data)) $("Exit").hidden = true;
@@ -461,7 +476,7 @@
         const code=error?.code;
         if (verifying || ["PT403","PT410","PT423","22023"].includes(code)) {
           s.data=null;
-          s.historyOpen=false;
+          s.panel=null;
           s.stageKey="";
           s.rosterKey="";
           $("Connection").textContent = "Paused";
@@ -486,19 +501,39 @@
       }
     }
 
-    function closeHistory(s) {
-      s.historyOpen=false;
+    async function refreshWinner(s,step) {
+      // The lobby can start immediately. Never wait for stats inside a poll.
+      const preview=++s.previewVersion;
+      try {
+        const {data,error}=await competition({p_guild:s.guild,p_lobby_only:true});
+        if (!live(s) || s.data?.step!==step || s.previewVersion!==preview || error) return;
+        s.lastWin=data?.last_win;
+        standings.updateEntry(stage,s.lastWin);
+      } catch { /* The full view has its own retry button. */ }
+    }
+    function closePanel(s) {
+      const target=s.panel;
+      s.panel=null;
       s.stageKey="";
       drawStage(s);
       dialog.scrollTop=0;
-      stage.querySelector('[data-party="history"]')?.focus({preventScroll:true});
+      stage.querySelector('[data-party="'+target+'"]')?.focus({preventScroll:true});
     }
-    function openHistory(s) {
+    function openPanel(s,kind) {
       if (!live(s) || s.data?.phase!=="lobby" || s.pending) return;
-      s.historyOpen=true;
+      s.panel=kind;
+      const active=()=>live(s) && s.panel===kind;
+      const close=()=>closePanel(s);
+      const load=async()=>{
+        const version=++s.previewVersion;
+        const {data,error}=await competition({p_guild:s.guild,p_lobby_only:false});
+        if (error || !data?.me) throw error || new Error("Unavailable");
+        if (active() && s.previewVersion===version) s.lastWin=data.last_win;
+        return data;
+      };
+      if (kind==="competition") return standings.open({stage,active,close,load});
       window.openPartyHistory({
-        stage, el, seconds, close:()=>closeHistory(s),
-        active:()=>live(s) && s.historyOpen,
+        stage, el, seconds, close, active, summary:standings.summary({active,load}),
         load:before=>history({p_guild:s.guild,p_before:before})
       });
     }
@@ -511,9 +546,16 @@
       } else reset();
     }
     $("Leave").addEventListener("click",askLeave);
+    // Repeated native dialog cancellations can become non-cancelable in Chrome.
+    // Handle the panel shortcut before Escape can dismiss the whole party.
+    dialog.addEventListener("keydown",e=>{
+      if (e.key!=="Escape" || (!current?.panel && !e.repeat)) return;
+      e.preventDefault();
+      if (!e.repeat) closePanel(current);
+    });
     dialog.addEventListener("cancel",e=>{
       e.preventDefault();
-      if (current?.historyOpen) closeHistory(current);
+      if (current?.panel) closePanel(current);
       else if (!$("Exit").hidden) $("Exit").hidden=true;
       else askLeave();
     });
@@ -522,7 +564,7 @@
       const b=event.target.closest("button[data-party]");
       if (!b || b.disabled || !current) return;
       const kind=b.dataset.party;
-      if (kind==="history") return openHistory(current);
+      if (kind==="history" || kind==="competition") return openPanel(current,kind);
       if (kind==="stay") { $("Exit").hidden=true; stage.focus(); return; }
       if (kind==="leave") return reset();
       if (kind==="retry") return void send(current,current.data?"view":"join",null,current.needsConsent);
