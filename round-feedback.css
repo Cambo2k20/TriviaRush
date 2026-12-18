@@ -66,3 +66,49 @@
   .rush-multiplier.boosted, #roundLevel:not([hidden]) { animation: rush-entry .24s ease-out; }
   @keyframes rush-entry { from { opacity: .5; transform: translateY(3px); } }
 }
+
+/* Keep scores, review and rematch within the same viewport as Solo. */
+body.shared-mode-navigation-ready[data-active-screen="duelResultsScreen"] .mode-navigation-bar,
+body[data-active-screen="duelResultsScreen"] footer { display: none; }
+body.shared-mode-navigation-ready[data-active-screen="duelResultsScreen"] .topbar {
+  min-height: var(--activity-header-height);
+  grid-template-areas: "brand utilities";
+}
+body.trivia-shell-ready[data-active-screen="duelResultsScreen"] .app-shell {
+  height: 100dvh;
+  grid-template-rows: auto minmax(0, 1fr);
+  padding-bottom: 0;
+}
+body.trivia-shell-ready #duelResultsScreen.active {
+  grid-template-rows: minmax(0, 1fr);
+  padding-block: 12px;
+  overflow: hidden;
+}
+body.trivia-shell-ready #duelResultsScreen.active .result-card {
+  max-height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: clamp(16px, 3vw, 32px);
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+#duelResultsScreen .result-card > * { flex: none; margin: 0; }
+#duelResultsScreen .result-card h1 { font-size: clamp(2.5rem, 6vw, 3.5rem); line-height: 1; }
+#duelResultsScreen .result-card > p { font-size: .9rem; }
+#duelResultsScreen .duel-final-scores, #duelResultsScreen .result-actions {
+  width: 100%;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+#duelResultsScreen .duel-final-scores > div { padding: 10px 4px; gap: 5px; min-width: 0; }
+#duelResultsScreen .duel-final-scores span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#duelResultsScreen .duel-final-scores strong { font-size: 2rem; line-height: 1.1; }
+#duelResultsScreen .result-actions button { min-height: 46px; padding: .55rem; font-size: .92rem; }
+#duelResultsScreen .result-card .progression-panel { order: 1; width: 100%; margin: 0; }
+@media (max-width: 759px) {
+  body.trivia-shell-ready #duelResultsScreen.active { padding-bottom: calc(84px + var(--safe-bottom)); }
+  #duelResultsScreen .result-actions button { font-size: .85rem; }
+}
