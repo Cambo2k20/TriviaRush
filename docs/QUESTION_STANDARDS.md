@@ -51,6 +51,8 @@ The fields are **stable ID**, **difficulty**, **prompt**, **correct answer**, **
 
 For the detailed report, run `node scripts/audit-question-bank.mjs --output question-audit.json` locally. The [audit](../scripts/audit-question-bank.mjs) checks frozen keys, duplicate and inverse fact candidates, answer clues and numeric balance. More than 45% of eligible numerical answers in one value rank is a blocker. A clean audit still needs human fact-checking.
 
+For [recorded narration](solo-voice-playtest.md#full-recording-bank), changing a single prompt or choice only affects that phrase. Keep the text identical to the reviewed card, check which recordings are missing and reuse unchanged clips. Keep the source answer order out of the listening index. The index never determines the correct answer.
+
 ## Editorial review queue
 
 The Phase 6 review flagged eight pairs. The [question refresh](../supabase/migrations/20261218130431_refresh_questions_and_expand_geography.sql) replaced one card in each of the five overlapping pairs. The replacements retain the original IDs, difficulty levels and answer slots. Earlier games keep their dealt prompts and choices. The three pairs below test different facts.

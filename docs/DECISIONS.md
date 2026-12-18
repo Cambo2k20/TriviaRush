@@ -111,8 +111,10 @@ A two-round sweep gives a player fewer chances to score than a three-round win. 
 
 Calculate lifetime duel statistics and pages on the server for the same signed-in player and filters. Paging must never change the scope of a win rate. Copy party results only on request, with no names, account identifiers or answers. Keep a manual copy option for embedded clients.
 
-## D15 · Try recorded narration in an isolated Solo round
+## D15 · Record British English narration separately from gameplay
 
-**Playtest only · [Ten-card preview](solo-voice-playtest.md)**
+**Approved for recording · [Private preview and full bank](solo-voice-playtest.md)**
 
-Generate the British English Leda prompt and each choice separately at normal speed and pitch. This keeps narration aligned with the server's shuffled choices. Reuse recordings by text and voice settings. A missing clip switches that question to browser speech. Keep generation outside gameplay, with credentials confined to the authenticated machine. The decision on a wider release is pending a listening test.
+The owner liked Leda in the ten-card Solo preview and approved the 1,500-card recording run on 18 December 2026. Keep the tested speed and pitch. Record each prompt and choice separately so the server can shuffle choices. Reuse identical text with the same voice settings. The preview falls back to browser speech for a whole question if a clip is unavailable.
+
+Generate privately with a persistent spending record. A client needs only the current card's files in display order. Keep the private catalogue, all credentials and generation tools out of the live client. Enabling recordings in Discord remains a separate release decision.
