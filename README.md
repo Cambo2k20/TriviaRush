@@ -27,6 +27,12 @@ The server checks linked Discord membership using the same permission as Daily. 
 
 Party Rush and The Climb share a private record of the last time a question was shown in this server. New deals prefer unseen cards, then reuse the oldest eligible cards. Swapping counts both questions. Unplayed cards and unused spares stay available. Solo and duel history are unchanged.
 
+### Party history
+
+Choose **Party history** in the Discord lobby to see games you played in this server, newest first. Open a result for the full standings and awards or the team’s Climb outcome, points, questions cleared and lifelines used. You remain in the lobby while reading. Starting a game automatically returns everyone to play.
+
+Only verified participants can read a match. Spectators and abandoned games have no saved result. A player who disconnects or leaves after starting keeps their place in a completed game. History uses current aliases, hides blocked players’ names and detaches accounts permanently when unlinked or deleted. Results survive room cleanup and give no XP or leaderboard credit.
+
 ## The Climb
 
 Play as one team. Discuss each question and tap an answer to suggest it. Change your pick as often as you like. A rotating captain locks in the final choice. Each turn lasts 45 seconds. At zero, the captain’s current selection counts. If they have no selection, the leading team pick counts. A tie without a captain’s pick or no answer counts as a miss.
@@ -88,6 +94,7 @@ Apply the following migrations from `supabase/migrations/` in order after Phase 
 5. `*_the_climb.sql` adds mode ballots and co-op play to the same party operation. It preserves active Party Rush games. Existing clients can finish a Party Rush game and relaunch to join The Climb.
 6. `*_three_climb_lifelines.sql` retires the in-game poll. It resumes any paused question with its saved time and keeps lobby voting and team suggestions.
 7. `*_party_reliability.sql` adds private server question history, membership grace periods and service-only lookup for interrupted Discord registrations. Deploy the matching `discord-auth` Edge Function after this migration. Retry only recovers a confirmed internal account with the matching admin-created signup marker. Run `deno test --allow-env tests` to exercise sign-in and membership with simulated requests.
+8. `*_party_history.sql` saves completed games alongside the last scored answer or bank action. It exposes a read-only history operation, with five results per page. Install before releasing the lobby button. There is no backfill of earlier parties.
 
 Publish the frontend immediately after the database changes. Relaunch any open Discord Activities to load the new lobby. Existing results do not need a backfill. Use `supabase/seed.sql` only when setting up a fresh local database.
 
