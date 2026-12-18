@@ -1,0 +1,114 @@
+/* Shared across Solo, live and turn-based rounds. */
+.rush-multiplier {
+  display: inline-block;
+  vertical-align: middle;
+  min-width: 2.2em;
+  padding: .19em .4em;
+  font: 800 clamp(.68rem, 1.6vw, .85rem)/1.15 Inter, sans-serif;
+  border-radius: .6em;
+  background: #283952;
+  color: #c9d9ef;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+}
+#gameScreen .streak-box strong { white-space: nowrap; }
+.rush-multiplier.boosted, .duel-player .rush-multiplier.boosted {
+  color: #261807;
+  background: var(--yellow);
+}
+.answer-grid .answer-button.correct .answer-key { color: #eafff4; background: #125643; }
+.answer-grid .answer-button.wrong .answer-key { color: white; background: #a12741; }
+#resultsScreen #resultComparison.record, #roundLevel.level-up #levelTarget { color: var(--yellow); font-weight: 800; }
+#roundLevel {
+  max-width: 27rem;
+  width: 100%;
+  justify-self: center;
+  padding: .65rem .85rem;
+  border-radius: .85rem;
+  background: #152c40;
+  text-align: left;
+}
+#roundLevel > div { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .2rem .75rem; align-items: baseline; }
+#earnedXp { font: 800 1.2rem/1.2 "Baloo 2", sans-serif; color: #7af3da; }
+#levelTarget { font-size: .8rem; color: #d7e6f3; }
+#levelProgress { display: block; width: 100%; height: .5rem; margin-top: .45rem; accent-color: #51ead5; }
+.review-link {
+  display: inline-flex; align-items: center; justify-content: center;
+  align-self: center; justify-self: center; cursor: pointer;
+  color: #97f7e5; border: 1px solid #3e786f; border-radius: 12px;
+  padding: .6rem 1rem; min-height: 44px; background: #1a3842; font: 700 .9rem Inter, sans-serif;
+}
+.review-link:hover { background: #254951; }
+.review-link:focus-visible, #reviewDialog button:focus-visible { outline: 3px solid #7ae9de; outline-offset: 2px; }
+.review-link[hidden], #roundLevel[hidden] { display: none !important; }
+#reviewDialog {
+  position: fixed; width: min(36rem, calc(100vw - 1.5rem)); max-height: calc(100dvh - 2rem);
+  overflow-y: auto; overscroll-behavior: contain; color: var(--text);
+  padding: clamp(16px, 4vw, 28px); background: #142139; border: 1px solid #384f68; border-radius: 20px;
+}
+#reviewDialog h2 { margin: 0; padding-right: 2rem; font: 800 2rem/1.2 "Baloo 2", sans-serif; }
+#reviewStatus { margin-top: .3rem; color: #bdd0e6; font-size: .9rem; }
+.answer-review {
+  list-style: none; display: grid; gap: .65rem; padding: 0; margin: 1rem 0 0;
+  line-height: 1.4; font-size: .95rem; text-align: left; overflow-wrap: anywhere;
+}
+.answer-review li { background: #1c3049; padding: .8rem 1rem; border-left: 3px solid #55dfbd; border-radius: 10px; }
+.answer-review li.miss { border-color: #ff8b94; }
+.answer-review p { margin: .3rem 0 0; color: #ffb7bc; line-height: 1.4; }
+.answer-review .correct-choice { color: #83efd9; font-weight: 700; }
+@media (max-width: 420px) {
+  #gameScreen .streak-box { padding-inline: 6px; }
+  #roundLevel > div { font-size: .75rem; }
+  #levelTarget { font-size: .73rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rush-multiplier.boosted, #roundLevel:not([hidden]) { animation: rush-entry .24s ease-out; }
+  @keyframes rush-entry { from { opacity: .5; transform: translateY(3px); } }
+}
+
+/* Keep scores, review and rematch within the same viewport as Solo. */
+body.shared-mode-navigation-ready[data-active-screen="duelResultsScreen"] .mode-navigation-bar,
+body[data-active-screen="duelResultsScreen"] footer { display: none; }
+body.shared-mode-navigation-ready[data-active-screen="duelResultsScreen"] .topbar {
+  min-height: var(--activity-header-height);
+  grid-template-areas: "brand utilities";
+}
+body.trivia-shell-ready[data-active-screen="duelResultsScreen"] .app-shell {
+  height: 100dvh;
+  grid-template-rows: auto minmax(0, 1fr);
+  padding-bottom: 0;
+}
+body.trivia-shell-ready #duelResultsScreen.active {
+  grid-template-rows: minmax(0, 1fr);
+  padding-block: 12px;
+  overflow: hidden;
+}
+body.trivia-shell-ready #duelResultsScreen.active .result-card {
+  max-height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: clamp(16px, 3vw, 32px);
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+#duelResultsScreen .result-card > * { flex: none; margin: 0; }
+#duelResultsScreen .result-card h1 { font-size: clamp(2.5rem, 6vw, 3.5rem); line-height: 1; }
+#duelResultsScreen .result-card > p { font-size: .9rem; }
+#duelResultsScreen .duel-final-scores, #duelResultsScreen .result-actions {
+  width: 100%;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+#duelResultsScreen .duel-final-scores > div { padding: 10px 4px; gap: 5px; min-width: 0; }
+#duelResultsScreen .duel-final-scores span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#duelResultsScreen .duel-final-scores strong { font-size: 2rem; line-height: 1.1; }
+#duelResultsScreen .result-actions button { min-height: 46px; padding: .55rem; font-size: .92rem; }
+#duelResultsScreen .result-card .progression-panel { order: 1; width: 100%; margin: 0; }
+@media (max-width: 759px) {
+  body.trivia-shell-ready #duelResultsScreen.active { padding-bottom: calc(84px + var(--safe-bottom)); }
+  #duelResultsScreen .result-actions button { font-size: .85rem; }
+}

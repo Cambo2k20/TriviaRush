@@ -21,8 +21,8 @@ export async function testSoloQuestionOrder(db) {
   }
 
   async function submit(runId, question, correct) {
-    const { rows: [key] } = await db.query("select correct_index from public.trivia_questions where id = $1", [question.question_id]);
-    const choice = correct ? key.correct_index : (key.correct_index + 1) % 3;
+    const { rows: [key] } = await db.query("select answers ->> correct_index as answer from public.trivia_questions where id = $1", [question.question_id]);
+    const choice = correct ? question.answers.indexOf(key.answer) : (question.answers.indexOf(key.answer) + 1) % 3;
     const answer = await playerQuery("select public.submit_solo_answer($1, $2, $3, gen_random_uuid()) as payload", [runId, question.position, choice]);
     assert.equal(answer.is_correct, correct);
   }
@@ -90,17 +90,21 @@ export async function testSoloQuestionOrder(db) {
   await submit(nearComplete.run_id, nearComplete.question, false);
   assert.equal(await coverage(), 100);
   const oldest = await next(nearComplete.run_id);
-  assert.equal(oldest.question_id, bank[0].id, "The round must continue with the oldest answer");
+  assert.ok(bank.slice(0, 10).some(q => q.id === oldest.question_id), "Repeat within the oldest group");
   await submit(nearComplete.run_id, oldest, true);
   await finish(nearComplete.run_id);
 
   const completedBank = await start(returningPlayer);
   const repeats = await deck(completedBank.run_id);
-  assert.deepEqual(repeats, bank.slice(1, 81).map(q => q.id), "Use the most recent answer time across Solo and Online for each question");
+  const expected = bank.map(q => q.id).filter(id => id !== oldest.question_id && id !== lastId);
+  for (let i = 0; i < 80; i += 10) {
+    assert.deepEqual(new Set(repeats.slice(i, i + 10)), new Set(expected.slice(i, i + 10)),
+      "Each group must contain the least recent remaining answers across Solo and Online");
+  }
   await submit(completedBank.run_id, completedBank.question, true);
   await finish(completedBank.run_id);
   const mixed = await start(returningPlayer, "mixed");
   const mythology = new Set(bank.map(q => q.id));
   assert.ok((await deck(mixed.run_id)).every(id => !mythology.has(id)), "Mixed rounds must prioritize unanswered questions across categories");
-  console.log("PASS Solo selection: 0/80 replay repeats after 3 answers, 99 to 100 coverage, oldest-first replay and mixed rounds");
+  console.log("PASS Solo selection: 0/80 replay repeats after 3 answers, 99 to 100 coverage, shuffled replay groups and mixed rounds");
 }

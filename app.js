@@ -324,6 +324,8 @@
     countdownNumber: document.querySelector("#countdownNumber"),
     scoreValue: document.querySelector("#scoreValue"),
     streakValue: document.querySelector("#streakValue"),
+    soloMultiplier: document.querySelector("#soloMultiplier"),
+    duelMultiplier: document.querySelector("#duelMultiplier"),
     timerValue: document.querySelector("#timerValue"),
     timerProgress: document.querySelector("#timerProgress"),
     categoryIcon: document.querySelector("#categoryIcon"),
@@ -420,7 +422,101 @@
     player: () => state.user,
     rpc: (name, params) => supabaseClient.rpc(name, params)
   });
+  const reviewDialog = document.querySelector("#reviewDialog");
+  const reviewList = document.querySelector("#reviewList");
+  const reviewStatus = document.querySelector("#reviewStatus");
+  const reviewRetry = document.querySelector("#reviewRetry");
+  let reviewRequest = 0;
+
+  function clearReview() {
+    reviewRequest++;
+    reviewList.replaceChildren();
+    reviewStatus.textContent = "";
+    reviewRetry.hidden = true;
+    reviewRetry.onclick = null;
+  }
+
+  function renderReview(list, rows, timed = false) {
+    list.replaceChildren();
+    for (const row of rows) {
+      const li = document.createElement("li");
+      li.className = row.is_correct ? "hit" : "miss";
+      const heading = document.createElement("strong");
+      heading.textContent = row.position + ". " + row.prompt;
+      li.append(heading);
+      if (!row.is_correct) {
+        const choice = document.createElement("p");
+        choice.textContent = row.choice == null ? (timed ? "Time ran out" : "Passed") : "Your answer · " + row.choice;
+        li.append(choice);
+      }
+      const key = document.createElement("p");
+      key.className = "correct-choice";
+      key.textContent = "✓ " + row.correct_answer;
+      if (row.is_correct && (timed || row.points != null)) {
+        key.textContent += "   +" + (timed ? 100 + row.bonus : row.points);
+      }
+      li.append(key);
+      list.append(li);
+    }
+  }
+
+  async function openReview(format, id) {
+    if (!id) return;
+    clearReview();
+    const ticket = reviewRequest;
+    const version = state.accountVersion;
+    reviewStatus.textContent = "Loading your answers…";
+    if (!reviewDialog.open) reviewDialog.showModal();
+    reviewDialog.scrollTop = 0;
+    const { data, error } = await readOptionalRpc("get_round_review", { p_format: format, p_round_id: id });
+    if (ticket !== reviewRequest || !reviewDialog.open || version !== state.accountVersion) return;
+    if (error || !Array.isArray(data)) {
+      reviewStatus.textContent = "Couldn't load your answers.";
+      reviewRetry.hidden = false;
+      reviewRetry.onclick = () => void openReview(format, id);
+      return;
+    }
+    const missed = data.filter(row => !row.is_correct);
+    const correct = data.filter(row => row.is_correct);
+    reviewStatus.textContent = !data.length ? "No answers recorded." :
+      missed.length ? correct.length + " of " + data.length + " correct · Missed questions first" :
+      "Perfect round · " + correct.length + " correct";
+    renderReview(reviewList, [...missed, ...correct]);
+  }
+
+  document.querySelectorAll("[data-review]").forEach(button => {
+    button.addEventListener("click", () => {
+      const format = button.dataset.review;
+      void openReview(format, format === "solo" ? state.runId : state.duelState?.match_id);
+    });
+  });
+  document.querySelector("#reviewClose").addEventListener("click", () => reviewDialog.close());
+  reviewDialog.addEventListener("close", () => { if (!reviewDialog.open) clearReview(); });
+
+  // The server multiplies hits 4, 7, 10 and 13. Show the next possible award.
+  function showMultiplier(id, streak = 0) {
+    const badge = elements[id];
+    const value = Math.min(3, 1 + 0.5 * Math.floor(Number(streak) / 3));
+    badge.textContent = "×" + value;
+    badge.classList.toggle("boosted", value > 1);
+    badge.setAttribute("aria-label", "Next correct answer scores " + value + " times the points");
+    badge.title = "Next correct answer · " + streak + " in a row";
+  }
+
+  function revealChoices(buttons, answers, selected, result) {
+    const right = result.is_correct ? selected : answers.indexOf(result.correct_answer);
+    buttons.forEach((button, index) => {
+      button.disabled = true;
+      if (index !== right && index !== selected) return;
+      const correct = index === right;
+      button.classList.add(correct ? "correct" : "wrong");
+      button.querySelector(".answer-key").textContent = correct ? "✓" : "✕";
+      button.setAttribute("aria-label", (correct ? "Correct answer, " : "Incorrect choice, ") + answers[index]);
+    });
+  }
+
   const dailyServer = window.createDailyServerChallenge?.({
+    renderReview,
     getContext: () => ({ sdk: discordSdk, user: state.user }),
     request: (params) => readOptionalRpc("daily_server_challenge", params),
     verify: (code, guildId) => supabaseClient.functions.invoke("discord-auth", {
@@ -467,6 +563,8 @@
     if (previousId === user?.id) return;
     state.accountVersion++;
     dailyServer?.reset();
+    clearReview();
+    if (reviewDialog.open) reviewDialog.close();
     playerPrivacy?.reset();
     state.discordIdentity = null;
     renderAccountDiscordName();
@@ -475,7 +573,7 @@
     state.homeBest = null;
     if (previousId) {
       if (elements.playerNameDialog.open) elements.playerNameDialog.close();
-      if (state.starting || (state.runId && !state.gameEnded)) {
+      if (state.starting || state.runId) {
         cancelAnimationFrame(state.timerFrame);
         stopRecognition();
         stopSpeaking();
@@ -2376,6 +2474,7 @@
   }
 
   function showScreen(screen) {
+    if (reviewDialog.open && !screen.classList.contains("active")) reviewDialog.close();
     if (screen === elements.startScreen && !screen.classList.contains("active") && state.user) {
       void window.TriviaRushCategoryProgressionUI?.refresh();
     }
@@ -2722,13 +2821,7 @@
     applyAuthoritativeStats(response);
     const isCorrect = response.is_correct === true;
 
-    buttons.forEach((button, buttonIndex) => {
-      if (isCorrect && buttonIndex === index) {
-        button.classList.add("correct");
-      } else if (!isCorrect && buttonIndex === index) {
-        button.classList.add("wrong");
-      }
-    });
+    revealChoices(buttons, state.currentQuestion.answers, index, response);
 
     if (isCorrect) {
       elements.feedback.textContent =
@@ -2808,9 +2901,7 @@
 
     syncServerClock(response.server_now);
     applyAuthoritativeStats(response);
-    elements.answerGrid.querySelectorAll(".answer-button").forEach((button) => {
-      button.disabled = true;
-    });
+    revealChoices(elements.answerGrid.querySelectorAll(".answer-button"), state.currentQuestion.answers, null, response);
     elements.feedback.textContent = `Passed — the answer was ${response.correct_answer}.`;
     elements.feedback.className = "feedback";
     updateHud();
@@ -2905,6 +2996,7 @@
   function updateHud() {
     elements.scoreValue.textContent = state.score.toLocaleString();
     elements.streakValue.textContent = String(state.streak);
+    showMultiplier("soloMultiplier", state.streak);
   }
 
   async function endGame(serverPayload = null) {
@@ -2975,6 +3067,9 @@
     elements.playAgainButton.textContent = topic ? `Play ${topic} again` : "Play mixed again";
     const best = state.roundBest?.score;
     const saved = state.scoreSaved && Boolean(state.completedSessionId);
+    document.querySelector("#soloReview").hidden = !saved || !state.answered;
+    elements.resultComparison.classList.toggle("record", saved && state.answered > 0 &&
+      best !== undefined && (best === null || state.score > best));
     elements.resultComparison.textContent = state.scoreSaved && !state.answered ? "No answers this round"
       : saved ? soloComparison(state.score, best, topic || "Solo") : "";
     const target = Math.max(best ?? 0, saved ? state.score : 0);
@@ -4851,6 +4946,8 @@
   }
 
   function resetDuelWaitingUI() {
+    document.querySelector("#turnReview").hidden = true;
+    showMultiplier("duelMultiplier");
     elements.duelWaitingEyebrow.textContent = "DUEL ROOM";
     elements.duelWaitingTitle.textContent = "Waiting for an opponent";
     elements.duelWaitingDescription.textContent = "Share this code or link. The match starts automatically when both players arrive.";
@@ -4863,6 +4960,7 @@
   }
 
   function renderTurnWaitingState(data) {
+    document.querySelector("#turnReview").hidden = data.self?.round_status !== "completed" || !data.self.questions_answered;
     showScreen(elements.duelWaitingScreen);
     elements.duelWaitingEyebrow.textContent = "TURN-BASED CHALLENGE";
     elements.duelWaitingCode.hidden = true;
@@ -5069,6 +5167,7 @@
     const opponent = data.opponent || {};
     const hideOpponentProgress = data.match_format === "turn_based"
       && data.status !== "completed";
+    showMultiplier("duelMultiplier", self.streak);
     elements.duelSelfScore.textContent = Number(self.score || 0).toLocaleString();
     elements.duelSelfProgress.textContent = String(self.questions_answered || 0);
     elements.duelOpponentName.textContent = opponent.display_name || "Opponent";
@@ -5112,6 +5211,7 @@
     }
 
     state.duelLocked = true;
+    const question = state.duelQuestion;
     const buttons = [...elements.duelAnswerGrid.querySelectorAll(".answer-button")];
     buttons.forEach((button) => { button.disabled = true; });
     const parameters = {
@@ -5155,9 +5255,9 @@
     }
 
     syncDuelClock(response.server_now);
-    if (selectedIndex !== null) {
-      buttons[selectedIndex]?.classList.add(response.is_correct ? "correct" : "wrong");
-    }
+    if (state.duelQuestion !== question) return;
+    revealChoices(buttons, question.answers, selectedIndex, response);
+    showMultiplier("duelMultiplier", response.streak);
     elements.duelFeedback.textContent = response.is_correct
       ? `Correct! +${response.points_awarded}`
       : `${selectedIndex === null ? "Passed" : "Incorrect"} — the answer was ${response.correct_answer}.`;
@@ -5319,6 +5419,7 @@
       opponentAccount: opponent.account_number || null,
       matchFormat: data.match_format || "live"
     };
+    document.querySelector("#duelReview").hidden = !self.questions_answered;
     showScreen(elements.duelResultsScreen);
   }
 
@@ -5602,15 +5703,6 @@
     if (score === best) return `Matched your ${label} best`;
     const gap = Math.abs(score - best).toLocaleString();
     return score > best ? `New ${label} best · up ${gap}` : `${gap} off your ${label} best`;
-  }
-
-  function shuffle(items) {
-    const copy = [...items];
-    for (let index = copy.length - 1; index > 0; index -= 1) {
-      const randomIndex = Math.floor(Math.random() * (index + 1));
-      [copy[index], copy[randomIndex]] = [copy[randomIndex], copy[index]];
-    }
-    return copy;
   }
 
   function randomItem(items) {

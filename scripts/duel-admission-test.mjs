@@ -54,9 +54,9 @@ export async function testDuelAdmission(db) {
       current_question_started_at = now() - interval '1 second', round_ends_at = now() + interval '29 seconds'
       where match_id = $1 and player_id = $2`, [turn.match_id, player.id]);
     const { question } = await turnState(player);
-    const { rows: [key] } = await db.query("select correct_index from public.trivia_questions where id = $1", [question.question_id]);
+    const { rows: [key] } = await db.query("select answers ->> correct_index as answer from public.trivia_questions where id = $1", [question.question_id]);
     const answer = await as(player, "select public.submit_turn_challenge_answer($1, 1, $2, gen_random_uuid()) as result",
-      [turn.match_id, correct ? key.correct_index : (key.correct_index + 1) % 3]);
+      [turn.match_id, correct ? question.answers.indexOf(key.answer) : (question.answers.indexOf(key.answer) + 1) % 3]);
     assert.equal(answer.is_correct, correct);
     await db.query(`update public.duel_players set round_starts_at = now() - interval '31 seconds',
       round_ends_at = now() - interval '1 second' where match_id = $1 and player_id = $2`, [turn.match_id, player.id]);
@@ -66,6 +66,9 @@ export async function testDuelAdmission(db) {
   const afterHost = await playTurn(guest, true);
   assert.ok(afterHost.self.score > 0);
   assert.equal(afterHost.status, "awaiting_response");
+  const privateReview = p => as(p, "select public.get_round_review($1,'duel') as result",[turn.match_id]);
+  assert.equal((await privateReview(guest)).length, 1);
+  assert.deepEqual(await privateReview(host), []);
   const before = await turnState(host);
   assert.equal(before.opponent.score, null);
   assert.equal(before.opponent.questions_answered, null);

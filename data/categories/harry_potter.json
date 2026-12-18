@@ -328,8 +328,8 @@
     "medium",
     "How many Horcruxes did Voldemort intentionally create, not counting Harry?",
     "Six",
+    "Four",
     "Five",
-    "Seven",
     "wizarding_world"
   ],
   [
@@ -365,13 +365,13 @@
     "Which creature's feather is the core of both Harry and Voldemort's wands?",
     "Fawkes the phoenix",
     "Buckbeak the hippogriff",
-    "Aragog the spider",
+    "Hedwig the owl",
     "wizarding_world"
   ],
   [
     "hp_042",
     "medium",
-    "Who is Harry Potter's godfather, who escapes from Azkaban prison?",
+    "Which member of the Order of the Phoenix is Harry Potter’s godfather?",
     "Sirius Black",
     "Remus Lupin",
     "Alastor Moody",
@@ -380,7 +380,7 @@
   [
     "hp_043",
     "medium",
-    "What is the name of the wizarding prison guarded by Dementors?",
+    "Which prison does Sirius Black escape from before Harry’s third year at Hogwarts?",
     "Azkaban",
     "Nurmengard",
     "The Ministry of Magic",

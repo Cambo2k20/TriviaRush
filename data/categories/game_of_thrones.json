@@ -139,8 +139,8 @@
     "easy",
     "How many seasons does Game of Thrones have in total?",
     "8",
-    "6",
-    "10",
+    "Five",
+    "Seven",
     "got_legacy_wiki"
   ],
   [
@@ -184,8 +184,8 @@
     "easy",
     "What animal appears on House Baratheon's sigil?",
     "Stag",
-    "Kraken",
-    "Rose",
+    "Trout",
+    "Falcon",
     "got_legacy_wiki"
   ],
   [
@@ -193,7 +193,7 @@
     "easy",
     "What animal appears on House Greyjoy's sigil?",
     "Kraken",
-    "Sun",
+    "Lion",
     "Trout",
     "got_legacy_wiki"
   ],
@@ -202,8 +202,8 @@
     "easy",
     "What flower appears on House Tyrell's sigil?",
     "Rose",
-    "Falcon",
-    "Sun",
+    "Lily",
+    "Iris",
     "got_legacy_wiki"
   ],
   [
@@ -551,7 +551,7 @@
   [
     "got_062",
     "medium",
-    "Who is later crowned King in the North again in Season 6?",
+    "Who is proclaimed King in the North at the end of season six?",
     "Jon Snow",
     "Bran Stark",
     "Sansa Stark",
@@ -794,7 +794,7 @@
   [
     "got_089",
     "hard",
-    "Who is Stannis Baratheon's religious advisor who worships the Lord of Light?",
+    "Which red priestess advises Stannis Baratheon?",
     "Melisandre",
     "The High Sparrow",
     "Thoros of Myr",
@@ -803,10 +803,10 @@
   [
     "got_090",
     "hard",
-    "What is the name of the fire god religion that Melisandre follows?",
+    "Which deity is also known as R’hllor?",
     "The Lord of Light",
-    "The Faith of the Seven",
-    "The Old Gods",
+    "The Drowned God",
+    "The Many-Faced God",
     "got_legacy_wiki"
   ],
   [
@@ -830,9 +830,9 @@
   [
     "got_093",
     "hard",
-    "Who arranges the killing of Renly Baratheon using a shadow assassin?",
+    "Who gives birth to the shadow that kills Renly Baratheon?",
     "Melisandre",
-    "Stannis Baratheon directly",
+    "Margaery Tyrell",
     "Brienne of Tarth",
     "got_legacy_wiki"
   ],
@@ -875,10 +875,10 @@
   [
     "got_098",
     "hard",
-    "Who fatally poisons Gregor Clegane during a trial by combat, despite dying himself in the process?",
+    "Who fights the Mountain as Tyrion’s champion in his trial by combat?",
     "Oberyn Martell",
-    "Tyrion Lannister",
-    "Ellaria Sand",
+    "Bronn",
+    "Jaime Lannister",
     "got_legacy_wiki"
   ],
   [

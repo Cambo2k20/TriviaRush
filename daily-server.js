@@ -1,7 +1,7 @@
 (() => {
   "use strict";
 
-  window.createDailyServerChallenge = function ({ getContext, request, verify, discordName }) {
+  window.createDailyServerChallenge = function ({ getContext, request, verify, discordName, renderReview }) {
     const dialog = document.querySelector("#dailyServerDialog");
     const get = id => dialog.querySelector("#daily" + id);
     const message = get("Message");
@@ -16,9 +16,20 @@
     let generation = 0;
     let busy = false;
     let rollover;
+    let clock;
 
     function clear() {
       window.clearTimeout(rollover);
+      window.clearTimeout(clock);
+      get("Timer").hidden = get("Trail").hidden = get("Reveal").hidden = true;
+      get("Review").open = false;
+      get("Review").hidden = true;
+      get("Reveal").replaceChildren();
+      get("Trail").replaceChildren();
+      get("ReviewList").replaceChildren();
+      get("ShareText").hidden = true;
+      get("ShareText").value = "";
+      get("Points").textContent = "";
       view = null;
       get("Date").textContent = "";
       get("Play").hidden = get("Standings").hidden = get("Result").hidden = recaps.hidden = true;
@@ -45,7 +56,8 @@
 
     function enableControls(enabled) {
       action.disabled = get("Refresh").disabled = !enabled;
-      for (const button of options.children) button.disabled = !enabled;
+      const expired = !get("Timer").hidden && get("Timer").textContent === "0s";
+      for (const button of options.children) button.disabled = !enabled || expired;
     }
 
     function textElement(tag, value) {
@@ -77,8 +89,80 @@
         const name = textElement("span", row.display_name + (row.is_you ? " (you)" : ""));
         const handle = discordName(row.discord_identity);
         if (handle) name.append(textElement("small", handle));
-        item.append(textElement("span", "#" + row.place), name, textElement("strong", row.score + "/5"));
+        const result = textElement("strong", row.score + "/5");
+        if (view.timed) result.append(textElement("small", row.points + " pts · " + (row.elapsed_ms / 1000).toFixed(2) + "s"));
+        item.append(textElement("span", "#" + row.place), name, result);
         board.append(item);
+      }
+    }
+
+    function renderTrail(rows, current) {
+      const trail = get("Trail");
+      trail.hidden = false;
+      for (let i = 0; i < 5; i++) {
+        const row = rows[i];
+        const dot = textElement("span", row ? (row.is_correct ? "✓" : "✕") : String(i + 1));
+        dot.className = row ? (row.is_correct ? "hit" : "miss") : i + 1 === current ? "current" : "";
+        dot.setAttribute("aria-label", "Question " + (i + 1) +
+          (row ? (row.is_correct ? " correct" : " missed") : i + 1 === current ? " current" : " remaining"));
+        trail.append(dot);
+      }
+    }
+
+    function startClock(data) {
+      const timer = get("Timer");
+      const duration = Date.parse(data.deadline) - Date.parse(data.server_now);
+      if (!Number.isFinite(duration)) return;
+      timer.hidden = false;
+      const end = Date.now() + duration;
+      const tick = () => {
+        if (!dialog.open || view !== data) return;
+        const ms = Math.max(0, end - Date.now());
+        timer.textContent = Math.ceil(ms / 1000) + "s";
+        timer.style.setProperty("--remaining", (ms / 15000) * 360 + "deg");
+        timer.classList.toggle("urgent", ms <= 4000);
+        if (ms <= 0) {
+          enableControls(false);
+          // Only the server closes this position. Re-read it instead of
+          // inventing an answer or assuming a response was lost.
+          clock = window.setTimeout(() => void load("view"), 50);
+        } else {
+          clock = window.setTimeout(tick, Math.min(ms, 100));
+        }
+      };
+      tick();
+    }
+
+    function showReveal(row, timed) {
+      if (!row) return;
+      const box = get("Reveal");
+      box.hidden = false;
+      box.classList.toggle("hit", row.is_correct);
+      const title = row.is_correct ? (timed ? `Correct! +${100 + row.bonus} points` : "Correct!") :
+        row.choice == null ? "Time ran out" : "Incorrect";
+      box.append(textElement("h3", title), textElement("p", row.prompt));
+      if (!row.is_correct && row.choice != null) box.append(textElement("small", "You chose " + row.choice));
+      box.append(textElement("strong", "✓ " + row.correct_answer));
+      if (timed && row.is_correct && row.bonus) box.append(textElement("small", `Includes +${row.bonus} for speed`));
+    }
+
+    async function copyResult() {
+      const data = view;
+      if (data?.status !== "complete" || !data.review?.length) return;
+      const grid = data.review.map(row => row.is_correct ? "🟩" : row.choice == null ? "⬛" : "🟥").join("");
+      const points = data.timed ? ` · ${data.points} pts` : "";
+      const text = `Trivia Rush · Daily · ${data.day}\n${grid} ${data.score}/5${points}`;
+      try {
+        await navigator.clipboard.writeText(text);
+        if (view === data) message.textContent = "Result copied. No answers included.";
+      } catch {
+        if (view !== data) return;
+        const field = get("ShareText");
+        field.value = text;
+        field.hidden = false;
+        field.focus();
+        field.select();
+        message.textContent = "Copy the selected result to share it.";
       }
     }
 
@@ -91,11 +175,20 @@
       const remaining = Date.parse(data.resets_at) - Date.parse(data.server_now);
       rollover = window.setTimeout(() => load("view"), Math.max(1000, remaining + 100));
 
+      if (data.timed || data.review?.length) renderTrail(data.review || [], data.question?.position);
+      if (data.status === "reveal") {
+        showReveal(data.review.at(-1), true);
+        showAction("next", "Next question");
+        dialog.scrollTop = 0;
+        return;
+      }
       if (data.status === "playing") {
+        startClock(data);
         const q = data.question;
         get("Play").hidden = false;
         get("Position").textContent = `Question ${q.position} of 5`;
         get("Category").textContent = q.category;
+        get("Progress").hidden = !get("Trail").hidden;
         get("Progress").value = q.position - 1;
         get("Prompt").textContent = q.prompt;
         q.options.forEach((value, index) => {
@@ -116,12 +209,24 @@
         get("Score").textContent = `${data.score} / 5`;
         const self = data.board.find(row => row.is_you);
         get("Place").textContent = self ? `#${self.place} on this server` : "";
-        message.textContent = "Today’s challenge complete.";
+        message.textContent = "Today's challenge complete.";
+        if (data.timed) {
+          get("Points").textContent = data.points + " points · " + (data.elapsed_ms / 1000).toFixed(2) + "s";
+          if (previous?.status === "playing") showReveal(data.review?.at(-1), true);
+        }
+        get("Copy").hidden = !data.review?.length;
+        if (data.review?.length && renderReview) {
+          get("Review").hidden = false;
+          renderReview(get("ReviewList"), data.review, data.timed);
+        }
+        dialog.scrollTop = 0;
         renderRecap("Today’s hardest question", data.recap);
       } else {
         message.textContent = previous && previous.day !== data.day
           ? "A new daily challenge is ready. Everyone starts fresh today."
-          : "Play the same five questions as your server. One point per correct answer. Tied scores share a place.";
+          : data.timed
+            ? "Five questions. One attempt. You have 15 seconds each. Get 100 points per correct answer and up to 20 for speed. Accuracy wins, then points, then fastest time."
+            : "Play the same five questions as your server. One point per correct answer. Tied scores share a place.";
         showAction("start", "Start today’s five");
       }
       renderStandings(data.board);
@@ -158,7 +263,8 @@
           if (!verified.data?.verified || verified.error) throw new Error("Membership check failed");
         }
         const params = { p_guild_id: guildId, p_action: kind === "verify" ? "view" : kind };
-        if (kind === "start" || kind === "answer") params.p_day = view.day;
+        if (["start", "answer", "next"].includes(kind)) params.p_day = view.day;
+        if (kind === "next") params.p_position = view.position;
         if (kind === "answer") {
           params.p_position = view.question.position;
           params.p_choice = choice;
@@ -188,6 +294,7 @@
         if (current()) {
           busy = false;
           enableControls(true);
+          if (view?.status === "reveal") action.focus({ preventScroll: true });
         }
       }
     }
@@ -202,6 +309,7 @@
       const answer = event.target.closest("button[data-choice]");
       if (answer && !answer.disabled) void load("answer", Number(answer.dataset.choice));
     });
+    get("Copy").addEventListener("click", () => void copyResult());
     get("Refresh").addEventListener("click", () => void load("view"));
     get("Close").addEventListener("click", reset);
     dialog.addEventListener("close", () => { if (!dialog.open) reset(); });

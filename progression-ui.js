@@ -18,6 +18,14 @@
       state.soloGeneration = (state.soloGeneration || 0) + 1;
       state.soloRunId = null;
       if (elements.soloResult) elements.soloResult.hidden = true;
+      document.querySelector("#roundLevel")?.setAttribute("hidden", "");
+    });
+    window.addEventListener("trivia-rush:social-reset", () => {
+      state.accountVersion = (state.accountVersion || 0) + 1;
+      state.awardRequests.clear();
+      state.progression = null;
+      if (elements.duelResult) elements.duelResult.hidden = true;
+      document.querySelector("#roundLevel")?.setAttribute("hidden", "");
     });
     patchSupabaseClientFactory();
   }
@@ -72,8 +80,9 @@
 
     const originalRpc = client.rpc.bind(client);
     const patchedRpc = async (name, parameters, options) => {
+      const version = state.accountVersion;
       const response = await originalRpc(name, parameters, options);
-      handleRpcResponse(name, parameters, response);
+      if (version === state.accountVersion) handleRpcResponse(name, parameters, response);
       return response;
     };
 
@@ -307,7 +316,10 @@
 
   async function loadAwardSummary(sourceKind, sourceId) {
     const generation = state.soloGeneration;
-    const stale = () => sourceKind === "solo" && generation !== state.soloGeneration;
+    const version = state.accountVersion;
+    const previousLevel = state.progression?.level;
+    const stale = () => version !== state.accountVersion ||
+      (sourceKind === "solo" && generation !== state.soloGeneration);
     if (!state.client || !sourceId) {
       return;
     }
@@ -361,6 +373,17 @@
     });
     if (stale()) return;
     renderAward(panel, summary, progression, sourceKind);
+    const level = document.querySelector("#roundLevel");
+    if (sourceKind === "solo" && level) {
+      level.hidden = false;
+      const levelUp = previousLevel && progression.level > previousLevel;
+      level.classList.toggle("level-up", Boolean(levelUp));
+      level.querySelector("#earnedXp").textContent = `+${formatNumber(summary.xp_awarded)} XP`;
+      level.querySelector("#levelTarget").textContent = levelUp
+        ? `Level up! You reached level ${progression.level}`
+        : `Level ${progression.level} · ${getNextLevelCopy(progression)}`;
+      level.querySelector("progress").value = progression.progressPercent;
+    }
   }
 
   function renderAwardLoading(panel) {
