@@ -10,7 +10,7 @@ Selected changes merged into `main`, newest first. Dates follow repository histo
 
 - Recovered four archived Duel cards and marked 13 conflicting Solo choices unavailable. Preserved recorded grades, points and XP. Older decks now retain their previous cards when the bank changes.
 - Made room for six players and a pending invitation in a short Discord lobby. Added a menu per player, formatted award values and explained how round wins and bonuses affect placement. Scoring rules are unchanged.
-- Updated the [privacy page](../privacy.html) and [deployment list](../README.md#database-deployment). Added checks for missing migrations, Edge Functions and the lobby in Chrome. Pull request checks now have read-only access.
+- Updated the [privacy page](../privacy.html) and [deployment list](../README.md#database-deployment). Added checks for missing migrations, Edge Functions and the lobby in Chrome. Pull request checks now have read-only access. [#80](https://github.com/Cambo2k20/TriviaRush/pull/80)
 
 ### Geography expansion and five replacements
 
