@@ -8,7 +8,7 @@ Selected changes merged into `main`, newest first. Dates follow repository histo
 
 ### Best-of-three Party Rush and lobby challenges
 
-- Party Rush ends after two round wins or three rounds of three questions. The first ready arrival picks, then the turn rotates in lobby order. The [migration](../supabase/migrations/20261218105854_party_series_and_social.sql) keeps older results intact.
+- Party Rush ends after two round wins or three rounds of three questions. The first ready arrival picks, then the turn rotates in lobby order. The [migration](../supabase/migrations/20261218111741_party_series_and_social.sql) keeps older results intact. [#76](https://github.com/Cambo2k20/TriviaRush/pull/76)
 - Players can add friends, answer requests and set up live or turn-based duels in the lobby. Only accepted friends see presence, based on recent activity and timed games.
 
 ### Private rivalries and award collections · Phase 5C

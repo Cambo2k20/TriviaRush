@@ -89,12 +89,12 @@ Compare recorded finishes even after a departure. Ties are draws, including a ze
 
 ## D11 · Decide Party Rush by round wins
 
-**Accepted · Best of three**
+**Accepted · [#76](https://github.com/Cambo2k20/TriviaRush/pull/76)**
 
 Freeze ready players in join order at the start. Rotate the pick after every three questions, skipping offline players. A sole round leader wins one round. Stop at two wins or three rounds. Round wins outrank total points in the final standings, Champion award and private comparisons. Save the actual question count for accuracy. Older games retain their original results.
 
 ## D12 · Keep lobby actions and friend status private
 
-**Accepted · Lobby social controls**
+**Accepted · [#76](https://github.com/Cambo2k20/TriviaRush/pull/76)**
 
 Resolve roster actions against the current verified room, step, connection and target seat. Apply existing blocks and duel rules. Do not send account numbers or Discord IDs to make a roster action work. Only accepted, unblocked friends receive presence. Visible tabs refresh it every 25 seconds and the server ignores a tab after 60 seconds. A pending invitation never counts as play.

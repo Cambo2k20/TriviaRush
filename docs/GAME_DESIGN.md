@@ -2,7 +2,7 @@
 
 [Project overview](PROJECT_OVERVIEW.md) · [Decisions](DECISIONS.md) · [Possible changes](ROADMAP.md)
 
-These rules cover best-of-three Party Rush and lobby challenges. Scores, attempts and deadlines belong to the server. A reconnect resumes the server's state.
+These rules cover best-of-three Party Rush and lobby challenges ([#76](https://github.com/Cambo2k20/TriviaRush/pull/76)). Scores, attempts and deadlines belong to the server. A reconnect resumes the server's state.
 
 | Mode | Players | Goal | Clock |
 | --- | --- | --- | --- |
@@ -65,7 +65,7 @@ The five-second reveal shows choices, times and points. The player with the most
 
 A third consecutive hit in 3.00 seconds, fastest in the room, earns 100 + 80 + 25 + 50 = **255 points**. Streaks carry across rounds. Round points reset before the next pick.
 
-Champion goes to first place with a positive score. Other awards cover fastest correct answer, most hits, longest streak, slowest correct answer, fastest mistake and largest recovery in rank. See [award rendering](../party-rush.js) and [server scoring](../supabase/migrations/20261218105854_party_series_and_social.sql).
+Champion goes to first place with a positive score. Other awards cover fastest correct answer, most hits, longest streak, slowest correct answer, fastest mistake and largest recovery in rank. See [award rendering](../party-rush.js) and [server scoring](../supabase/migrations/20261218111741_party_series_and_social.sql).
 
 ## The Climb
 
