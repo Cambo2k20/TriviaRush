@@ -2243,6 +2243,12 @@
       "click",
       toggleVoiceRecognition
     );
+    document.querySelector("#repeatQuestion")?.addEventListener("click", () => {
+      if (!state.locked && state.currentQuestion && state.hostEnabled) {
+        stopRecognition();
+        speakQuestion();
+      }
+    });
     elements.soundToggle?.addEventListener(
       "click",
       toggleSound
@@ -3017,6 +3023,7 @@
       categoryId: question.category_id,
       categoryLabel: question.category_label,
       difficulty: question.difficulty,
+      recordings: question.recordings,
       question: question.question,
       answers: Array.isArray(question.answers) ? question.answers : []
     };
@@ -4022,6 +4029,7 @@
 
   function resumeSolo({ solo, server_now }) {
     resetGame();
+    state.durationSeconds = Number(solo.duration_seconds) || 60;
     state.starting = false;
     state.selectedCategory = solo.category_id;
     elements.categorySelect.value = solo.category_id;
@@ -5617,6 +5625,8 @@
 
     if (!state.hostEnabled) {
       stopSpeaking();
+    } else if (window.TriviaRushSoloHost && state.currentQuestion && !state.locked && !state.listening) {
+      speakQuestion();
     } else {
       speak("Spoken host enabled.");
     }
@@ -5640,10 +5650,18 @@
       .map((answer, index) => `${index + 1}, ${answer}`)
       .join(". ");
 
-    speak(`${question.question}. ${answerText}.`);
+    const text = `${question.question}. ${answerText}.`;
+    // Only the isolated Solo preview installs a recorded host. Production uses browser speech.
+    if (window.TriviaRushSoloHost) {
+      stopSpeaking();
+      window.TriviaRushSoloHost.play(question, () => speak(text, true));
+    } else {
+      speak(text);
+    }
   }
 
-  function speak(text) {
+  function speak(text, fallback = false) {
+    if (window.TriviaRushSoloHost && !fallback) return;
     if (!state.hostEnabled || !("speechSynthesis" in window)) {
       return;
     }
@@ -5657,6 +5675,7 @@
   }
 
   function stopSpeaking() {
+    window.TriviaRushSoloHost?.stop();
     if ("speechSynthesis" in window) {
       window.speechSynthesis.cancel();
     }

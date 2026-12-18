@@ -1,0 +1,71 @@
+/* The preview keeps Solo's cards and results. Leave unrelated controls out. */
+#notificationButton, #duelButton, #accountButton, #leaderboardButton, footer,
+#startScreen .home-category-browser, #startScreen .home-quick-actions,
+#startScreen .home-selection-row, #startScreen .home-personal,
+#startScreen .home-ranks, #startScreen .daily-entry, #replayTarget {
+  display: none !important;
+}
+body .app-shell { width: min(1000px, 94%); margin: auto; }
+body .topbar { display: flex; min-height: 64px; padding: 8px 0; }
+body .header-actions { display: flex; gap: 8px; }
+#hostToggle, #repeatQuestion {
+  color: var(--cyan);
+  background: #102d48;
+  border: 1px solid #329991;
+  border-radius: var(--radius-md);
+  min-height: 42px;
+  width: auto;
+  padding: 0 14px;
+  font-size: .88rem;
+  font-weight: 700;
+}
+#hostToggle[aria-pressed=false], #repeatQuestion:disabled { color: var(--muted); border-color: var(--outline); }
+#repeatQuestion:disabled { opacity: .6; }
+body .screen { min-height: min(660px, calc(100svh - 94px)); }
+#startScreen.home-screen-v2.active { display: grid; grid-template-columns: 100%; justify-items: center; }
+#startScreen .home-hero-v2 {
+  display: grid;
+  width: min(100%, 550px);
+  padding: clamp(22px, 5vw, 48px);
+  min-height: auto;
+  gap: 18px;
+  text-align: center;
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-xl);
+  background: radial-gradient(ellipse at 90% 0, #323074 0%, transparent 65%), var(--panel-solid);
+  box-shadow: var(--shadow);
+}
+#startScreen .home-hero-v2 > * { margin: 0; }
+#startScreen #startStatus:empty { display: none; }
+#startScreen #startTitle { font: 800 clamp(3rem, 9vw, 5rem)/.98 "Baloo 2", sans-serif; letter-spacing: -.04em; }
+#startScreen #startTitle span { color: var(--yellow); }
+#startScreen .eyebrow { color: var(--cyan); }
+.trial-copy { font-size: 1.03rem; line-height: 1.55; text-wrap: balance; }
+.trial-setting { display: grid; gap: 8px; text-align: left; color: var(--muted); font-size: .87rem; }
+#trialClock { width: 100%; min-height: 46px; background: var(--bg); color: var(--text); border-radius: 12px; padding: 8px 12px; font: inherit; border: 1px solid var(--outline); }
+#startScreen #startButton { width: 100%; min-height: 54px; justify-content: center; gap: 16px; }
+.trial-note { color: var(--muted); font-size: .85rem; }
+.trial-audio, .trial-controls { font-size: .9rem; color: var(--cyan); }
+.trial-controls { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+#gameScreen .question-card { width: 100%; padding: clamp(14px, 3vw, 32px); }
+#gameScreen #questionText { margin: 12px auto 22px; text-wrap: balance; }
+#gameScreen .answer-button { overflow-wrap: anywhere; }
+@media (max-height: 650px), (max-width: 500px) {
+  body .topbar { min-height: 50px; padding: 4px 0; margin-bottom: 8px; }
+  #startScreen .home-hero-v2 { padding: 18px; gap: 12px; }
+  #gameScreen .game-header { margin-bottom: 6px; gap: 6px; }
+  #gameScreen .timer-wrap { width: 76px; height: 76px; }
+  #gameScreen .timer-value strong { font-size: 1.5rem; }
+  #gameScreen .score-box, #gameScreen .streak-box { padding: 6px; }
+  #gameScreen #questionText { font-size: clamp(1.25rem, 4vw, 1.7rem); margin: 8px auto 12px; }
+  #gameScreen .answer-grid { gap: 8px; }
+  #gameScreen .answer-button { min-height: 48px; padding: 8px 10px; }
+  #gameScreen .game-actions { margin-top: 10px; }
+  #gameScreen .feedback { margin: 6px auto 0; min-height: 1.4em; }
+}
+@media (max-width: 500px) {
+  .brand { font-size: .95rem; gap: 5px; }
+  .brand-bolt { display: none; }
+  #hostToggle { padding: 0 8px; }
+  .trial-copy { font-size: .94rem; }
+}

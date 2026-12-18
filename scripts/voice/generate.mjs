@@ -28,7 +28,7 @@ function gcloudToken() {
   // No token files, browser keys or credential output. Use an existing gcloud session.
   try {
     return execFileSync("gcloud", ["auth", "print-access-token"], {
-      encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], timeout: 30000,
+      encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], timeout: 90000,
       windowsHide: true, shell: process.platform === "win32"
     }).trim();
   } catch {
