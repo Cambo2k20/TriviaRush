@@ -2,17 +2,15 @@
 
 [Project overview](PROJECT_OVERVIEW.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md)
 
-**Last checked against [1b2b04a](https://github.com/Cambo2k20/TriviaRush/commit/1b2b04a3b1be98b7953d4309634d670fbabef870) on 18 December 2026.** The B and N labels refer to the independent reviews. The second review covered [#69](https://github.com/Cambo2k20/TriviaRush/pull/69). This list accounts for the three releases that followed. The evidence below comes from the repository. Live Discord checks are listed separately.
+**Updated 18 December 2026.** The B and N labels refer to the independent reviews. The second review covered [#69](https://github.com/Cambo2k20/TriviaRush/pull/69). The evidence below comes from the repository. Live Discord checks are listed separately.
 
 ## Current limitations
 
-Start with history accuracy and friend visibility. Test changes with two accounts and switch between them on the same device.
+Start with history accuracy. Test changes with two accounts and switch between them on the same device.
 
 | ID | What a player encounters | Where to look and how to check a fix |
 | --- | --- | --- |
 | B18 | History totals and win rate use the most recent 30 returned matches. Showing more rows only expands that set. | Follow `loadDuelHistory` in [app.js](../app.js) to `renderHistory` in [social-redesign.js](../social-redesign.js). Test 31 or more matches with mixed formats, forfeits and cancellations. Label the period or provide separate all-time totals. |
-| B17 | Friends can show **In a game** by matching a name to active games. General online status is missing from the dashboard response. | Compare `getFriendPresence` with `get_social_dashboard` in the [baseline](../supabase/migrations/20260718172854_remote_schema_baseline.sql). Test two identical display names, stale activity, blocks and sign-out. |
-| B16 | A friend request needs an account number. Players cannot send one directly from the party roster. | Check `addFriend` in [app.js](../app.js). A roster shortcut should reject self-requests, duplicates and blocked pairs while keeping Discord IDs private. |
 | B25 | Two error messages still tell players to deploy a “Phase 4A” or “Phase 2” migration. | Simulate missing question-bank and leaderboard setup in [app.js](../app.js). Give the player a recovery action and keep setup detail in diagnostics. |
 | B28, N7 | The [page description](../index.html) references GitHub Pages. Discord duel links and policy links use a fixed Workers hostname. | Check `copyDuelInviteLink` and policy link handling in [app.js](../app.js) before a domain change. Test a copied invite from both Discord and the web. |
 | N8 | Older rounds without a card snapshot can display edited question text or choices in a review. | Inspect `get_round_review` in [the gameplay migration](../supabase/migrations/20261218011857_gameplay_and_daily_rounds.sql). Test one older round and one snapshotted round after an edit. Keep original scores intact. |
@@ -41,6 +39,7 @@ Record platform, viewport, number of players, phase, expected and actual behavio
 
 | ID | Current status and evidence |
 | --- | --- |
+| B16, B17 | The [lobby roster](../party-social.js) supports requests and challenges. Only accepted friends receive status based on active tabs and games. [Regression tests](../scripts/party-series-social-test.mjs) cover blocks, similar aliases, stale activity and multiple tabs. |
 | N1, N5 | [Party reliability](../supabase/migrations/20261218093242_party_reliability.sql) uses connected competitors for the counter and early reveal. Explicit Leave is immediate. A silent drop can still take 16 seconds to detect. See [party tests](../scripts/party-rush-test.mjs). |
 | N2, B21 | The hour-long check remains. [Silent renewal](../server-membership.js) and limited grace for existing games address interruptions. See [access rules](DECISIONS.md). |
 | N3 | Visible party cards now contribute to private per-server question history. Participants can review completed games through [private party history](../supabase/migrations/20261218095611_party_history.sql). Earlier games have no backfill. |

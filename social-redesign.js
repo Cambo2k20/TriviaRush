@@ -585,8 +585,8 @@
     const account = accountNumber == null ? "" : String(accountNumber);
     return getLegacyRows(container).find((row) => {
       const copy = getRowText(row);
-      return copy.primary.toLowerCase().includes(name)
-        && (!account || copy.secondary.includes(account));
+      return copy.primary.toLowerCase() === name
+        && (!account || (copy.secondary.match(/#\d+/g) || []).includes("#" + account));
     }) || null;
   }
 
@@ -777,10 +777,6 @@
     if (!refs.friendView) return;
     const dashboard = getLatestRpc("get_social_dashboard") || {};
     const friends = asArray(dashboard.friends);
-    const activeNames = new Set([
-      ...asArray(getLatestRpc("get_turn_challenges")?.active).map((item) => String(item.opponent_display_name || "").toLowerCase()),
-      ...asArray(getLatestRpc("get_duel_invitations")).map((item) => String(item.host_display_name || "").toLowerCase())
-    ]);
 
     refs.friendCount.textContent = String(friends.length);
     refs.friendView.replaceChildren();
@@ -794,7 +790,7 @@
       const liveButton = findAction(legacy, ["Live"]);
       const turnsButton = findAction(legacy, ["Take turns"]);
       const removeButton = findAction(legacy, ["Remove"]);
-      const presence = getFriendPresence(friend, activeNames.has(String(friend.display_name || "").toLowerCase()));
+      const presence = getFriendPresence(friend);
       refs.friendView.appendChild(createCompactRow({
         name: friend.display_name,
         status: presence.label,
@@ -995,8 +991,8 @@
     return [...row.querySelectorAll("button")].find((button) => labels.includes(button.textContent.trim())) || null;
   }
 
-  function getFriendPresence(friend, inGame) {
-    if (inGame) return { label: "In a game", className: "status-turn" };
+  function getFriendPresence(friend) {
+    if (friend.presence_status === "In a game") return { label: "In a game", className: "status-turn" };
     if (friend.presence_status) {
       const value = String(friend.presence_status).toLowerCase();
       return { label: friend.presence_status, className: value === "online" ? "status-online" : "status-neutral" };

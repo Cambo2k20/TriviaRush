@@ -55,7 +55,7 @@ async function fixture({ recovery, mockRpc, previousDuel, speech, party = false,
   const client = {
     functions: { invoke: async (fn, { body }) => {
       calls.push({ name: fn, body });
-      verified = body.action === "daily_server_access" && body.guild_id === "123456789";
+      if (fn === "discord-auth") verified = body.action === "daily_server_access" && body.guild_id === "123456789";
       return ok({ verified });
     } },
     auth: {
@@ -529,13 +529,18 @@ for (const pass of [false, true]) {
 console.log("PASS Solo reveal, pass, next multiplier, XP and private round review");
 
 {
+  let friend = "none";
   const party = await fixture({ party: true, mockRpc: (name, params) => {
+    if (name === "party_social" && params.p_action === "add") {
+      friend = "outgoing";
+      return {friend};
+    }
     if (name !== "party_rush") return;
     const phase = ({ start: "pick", pick: "question", answer: "reveal" })[params.p_action.slice(3)] ?? "lobby";
     const now = Date.now();
-    const defaults = { ready: true, playing: phase !== "lobby", level: 4, online: true, score: 0, hits: 0, streak: 0 };
+    const defaults = { ready: true, playing: phase !== "lobby", level: 4, online: true, score: 0, hits: 0, streak: 0, round_score: 0, rounds_won: 0 };
     return {
-      phase, number: 1, step: phase+"-step", host: 1, me: 1, picker: 1,
+      phase, number: 1, step: phase+"-step", host: 1, me: 1, picker: 1, best_of_three: true,
       membership_expires_at: new Date(now+(phase==="question"?60000:3600000)).toISOString(),
       server_now: new Date(now).toISOString(), deadline: phase === "lobby" ? null : new Date(now+15000).toISOString(),
       categories: ["Science","Gaming","History"].map(label=>({label})), category: "Science",
@@ -543,7 +548,7 @@ console.log("PASS Solo reveal, pass, next multiplier, XP and private round revie
       players: [
         { ...defaults, seat: 1, name: "Tester", rank: 1,
           ...(phase === "reveal" ? { choice: 1, ms: 1500, points: 215, score: 215, fastest: true, streak: 1, hits: 1 } : {}) },
-        { ...defaults, seat: 2, name: "<img>", rank: 2, points: 0 },
+        { ...defaults, seat: 2, name: "<img>", rank: 2, points: 0, friend },
         ...(phase==="question" ? [
           { ...defaults, seat: 3, name: "Sam", online: false, left: true, locked: true },
           { ...defaults, seat: 4, name: "Chris", online: false, left: false }
@@ -562,6 +567,24 @@ console.log("PASS Solo reveal, pass, next multiplier, XP and private round revie
     assert.equal(calls.filter(c=>c.name==="discord-auth").length,1);
     assert.equal(get("#partyPlayers img"),null);
     assert.match(get("#partyPlayers").textContent,/<img>/);
+    assert.match(get("#partyStage").textContent,/Best of three/);
+    assert.equal(party.d.querySelectorAll(".ps-controls").length,1);
+    click(".ps-controls .party-subtle");
+    await until(()=>get(".ps-controls small")?.textContent==="Request sent","outgoing request");
+    const add=calls.find(c=>c.name==="party_social").parameters;
+    assert.equal(add.p_seat,2);
+    assert.equal(add.p_step,"lobby-step");
+    assert.equal(add.p_client,commands()[0].p_client);
+    assert.ok(calls.some(c=>c.name==="dispatch-notifications"));
+    click(".ps-challenge");
+    assert.equal(get(".ps-panel h2").textContent,"Challenge <img>");
+    assert.equal(get(".ps-panel img"),null);
+    const format=get(".ps-form select");
+    format.value="turn_based";
+    format.dispatchEvent(new party.dom.window.Event("change"));
+    assert.match(get(".ps-form p").textContent,/72 hours/);
+    click(".ps-panel .pr-meta button");
+    assert.equal(calls.filter(c=>c.name==="party_social").length,1);
     click(control("start"));
     await until(()=>get(control("pick")), "host category pick");
     assert.equal(commands().at(-1).p_step,"lobby-step");
@@ -570,6 +593,9 @@ console.log("PASS Solo reveal, pass, next multiplier, XP and private round revie
     await until(()=>calls.filter(c=>c.name==="discord-auth").length===2, "silent renewal");
     assert.deepEqual(calls.filter(c=>c.scope?.includes("guilds.members.read")).map(c=>c.prompt),["none","none"]);
     assert.equal(get("#partyCount").textContent,"0 / 2 in");
+    assert.equal(get("#partyStage .pr-kicker").textContent,"ROUND 1 / 3");
+    assert.match(get("#partyStage .pr-topic").textContent,/Question 1 of 3/);
+    assert.equal(get(".ps-controls"),null);
     assert.match(get("#partyPlayers").textContent,/SamLeft/);
     assert.match(get("#partyPlayers").textContent,/ChrisReconnecting/);
     assert.equal(get(".pr-option.right"),null);

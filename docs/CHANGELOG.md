@@ -6,6 +6,11 @@ Selected changes merged into `main`, newest first. Dates follow repository histo
 
 ## 18 December 2026
 
+### Best-of-three Party Rush and lobby challenges
+
+- Party Rush ends after two round wins or three rounds of three questions. The first ready arrival picks, then the turn rotates in lobby order. The [migration](../supabase/migrations/20261218111741_party_series_and_social.sql) keeps older results intact. [#76](https://github.com/Cambo2k20/TriviaRush/pull/76)
+- Players can add friends, answer requests and set up live or turn-based duels in the lobby. Only accepted friends see presence, based on recent activity and timed games.
+
 ### Private rivalries and award collections · Phase 5C
 
 - **Party history** now compares your finishes against each opponent in Party Rush and tracks the seven existing awards. The [migration](../supabase/migrations/20261218104313_party_collection.sql) reads saved results. Server standings and scoring stay the same. [#75](https://github.com/Cambo2k20/TriviaRush/pull/75)

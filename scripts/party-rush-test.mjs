@@ -4,6 +4,7 @@ import { testClimb } from "./climb-test.mjs";
 import { testPartyHistory } from "./party-history-test.mjs";
 import { testCompetition } from "./party-competition-test.mjs";
 import { testPartyCollection } from "./party-collection-test.mjs";
+import { testSeriesAndSocial } from "./party-series-social-test.mjs";
 
 export async function testPartyRush(db) {
   const guild = "123456789012345678";
@@ -63,7 +64,7 @@ export async function testPartyRush(db) {
   assert.equal((await rpc(a,"start",first)).step,state.step);
   const categories=new Set(), prompts=new Set();
   let late;
-  for (let round=0;round<5;round++) {
+  for (let round=0;round<2;round++) {
     assert.equal(state.phase,"pick");
     assert.equal(state.picker,round%2 ? second.me : first.me);
     assert.equal(state.categories.length,3);
@@ -71,7 +72,7 @@ export async function testPartyRush(db) {
     assert.ok(state.categories.every(x=>!categories.has(x.label)));
     const picker=round%2 ? b : a;
     await assert.rejects(rpc(picker===a?b:a,"pick",state,0),{code:"PT409"});
-    state=round===3 ? await tick() : await rpc(picker,"pick",state,1);
+    state=round===1 ? await tick() : await rpc(picker,"pick",state,1);
     assert.equal(state.phase,"ready");
     assert.equal(await seenCount(),round*3,"Future cards must not count as shown");
     assert.equal(state.question,null);
@@ -128,13 +129,14 @@ export async function testPartyRush(db) {
       assert.equal(seat(await rpc(a,"answer",previous,hit),first.me).score,x.score);
     }
     state=await tick();
-    assert.equal(state.phase,round===4?"final":"standings");
+    assert.equal(state.phase,round===1?"final":"standings");
     assert.equal(seat(state,first.me).rank,1);
-    if(round!==4) state=await tick();
+    assert.equal(seat(state,first.me).rounds_won,round+1);
+    if(round===0) state=await tick();
   }
-  assert.equal(prompts.size,15);
-  assert.equal(categories.size,5);
-  assert.equal(seat(state,first.me).stats.best,15);
+  assert.equal(prompts.size,6);
+  assert.equal(categories.size,2);
+  assert.equal(seat(state,first.me).stats.best,6);
   assert.equal(seat(state,second.me).stats.best,1);
   assert.ok(Number.isInteger(seat(state,second.me).stats.wrong));
   assert.equal((await rpc(b,"back",state)).phase,"final");
@@ -162,7 +164,7 @@ export async function testPartyRush(db) {
   const returned = await rpc(b,"join",null,null,"capacity");
   assert.equal(seat(returned,returned.me).playing,true);
   assert.equal(returned.players.filter(p=>p.ready).length,16);
-  console.log("PASS Verified parties, isolation, host transfer, 16 seats, spectators, 5 rounds, timed scoring, retries, hidden choices and awards");
+  console.log("PASS Verified parties, isolation, host transfer, 16 seats, spectators, 2–0 sweep, timed scoring, retries, hidden choices and awards");
   const play = (user, action="view", data, choice) => rpc(user,"v2:"+action,data,choice,"small");
   const advance = async () => {
     await query("update trivia_private.party_rooms set expires_at=now()-interval '1 second' where instance_id='small'");
@@ -207,7 +209,7 @@ export async function testPartyRush(db) {
   assert.equal(solo.phase,"reveal");
   assert.equal(seat(solo,friend.me).left,true);
   assert.equal(seat(await play(b,"join"),friend.me).score,seat(reveal,friend.me).score);
-  assert.equal(await seenCount(),17);
+  assert.equal(await seenCount(),8);
 
   // Fill a server's category except for three known cards. A second room
   // must use those first and another guild must not inherit this history.
@@ -233,4 +235,5 @@ export async function testPartyRush(db) {
   await testPartyHistory({db,query,one,as,people,grant,guild});
   await testCompetition({db,query,one,as,people,grant,guild});
   await testPartyCollection({db,query,one,as,people,grant,guild});
+  await testSeriesAndSocial({db,query,one,people});
 }

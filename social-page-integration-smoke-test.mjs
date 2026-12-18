@@ -77,11 +77,11 @@ const match = (name) => ({ opponent_display_name: name, opponent_account_number:
 const rpcData = {
   get_question_categories: categories,
   get_social_dashboard: {
-    friends: [{ player_id: "friend-1", display_name: "Sam", account_number: 1002, is_online: true }],
+    friends: [{ player_id: "friend-1", display_name: "Sam", account_number: 1002, presence_status: "Offline" }],
     incoming: [],
     outgoing: []
   },
-  get_duel_invitations: [],
+  get_duel_invitations: [{host_display_name:"Sam",host_account_number:1002,room_code:"PRIVATE",duration_seconds:60,category_id:"mixed"}],
   get_turn_challenges: { active: [], recent_closed: [] },
   get_duel_match_history_v2: [match("Former Opponent")],
   get_duel_leaderboard_v2: [],
@@ -96,6 +96,7 @@ const rpcData = {
   get_unread_notification_count: 0
 };
 
+const heartbeats = [];
 const client = {
   auth: {
     onAuthStateChange: (callback) => {
@@ -125,7 +126,8 @@ const client = {
       error: null
     })
   }),
-  rpc: async (name) => {
+  rpc: async (name,params) => {
+    if (name==="update_friend_presence") heartbeats.push(params);
     const data = rpcData[name] ?? [];
     if (delayed && ["get_duel_match_history_v2", "get_social_dashboard"].includes(name)) await delayed;
     return { data, error: null };
@@ -159,6 +161,18 @@ assert("the merged runtime raises no browser errors", runtimeErrors.length === 0
 
 const d = window.document;
 const tick = () => new Promise(resolve => window.setTimeout(resolve, 30));
+assert("A waiting invite cannot override the friend's status",
+  d.querySelector("#friendsCompactList .social-status-copy")?.textContent==="Offline");
+assert("A visible permanent account reports presence", heartbeats[0]?.p_visible===true);
+Object.defineProperty(d,"hidden",{configurable:true,value:true});
+d.dispatchEvent(new window.Event("visibilitychange"));
+await tick();
+assert("Hiding the tab clears only its heartbeat",
+  heartbeats.at(-1)?.p_visible===false && heartbeats.at(-1).p_client===heartbeats[0].p_client);
+delete d.hidden;
+d.dispatchEvent(new window.Event("visibilitychange"));
+await tick();
+assert("Returning to the tab restores presence",heartbeats.at(-1)?.p_visible===true);
 const hasPrivateRows = () => ["#friendsList", "#duelHistory", "#socialScreen", "#historyMatchDetails"]
   .some(selector => /Sam|Former Opponent/.test(d.querySelector(selector)?.textContent || ""));
 d.querySelector("#recentMatchesList button").click();
@@ -172,6 +186,7 @@ authChanged("SIGNED_IN", { user: permanent("user-2") });
 assert("A direct switch clears private rows, dialog and cached RPCs immediately",
   !hasPrivateRows() && !d.querySelector("#historyMatchDialog").open && window.triviaRushSocialRpcCache.size === 0);
 rpcData.get_social_dashboard = { friends: [{ player_id: "new-friend", display_name: "New Friend", account_number: 20 }] };
+rpcData.get_duel_invitations = [];
 rpcData.get_duel_match_history_v2 = [match("New Opponent")];
 delayed = null;
 await tick();

@@ -31,8 +31,10 @@ export async function testPartyHistory({db,query,one,as,people,grant,guild}) {
   assert.equal(winner.you,true);
   assert.equal(winner.rank,1);
   assert.equal(winner.awards.champion,winner.score);
-  assert.equal(winner.awards.mastermind,15);
-  assert.equal(winner.awards.streak,15);
+  assert.equal(winner.awards.mastermind,6);
+  assert.equal(rush.questions,6);
+  assert.equal(winner.rounds_won,2);
+  assert.equal(winner.awards.streak,6);
   assert.equal(runner.rank,2);
   assert.ok(Number.isInteger(runner.awards.wrong));
   assert.ok(Number.isInteger(winner.awards.quick));
@@ -66,7 +68,7 @@ export async function testPartyHistory({db,query,one,as,people,grant,guild}) {
     await query("insert into trivia_private.party_seats(room_id,player_id,connection,joined,seen) values ($1,$2,$3,now(),now())",
       [id,d.id,d.client]);
     for (const score of [300,0]) {
-      await query("update trivia_private.party_rooms set phase='question',qno=15,game_started_at=clock_timestamp() where id=$1",[id]);
+      await query("update trivia_private.party_rooms set phase='question',pick_order=null,qno=15,game_started_at=clock_timestamp() where id=$1",[id]);
       await query(`update trivia_private.party_seats set score=$2,hits=0,best=0,quickest=null,
         slowest=null,wrong_ms=null,worst_rank=1 where room_id=$1 and playing`,[id,score]);
       await query("update trivia_private.party_rooms set phase='reveal' where id=$1",[id]);

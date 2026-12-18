@@ -141,6 +141,8 @@ async function main() {
     "party-competition.js",
     "party-competition.css",
     "party-collection.css",
+    "party-social.css",
+    "party-social.js",
     "server-membership.js",
     "the-climb.js",
     "party-rush.css",

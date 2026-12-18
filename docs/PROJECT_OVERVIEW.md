@@ -4,7 +4,7 @@ Trivia Rush is a quiz game for friends in a Discord voice call. Open the same Ac
 
 Design first for **2–4 friends**, check a group of six, and protect the existing 16-player limit. A successful evening means a player can join, understand their next action and play another game without organising a new room.
 
-This guide covers the repository through Phase 5C ([#75](https://github.com/Cambo2k20/TriviaRush/pull/75)) on 18 December 2026. For later changes, check [the changelog](CHANGELOG.md) and current `main`.
+This guide covers the repository through best-of-three Party Rush and lobby challenges ([#76](https://github.com/Cambo2k20/TriviaRush/pull/76)) on 18 December 2026. For later changes, check [the changelog](CHANGELOG.md) and current `main`.
 
 ## Start here
 
@@ -29,7 +29,8 @@ This guide covers the repository through Phase 5C ([#75](https://github.com/Camb
 
 | Area | Client | Server or data |
 | --- | --- | --- |
-| Lobby, category picks and results | [party-rush.js](../party-rush.js) | [Party scoring and rooms](../supabase/migrations/20261218044706_party_rush.sql), [current admission, views and dealing](../supabase/migrations/20261218093242_party_reliability.sql) |
+| Lobby, category picks and results | [party-rush.js](../party-rush.js) | [Round scoring, rankings and results](../supabase/migrations/20261218111741_party_series_and_social.sql), [question dealing](../supabase/migrations/20261218093242_party_reliability.sql) |
+| Roster actions and friend presence | [party-social.js](../party-social.js), [app.js](../app.js) | [Party and social functions](../supabase/migrations/20261218111741_party_series_and_social.sql), [series and social tests](../scripts/party-series-social-test.mjs) |
 | Private party history | [party-history.js](../party-history.js) | [Completion trigger and access checks](../supabase/migrations/20261218095611_party_history.sql), [history tests](../scripts/party-history-test.mjs) |
 | Rivalries and awards | [party-history.js](../party-history.js) | [Private comparisons and totals](../supabase/migrations/20261218104313_party_collection.sql), [collection tests](../scripts/party-collection-test.mjs) |
 | Server standings and personal stats | [party-competition.js](../party-competition.js) | [Eligibility, ranking and records](../supabase/migrations/20261218102016_party_competition.sql), [competition tests](../scripts/party-competition-test.mjs) |
