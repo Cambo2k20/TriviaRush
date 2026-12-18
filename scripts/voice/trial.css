@@ -43,7 +43,7 @@ body .screen { min-height: min(660px, calc(100svh - 94px)); }
 .trial-copy { font-size: 1.03rem; line-height: 1.55; text-wrap: balance; }
 .trial-setting { display: grid; gap: 8px; text-align: left; color: var(--muted); font-size: .87rem; }
 #trialClock { width: 100%; min-height: 46px; background: var(--bg); color: var(--text); border-radius: 12px; padding: 8px 12px; font: inherit; border: 1px solid var(--outline); }
-#startScreen #startButton { width: 100%; min-height: 54px; justify-content: center; gap: 16px; }
+#startScreen #startButton { position: static; width: 100%; min-height: 54px; justify-content: center; gap: 16px; }
 .trial-note { color: var(--muted); font-size: .85rem; }
 .trial-audio, .trial-controls { font-size: .9rem; color: var(--cyan); }
 .trial-controls { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
@@ -59,13 +59,23 @@ body .screen { min-height: min(660px, calc(100svh - 94px)); }
   #gameScreen .score-box, #gameScreen .streak-box { padding: 6px; }
   #gameScreen #questionText { font-size: clamp(1.25rem, 4vw, 1.7rem); margin: 8px auto 12px; }
   #gameScreen .answer-grid { gap: 8px; }
-  #gameScreen .answer-button { min-height: 48px; padding: 8px 10px; }
+  #gameScreen .answer-button { min-height: 48px; padding-block: 8px; }
   #gameScreen .game-actions { margin-top: 10px; }
   #gameScreen .feedback { margin: 6px auto 0; min-height: 1.4em; }
 }
 @media (max-width: 500px) {
   .brand { font-size: .95rem; gap: 5px; }
-  .brand-bolt { display: none; }
+  .brand-bolt { width: 36px; height: 36px; flex-basis: 36px; }
+  #homeButton .header-action-label { display: none; }
+  #gameScreen .category-context { max-width: 100%; gap: 3px; }
+  #gameScreen #categoryBadge { white-space: normal; text-wrap: balance; font-size: .64rem; }
+  #gameScreen .question-context { white-space: nowrap; gap: 4px; font-size: .62rem; }
+  #gameScreen .game-actions { grid-template-columns: auto 1fr 44px; gap: 6px; }
+  #gameScreen .game-actions button { padding: 6px 9px; font-size: .85rem; }
+  #gameScreen .voice-button span[aria-hidden] { display: none; }
   #hostToggle { padding: 0 8px; }
   .trial-copy { font-size: .94rem; }
+}
+@media (max-width: 365px) {
+  #gameScreen .category-context-icon, #gameScreen .question-context > span:first-child { display: none; }
 }

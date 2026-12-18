@@ -23,6 +23,7 @@ function createSoloVoicePlayer({ audio, load, status, timeout = 1800 }) {
     let timer;
     try {
       const files = question.recordings;
+      if (document.hidden) return;
       if (!audio || !Array.isArray(files) || files.length !== 4 ||
           !files.every(name => /^[a-f0-9]{64}\.mp3$/.test(name))) throw new Error("No voice pack");
       status("loading");
@@ -41,11 +42,11 @@ function createSoloVoicePlayer({ audio, load, status, timeout = 1800 }) {
         const source = audio.createBufferSource();
         source.buffer = buffer;
         source.connect(audio.destination);
-        sources.push(source);
         if (i === 3) source.onended = () => {
           if (current === generation) status("ready");
         };
         source.start(at);
+        sources.push(source);
         at += buffer.duration + (i === 0 ? 0.16 : 0.09);
       }
       status("playing");

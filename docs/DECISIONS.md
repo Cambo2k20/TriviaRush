@@ -110,3 +110,9 @@ A two-round sweep gives a player fewer chances to score than a three-round win. 
 **Accepted · [#78](https://github.com/Cambo2k20/TriviaRush/pull/78)**
 
 Calculate lifetime duel statistics and pages on the server for the same signed-in player and filters. Paging must never change the scope of a win rate. Copy party results only on request, with no names, account identifiers or answers. Keep a manual copy option for embedded clients.
+
+## D15 · Try recorded narration in an isolated Solo round
+
+**Playtest only · [Ten-card preview](solo-voice-playtest.md)**
+
+Generate the British English Leda prompt and each choice separately at normal speed and pitch. This keeps narration aligned with the server's shuffled choices. Reuse recordings by text and voice settings. A missing clip switches that question to browser speech. Keep generation outside gameplay, with credentials confined to the authenticated machine. The decision on a wider release is pending a listening test.

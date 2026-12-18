@@ -33,6 +33,10 @@ The [server standings](GAME_DESIGN.md#server-standings) cover new results across
 
 The [private collection](GAME_DESIGN.md#rivalries-and-awards) compares only players who finished a Party Rush together, including any recorded departures. The Climb stays separate.
 
+## In playtest · British English Solo host
+
+Try [ten existing cards with Leda](solo-voice-playtest.md) at the usual Solo pace and with extra listening time. Check how the host pronounces names and numbers, how quickly an early answer cuts off playback and whether three spoken options feel too slow. Keep the live browser host unchanged. Wait for feedback before generating more audio or deciding on wider rollout.
+
 ## Other candidates
 
 These are planning estimates for a small friend group. They are open to revision after playtesting.

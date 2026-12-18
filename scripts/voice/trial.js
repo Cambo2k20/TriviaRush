@@ -40,7 +40,7 @@
 
   const missing = Number(document.body.dataset.missing);
   const host = get("hostToggle");
-  localStorage.setItem("triviaRushHost", "true");
+  if (localStorage.getItem("triviaRushHost") === null) localStorage.setItem("triviaRushHost", "true");
   host.textContent = "Voice on";
   host.setAttribute("aria-label", "Voice host");
   get("startTitle").innerHTML = 'Meet <span>Leda</span>';
@@ -59,6 +59,7 @@
   get("packStatus").textContent = missing === 40 ? "Browser voice only · Leda recordings unavailable" :
     missing ? "Some recordings are missing. The browser will read those cards." : "Leda · All ten questions ready";
   get("questionNumber").insertAdjacentText("afterend", " / 10");
+  get("questionNumber").parentElement.setAttribute("aria-label", "Question");
   get("questionText").insertAdjacentHTML("beforebegin", `
     <div class="trial-controls">
       <span role="status" id="voiceStatus"></span>
@@ -106,4 +107,5 @@
   }
   window.addEventListener("pagehide", silence);
   document.addEventListener("visibilitychange", () => { if (document.hidden) silence(); });
+  updateControls();
 })();

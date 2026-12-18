@@ -114,6 +114,8 @@ A hit earns 100 plus up to 20 speed points. The first 500 ms earn the full bonus
 
 ## Solo and duels
 
+The [private voice playtest](solo-voice-playtest.md) uses ten fixed prompts with shuffled options. Its optional two-minute clock gives the listener time to hear every choice. These rounds earn no XP and stay out of rankings. Regular Solo keeps its 60-second clock.
+
 **Online → History** covers completed duels for the signed-in player. The All, Live and Turn-based filters and optional opponent number apply to lifetime totals and the match list together. Win rate is wins divided by completed matches including draws. Forfeiting counts as a loss. Cancelled games are excluded. Load five older matches at a time in descending order of finish time, then match ID.
 
 A hit earns 100 plus up to 100 speed points, losing one speed point per complete 60 ms. Multiply by the current streak band and round to the nearest whole point.

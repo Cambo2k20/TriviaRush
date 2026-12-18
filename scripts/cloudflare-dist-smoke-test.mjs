@@ -122,6 +122,8 @@ async function checkPlayerPolicies() {
 async function main() {
   const builtFiles = await buildCloudflareDist();
   const files = await listDistributionEntries(DIST_DIR);
+  assert(!files.some(file => /^(artifacts|clips|scripts\/voice)\/|^(trial\.(js|css)|player\.js)$/.test(file)),
+    "Keep the unranked voice preview and its private clips outside the live build");
 
   assert(
     JSON.stringify([...files].sort()) === JSON.stringify([...builtFiles].sort()),
