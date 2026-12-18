@@ -12,12 +12,12 @@ Start with the [project overview](docs/PROJECT_OVERVIEW.md) for the game, code m
 
 ## Current state
 
-- 1,450 sourced questions across 14 categories. History and Science each have 125 cards. The other categories each have 100.
+- 1,475 sourced questions across 14 categories. History, Mythology and Science each have 125 cards. The other categories each have 100.
 - Server-owned question order, clocks, answer validation, streaks and scoring.
 - Solo, live 1v1 and asynchronous turn-based play. New rounds favour unseen questions, then older ones. Live duels deal the deck at join so both players’ histories count.
 - Answer choices shuffle once per round and stay fixed through retries and reconnects. Both players in a duel see the same options.
 - Misses and passes reveal the correct answer. The results screen offers a private review with misses first. Solo results show XP, level progress and a comparison with your previous best.
-- Permanent accounts, friend requests, private match history and filtered rankings.
+- Permanent accounts, friend requests, private match history and filtered rankings. **Online → History** shows lifetime duel results. Choose Live, Turn-based or All and filter by opponent account number. Load older matches five at a time.
 - Installable PWA with in-app notifications and optional Web Push.
 - Global and category progression are implemented and covered across solo, live-duel and turn-based flows.
 
@@ -27,7 +27,7 @@ Open Trivia Rush in a Discord server to join the party for that Activity instanc
 
 **Vote for a game** by selecting Party Rush or The Climb. Each player gets one vote and can change it until the host starts. The game with the most votes wins. The host breaks ties with their vote. Without a deciding vote the default is Party Rush. Both games support 2–16 players and spectators.
 
-**Party Rush** supports 2–16 players. Choose **Sit out** to watch. Late arrivals watch until the next game. The first ready player to join picks first. Picks rotate in lobby order each round, skipping disconnected players. Choose one of three categories within 12 seconds or the server picks for you. Each round has three questions. Everyone sees the same choices and has 15 seconds per question. Answers lock on the first tap and appear together when all connected players answer or time runs out. Choosing Leave removes a player from the count immediately. A lost connection shows as Reconnecting after 16 seconds. Returning players keep their seats and scores.
+**Party Rush** supports 2–16 players. Choose **Sit out** to watch. Late arrivals watch until the next game. The first ready player to join picks first. Picks rotate in lobby order each round, skipping disconnected players. Choose one of three categories within 12 seconds or the server picks for you. Each round has one easy, one medium and one hard question in that order. Everyone sees the same choices and has 15 seconds per question. Answers lock on the first tap and appear together when all connected players answer or time runs out. Choosing Leave removes a player from the count immediately. A lost connection shows as Reconnecting after 16 seconds. Returning players keep their seats and scores.
 
 A correct answer earns 100 points plus up to 100 for speed. The fastest correct answer earns another 25 and every third consecutive correct answer earns 50. The sole leader in points for a round wins it. A tied round awards no win. Win two rounds to finish early. After three rounds, the most round wins take the match. Total points break a tie and equal totals share the place. The host can return everyone to the lobby or wait for the automatic return after 30 seconds. Scores belong to this party game and do not award XP or affect existing leaderboards.
 
@@ -41,6 +41,8 @@ Party Rush and The Climb share a private record of the last time a question was 
 
 Choose **Party history** in the Discord lobby to see games you played in this server, newest first. Open a result for the full standings and awards or the team’s Climb outcome, points, questions cleared and lifelines used. You remain in the lobby while reading. Starting a game automatically returns everyone to play.
 
+Use **Copy result** on the final screen or in a saved game. Copy your place and score in Party Rush or your team’s progress in The Climb. Summaries omit names, questions and answers. Nothing posts automatically.
+
 Only verified participants can read a match. Spectators and abandoned games have no saved result. A player who disconnects or leaves after starting keeps their place in a completed game. History uses current aliases, hides blocked players’ names and detaches accounts permanently when unlinked or deleted. Results survive room cleanup. Party games award no XP and leave Solo and duel rankings unchanged.
 
 - **Rivalries** compares your round wins and total points with each opponent you faced in Party Rush. See wins, draws, losses, the last score and your five most recent results against each player. A block in either direction removes the comparison.
@@ -52,7 +54,7 @@ Both views are private to you and cover all your saved Party Rush games in this 
 
 Choose **Server standings** in the lobby to see this week's Party Rush table, server records and **My stats**. The lobby shows the last Party Rush winner. Verified members of the same Discord server can see these shared results under game aliases. Only games completed since standings launched count towards them.
 
-Weeks start on Monday at 00:00 UTC. Each player tied for first with a positive score earns a win. A scoreless draw counts as a game and awards no wins. Best single score breaks ties on wins, then players share rank. The Climb has a separate team record measured by the final prize and then questions cleared.
+Weeks start on Monday at 00:00 UTC. Each player tied for first with a positive score earns a win. A scoreless draw counts as a game and awards no wins. Break ties on wins by round difference (rounds won minus rounds lost) and then by points per question across all games that week, including misses. Equal results share rank. **Best round** tracks the highest score from three questions since Phase 6. The Climb has a separate team record measured by the final prize and then questions cleared.
 
 Only you can see your personal stats, which include all your saved games in this server. **Party history** summarises your wins this week and your best Climb across all pages.
 
@@ -121,6 +123,7 @@ Apply the following migrations from `supabase/migrations/` in order after Phase 
 9. `*_party_competition.sql` enables server standings for future finishes and exposes `get_party_competition` to verified members. Apply it before publishing the standings panel. Existing results remain private.
 10. `*_party_collection.sql` adds the read-only `get_party_collection` operation for the caller’s rivalries and award totals. Apply it before publishing the new history tabs. It uses existing results and requires no data backfill.
 11. `*_party_series_and_social.sql` enables best-of-three games, lobby social actions and friend presence. Existing games in progress keep their original length. Apply before publishing the lobby and social scripts.
+12. `*_phase_6_balance_and_polish.sql` deals Party Rush by difficulty, records best rounds, updates weekly standings and serves private duel history through `get_duel_history_page`. Apply before publishing the new client. Existing dealt questions and recorded points stay intact.
 
 Publish the frontend immediately after the database changes. Relaunch any open Discord Activities to load the new lobby. Existing results do not need a backfill. Use `supabase/seed.sql` only when setting up a fresh local database.
 

@@ -898,5 +898,230 @@
     "The Furies",
     "The Graces",
     "world_history_mythology"
+  ],
+  [
+    "mythology-101",
+    "easy",
+    "What did King Midas turn things into with a touch?",
+    "Gold",
+    "Silver",
+    "Bronze",
+    "mythology_101"
+  ],
+  [
+    "mythology-102",
+    "easy",
+    "In Scottish folklore, what animal does a kelpie often look like?",
+    "A horse",
+    "A stag",
+    "A hound",
+    "mythology_102"
+  ],
+  [
+    "mythology-103",
+    "easy",
+    "Who flew too close to the sun on wings his father made?",
+    "Icarus",
+    "Perseus",
+    "Phaethon",
+    "mythology_103"
+  ],
+  [
+    "mythology-104",
+    "easy",
+    "Which animal's head does the Hindu god Ganesha have?",
+    "An elephant",
+    "A lion",
+    "A monkey",
+    "mythology_104"
+  ],
+  [
+    "mythology-105",
+    "easy",
+    "What did Sisyphus have to push up a hill again and again?",
+    "A boulder",
+    "A chariot",
+    "A barrel",
+    "mythology_105"
+  ],
+  [
+    "mythology-106",
+    "easy",
+    "Which mythical bird is reborn from its own ashes?",
+    "The phoenix",
+    "The roc",
+    "The thunderbird",
+    "mythology_106"
+  ],
+  [
+    "mythology-107",
+    "easy",
+    "In Greek myth, who fell in love with his own reflection in a pool?",
+    "Narcissus",
+    "Adonis",
+    "Hyacinthus",
+    "mythology_107"
+  ],
+  [
+    "mythology-108",
+    "easy",
+    "In Orkney folklore, what does a selkie slip out of to become human?",
+    "A seal skin",
+    "An otter skin",
+    "A wolf skin",
+    "mythology_108"
+  ],
+  [
+    "mythology-109",
+    "easy",
+    "What kind of birds are Odin's companions Huginn and Muninn?",
+    "Ravens",
+    "Hawks",
+    "Owls",
+    "mythology_109"
+  ],
+  [
+    "mythology-110",
+    "easy",
+    "Which creature is the West African trickster Anansi usually shown as?",
+    "A spider",
+    "A hare",
+    "A tortoise",
+    "mythology_110"
+  ],
+  [
+    "mythology-111",
+    "medium",
+    "In the Odyssey, what did the crew use to block out the Sirens' song?",
+    "Wax",
+    "Wool",
+    "Clay",
+    "mythology_111"
+  ],
+  [
+    "mythology-112",
+    "medium",
+    "Which Roman god has two faces looking in opposite directions?",
+    "Janus",
+    "Saturn",
+    "Vulcan",
+    "mythology_112"
+  ],
+  [
+    "mythology-113",
+    "medium",
+    "In Irish legend, which fish gives young Fionn his wisdom?",
+    "A salmon",
+    "A trout",
+    "A pike",
+    "mythology_113"
+  ],
+  [
+    "mythology-114",
+    "medium",
+    "What does Orpheus do wrong as he leads Eurydice out of the underworld?",
+    "He looks back",
+    "He says her name",
+    "He takes her hand",
+    "mythology_114"
+  ],
+  [
+    "mythology-115",
+    "medium",
+    "In Japanese myth, where does Amaterasu hide, leaving the world in darkness?",
+    "In a cave",
+    "In a well",
+    "In a hollow tree",
+    "mythology_115"
+  ],
+  [
+    "mythology-116",
+    "medium",
+    "In the Prose Edda, which fruit does Idunn guard to keep the Norse gods young?",
+    "Apples",
+    "Pears",
+    "Plums",
+    "mythology_116"
+  ],
+  [
+    "mythology-117",
+    "medium",
+    "In Chinese legend, where does Chang'e flee after taking the elixir of immortality?",
+    "The Moon",
+    "The Sun",
+    "The North Star",
+    "mythology_117"
+  ],
+  [
+    "mythology-118",
+    "medium",
+    "What animals pull Freyja's chariot in Norse mythology?",
+    "Cats",
+    "Goats",
+    "Wolves",
+    "mythology_118"
+  ],
+  [
+    "mythology-119",
+    "medium",
+    "What does the name of the Aztec god Quetzalcoatl mean?",
+    "Feathered Serpent",
+    "Smoking Mirror",
+    "Turquoise Lord",
+    "mythology_119"
+  ],
+  [
+    "mythology-120",
+    "medium",
+    "In Māori legend, why did Māui and his brothers snare the sun?",
+    "To make days longer",
+    "To end a drought",
+    "To keep winter away",
+    "mythology_120"
+  ],
+  [
+    "mythology-121",
+    "hard",
+    "In Egyptian myth, which drink does Ra have dyed red to trick Sekhmet?",
+    "Beer",
+    "Wine",
+    "Milk",
+    "mythology_121"
+  ],
+  [
+    "mythology-122",
+    "hard",
+    "In Welsh legend, what was the woman Blodeuwedd made from?",
+    "Flowers",
+    "Sea foam",
+    "Snow",
+    "mythology_122"
+  ],
+  [
+    "mythology-123",
+    "hard",
+    "In the Epic of Gilgamesh, which creature takes the plant that restores youth?",
+    "A snake",
+    "A raven",
+    "A scorpion",
+    "mythology_123"
+  ],
+  [
+    "mythology-124",
+    "hard",
+    "Which crop are humans made from in the Maya creation story of the Popol Vuh?",
+    "Maize",
+    "Squash",
+    "Beans",
+    "mythology_124"
+  ],
+  [
+    "mythology-125",
+    "hard",
+    "In Egyptian myth, what does Khnum use to shape human beings?",
+    "A potter's wheel",
+    "A weaver's loom",
+    "A blacksmith's forge",
+    "mythology_125"
   ]
 ]

@@ -2,7 +2,7 @@
 
 [Project overview](PROJECT_OVERVIEW.md) · [Decisions](DECISIONS.md) · [Possible changes](ROADMAP.md)
 
-These rules cover best-of-three Party Rush and lobby challenges ([#76](https://github.com/Cambo2k20/TriviaRush/pull/76)). Scores, attempts and deadlines belong to the server. A reconnect resumes the server's state.
+These rules cover Phase 6 ([#78](https://github.com/Cambo2k20/TriviaRush/pull/78)). Scores, attempts and deadlines belong to the server. A reconnect resumes the server's state.
 
 | Mode | Players | Goal | Clock |
 | --- | --- | --- | --- |
@@ -29,6 +29,8 @@ Open **Party history** in the lobby to revisit completed games you played in thi
 
 Party Rush saves places, questions played, round wins, scores, correct answer totals, best streaks and awards. The Climb saves the team, ending, questions cleared, points and lifelines used. A player who started and later disconnected keeps their result if the game finishes. Spectators and unfinished games have no entry. Party results award no XP and leave Solo and duel rankings unchanged.
 
+**Copy result** appears for participants at the final and in saved games. Party Rush shares the player's place, round wins where recorded, correct answers and points. The Climb shares the team ending, progress and points. The summary omits names, identifiers, questions and answers. The player decides where to paste it.
+
 ### Rivalries and awards
 
 The **Rivalries** and **Awards** tabs in Party history use all your saved Party Rush games in this server. Both follow the [private history rules](DECISIONS.md#d10--keep-rivalries-and-award-collections-private).
@@ -43,15 +45,15 @@ Each award counts once per winning player per race. Quick Draw and Confidently W
 
 Verified server members can see the last Party Rush winner and open **Server standings**. Shared results use current game aliases and cover only games completed since the [standings migration](../supabase/migrations/20261218102016_party_competition.sql). The lobby and roster remain active while browsing.
 
-- **This week** runs from Monday at 00:00 UTC until the following Monday. The finish time determines the week. A positive first-place tie gives each winner one win. A zero draw counts as a game but awards no wins and leaves the previous winner in the lobby. Rank by wins, then highest single score that week. Equal results share a rank. Show the first 25 players plus the viewer's place.
-- **Records** shows the highest Party Rush score, longest streak and fastest correct answer. Joint holders share the record. The best Climb uses the team's final prize, then questions cleared, then the most recent finish. Show how that run ended. Banking 2,000 and falling back to 2,000 are different outcomes.
+- **This week** runs from Monday at 00:00 UTC until the following Monday. The finish time determines the week. A positive first-place tie gives each winner one win. A zero draw counts as a game but awards no wins and leaves the previous winner in the lobby. Rank by wins, then rounds won minus rounds lost, then total points divided by all questions played that week, rounded to two decimals. A round someone else wins counts as one loss, regardless of lobby size. A drawn round counts as zero for everyone. Missed questions still count in the denominator. Legacy games without recorded round wins contribute zero round difference. Equal results share a rank. Show the first 25 players plus the viewer's place.
+- **Records** shows the best three-question round since Phase 6, the highest Party Rush match score, longest streak and fastest correct answer. Joint holders share the record. The best Climb uses the team's final prize, then questions cleared, then the most recent finish. Show how that run ended. Banking 2,000 and falling back to 2,000 are different outcomes.
 - **My stats** includes the player's private history in this server across all pages. Party Rush accuracy counts the six or nine questions played per match (15 in the original format), including missed turns. Keep Climb banks, summit wins and best results separate. **Party history** also shows the player's weekly wins and best Climb.
 
 ## Party Rush
 
 The first ready player in lobby order chooses the first category. Each round the pick moves to the next connected competitor in that order, wrapping around. With two players, the first picks rounds one and three and the second picks round two. They have 12 seconds to choose one of three offered categories. On timeout the server picks from the same list. A selected category cannot return that game.
 
-A three-second countdown starts the round. Everyone gets the same three questions in sequence. The first tap locks. Other players see who has answered, with choices hidden until the reveal. Each question ends when all connected competitors answer or the deadline passes. Spectators alone cannot close a question early.
+A three-second countdown starts the round. Everyone gets the same three questions in sequence. New rounds draw one easy, one medium and one hard card in order. Unseen and oldest-first selection applies within each difficulty. The first tap locks. Other players see who has answered, with choices hidden until the reveal. Each question ends when all connected competitors answer or the deadline passes. Spectators alone cannot close a question early.
 
 The five-second reveal shows choices, times and points. The player with the most points in that round wins it. A tie for first gives nobody a round win. A second round win ends the match immediately after the reveal. Otherwise, standings appear for six seconds between rounds. After round three, rank by round wins, then total points. Equal results share a place.
 
@@ -111,6 +113,8 @@ Locking an answer or timing out reveals the correct choice. **Next question** st
 A hit earns 100 plus up to 20 speed points. The first 500 ms earn the full bonus. Rank by correct answers, then total points, then least elapsed answering time. Exact ties share a place. The recap highlights the most missed question. **Copy result** lets the player share a spoiler-free summary.
 
 ## Solo and duels
+
+**Online → History** covers completed duels for the signed-in player. The All, Live and Turn-based filters and optional opponent number apply to lifetime totals and the match list together. Win rate is wins divided by completed matches including draws. Forfeiting counts as a loss. Cancelled games are excluded. Load five older matches at a time in descending order of finish time, then match ID.
 
 A hit earns 100 plus up to 100 speed points, losing one speed point per complete 60 ms. Multiply by the current streak band and round to the nearest whole point.
 

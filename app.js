@@ -550,6 +550,7 @@
   // A visible tab owns just its heartbeat. The database determines whether
   // this account is in a timed game, independently of names or invitations.
   let presenceClient, presenceTimer, presenceUser = null;
+  let historySerial = 0, historyFormat = "all", historyPage = null;
   async function setPresence(visible) {
     if (!presenceClient || !isPermanentAccount() || presenceUser !== state.user.id) return;
     await readOptionalRpc("update_friend_presence", { p_client: presenceClient, p_visible: visible });
@@ -615,6 +616,9 @@
     window.clearInterval(presenceTimer);
     presenceTimer = null;
     presenceUser = null;
+    historySerial++;
+    historyFormat = "all";
+    historyPage = null;
     state.accountVersion++;
     dailyServer?.reset();
     party?.reset();
@@ -1897,16 +1901,11 @@
     elements.startButton.disabled = true;
     setStartStatus("Loading the question bank…");
 
-    const { data, error } = await supabaseClient.rpc(
-      "get_question_categories"
-    );
+    const { data, error } = await readOptionalRpc("get_question_categories", {});
 
     if (error) {
       console.error("Could not load question categories:", error);
-      setStartStatus(
-        "The question bank could not be loaded. Try refreshing after the Phase 4A database migration is deployed.",
-        true
-      );
+      offerQuestionRetry("We couldn’t load the questions. Check your connection.");
       return;
     }
 
@@ -1926,10 +1925,8 @@
       );
 
     if (categories.length === 0) {
-      setStartStatus(
-        "The question bank is incomplete. Each active category needs at least 80 questions.",
-        true
-      );
+      console.warn("No active category met the 80-question minimum.");
+      offerQuestionRetry("No categories are available yet. Try again in a moment.");
       return;
     }
 
@@ -1939,6 +1936,16 @@
     elements.startButton.disabled = false;
     setStartStatus("");
     void loadHomeRankings();
+  }
+
+  function offerQuestionRetry(message) {
+    setStartStatus(message, true);
+    const retry = document.createElement("button");
+    retry.type = "button";
+    retry.className = "secondary-button";
+    retry.textContent = "Retry questions";
+    retry.addEventListener("click", () => void loadQuestionCategories(), { once: true });
+    elements.startStatus.append(" ", retry);
   }
 
   function setStartStatus(message, isError = false) {
@@ -2189,7 +2196,8 @@
     elements.cancelDuelButton?.addEventListener("click", cancelWaitingDuel);
     elements.backFromDuelWaitingButton?.addEventListener("click", openSocialScreen);
     elements.addFriendButton?.addEventListener("click", addFriend);
-    elements.historyOpponentFilter?.addEventListener("change", loadDuelHistory);
+    elements.historyOpponentFilter?.addEventListener("change", () => void loadDuelHistory());
+    window.addEventListener("trivia-rush:history-request", event => void loadDuelHistory(event.detail));
     elements.leaveDuelButton.addEventListener("click", () => confirmDuelExit());
     elements.stayDuelButton.addEventListener("click", () => elements.leaveDuelDialog.close());
     elements.confirmLeaveDuel.addEventListener("click", leaveLiveDuel);
@@ -3986,11 +3994,11 @@
         "get_leaderboard_v2"
       )
     ) {
-      return "Leaderboard setup is incomplete. The site owner needs to run the Phase 2 Supabase SQL migration.";
+      return "Rankings are temporarily unavailable. Try again in a moment.";
     }
 
     if (isNetworkLoadError(error)) {
-      return "The leaderboard could not be reached. Open Trivia Rush directly in Safari or Chrome and try again.";
+      return "We couldn’t reach the leaderboard. Check your connection and try again.";
     }
 
     return "The leaderboard could not be loaded. Try again in a moment.";
@@ -4128,11 +4136,12 @@
 
     const version = state.accountVersion;
     setSocialStatus("Loading friends, challenges and match history…");
+    // Keep the history request independent so its own retry never hides friends.
+    void loadDuelHistory();
     const [
       social,
       invitations,
       turnChallenges,
-      history,
       leaderboard,
       notifications,
       notificationPreferences
@@ -4140,11 +4149,6 @@
       supabaseClient.rpc("get_social_dashboard"),
       supabaseClient.rpc("get_duel_invitations"),
       supabaseClient.rpc("get_turn_challenges", { p_limit: 30 }),
-      supabaseClient.rpc("get_duel_match_history_v2", {
-        p_opponent_account_number: parseOptionalAccount(elements.historyOpponentFilter?.value),
-        p_match_format: "all",
-        p_limit: 30
-      }),
       supabaseClient.rpc("get_duel_leaderboard_v2", {
         p_match_format: state.duelLeaderboardFormat,
         p_limit: 20
@@ -4158,7 +4162,6 @@
       social,
       invitations,
       turnChallenges,
-      history,
       leaderboard,
       notifications,
       notificationPreferences
@@ -4172,7 +4175,6 @@
     renderSocialDashboard(social.data || {});
     renderDuelInvitations(Array.isArray(invitations.data) ? invitations.data : []);
     renderTurnChallenges(turnChallenges.data || {});
-    renderDuelHistory(Array.isArray(history.data) ? history.data : []);
     renderDuelLeaderboard(Array.isArray(leaderboard.data) ? leaderboard.data : []);
     renderNotifications(Array.isArray(notifications.data) ? notifications.data : []);
     renderNotificationPreferences(
@@ -4855,19 +4857,40 @@
       : "Create live duel";
   }
 
-  async function loadDuelHistory() {
-    const version = state.accountVersion;
-    const { data, error } = await supabaseClient.rpc("get_duel_match_history_v2", {
-      p_opponent_account_number: parseOptionalAccount(elements.historyOpponentFilter.value),
-      p_match_format: "all",
-      p_limit: 30
-    });
-    if (state.accountVersion !== version) return;
-    if (error) {
-      setSocialStatus(error.message, true);
+  async function loadDuelHistory({ format = historyFormat, more = false } = {}) {
+    if (!isPermanentAccount() || !["all", "live", "turn_based"].includes(format)) return;
+    const serial = ++historySerial;
+    const value = elements.historyOpponentFilter.value.trim();
+    const opponent = parseOptionalAccount(value);
+    const previous = more && historyPage?.more && historyFormat === format &&
+      historyPage.opponent === opponent ? historyPage : null;
+    historyFormat = format;
+    historyPage = previous;
+    const publish = (busy, error = "") => window.dispatchEvent(new CustomEvent("trivia-rush:history-page", {
+      detail: { page: historyPage, format, busy, error }
+    }));
+    if (!previous) elements.duelHistory.replaceChildren();
+    if (value && (!Number.isSafeInteger(opponent) || opponent < 1)) {
+      historyPage = null;
+      elements.duelHistory.replaceChildren();
+      publish(false, "Enter a valid opponent account number or clear the filter.");
       return;
     }
-    renderDuelHistory(Array.isArray(data) ? data : []);
+    publish(true);
+    const last = previous?.matches.at(-1);
+    const { data, error } = await readOptionalRpc("get_duel_history_page", {
+      p_opponent_account_number: opponent, p_match_format: format,
+      p_before_time: last?.played_at ?? null, p_before_id: last?.match_id ?? null
+    });
+    // An account switch, new filter or refresh invalidates every earlier page.
+    if (serial !== historySerial) return;
+    if (error || !Array.isArray(data?.matches)) {
+      publish(false, "Couldn’t load match history. Try again.");
+      return;
+    }
+    historyPage = { ...data, opponent, matches: [...(previous?.matches || []), ...data.matches] };
+    renderDuelHistory(historyPage.matches);
+    publish(false);
   }
 
   async function createDuel() {

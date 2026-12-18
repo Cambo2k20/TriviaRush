@@ -1,7 +1,7 @@
 # Trivia Rush Question Intake and Expansion Policy
 
 **Applies from:** Phase 5  
-**Current bank:** 1,400 questions across 14 active categories
+**Current bank** · [1,475 questions across 14 active categories](QUESTION_STANDARDS.md#current-bank)
 **Approved taxonomy:** ten general categories and four category-specific banks
 under repository and source review
 
@@ -66,9 +66,7 @@ difficulty targets and correct-answer position balance.
 ## 4. Intake workflow
 
 1. **Capture a fact idea.** Record only a short topic note and candidate URL.
-2. **Choose the controlled category.** Science, History, Geography,
-   Entertainment, Sport, Technology, Gaming, Food & Drink, Nature & Animals,
-   or Art & Literature.
+2. **Choose the controlled category.** Use the [category contract](category-taxonomy-audit.md#controlled-categories) to select one of the 14 active categories.
 3. **Find an authoritative source.** Prefer official institutions, primary
    documentation, museums, libraries, governing bodies and original records.
 4. **Check stability.** Reject or date-bound facts likely to change.
@@ -209,10 +207,7 @@ Freeze these stable database IDs before progression backfill:
 | `marvel_cinematic_universe` | Marvel Cinematic Universe | 100 |
 | **Total** |  | **1,400** |
 
-The original ten-category expansion preserved moved keys and restored every
-category to 100 questions. The four later live banks also contain 100 questions
-each. Their 400 deployed underscore keys are frozen while their taxonomy,
-sources and automated coverage are brought under this same contract.
+These are the original Phase 5 targets. History, Science and Mythology have each added 25 cards since then. Keep the 400 original underscore IDs frozen and use the [manifest](../data/questions.json) for current counts.
 
 The manifest's default distribution is 40 Easy, 40 Medium and 20 Hard. A
 category-specific target is allowed only when recorded in the manifest and

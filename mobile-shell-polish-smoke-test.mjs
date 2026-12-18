@@ -7,8 +7,8 @@ const fixture = readFileSync("./tests/social-redesign-visual-fixture.html", "utf
 const checks = [
   [
     "production loads mobile polish after the unified shell",
-    index.includes('href="mobile-shell-polish.css?v=1"') &&
-      index.indexOf('unified-shell.css?v=1') < index.indexOf('mobile-shell-polish.css?v=1')
+    index.includes('href="mobile-shell-polish.css?v=2"') &&
+      index.indexOf('unified-shell.css?v=1') < index.indexOf('mobile-shell-polish.css?v=2')
   ],
   [
     "mobile logo text is explicitly preserved",
@@ -46,7 +46,7 @@ const checks = [
   [
     "visual fixture is wired to shared and mobile shell assets",
     fixture.includes('../unified-shell.css?v=1') &&
-      fixture.includes('../mobile-shell-polish.css?v=1') &&
+      fixture.includes('../mobile-shell-polish.css?v=2') &&
       fixture.includes('../unified-shell.js?v=1')
   ]
 ];

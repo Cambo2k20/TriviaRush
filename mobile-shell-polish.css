@@ -187,12 +187,7 @@
     padding-top: 24px;
   }
 
-  body.trivia-shell-ready .social-history-summary {
-    margin-bottom: 18px;
-  }
-
   body.trivia-shell-ready .social-history-controls {
-    margin: 0 0 18px;
     gap: 10px;
   }
 

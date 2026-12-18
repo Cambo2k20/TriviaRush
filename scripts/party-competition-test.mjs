@@ -30,6 +30,10 @@ export async function testCompetition({db,query,one,as,people,grant,guild}) {
   assert.equal(stats.weekly.length,2);
   assert.equal(stats.weekly[0].you,true);
   assert.equal(stats.weekly[0].rank,1);
+  assert.deepEqual(stats.weekly.map(row=>row.diff),[2,-2]);
+  assert.equal(stats.weekly[0].average,Number((stats.me.best/6).toFixed(2)));
+  assert.deepEqual(stats.records.round.names,[stats.weekly[0].name]);
+  assert.ok(stats.records.round.value>600 && stats.records.round.value<=725);
   assert.equal(stats.records.streak.value,6);
   assert.equal(stats.me.questions,6);
   assert.equal(stats.records.score.value,stats.me.best);
@@ -77,6 +81,28 @@ export async function testCompetition({db,query,one,as,people,grant,guild}) {
     assert.equal(prior.me.wins,1);
     assert.equal(prior.me.weekly_wins,0);
     assert.deepEqual(prior.weekly,[]);
+    // A sweep outranks a longer win, even if its raw score is lower. Once
+    // differences match, compare points earned per question across the week.
+    await db.exec("savepoint balanced");
+    const played=async (player,questions,won,lost,score,best)=>{
+      const {id}=await one(`insert into trivia_private.party_games
+        (guild_id,room_id,started_at,finished_at,mode,outcome,questions)
+        values ($1,gen_random_uuid(),now(),$2,'rush','complete',$3) returning id`,
+        [guild,week.toISOString(),questions]);
+      await query(`insert into trivia_private.party_results(game_id,position,player_id,place,score,rounds_won,best_round)
+        values ($1,1,$2,1,$3,$4,$5),($1,2,null,2,250,$6,250)`,[id,player.id,score,won,best,lost]);
+    };
+    await played(a,6,2,0,900,500);
+    await played(b,9,2,1,1440,550);
+    const first=await read(a);
+    assert.deepEqual(first.weekly.map(p=>[p.rank,p.diff,p.average,p.you]),[[1,2,150,true],[2,1,160,false]]);
+    assert.equal(first.records.round.value,550);
+    await played(a,9,2,1,1440,550);
+    await played(b,6,2,0,960,600);
+    const second=await read(a);
+    assert.deepEqual(second.weekly.map(p=>[p.rank,p.diff,p.average,p.you]),[[1,3,160,false],[2,3,156,true]]);
+    assert.equal(second.records.round.value,600);
+    await db.exec("rollback to balanced; release savepoint balanced");
     // Back-to-back games straddle the Monday UTC boundary. Use a zero draw
     // and a positive tie to test games played, wins, shared ranks and records.
     const rush=async(offset,x,y)=>{
@@ -95,6 +121,7 @@ export async function testCompetition({db,query,one,as,people,grant,guild}) {
     assert.equal(tied.last_win.names.length,2);
     assert.equal(tied.last_win.score,500);
     assert.equal(tied.records.score.value,900);
+    assert.equal(tied.records.round,undefined,"No invented best round for old finished games");
     assert.equal(tied.records.streak.count,2);
     assert.equal((await read(b)).me.weekly_wins,1);
     await rush(2,400,200);

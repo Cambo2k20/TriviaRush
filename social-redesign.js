@@ -1,14 +1,12 @@
 (() => {
   "use strict";
 
-  const HISTORY_PAGE_SIZE = 5;
   const VALID_TABS = new Set(["play", "friends", "history"]);
   const VALID_HISTORY_FORMATS = new Set(["all", "live", "turn_based"]);
 
   const viewState = {
     activeTab: "play",
     historyFormat: "all",
-    historyVisible: HISTORY_PAGE_SIZE,
     challengesExpanded: false,
     renderQueued: false,
     notificationReturnScreen: null
@@ -251,6 +249,9 @@
   function buildHistoryPanel() {
     const panel = refs.panels.history;
 
+    refs.historyScope = document.createElement("h2");
+    refs.historyScope.className = "social-history-heading";
+    refs.historyScope.textContent = "Lifetime duels";
     refs.historySummary = document.createElement("div");
     refs.historySummary.className = "social-history-summary";
     refs.historySummary.innerHTML = `
@@ -284,9 +285,9 @@
       controls.appendChild(refs.historyFormatGroup);
     }
 
-    const recentHeading = document.createElement("h2");
-    recentHeading.className = "social-history-heading";
-    recentHeading.textContent = "Recent matches";
+    refs.historyNote = document.createElement("p");
+    refs.historyNote.className = "social-history-note";
+    refs.historyNote.setAttribute("role","status");
 
     refs.historyView = document.createElement("div");
     refs.historyView.id = "recentMatchesList";
@@ -298,7 +299,10 @@
     refs.loadOlderHistoryButton.textContent = "Load older matches⌄";
     refs.loadOlderHistoryButton.hidden = true;
 
-    panel.append(refs.historySummary, controls, recentHeading, refs.historyView, refs.loadOlderHistoryButton);
+    const toolbar = document.createElement("div");
+    toolbar.className = "social-history-toolbar";
+    toolbar.append(refs.historySummary, controls);
+    panel.append(refs.historyScope, toolbar, refs.historyNote, refs.historyView, refs.loadOlderHistoryButton);
 
     if (refs.historyCard) refs.legacyDepot.appendChild(refs.historyCard);
   }
@@ -390,14 +394,13 @@
       viewState.challengesExpanded = !viewState.challengesExpanded;
       renderActiveChallenges();
     });
-    refs.loadOlderHistoryButton?.addEventListener("click", () => {
-      viewState.historyVisible += HISTORY_PAGE_SIZE;
-      renderHistory();
-    });
+    refs.loadOlderHistoryButton.addEventListener("click", () => requestHistory(true));
+    window.addEventListener("trivia-rush:history-page", event => renderHistory(event.detail));
     refs.historyFormatGroup?.addEventListener("click", (event) => {
       const button = event.target.closest("[data-history-format]");
       if (!button) return;
       setHistoryFormat(button.dataset.historyFormat);
+      requestHistory(false);
     });
 
     document.querySelector("#duelButton")?.addEventListener("click", () => {
@@ -481,6 +484,7 @@
       refs.historyDialog.querySelector("#historyMatchDetails").replaceChildren();
       viewState.challengesExpanded = false;
       setHistoryFormat("all");
+      renderHistory();
       renderFriends();
       renderRequests();
       renderActiveChallenges();
@@ -512,7 +516,6 @@
       renderActiveChallenges();
       renderFriends();
       renderRequests();
-      renderHistory();
     });
   }
 
@@ -857,46 +860,36 @@
 
   function setHistoryFormat(format) {
     viewState.historyFormat = VALID_HISTORY_FORMATS.has(format) ? format : "all";
-    viewState.historyVisible = HISTORY_PAGE_SIZE;
     refs.historyFormatGroup.querySelectorAll("[data-history-format]").forEach((button) => {
       const active = button.dataset.historyFormat === viewState.historyFormat;
       button.classList.toggle("active", active);
       button.setAttribute("aria-pressed", String(active));
     });
-    renderHistory();
   }
 
-  function renderHistory() {
-    if (!refs.historyView) return;
-    const rows = asArray(getLatestRpc("get_duel_match_history_v2", (entry) => {
-      return String(entry.parameters?.p_match_format || "all") === "all";
+  function requestHistory(more) {
+    window.dispatchEvent(new CustomEvent("trivia-rush:history-request", {
+      detail: {format:viewState.historyFormat, more}
     }));
+  }
 
-    const wins = rows.filter((match) => normaliseOutcome(match) === "win").length;
-    const completed = rows.filter((match) => !["cancelled", "canceled"].includes(normaliseOutcome(match))).length;
-    const winRate = completed ? Math.round((wins / completed) * 100) : 0;
-    document.querySelector("#socialTotalMatches")?.replaceChildren(document.createTextNode(String(rows.length)));
-    document.querySelector("#socialTotalWins")?.replaceChildren(document.createTextNode(String(wins)));
-    document.querySelector("#socialWinRate")?.replaceChildren(document.createTextNode(`${winRate}%`));
-
-    const filtered = rows.filter((match) => {
-      return viewState.historyFormat === "all" || String(match.match_format || "live") === viewState.historyFormat;
-    });
-    const visible = filtered.slice(0, viewState.historyVisible);
-    refs.historyView.replaceChildren();
-
-    if (!visible.length) {
-      const legacyRows = getLegacyRows(refs.duelHistory);
-      if (!rows.length && legacyRows.length) {
-        legacyRows.slice(0, viewState.historyVisible).forEach((legacy) => refs.historyView.appendChild(createFallbackHistoryRow(legacy)));
-      } else {
-        refs.historyView.appendChild(createEmptyState("No completed matches for this filter."));
-      }
-    } else {
-      visible.forEach((match) => refs.historyView.appendChild(createHistoryRow(match)));
-    }
-
-    refs.loadOlderHistoryButton.hidden = filtered.length <= viewState.historyVisible;
+  function renderHistory({page,format="all",busy=false,error=""} = {}) {
+    if (!refs.historyView) return;
+    const type = {all:"duels",live:"live duels",turn_based:"turn-based duels"}[format];
+    refs.historyScope.textContent = "Lifetime " + type + (page?.opponent ? " against #" + page.opponent : "");
+    const winRate = page?.total ? Math.round(page.wins*100/page.total) : 0;
+    document.querySelector("#socialTotalMatches").textContent = page?.total ?? "—";
+    document.querySelector("#socialTotalWins").textContent = page?.wins ?? "—";
+    document.querySelector("#socialWinRate").textContent = page ? winRate+"%" : "—";
+    const rows = page?.matches || [];
+    const note = page ? page.losses+(page.losses===1?" loss":" losses")+" · "+
+      page.draws+(page.draws===1?" draw":" draws")+" · Showing "+rows.length+" of "+page.total : "";
+    refs.historyNote.textContent = error || (busy ? "Loading matches…" : note);
+    refs.historyView.replaceChildren(...rows.map(createHistoryRow));
+    if (page && !rows.length) refs.historyView.append(createEmptyState("No completed matches for this filter."));
+    refs.loadOlderHistoryButton.hidden = !(page?.more || error);
+    refs.loadOlderHistoryButton.disabled = busy;
+    refs.loadOlderHistoryButton.textContent = error ? "Try again" : "Load older matches⌄";
   }
 
   function createHistoryRow(match) {
@@ -915,7 +908,7 @@
     const details = document.createElement("small");
     const score = formatMatchScore(match);
     const type = match.match_format === "turn_based" ? "Turn-based" : "Live";
-    const date = formatMatchDate(match.completed_at || match.closed_at || match.updated_at || match.created_at);
+    const date = formatMatchDate(match.played_at);
     details.textContent = [score, type, date].filter(Boolean).join(" · ");
     copy.append(name, details);
 
@@ -929,24 +922,13 @@
     return row;
   }
 
-  function createFallbackHistoryRow(legacy) {
-    const copyText = getRowText(legacy);
-    const outcome = copyText.primary.split(" ")[0].toLowerCase();
-    const name = copyText.primary.replace(/^\S+\s+vs\s+/i, "") || "Opponent";
-    return createHistoryRow({
-      outcome,
-      opponent_display_name: name,
-      match_format: /turn-based/i.test(copyText.secondary) ? "turn_based" : "live",
-      fallback_details: copyText.secondary
-    });
-  }
 
   function openHistoryDetails(match) {
     const container = refs.historyDialog.querySelector("#historyMatchDetails");
     const outcome = formatOutcome(normaliseOutcome(match));
     const score = formatMatchScore(match);
     const type = match.match_format === "turn_based" ? "Turn-based" : "Live";
-    const date = formatMatchDate(match.completed_at || match.closed_at || match.updated_at || match.created_at);
+    const date = formatMatchDate(match.played_at);
     const category = match.category_id ? formatCategoryLabel(match.category_id) : "";
     const duration = Number(match.duration_seconds) ? `${Number(match.duration_seconds)} seconds` : "";
     container.replaceChildren();
@@ -1017,7 +999,6 @@
   }
 
   function formatMatchScore(match) {
-    if (match.fallback_details) return match.fallback_details;
     const player = Number(match.player_score);
     const opponent = Number(match.opponent_score);
     return Number.isFinite(player) && Number.isFinite(opponent) ? `${player}–${opponent}` : "";

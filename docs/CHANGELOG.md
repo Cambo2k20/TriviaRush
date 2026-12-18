@@ -6,6 +6,16 @@ Selected changes merged into `main`, newest first. Dates follow repository histo
 
 ## 18 December 2026
 
+### Mythology expansion
+
+- Added 25 voice-playtested Mythology cards. The category now has 125 questions, bringing the bank to 1,475. The update preserves the original 100 Mythology IDs and previous results. [#77](https://github.com/Cambo2k20/TriviaRush/pull/77)
+
+### Gameplay balance and polish · Phase 6
+
+- [Phase 6](../supabase/migrations/20261218115122_phase_6_balance_and_polish.sql) deals easy, medium and hard questions in order, ranks weekly ties by round difference and points per question, and adds Best round. [#78](https://github.com/Cambo2k20/TriviaRush/pull/78)
+- **Online → History** shows filtered lifetime totals and loads older matches in pages of five. Participants can copy anonymous results for Party Rush and The Climb from the final or saved game.
+- Added retries for unavailable questions and clearer ranking errors. [Reviewed eight pairs](QUESTION_STANDARDS.md#editorial-review-queue) without changing published cards.
+
 ### Best-of-three Party Rush and lobby challenges
 
 - Party Rush ends after two round wins or three rounds of three questions. The first ready arrival picks, then the turn rotates in lobby order. The [migration](../supabase/migrations/20261218111741_party_series_and_social.sql) keeps older results intact. [#76](https://github.com/Cambo2k20/TriviaRush/pull/76)
