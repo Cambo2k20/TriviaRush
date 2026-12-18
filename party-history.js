@@ -8,7 +8,7 @@
   const tools = { fifty: "50/50", chance: "Second Chance", swap: "Swap Question" };
   const outcomes = { summit: "Summit reached", bank: "Banked", miss: "Missed", timeout: "Timed out" };
   const awards = [
-    ["champion","Champion","Highest positive score","M6 3h12v5a6 6 0 0 1-12 0z M6 5H2q0 7 6 7 M18 5h4q0 7-6 7 M12 14v6 M8 21h8"],
+    ["champion","Champion","Finish first with a positive score","M6 3h12v5a6 6 0 0 1-12 0z M6 5H2q0 7 6 7 M18 5h4q0 7-6 7 M12 14v6 M8 21h8"],
     ["quick","Quick Draw","Fastest correct answer","M14 2 4 14h7l-1 8 10-13h-7z"],
     ["mastermind","Mastermind","Most correct answers","M9 18c0-4-4-4-4-9a7 7 0 1 1 14 0c0 5-4 5-4 9z M10 21h4 M9 9l3 3 3-3 M12 12v6"],
     ["streak","On Fire","Longest correct streak","M12 2c0 6-8 7-8 13a8 8 0 0 0 16 0c0-3-1-5-3-7l-2 4c0-5-1-8-3-10z M12 15l-2 3a2 2 0 1 0 4 0z"],
@@ -44,11 +44,12 @@
     panel.append(header,title,tabs,games,collection);
     stage.replaceChildren(panel);
 
-    function rushPlayer(p) {
+    function rushPlayer(p,questions=15) {
       const row = el("li","ph-player");
       const copy = el("div");
       copy.append(el("strong","",p.name+(p.you?" (you)":"")),
-        el("small","",p.hits+" / 15 correct · Best streak "+p.best));
+        el("small","",(p.rounds_won==null?"":p.rounds_won+(p.rounds_won===1?" round":" rounds")+" won · ")+
+          p.hits+" / "+questions+" correct · Best streak "+p.best));
       const badges = el("div","ph-awards");
       for (const [key,label] of awards) {
         const value = p.awards[key];
@@ -95,7 +96,7 @@
           el("p","",game.lifelines.length ? "Lifelines used · "+game.lifelines.map(key=>tools[key]).join(" · ") : "No lifelines used"));
       } else {
         const rows = el("ol","ph-results");
-        for (const p of game.players) rows.append(rushPlayer(p));
+        for (const p of game.players) rows.append(rushPlayer(p,game.questions));
         detail.append(rows);
       }
       card.append(summary,detail);
@@ -109,7 +110,7 @@
     }
     function awardValue(key,n) {
       if (key==="champion") return points(n);
-      if (key==="mastermind") return n+" / 15 correct";
+      if (key==="mastermind") return n+" correct";
       if (key==="streak") return n+" in a row";
       if (key==="comeback") return "+"+n+(n===1?" place":" places");
       return seconds(n);
@@ -158,7 +159,8 @@
         }
         card.append(el("strong","",r.name),form,
           el("b","",[tally(r.wins,"win"),tally(r.draws,"draw"),tally(r.losses,"loss")].join(" · ")),
-          el("small","","Last game · You "+r.yours.toLocaleString("en-GB")+" – "+r.theirs.toLocaleString("en-GB")));
+          el("small","","Last game · You "+(r.your_rounds==null?"":r.your_rounds+"–"+r.their_rounds+" rounds · ")+
+            r.yours.toLocaleString("en-GB")+" – "+r.theirs.toLocaleString("en-GB")));
         collection.append(card);
       }
       if (pages>1 || page>0) {

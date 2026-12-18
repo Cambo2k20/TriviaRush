@@ -2,11 +2,11 @@
 
 [Project overview](PROJECT_OVERVIEW.md) · [Decisions](DECISIONS.md) · [Possible changes](ROADMAP.md)
 
-These rules cover Phase 5C, [#75](https://github.com/Cambo2k20/TriviaRush/pull/75). Scores, attempts and deadlines belong to the server. A reconnect resumes the server's state.
+These rules cover best-of-three Party Rush and lobby challenges. Scores, attempts and deadlines belong to the server. A reconnect resumes the server's state.
 
 | Mode | Players | Goal | Clock |
 | --- | --- | --- | --- |
-| Party Rush | 2–16 | Outscore the room across 15 questions | 15 seconds per question |
+| Party Rush | 2–16 | Win two rounds of three questions | 15 seconds per question |
 | The Climb | 2–16 on one team | Bank a prize or clear all 12 steps | 45 seconds per step |
 | Daily server challenge | One attempt per player | Beat the server on the same five questions | 15 seconds per question |
 | Solo | 1 | Set a personal best | 60 seconds total |
@@ -20,19 +20,20 @@ After sign-in and any recovery prompt, players in the same server Activity enter
 - Each connected, ready player can change their vote until the host starts. The mode with more votes wins. The host's vote breaks a tie. Without a deciding vote, Party Rush wins.
 - **Sit out** makes a player a spectator. Late arrivals watch until the next game. Starting needs at least two players.
 - **Leave** immediately removes the player from the live answer count. A silent connection becomes **Reconnecting** after 16 seconds. Rejoining an active game restores the seat and score.
+- In the lobby, choose **Add friend**, **Accept** or **Decline** on a player's row. Choose **Challenge** to set the duel format, category and duration. Confirming leaves the party. A live invite offers **Join duel** to the recipient. A turn-based challenge becomes playable after the sender finishes.
 - The host can take everyone back to the lobby from the final screen. Otherwise the final lasts 30 seconds.
 
 ### Party history
 
 Open **Party history** in the lobby to revisit completed games you played in this server. Results appear newest first, five at a time. Starting a game returns the group to play.
 
-Party Rush saves places, scores, correct answer totals, best streaks and awards. The Climb saves the team, ending, questions cleared, points and lifelines used. A player who started and later disconnected keeps their result if the game finishes. Spectators and unfinished games have no entry. Party results award no XP and leave Solo and duel rankings unchanged.
+Party Rush saves places, questions played, round wins, scores, correct answer totals, best streaks and awards. The Climb saves the team, ending, questions cleared, points and lifelines used. A player who started and later disconnected keeps their result if the game finishes. Spectators and unfinished games have no entry. Party results award no XP and leave Solo and duel rankings unchanged.
 
 ### Rivalries and awards
 
 The **Rivalries** and **Awards** tabs in Party history use all your saved Party Rush games in this server. Both follow the [private history rules](DECISIONS.md#d10--keep-rivalries-and-award-collections-private).
 
-Each finished race gives you one win, draw or loss against each opponent. If three players score 900, 700 and 700, the leader gets two rivalry wins. Each runner-up gets one loss and one draw. A tied first can earn a Champion award while counting as a draw between those players.
+Each finished race gives you one win, draw or loss against each opponent. Compare round wins first, then total points. Older games use only total points. If three players finish with 2, 1 and 0 round wins, the leader gets two rivalry wins. The second player gets one win and one loss. A tied first can earn a Champion award while counting as a draw between those players.
 
 Rivals appear six per page, most shared games first, then most recent finish. The last score shows your points first. Read the five most recent results from left to right, newest last.
 
@@ -44,15 +45,15 @@ Verified server members can see the last Party Rush winner and open **Server sta
 
 - **This week** runs from Monday at 00:00 UTC until the following Monday. The finish time determines the week. A positive first-place tie gives each winner one win. A zero draw counts as a game but awards no wins and leaves the previous winner in the lobby. Rank by wins, then highest single score that week. Equal results share a rank. Show the first 25 players plus the viewer's place.
 - **Records** shows the highest Party Rush score, longest streak and fastest correct answer. Joint holders share the record. The best Climb uses the team's final prize, then questions cleared, then the most recent finish. Show how that run ended. Banking 2,000 and falling back to 2,000 are different outcomes.
-- **My stats** includes the player's private history in this server across all pages. Party Rush accuracy counts all 15 questions per completed game, including missed turns. Keep Climb banks, summit wins and best results separate. **Party history** also shows the player's weekly wins and best Climb.
+- **My stats** includes the player's private history in this server across all pages. Party Rush accuracy counts the six or nine questions played per match (15 in the original format), including missed turns. Keep Climb banks, summit wins and best results separate. **Party history** also shows the player's weekly wins and best Climb.
 
 ## Party Rush
 
-Each round, the picker rotates through connected players. They have 12 seconds to choose one of three offered categories. On timeout the server picks from the same list. A selected category cannot return that game.
+The first ready player in lobby order chooses the first category. Each round the pick moves to the next connected competitor in that order, wrapping around. With two players, the first picks rounds one and three and the second picks round two. They have 12 seconds to choose one of three offered categories. On timeout the server picks from the same list. A selected category cannot return that game.
 
 A three-second countdown starts the round. Everyone gets the same three questions in sequence. The first tap locks. Other players see who has answered, with choices hidden until the reveal. Each question ends when all connected competitors answer or the deadline passes. Spectators alone cannot close a question early.
 
-The five-second reveal shows choices, times and points. After every third question there are six seconds of standings, except after round five, which goes to the final.
+The five-second reveal shows choices, times and points. The player with the most points in that round wins it. A tie for first gives nobody a round win. A second round win ends the match immediately after the reveal. Otherwise, standings appear for six seconds between rounds. After round three, rank by round wins, then total points. Equal results share a place.
 
 | Scoring component | Points |
 | --- | --- |
@@ -62,9 +63,9 @@ The five-second reveal shows choices, times and points. After every third questi
 | Streak | 50 on every third consecutive correct answer |
 | Wrong or unanswered | Zero and the streak ends |
 
-A third consecutive hit in 3.00 seconds, fastest in the room, earns 100 + 80 + 25 + 50 = **255 points**. All five rounds use the same formula.
+A third consecutive hit in 3.00 seconds, fastest in the room, earns 100 + 80 + 25 + 50 = **255 points**. Streaks carry across rounds. Round points reset before the next pick.
 
-Equal scores share rank. Awards cover top score, fastest correct answer, most hits, longest streak, slowest correct answer, fastest mistake and largest recovery in rank. See [award rendering](../party-rush.js) and [server scoring](../supabase/migrations/20261218044706_party_rush.sql).
+Champion goes to first place with a positive score. Other awards cover fastest correct answer, most hits, longest streak, slowest correct answer, fastest mistake and largest recovery in rank. See [award rendering](../party-rush.js) and [server scoring](../supabase/migrations/20261218105854_party_series_and_social.sql).
 
 ## The Climb
 

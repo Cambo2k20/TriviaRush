@@ -2,7 +2,7 @@
 
 [Project overview](PROJECT_OVERVIEW.md) · [Known issues](KNOWN_ISSUES.md) · [Release history](CHANGELOG.md)
 
-**Last reviewed 18 December 2026.** The latest milestone is Phase 5C, private rivalries and award collections. Further ideas below are proposals.
+**Last reviewed 18 December 2026.** The latest release adds best-of-three Party Rush, lobby challenges and friend presence. Further ideas below are proposals.
 
 ## Delivered
 
@@ -17,6 +17,7 @@
 | Phase 5A · Private party history | Revisit completed games you played on the current server, including awards and Climb outcomes | [#72](https://github.com/Cambo2k20/TriviaRush/pull/72) |
 | Phase 5B · Server standings | See weekly wins, server records and the last winner, plus personal stats and a private history summary | [#74](https://github.com/Cambo2k20/TriviaRush/pull/74) |
 | Phase 5C · Private rivalries and awards | Compare scores with each Party Rush opponent and revisit all seven awards | [#75](https://github.com/Cambo2k20/TriviaRush/pull/75) |
+| Best-of-three Party Rush and lobby social controls | Take turns choosing categories, add friends, challenge players and see friend status | [Party Rush](GAME_DESIGN.md#party-rush) |
 
 Phase numbers have been reused. The second independent assessment called its social proposals “Phase 4”. The historical `phase-5-*` guides cover earlier progression and challenge work. Use the milestone **name** and linked change when comparing plans.
 
@@ -34,8 +35,7 @@ These are planning estimates for a small friend group. They are open to revision
 
 | Candidate | Player benefit | Relative effort | What comes first |
 | --- | --- | --- | --- |
-| Add friends or challenge from the roster | Skip account-number lookup during a call | Medium | Check blocks, duplicate requests and private identities |
-| Accurate friend presence and history totals | Know who is available and trust the record | Medium | Resolve B17 and B18 in [known issues](KNOWN_ISSUES.md) |
+| Duel history totals | See which matches count towards win rate | Small | Resolve B18 in [known issues](KNOWN_ISSUES.md) |
 | Shareable party result | Copy a spoiler-free summary with one action | Small | Choose safe display names and keep sharing player-initiated |
 | Beaten-score alerts | Let a player know when a record changes | Medium | Agree on opt-in alert limits |
 | Fairer Pass, shared fastest bonus or double points in the final round | Test tactical choices and comebacks | Small per experiment | Trial one change at a time against [current rules](GAME_DESIGN.md) |

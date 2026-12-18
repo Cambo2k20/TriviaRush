@@ -28,10 +28,10 @@ Use the existing CSS variables. The party dialog has its own palette scoped to `
 | Surface | What the player should see |
 | --- | --- |
 | Lobby | Both mode cards, votes, their own selection, the host and the ready count. State why Start is unavailable. |
-| Party Rush question | A/B/C options, countdown and connected answer count. Show **Locking in…** while saving and **Locked in** after acceptance. Hide choices from other players. |
+| Party Rush question | Round number, question within the round, A/B/C options, countdown and connected answer count. Show **Locking in…** while saving and **Locked in** after acceptance. Hide choices from other players. |
 | Reveal | Mark the correct answer with a tick. Identify the player's own pick and mark a wrong pick with a cross. Show times and awards only when the server releases them. |
 | The Climb | Keep **Playing for**, **Team** and **Safe** distinct. Teammates suggest. The captain locks in, uses a lifeline or banks. Label captain-only controls and strike through spent lifelines. |
-| Roster | Distinguish **Watching**, **Reconnecting** and **Left** in text. Keep initials when an avatar is unavailable. |
+| Roster | Distinguish **Watching**, **Reconnecting** and **Left** in text. Keep initials when an avatar is unavailable. Show social actions only in the lobby, under the other player's name. During a match show round wins and points for this round. The final shows total points. |
 | Server standings | Keep the last winner below the start controls. Mark the player's row with **(you)** and personal stats with **Only you**. Keep the roster live and return to play when a game starts. |
 | Party history | Preserve the expanded game while browsing **Rivalries** and **Awards**. Label recent results with W, D and L. Give each award a name, a rule and a tally or a **Locked** label. |
 | Results | Lead with the outcome. Keep XP, personal-best feedback and review within reach in eligible modes. |

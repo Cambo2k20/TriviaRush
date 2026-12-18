@@ -527,6 +527,13 @@
     history: params => readOptionalRpc("get_party_history", params),
     collection: params => readOptionalRpc("get_party_collection", params),
     competition: params => readOptionalRpc("get_party_competition", params),
+    social: params => readOptionalRpc("party_social", params),
+    notify: requestNotificationDispatch,
+    onDuel: (data, action) => {
+      if (action === "live") void requestNotificationDispatch("live:" + data.match_id);
+      enterDuelRoom(data.match_id, data.room_code || "", action !== "join",
+        action === "turn_based" ? "turn_based" : "live");
+    },
     verify: verifyServer,
     onToggle: syncSoloMusic,
     tone: playTone
@@ -538,6 +545,33 @@
     request: (params) => readOptionalRpc("daily_server_challenge", params),
     verify: verifyServer,
     discordName
+  });
+
+  // A visible tab owns just its heartbeat. The database determines whether
+  // this account is in a timed game, independently of names or invitations.
+  let presenceClient, presenceTimer, presenceUser = null;
+  async function setPresence(visible) {
+    if (!presenceClient || !isPermanentAccount() || presenceUser !== state.user.id) return;
+    await readOptionalRpc("update_friend_presence", { p_client: presenceClient, p_visible: visible });
+  }
+  async function refreshPresence() {
+    if (document.hidden || !isPermanentAccount() || !window.crypto?.randomUUID) return;
+    presenceClient ??= window.crypto.randomUUID();
+    presenceTimer ??= window.setInterval(refreshPresence, 25000);
+    presenceUser = state.user.id;
+    const version = state.accountVersion;
+    await setPresence(true);
+    if (version !== state.accountVersion || !elements.socialScreen.classList.contains("active")) return;
+    const {data,error} = await readOptionalRpc("get_social_dashboard", {});
+    if (version === state.accountVersion && data && !error && elements.socialScreen.classList.contains("active")) {
+      renderSocialDashboard(data);
+    }
+  }
+  window.addEventListener("pagehide", () => void setPresence(false));
+  window.addEventListener("pageshow", event => { if (event.persisted) void refreshPresence(); });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) void setPresence(false);
+    else void refreshPresence();
   });
 
   async function init() {
@@ -578,6 +612,9 @@
     const previousId = state.user?.id;
     state.user = user;
     if (previousId === user?.id) return;
+    window.clearInterval(presenceTimer);
+    presenceTimer = null;
+    presenceUser = null;
     state.accountVersion++;
     dailyServer?.reset();
     party?.reset();
@@ -1100,6 +1137,7 @@
       }
     }
 
+    if (state.user && presenceUser !== state.user.id) void refreshPresence();
     if (elements.socialScreen?.classList.contains("active")) {
       const permanentForDuels = state.user?.is_anonymous === false && Boolean(state.profile);
       elements.duelAccountGate.hidden = permanentForDuels;
@@ -1808,6 +1846,7 @@
     setAccountStatus("Signing out…");
 
     try {
+      await withTimeout(setPresence(false), 1200).catch(() => {});
       const { error: signOutError } =
         await supabaseClient.auth.signOut();
 

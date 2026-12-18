@@ -1,6 +1,7 @@
 import { testGameplay, testChoiceMigration } from "./gameplay-test.mjs";
 import { testPartyRush } from "./party-rush-test.mjs";
 import { testPartyUpgrade } from "./party-upgrade-test.mjs";
+import { testSeriesUpgrade } from "./party-series-social-test.mjs";
 import { testCompetitionUpgrade } from "./party-competition-test.mjs";
 import { testLifelineMigration } from "./climb-test.mjs";
 import { testGameRecovery } from "./game-recovery-test.mjs";
@@ -153,6 +154,8 @@ try {
       await testPartyUpgrade(fresh,sql);
     } else if (filename.endsWith("_party_competition.sql")) {
       await testCompetitionUpgrade(fresh,sql);
+    } else if (filename.endsWith("_party_series_and_social.sql")) {
+      await testSeriesUpgrade(fresh,sql);
     } else if (filename.endsWith("_player_privacy.sql")) {
       await exercisePrivacyMigration(fresh,sql);
     } else {

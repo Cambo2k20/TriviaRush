@@ -14,7 +14,7 @@ export async function testPartyCollection({db,query,one,as,people,grant,guild}) 
   assert.deepEqual(other.rivals[0].recent,["L"]);
   assert.equal(original.rivals[0].yours,other.rivals[0].theirs);
   assert.equal(original.awards.champion.best,original.rivals[0].yours);
-  assert.deepEqual(original.awards.mastermind,{count:1,best:15});
+  assert.deepEqual(original.awards.mastermind,{count:1,best:6});
   assert.equal(other.awards.champion,undefined);
   assert.equal(other.awards.wrong.count,1);
   assert.deepEqual(await read(watcher),empty);

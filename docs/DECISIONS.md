@@ -85,4 +85,16 @@ Only games completed after the migration enter shared standings. The migration l
 
 A verified player can compare their own results with people they faced in this server. Use D08's private history for these views. A player cannot look up two other people or see another player's collection. Match opponents by their linked account and display their current game alias. Exclude a pair if either player blocked the other or if a link has been removed.
 
-Compare recorded final scores even after a departure. Ties are draws, including a zero draw. Use the saved awards directly so a shared winner receives one credit regardless of room size. Keep each player's own awards when another player leaves or unlinks. The Climb has no opposing players.
+Compare recorded finishes even after a departure. Ties are draws, including a zero draw. Use the saved awards directly so a shared winner receives one credit regardless of room size. Keep each player's own awards when another player leaves or unlinks. The Climb has no opposing players.
+
+## D11 · Decide Party Rush by round wins
+
+**Accepted · Best of three**
+
+Freeze ready players in join order at the start. Rotate the pick after every three questions, skipping offline players. A sole round leader wins one round. Stop at two wins or three rounds. Round wins outrank total points in the final standings, Champion award and private comparisons. Save the actual question count for accuracy. Older games retain their original results.
+
+## D12 · Keep lobby actions and friend status private
+
+**Accepted · Lobby social controls**
+
+Resolve roster actions against the current verified room, step, connection and target seat. Apply existing blocks and duel rules. Do not send account numbers or Discord IDs to make a roster action work. Only accepted, unblocked friends receive presence. Visible tabs refresh it every 25 seconds and the server ignores a tab after 60 seconds. A pending invitation never counts as play.

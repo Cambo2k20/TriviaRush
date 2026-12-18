@@ -116,10 +116,11 @@
       const grid=el("div","pc-grid");
       const weekly=me.weekly_rank?"Rank #"+me.weekly_rank+" this week":"No rank this week";
       const climb=me.climb;
+      const questions=me.questions??me.games*15;
       grid.append(metric("Party Rush wins",me.games?number(me.wins)+" of "+number(me.games):"—",weekly),
         metric("Best score",me.games?points(me.best):"—",me.games?"Best streak · "+me.streak:"No races yet"),
-        metric("Correct answers",me.games?Math.round(100*me.hits/(15*me.games))+"%":"—",
-          number(me.hits)+" of "+number(me.games*15)+" questions"),
+        metric("Correct answers",questions?Math.round(100*me.hits/questions)+"%":"—",
+          number(me.hits)+" of "+number(questions)+" questions"),
         metric("Best Climb",climb?points(climb.points):"—",climb?finish(climb)+" · "+climb.cleared+"/12 cleared":"No Climbs yet","coop"));
       body.append(grid,el("p","","The Climb · "+number(me.climbs)+" played · "+number(me.summits)+(me.summits===1?" summit win":" summit wins")+" · "+number(me.banked)+" banked"),
         el("small","","Lifetime results from your own games in this server"));

@@ -30,7 +30,8 @@ export async function testCompetition({db,query,one,as,people,grant,guild}) {
   assert.equal(stats.weekly.length,2);
   assert.equal(stats.weekly[0].you,true);
   assert.equal(stats.weekly[0].rank,1);
-  assert.equal(stats.records.streak.value,15);
+  assert.equal(stats.records.streak.value,6);
+  assert.equal(stats.me.questions,6);
   assert.equal(stats.records.score.value,stats.me.best);
   assert.ok(stats.records.fastest.value>=0);
   assert.deepEqual(await read(b,guild,true),{last_win:stats.last_win});
