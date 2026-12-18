@@ -53,7 +53,7 @@ For the detailed report, run `node scripts/audit-question-bank.mjs --output ques
 
 ## Editorial review queue
 
-The Phase 6 review flagged eight pairs. The [question refresh](../supabase/migrations/20261218125231_refresh_questions_and_expand_geography.sql) replaced one card in each of the five overlapping pairs. The replacements retain the original IDs, difficulty levels and answer slots. Earlier games keep their dealt prompts and choices. The three pairs below test different facts.
+The Phase 6 review flagged eight pairs. The [question refresh](../supabase/migrations/20261218130431_refresh_questions_and_expand_geography.sql) replaced one card in each of the five overlapping pairs. The replacements retain the original IDs, difficulty levels and answer slots. Earlier games keep their dealt prompts and choices. The three pairs below test different facts.
 
 | Updated card | Kept card | New topic |
 | --- | --- | --- |

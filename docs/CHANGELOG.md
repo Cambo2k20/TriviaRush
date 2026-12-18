@@ -8,7 +8,7 @@ Selected changes merged into `main`, newest first. Dates follow repository histo
 
 ### Geography expansion and five replacements
 
-- Added 25 [Geography questions](../data/categories/geography.json) on landmarks, landscapes and map skills, bringing the bank to 1,500. Replaced [five overlapping questions](QUESTION_STANDARDS.md#editorial-review-queue) and preserved earlier games.
+- Added 25 [Geography questions](../data/categories/geography.json) on landmarks, landscapes and map skills, bringing the bank to 1,500. Replaced [five overlapping questions](QUESTION_STANDARDS.md#editorial-review-queue) and preserved earlier games. [#79](https://github.com/Cambo2k20/TriviaRush/pull/79)
 
 ### Mythology expansion
 
