@@ -6,6 +6,10 @@ Selected changes merged into `main`, newest first. Dates follow repository histo
 
 ## 18 December 2026
 
+### Geography expansion and five replacements
+
+- Added 25 [Geography questions](../data/categories/geography.json) on landmarks, landscapes and map skills, bringing the bank to 1,500. Replaced [five overlapping questions](QUESTION_STANDARDS.md#editorial-review-queue) and preserved earlier games.
+
 ### Mythology expansion
 
 - Added 25 voice-playtested Mythology cards. The category now has 125 questions, bringing the bank to 1,475. The update preserves the original 100 Mythology IDs and previous results. [#77](https://github.com/Cambo2k20/TriviaRush/pull/77)

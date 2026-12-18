@@ -6,15 +6,15 @@ A good card has one answer the group can defend after the reveal. A player shoul
 
 ## Current bank
 
-The [manifest](../data/questions.json) defines active categories, targets, sources and protected keys. [Category files](../data/categories/) contain the cards. These counts include the [Mythology expansion](https://github.com/Cambo2k20/TriviaRush/pull/77) on 18 December 2026.
+The [manifest](../data/questions.json) defines active categories, targets, sources and protected keys. [Category files](../data/categories/) contain the cards. These counts include the [Geography expansion](../data/categories/geography.json) on 18 December 2026.
 
 | Categories | Cards each | Easy each | Medium each | Hard each |
 | --- | ---: | ---: | ---: | ---: |
-| Science, History | 125 | 50 | 50 | 25 |
-| Geography, Entertainment, Sport, Technology, Gaming, Food & Drink, Nature & Animals, Art & Literature | 100 | 40 | 40 | 20 |
+| Science, History, Geography | 125 | 50 | 50 | 25 |
+| Entertainment, Sport, Technology, Gaming, Food & Drink, Nature & Animals, Art & Literature | 100 | 40 | 40 | 20 |
 | Mythology | 125 | 45 | 55 | 25 |
 | Game of Thrones, Harry Potter, Marvel Cinematic Universe | 100 | 35 | 45 | 20 |
-| **Total across 14 categories** | **1,475** | **570** | **610** | **295** |
+| **Total across 14 categories** | **1,500** | **580** | **620** | **300** |
 
 ## Write and verify a batch
 
@@ -37,7 +37,7 @@ The fields are **stable ID**, **difficulty**, **prompt**, **correct answer**, **
 
 - Use the category ID, a hyphen and at least three digits for a new card. Check unused IDs first. Science already contains `science-126` despite having 125 cards.
 - Keep published IDs stable. The legacy ranges `got_`, `myth_`, `hp_` and `mcu_` cover 001–100. The audit hashes the original underscore IDs in each category. Append new cards with hyphenated IDs such as `mythology-101` and leave the existing 400 IDs, ranges and hashes intact. The compiler checks every new ID, prompt, source and difficulty against the manifest.
-- Update the category's `target` counts with the batch. Use `added_on` on a new batch source to preserve the order of earlier cards. The builder falls back to the manifest's `verified_at` date and sorts by addition date.
+- Update the category's `target` counts with the batch. Use `added_on` on a new batch source to preserve the order of earlier cards. The builder sorts by addition date, defaulting to the manifest date. When two batches share a date, set `batch_order` on the later sources to the next integer after the earlier batch (default 0). For a revised card, keep its original addition date and order and set `verified_at` on the new source. This keeps existing answer positions stable.
 
 ## Check, playtest and publish
 
@@ -53,15 +53,18 @@ For the detailed report, run `node scripts/audit-question-bank.mjs --output ques
 
 ## Editorial review queue
 
-Phase 6 review on 18 December 2026 compared the prompts, correct answers and difficulties for all 16 cards with the live bank. They matched. Five pairs repeat a fact or give away an answer. Three ask different things about the same subject. The review covers overlap only. Verify replacement facts and sources separately before publication. The review left those 16 cards unchanged.
+The Phase 6 review flagged eight pairs. The [question refresh](../supabase/migrations/20261218125231_refresh_questions_and_expand_geography.sql) replaced one card in each of the five overlapping pairs. The replacements retain the original IDs, difficulty levels and answer slots. Earlier games keep their dealt prompts and choices. The three pairs below test different facts.
 
-| Cards | Finding | Recommendation |
+| Updated card | Kept card | New topic |
 | --- | --- | --- |
-| `science-078` and `geography-021` | Both ask for the largest ocean and give the same choices. | Keep the Geography card. Replace the Science prompt with a different medium fact. |
-| `geography-054` and `geography-087` | Both identify the Dead Sea from the lowest exposed land elevation. | Retain the medium version. Replace the hard card with a different feature. |
-| `entertainment-065` and `got_001` | Both locate King’s Landing on the same continent. Adding Winterfell leaves the answer unchanged. | Keep the dedicated category card and replace the Entertainment prompt. |
-| `hp_040` and `hp_041` | The second prompt gives away the shared feather core when the first offers one feather option. | Keep `hp_040`. Replace `hp_041` with an unrelated medium fact. |
-| `hp_033` and `hp_042` | The second card reverses Harry’s relationship to Sirius. Each prompt supplies the other answer. | Retain `hp_033` and replace `hp_042`. |
+| `science-078` | `geography-021` | Weather instruments |
+| `geography-087` | `geography-054` | Socotra |
+| `entertainment-065` | `got_001` | The 2020 Oscars |
+| `hp_041` | `hp_040` | Professor Flitwick’s subject |
+| `hp_042` | `hp_033` | A secret passage in Hogsmeade |
+
+| Cards retained | Finding | Recommendation |
+| --- | --- | --- |
 | `gaming-002` and `gaming-040` | Sega’s mascot and the character in Green Hill Zone require different clues. | Keep both for now. Consider widening the second card’s distractors. |
 | `mcu_049` and `mcu_050` | Identifying a film heroine and matching a civilian name to an alias use separate clues. | Keep both. Avoid grouping them in a curated set. |
 | `mcu_079` and `mcu_080` | The prompts refer to different films and events. The second asks for a mechanism but gives a location as the answer. | Keep the first and clarify the second in the next wording pass. |

@@ -1,7 +1,7 @@
 # Trivia Rush Question Intake and Expansion Policy
 
 **Applies from:** Phase 5  
-**Current bank** · [1,475 questions across 14 active categories](QUESTION_STANDARDS.md#current-bank)
+**Current bank** · [1,500 questions across 14 active categories](QUESTION_STANDARDS.md#current-bank)
 **Approved taxonomy:** ten general categories and four category-specific banks
 under repository and source review
 
@@ -207,7 +207,7 @@ Freeze these stable database IDs before progression backfill:
 | `marvel_cinematic_universe` | Marvel Cinematic Universe | 100 |
 | **Total** |  | **1,400** |
 
-These are the original Phase 5 targets. History, Science and Mythology have each added 25 cards since then. Keep the 400 original underscore IDs frozen and use the [manifest](../data/questions.json) for current counts.
+These are the original Phase 5 targets. Geography, History, Science and Mythology have each added 25 cards since then. Keep the 400 original underscore IDs frozen and use the [manifest](../data/questions.json) for current counts.
 
 The manifest's default distribution is 40 Easy, 40 Medium and 20 Hard. A
 category-specific target is allowed only when recorded in the manifest and

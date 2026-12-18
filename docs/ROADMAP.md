@@ -2,7 +2,7 @@
 
 [Project overview](PROJECT_OVERVIEW.md) · [Known issues](KNOWN_ISSUES.md) · [Release history](CHANGELOG.md)
 
-**Last reviewed 18 December 2026.** The latest content release adds 25 Mythology cards. Phase 6 covers gameplay balance and polish. Further ideas below are proposals.
+**Last reviewed 18 December 2026.** The latest content release brings the bank to 1,500 questions. Phase 6 covers gameplay balance and polish. Further ideas below are proposals.
 
 ## Delivered
 
@@ -20,6 +20,7 @@
 | Best-of-three Party Rush and lobby social controls | Take turns choosing categories, add friends, challenge players and see friend status | [#76](https://github.com/Cambo2k20/TriviaRush/pull/76) |
 | Phase 6 · Gameplay balance and polish | Play escalating rounds, compare weekly results and best rounds, copy party summaries, page through lifetime duels and retry failed loads | [#78](https://github.com/Cambo2k20/TriviaRush/pull/78) |
 | Mythology expansion | Play 25 more Mythology questions across three difficulty levels | [#77](https://github.com/Cambo2k20/TriviaRush/pull/77) |
+| Geography expansion and question refresh | Play 25 more Geography cards and five new questions in place of repeated facts | [Question review](QUESTION_STANDARDS.md#editorial-review-queue) |
 
 Phase numbers have been reused. The second independent assessment called its social proposals “Phase 4”. The historical `phase-5-*` guides cover earlier progression and challenge work. Use the milestone **name** and linked change when comparing plans.
 
@@ -37,7 +38,6 @@ These are planning estimates for a small friend group. They are open to revision
 
 | Candidate | Player benefit | Relative effort | What comes first |
 | --- | --- | --- | --- |
-| Question replacements | Reduce repeated facts | Small | Verify replacements for the [five overlapping pairs](QUESTION_STANDARDS.md#editorial-review-queue) |
 | Beaten-score alerts | Let a player know when a record changes | Medium | Agree on opt-in alert limits |
 | Fairer Pass, shared fastest bonus or double points in the final round | Test tactical choices and comebacks | Small per experiment | Trial one change at a time against [current rules](GAME_DESIGN.md) |
 | Closest-number questions, server packs or Daily Climb | Add variety after repeated games | Larger | Prototype one format and review content quality, fairness and moderation needs |

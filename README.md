@@ -12,7 +12,7 @@ Start with the [project overview](docs/PROJECT_OVERVIEW.md) for the game, code m
 
 ## Current state
 
-- 1,475 sourced questions across 14 categories. History, Mythology and Science each have 125 cards. The other categories each have 100.
+- 1,500 sourced questions across 14 categories. Geography, History, Mythology and Science each have 125 cards. The other categories each have 100.
 - Server-owned question order, clocks, answer validation, streaks and scoring.
 - Solo, live 1v1 and asynchronous turn-based play. New rounds favour unseen questions, then older ones. Live duels deal the deck at join so both players’ histories count.
 - Answer choices shuffle once per round and stay fixed through retries and reconnects. Both players in a duel see the same options.
