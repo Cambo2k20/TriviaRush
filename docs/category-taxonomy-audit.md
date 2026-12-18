@@ -1,8 +1,10 @@
 # Trivia Rush category taxonomy contract
 
 **Reviewed:** 2026-07-18
-**Contract:** 14 active categories, 100 questions per category
-**Difficulty target:** 40 Easy, 40 Medium and 20 Hard per category
+**Original scope** · 14 active categories with 100 questions each
+**Current targets** · [Category manifest](../data/questions.json) and [question standards](QUESTION_STANDARDS.md)
+
+Mythology retains its original 35 easy, 45 medium and 20 hard questions. The first expansion adds 10 easy, 10 medium and 5 hard cards for totals of 45, 55 and 25. Its new IDs run from `mythology-101` to `mythology-125`.
 
 ## Stable identifiers
 
@@ -49,7 +51,7 @@ applies only to new records; it does not migrate or invalidate existing keys.
 
 ## Review result
 
-The compiler and content audit cover all 1,400 records. They enforce stable
+The original review covered 1,400 records. The compiler and content audit now read all active categories. They enforce stable
 keys, exact category and difficulty totals, unique choices, source-key
 resolution, normalised duplicate detection, semantic duplicate candidates,
 inverse-pair detection and dedicated-category overlap screening.

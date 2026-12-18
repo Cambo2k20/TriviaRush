@@ -6,18 +6,19 @@ A good card has one answer the group can defend after the reveal. A player shoul
 
 ## Current bank
 
-The [manifest](../data/questions.json) defines active categories, targets, sources and protected keys. [Category files](../data/categories/) contain the cards. These counts describe [the 18 December 2026 build](https://github.com/Cambo2k20/TriviaRush/pull/71).
+The [manifest](../data/questions.json) defines active categories, targets, sources and protected keys. [Category files](../data/categories/) contain the cards. These counts include the [Mythology expansion](https://github.com/Cambo2k20/TriviaRush/pull/77) on 18 December 2026.
 
 | Categories | Cards each | Easy each | Medium each | Hard each |
 | --- | ---: | ---: | ---: | ---: |
 | Science, History | 125 | 50 | 50 | 25 |
 | Geography, Entertainment, Sport, Technology, Gaming, Food & Drink, Nature & Animals, Art & Literature | 100 | 40 | 40 | 20 |
-| Game of Thrones, Mythology, Harry Potter, Marvel Cinematic Universe | 100 | 35 | 45 | 20 |
-| **Total across 14 categories** | **1,450** | **560** | **600** | **290** |
+| Mythology | 125 | 45 | 55 | 25 |
+| Game of Thrones, Harry Potter, Marvel Cinematic Universe | 100 | 35 | 45 | 20 |
+| **Total across 14 categories** | **1,475** | **570** | **610** | **295** |
 
 ## Write and verify a batch
 
-1. Pick one category and a manageable batch. The [Science](https://github.com/Cambo2k20/TriviaRush/pull/61) and [History](https://github.com/Cambo2k20/TriviaRush/pull/62) expansions used 25 cards each.
+1. Pick one category and a manageable batch. The [Mythology](https://github.com/Cambo2k20/TriviaRush/pull/77), [Science](https://github.com/Cambo2k20/TriviaRush/pull/61) and [History](https://github.com/Cambo2k20/TriviaRush/pull/62) expansions used 25 cards each.
 2. Verify the fact against a specific, reliable source. Read the evidence for each alternative too. Record the source name and HTTPS URL in the manifest. Keep source credits, including the existing attribution for adapted questions from The Trivia API in [How to play](../index.html).
 3. Ask one clear question in 10–240 trimmed characters. Read it aloud. State the year, unit, jurisdiction or fictional continuity when it changes the answer. Prefer stable facts over records that will change.
 4. Supply one correct answer and two distinct, credible distractors of the same type. Match precision, grammar and approximate length. Check for accidental clues in the prompt, qualifiers such as “only”, and consistently middle-valued numerical answers.
@@ -35,7 +36,7 @@ This existing record in [science.json](../data/categories/science.json) shows th
 The fields are **stable ID**, **difficulty**, **prompt**, **correct answer**, **first distractor**, **second distractor** and **source key**. Author the correct answer first. The [builder](../scripts/build-question-seed-core.mjs) distributes stored answer positions across the bank. The game shuffles choices when dealing cards.
 
 - Use the category ID, a hyphen and at least three digits for a new card. Check unused IDs first. Science already contains `science-126` despite having 125 cards.
-- Keep published IDs stable. The legacy ranges `got_`, `myth_`, `hp_` and `mcu_` cover 001–100. The manifest hashes protect lists of IDs. Avoid replacing a frozen hash just to pass a check.
+- Keep published IDs stable. The legacy ranges `got_`, `myth_`, `hp_` and `mcu_` cover 001–100. The audit hashes the original underscore IDs in each category. Append new cards with hyphenated IDs such as `mythology-101` and leave the existing 400 IDs, ranges and hashes intact. The compiler checks every new ID, prompt, source and difficulty against the manifest.
 - Update the category's `target` counts with the batch. Use `added_on` on a new batch source to preserve the order of earlier cards. The builder falls back to the manifest's `verified_at` date and sorts by addition date.
 
 ## Check, playtest and publish
@@ -45,14 +46,14 @@ The fields are **stable ID**, **difficulty**, **prompt**, **correct answer**, **
 | Structure | Run `npm run test:questions`. Check target totals, the 80-card minimum per category, unique IDs and prompts, three distinct choices and valid sources. This run leaves generated files alone. |
 | Content | Run `npm run test:content`. Resolve blockers. Review ambiguity, sensitivity, category overlap and broad-source warnings. Attach the findings for the changed cards to the review. |
 | Generate | Run `npm run build:questions` in the working branch. Inspect [question seed](../supabase/sql/phase-5-question-seed.sql), [category checks](../supabase/sql/phase-5-category-verification.sql) and [local seed](../supabase/seed.sql). Investigate unexpected changes outside the batch. |
-| Playtest | Use an isolated preview or [local Supabase](local-supabase-development.md). Let the owner try the batch before publication. Check mobile wrapping, answer order, timing and reveal text. Record rejected or revised IDs. |
+| Playtest | Use an isolated preview or [local Supabase](local-supabase-development.md). Let the owner try the batch before publication. Check mobile wrapping, answer order, timing and reveal text. For a voice playtest, read one card at a time with shuffled choices and wait for a reply before revealing the answer. Record rejected or revised IDs. |
 | Release | Run `npm test` after corrections. Include a scoped forward migration for the approved cards. Guard edits against the expected old values, preserve existing scores and dealt cards, and verify the final counts. Keep full seed imports local. |
 
 For the detailed report, run `node scripts/audit-question-bank.mjs --output question-audit.json` locally. The [audit](../scripts/audit-question-bank.mjs) checks frozen keys, duplicate and inverse fact candidates, answer clues and numeric balance. More than 45% of eligible numerical answers in one value rank is a blocker. A clean audit still needs human fact-checking.
 
 ## Editorial review queue
 
-Phase 6 review on 18 December 2026 compared the prompts, correct answers and difficulties for all 16 cards with the live bank. They matched. Five pairs repeat a fact or give away an answer. Three ask different things about the same subject. The review covers overlap only. Verify replacement facts and sources separately before publication. The bank is unchanged.
+Phase 6 review on 18 December 2026 compared the prompts, correct answers and difficulties for all 16 cards with the live bank. They matched. Five pairs repeat a fact or give away an answer. Three ask different things about the same subject. The review covers overlap only. Verify replacement facts and sources separately before publication. The review left those 16 cards unchanged.
 
 | Cards | Finding | Recommendation |
 | --- | --- | --- |

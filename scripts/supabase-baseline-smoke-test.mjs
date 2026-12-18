@@ -1,3 +1,5 @@
+import { testMythologyBatch, testMythologyDraw } from "./mythology-batch-test.mjs";
+import { bankTarget, categoryTargets } from "./question-bank-targets.mjs";
 import { testGameplay, testChoiceMigration } from "./gameplay-test.mjs";
 import { testPartyRush } from "./party-rush-test.mjs";
 import { testPartyUpgrade } from "./party-upgrade-test.mjs";
@@ -39,6 +41,11 @@ const db = await createTestDatabase();
 await db.exec(readFileSync(MIGRATION, "utf8"));
 await db.exec(readFileSync(SEED, "utf8"));
 
+// Exercise card upgrades before other fixtures deal cards to players.
+const directory = resolve(ROOT, "supabase", "migrations");
+const batch = readdirSync(directory).find(name => name.endsWith("_add_mythology_batch_01.sql"));
+await testMythologyBatch(db, readFileSync(resolve(directory, batch), "utf8"));
+
 const counts = await db.query(`
   select
     (select count(*)::integer from public.question_categories where is_active) as categories,
@@ -54,7 +61,7 @@ const counts = await db.query(`
 const row = counts.rows[0];
 
 assert(row.categories === 14, "Local baseline must seed 14 active categories.");
-assert(row.questions === 1450, "Local baseline must seed 1,450 active questions.");
+assert(row.questions === bankTarget, `Local baseline must seed ${bankTarget} active questions.`);
 assert(row.game_modes === 4, "Local baseline must seed four active game modes.");
 assert(row.global_levels === 50, "Local baseline must seed 50 global levels.");
 assert(row.category_levels === 50, "Local baseline must seed 50 category levels.");
@@ -131,17 +138,17 @@ async function assertCoverage(player, answered, available) {
   assert(mythology.available_questions === available, "Coverage must use the current active bank.");
   assert(progress.categories.filter((category) => category !== mythology).every((category) => category.distinct_questions_answered === 0), "Other categories should start at zero.");
 }
-await assertCoverage(host, 3, 100);
-await assertCoverage(guest, 1, 100);
+const mythologyTarget = categoryTargets.get("mythology");
+await assertCoverage(host, 3, mythologyTarget);
+await assertCoverage(guest, 1, mythologyTarget);
 await db.exec("update public.trivia_questions set is_active = false where question_key = 'myth_001'");
-await assertCoverage(host, 2, 99);
-await assertCoverage(guest, 1, 99);
+await assertCoverage(host, 2, mythologyTarget - 1);
+await assertCoverage(guest, 1, mythologyTarget - 1);
 
 await db.close();
 
 const fresh = await createTestDatabase();
 try {
-  const directory = resolve(ROOT, "supabase", "migrations");
   for (const filename of readdirSync(directory).filter(name => name.endsWith(".sql")).sort()) {
     // PGlite has no background workers. test:solo-cron applies this migration on native PostgreSQL.
     if (filename === "20261128202202_finalise_overdue_solo_runs.sql") continue;
@@ -163,6 +170,7 @@ try {
       if (filename.endsWith("_remote_schema_baseline.sql")) await fresh.exec(readFileSync(SEED, "utf8"));
     }
   }
+  await testMythologyDraw(fresh);
   await testGuestOnboardingAndSoloRecovery(fresh);
   await testSoloQuestionOrder(fresh);
   await testDuelAdmission(fresh);

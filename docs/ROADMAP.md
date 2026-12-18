@@ -2,7 +2,7 @@
 
 [Project overview](PROJECT_OVERVIEW.md) · [Known issues](KNOWN_ISSUES.md) · [Release history](CHANGELOG.md)
 
-**Last reviewed 18 December 2026.** The latest release is Phase 6, gameplay balance and polish. Further ideas below are proposals.
+**Last reviewed 18 December 2026.** The latest content release adds 25 Mythology cards. Phase 6 covers gameplay balance and polish. Further ideas below are proposals.
 
 ## Delivered
 
@@ -19,6 +19,7 @@
 | Phase 5C · Private rivalries and awards | Compare scores with each Party Rush opponent and revisit all seven awards | [#75](https://github.com/Cambo2k20/TriviaRush/pull/75) |
 | Best-of-three Party Rush and lobby social controls | Take turns choosing categories, add friends, challenge players and see friend status | [#76](https://github.com/Cambo2k20/TriviaRush/pull/76) |
 | Phase 6 · Gameplay balance and polish | Play escalating rounds, compare weekly results and best rounds, copy party summaries, page through lifetime duels and retry failed loads | [#78](https://github.com/Cambo2k20/TriviaRush/pull/78) |
+| Mythology expansion | Play 25 more Mythology questions across three difficulty levels | [#77](https://github.com/Cambo2k20/TriviaRush/pull/77) |
 
 Phase numbers have been reused. The second independent assessment called its social proposals “Phase 4”. The historical `phase-5-*` guides cover earlier progression and challenge work. Use the milestone **name** and linked change when comparing plans.
 
