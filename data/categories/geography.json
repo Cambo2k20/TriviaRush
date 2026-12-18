@@ -776,11 +776,11 @@
   [
     "geography-087",
     "hard",
-    "The lowest exposed land point is found beside which body of water?",
-    "Dead Sea",
-    "Caspian Sea",
-    "Lake Assal",
-    "undata"
+    "The island of Socotra belongs to which country?",
+    "Yemen",
+    "Oman",
+    "Somalia",
+    "geography_087_revision"
   ],
   [
     "geography-088",
@@ -898,5 +898,230 @@
     "Angola",
     "Zambia",
     "undata"
+  ],
+  [
+    "geography-101",
+    "easy",
+    "In which city does the Rialto Bridge cross the Grand Canal?",
+    "Venice",
+    "Amsterdam",
+    "Bruges",
+    "geography_101"
+  ],
+  [
+    "geography-102",
+    "easy",
+    "Which river carved the Grand Canyon?",
+    "Colorado River",
+    "Columbia River",
+    "Rio Grande",
+    "geography_102"
+  ],
+  [
+    "geography-103",
+    "easy",
+    "Which South African city sits at the foot of Table Mountain?",
+    "Cape Town",
+    "Durban",
+    "Johannesburg",
+    "geography_103"
+  ],
+  [
+    "geography-104",
+    "easy",
+    "What is the geographical term for a group of islands?",
+    "Archipelago",
+    "Peninsula",
+    "Isthmus",
+    "geography_104"
+  ],
+  [
+    "geography-105",
+    "easy",
+    "On which continent are the plains of the Serengeti?",
+    "Africa",
+    "Asia",
+    "South America",
+    "geography_105"
+  ],
+  [
+    "geography-106",
+    "easy",
+    "Which part of a map explains what its symbols mean?",
+    "Key",
+    "Scale",
+    "Compass rose",
+    "geography_106"
+  ],
+  [
+    "geography-107",
+    "easy",
+    "Which country is home to the Taj Mahal?",
+    "India",
+    "Pakistan",
+    "Bangladesh",
+    "geography_107"
+  ],
+  [
+    "geography-108",
+    "easy",
+    "What do you call a stream that flows into a larger river?",
+    "Tributary",
+    "Meander",
+    "Delta",
+    "geography_108"
+  ],
+  [
+    "geography-109",
+    "easy",
+    "Which mountain range forms a natural border between France and Spain?",
+    "Pyrenees",
+    "Alps",
+    "Carpathians",
+    "geography_109"
+  ],
+  [
+    "geography-110",
+    "easy",
+    "In which ocean are the Galápagos Islands?",
+    "Pacific Ocean",
+    "Atlantic Ocean",
+    "Indian Ocean",
+    "geography_110"
+  ],
+  [
+    "geography-111",
+    "medium",
+    "On a topographic map, what do closely spaced contour lines indicate?",
+    "A steep slope",
+    "A gentle slope",
+    "A flat plain",
+    "geography_111"
+  ],
+  [
+    "geography-112",
+    "medium",
+    "Which river plunges over Victoria Falls?",
+    "Zambezi",
+    "Limpopo",
+    "Congo",
+    "geography_112"
+  ],
+  [
+    "geography-113",
+    "medium",
+    "In which modern country are the ruins of ancient Carthage?",
+    "Tunisia",
+    "Libya",
+    "Algeria",
+    "geography_113"
+  ],
+  [
+    "geography-114",
+    "medium",
+    "What is a steep-sided inlet formed when the sea floods a valley carved by a glacier?",
+    "Fjord",
+    "Lagoon",
+    "Atoll",
+    "geography_114"
+  ],
+  [
+    "geography-115",
+    "medium",
+    "Which Greek island is home to the Palace of Knossos?",
+    "Crete",
+    "Rhodes",
+    "Corfu",
+    "geography_115"
+  ],
+  [
+    "geography-116",
+    "medium",
+    "Which canal connects the Mediterranean Sea to the Red Sea?",
+    "Suez Canal",
+    "Corinth Canal",
+    "Kiel Canal",
+    "geography_116"
+  ],
+  [
+    "geography-117",
+    "medium",
+    "Which island is shared by Brunei, Indonesia and Malaysia?",
+    "Borneo",
+    "Sumatra",
+    "New Guinea",
+    "geography_117"
+  ],
+  [
+    "geography-118",
+    "medium",
+    "Which two countries share the region of Patagonia?",
+    "Argentina and Chile",
+    "Peru and Bolivia",
+    "Brazil and Uruguay",
+    "geography_118"
+  ],
+  [
+    "geography-119",
+    "medium",
+    "Which sea lies at the western end of New Zealand’s Cook Strait?",
+    "Tasman Sea",
+    "Coral Sea",
+    "Arafura Sea",
+    "geography_119"
+  ],
+  [
+    "geography-120",
+    "medium",
+    "In which Australian state or territory is Uluru?",
+    "Northern Territory",
+    "South Australia",
+    "Western Australia",
+    "geography_120"
+  ],
+  [
+    "geography-121",
+    "hard",
+    "In which country are the Ennedi Mountains?",
+    "Chad",
+    "Niger",
+    "Mali",
+    "geography_121"
+  ],
+  [
+    "geography-122",
+    "hard",
+    "Which strait connects the Red Sea to the Gulf of Aden?",
+    "Bab el-Mandeb Strait",
+    "Strait of Hormuz",
+    "Strait of Tiran",
+    "geography_122"
+  ],
+  [
+    "geography-123",
+    "hard",
+    "Which strait separates the island of Newfoundland from Labrador?",
+    "Strait of Belle Isle",
+    "Cabot Strait",
+    "Hudson Strait",
+    "geography_123"
+  ],
+  [
+    "geography-124",
+    "hard",
+    "Which dry wind carries Saharan dust towards the Gulf of Guinea?",
+    "Harmattan",
+    "Sirocco",
+    "Mistral",
+    "geography_124"
+  ],
+  [
+    "geography-125",
+    "hard",
+    "What is a winding ridge of sand and gravel left by a meltwater stream beneath a glacier?",
+    "Esker",
+    "Drumlin",
+    "Moraine",
+    "geography_125"
   ]
 ]

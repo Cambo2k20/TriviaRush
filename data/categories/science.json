@@ -695,11 +695,11 @@
   [
     "science-078",
     "medium",
-    "Which is Earth's largest ocean?",
-    "Pacific Ocean",
-    "Atlantic Ocean",
-    "Indian Ocean",
-    "noaa_facts"
+    "Which instrument measures the humidity of the air?",
+    "Hygrometer",
+    "Anemometer",
+    "Barometer",
+    "science_078_revision"
   ],
   [
     "science-079",

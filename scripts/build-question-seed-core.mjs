@@ -58,7 +58,8 @@ const questions = activeCategories.flatMap((category) => {
       source_name: source.name,
       source_url: source.url,
       added_on: source.added_on || bank.verified_at,
-      verified_at: source.added_on || bank.verified_at
+      batch_order: source.batch_order ?? 0,
+      verified_at: source.verified_at || source.added_on || bank.verified_at
     };
   });
 });
@@ -82,6 +83,14 @@ function validateBankAndCategories() {
 
   for (const [sourceKey, source] of Object.entries(bank.sources)) {
     assert(source && typeof source.name === "string", sourceKey + ": source name is required.");
+    for (const date of [source.added_on, source.verified_at]) {
+      assert(date === undefined || /^\d{4}-\d{2}-\d{2}$/.test(date), sourceKey + ": expected YYYY-MM-DD.");
+    }
+    assert(
+      source.batch_order === undefined ||
+        (source.added_on && Number.isSafeInteger(source.batch_order) && source.batch_order >= 0),
+      sourceKey + ": batch_order requires an addition date and a non-negative integer."
+    );
     assert(
       typeof source.url === "string" && source.url.startsWith("https://"),
       sourceKey + ": source URL must use HTTPS."
@@ -218,8 +227,9 @@ const positionCounts = [0, 0, 0];
 const categoryCounts = new Map();
 const difficultyCounts = new Map();
 
-// Append later intake batches so existing answer positions stay stable.
-questions.sort((a, b) => a.added_on.localeCompare(b.added_on));
+// Rechecking a published card must not move it. Order same-day additions
+// after earlier batches, even when their category comes first in the menu.
+questions.sort((a, b) => a.added_on.localeCompare(b.added_on) || a.batch_order - b.batch_order);
 const prepared = questions.map((question, globalIndex) => {
   const requiredStrings = [
     "key",

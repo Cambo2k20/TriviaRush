@@ -6,6 +6,8 @@
 
 Mythology retains its original 35 easy, 45 medium and 20 hard questions. The first expansion adds 10 easy, 10 medium and 5 hard cards for totals of 45, 55 and 25. Its new IDs run from `mythology-101` to `mythology-125`.
 
+Geography adds `geography-101` to `geography-125` in the same 10 easy, 10 medium and 5 hard split. Its total is now 50 easy, 50 medium and 25 hard. Replacing five other prompts under their existing IDs leaves their category targets unchanged.
+
 ## Stable identifiers
 
 Category and question identifiers are historical database keys. They are never
