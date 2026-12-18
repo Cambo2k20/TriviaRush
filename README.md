@@ -55,9 +55,9 @@ public credentials at runtime and cannot silently fall through to production.
 
 Apply the following migrations from `supabase/migrations/` in order on top of Phase 1 before publishing the frontend.
 
-1. `20261218005120_gameplay_and_daily_rounds.sql` adds saved card order, shared draws and completed-round review.
-2. `20261218005630_timed_server_challenge.sql` adds timed play for newly created server days. Existing packs keep the original one-point, untimed rules for everyone until midnight UTC.
-3. `20261218005631_rebalance_question_choices.sql` preserves dealt cards and updates 158 question records. It stops if the existing question text or choices differ from the expected bank.
+1. `20261218011857_gameplay_and_daily_rounds.sql` adds saved card order, shared draws and completed-round review.
+2. `20261218011901_timed_server_challenge.sql` adds timed play for newly created server days. Existing packs keep the original one-point, untimed rules for everyone until midnight UTC.
+3. `20261218011905_rebalance_question_choices.sql` preserves dealt cards and updates 158 question records. It stops if the existing question text or choices differ from the expected bank.
 
 Publish the frontend immediately after the database changes. Relaunch any open Discord Activities to load the new daily reveal and Next question controls. Existing results do not need a backfill. Use `supabase/seed.sql` only when setting up a fresh local database.
 
