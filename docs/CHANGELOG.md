@@ -8,7 +8,7 @@ Selected changes merged into `main`, newest first. Dates follow repository histo
 
 ### Private rivalries and award collections · Phase 5C
 
-- **Party history** now compares your finishes against each opponent in Party Rush and tracks the seven existing awards. The [migration](../supabase/migrations/20261218103400_party_collection.sql) reads saved results. Server standings and scoring stay the same.
+- **Party history** now compares your finishes against each opponent in Party Rush and tracks the seven existing awards. The [migration](../supabase/migrations/20261218104313_party_collection.sql) reads saved results. Server standings and scoring stay the same. [#75](https://github.com/Cambo2k20/TriviaRush/pull/75)
 
 ### Server standings · Phase 5B
 

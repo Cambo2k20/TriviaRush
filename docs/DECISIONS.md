@@ -81,7 +81,7 @@ Only games completed after the migration enter shared standings. The migration l
 
 ## D10 · Keep rivalries and award collections private
 
-**Accepted · Phase 5C**
+**Accepted · [#75](https://github.com/Cambo2k20/TriviaRush/pull/75)**
 
 A verified player can compare their own results with people they faced in this server. Use D08's private history for these views. A player cannot look up two other people or see another player's collection. Match opponents by their linked account and display their current game alias. Exclude a pair if either player blocked the other or if a link has been removed.
 
