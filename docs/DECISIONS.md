@@ -1,0 +1,72 @@
+# Trivia Rush decision log
+
+[Project overview](PROJECT_OVERVIEW.md) · [Current rules](GAME_DESIGN.md) · [Proposals](ROADMAP.md)
+
+These decisions describe the project through 18 December 2026. When a choice changes, mark the earlier entry as superseded, link the replacement and explain its effect on existing players.
+
+## D01 · Start in the shared Activity lobby
+
+**Accepted · [#68](https://github.com/Cambo2k20/TriviaRush/pull/68) and [#69](https://github.com/Cambo2k20/TriviaRush/pull/69)**
+
+Friends in one call should be able to open the Activity and find each other without exchanging room codes. A Discord server and Activity instance identify a room. Design for two to four regular players and occasional groups of six. Keep support for up to 16 competitors.
+
+The first arrival can wait or invite a friend. **Other modes** lets them play separately. A ready, connected player can vote. The leading mode wins, the host breaks a tie and Party Rush is the fallback. Only the host starts play. Preserve the vote and the host's ability to leave when changing the lobby.
+
+## D02 · Keep two distinct ways to play together
+
+**Accepted · [Party Rush](../party-rush.js) and [The Climb](../the-climb.js)**
+
+Party Rush rewards a quick individual decision. A player's first tap locks and other players see the answer only at the reveal. The Climb gives the team time to discuss, change suggestions and rotate responsibility for the final choice. The captain can take the current prize or risk falling back to a checkpoint.
+
+The [12-step ladder](../data/climb-ladder.json) ends at 100,000. Each step replaces the previous prize. Steps 4 and 8 protect 100 and 2,000. A change to prizes must keep the server, display, fixture and [outcome tests](../scripts/climb-test.mjs) aligned.
+
+## D03 · Limit The Climb to three shared lifelines
+
+**Accepted · [#70](https://github.com/Cambo2k20/TriviaRush/pull/70) supersedes the four-lifeline version in [#69](https://github.com/Cambo2k20/TriviaRush/pull/69)**
+
+The captain controls **50/50**, **Second Chance** and **Swap Question** once each per team. They cover eliminating a choice, protecting a risky answer and replacing a question. Keep all three easy to find in a short Discord window.
+
+**Ask the Server** was retired. The [migration](../supabase/migrations/20261218053948_three_climb_lifelines.sql) returned a team in a poll to its existing question with its remaining time. Lobby voting and teammate suggestions remain part of the game.
+
+## D04 · Let the server decide the result
+
+**Accepted · [Duels](https://github.com/Cambo2k20/TriviaRush/pull/65) and [parties](https://github.com/Cambo2k20/TriviaRush/pull/71)**
+
+Database functions own the deal, answer key, clock and score. Clients poll near phase deadlines. A room lock serialises concurrent actions and a step number makes a delayed tap harmless after a transition. Keep private cards, spare questions and hidden choices out of client responses.
+
+A dropped connection is recoverable. An explicit mid-game duel forfeit is final. Party Rush checks the connected competitors before closing a question early. The tests should cover a retry, an account change and a reconnect whenever an action changes.
+
+## D05 · Keep Discord identity and server access separate
+
+**Accepted · [#57](https://github.com/Cambo2k20/TriviaRush/pull/57), [#64](https://github.com/Cambo2k20/TriviaRush/pull/64) and [#71](https://github.com/Cambo2k20/TriviaRush/pull/71)**
+
+Signing in identifies a player. Public Discord handle sharing is opt-in. A failed sign-in offers a retry and an explicit guest choice. Clear the previous player's private state when switching accounts. Preserve blocks and the player's display preferences on every new social surface.
+
+Server play also requires a membership check through [discord-auth](../supabase/functions/discord-auth/index.ts). The Activity instance identifies the room. It cannot establish membership by itself.
+
+- A verified grant lasts one hour. [The client](../server-membership.js) attempts silent renewal with `prompt: "none"` when ten minutes or less remain. Only an explicit verification action may open a membership consent prompt.
+- After expiry, the [server](../supabase/migrations/20261218093242_party_reliability.sql) allows up to 15 minutes for an eligible existing party connection and up to three minutes for an unfinished daily attempt. These allowances leave question deadlines intact and cannot start new games.
+
+## D06 · Remember which questions the server saw
+
+**Accepted · [#71](https://github.com/Cambo2k20/TriviaRush/pull/71)**
+
+The private `party_seen` table records the latest showing per guild and question. It stores three fields, `guild_id`, `question_id` and `seen_at`. A swap records the replacement when it appears. An unused spare or unreached step remains fresh. Party draws prefer cards unseen in the server and also consider the team's Solo and duel history.
+
+This record contains no player names, scores or answers. The separate history design in D08 governs completed results.
+
+## D07 · Keep published games reproducible
+
+**Accepted · [#66](https://github.com/Cambo2k20/TriviaRush/pull/66)**
+
+Stable question IDs link play history to the bank. New Solo and duel rounds store dealt cards, including option order. A daily pack is shared within a server and UTC date. Keep existing attempts on their original rules when rolling out changes.
+
+Follow the [question standards](QUESTION_STANDARDS.md) for source checks, playtesting and scoped updates. Preserve previous results across releases, including when correcting a card.
+
+## D08 · Limit party history to participants
+
+**Accepted · [#72](https://github.com/Cambo2k20/TriviaRush/pull/72)**
+
+Friends can look back at a game without making their activity visible to the whole server. The [history migration](../supabase/migrations/20261218095611_party_history.sql) saves a completed game once, keyed by room and start time. Results survive room cleanup. There is no backfill for earlier games.
+
+Readers need current verified membership and a place in that game. Names come from current profiles. Blocked names are hidden and account removal or Discord unlinking permanently detaches the player's identity from saved results. Preserve those boundaries when designing summaries or rivalry records.

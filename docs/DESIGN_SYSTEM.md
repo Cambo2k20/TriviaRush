@@ -1,0 +1,63 @@
+# Trivia Rush design system
+
+[Project overview](PROJECT_OVERVIEW.md) · [Game rules](GAME_DESIGN.md) · [Layout issues](KNOWN_ISSUES.md)
+
+Design for a player who is listening to friends while a clock runs. During a question, the prompt, available answers and time left should be easier to find than the player's rank. During a reveal, give the group a reason to look at the roster.
+
+## Visual language
+
+Use the existing CSS variables. The party dialog has its own palette scoped to `#partyDialog`. [Base styles](../styles.css) and [party styles](../party-rush.css) define these values.
+
+| Use | Base token | Party equivalent |
+| --- | --- | --- |
+| Page and solid panel | `--bg` `#0b1025`, `--panel-solid` `#151d42` | Dialog background `#101b3b` |
+| Primary text | `--text` `#f8f9ff` | `#f6f8ff` |
+| Supporting text | `--muted` `#aab2d4` | `--pr-dim` `#bac7e3` |
+| Primary action or prize | `--yellow` `#ffd54a` | `--pr-gold` `#ffdd57` |
+| Active accent | `--cyan` `#3ee7db` | `--pr-mint` `#66efd6` |
+| Correct answer | `--green` `#41e28c` | `.pr-option.right` with a tick |
+| Miss | `--red` `#ff6577` | `.pr-option.wrong` with a cross |
+
+- Use **Baloo 2** for display headings, scores and prizes. Use **Inter** for prompts, controls and supporting text. Both fonts ship from [local assets](../vendor/fonts/). Use tabular numerals for changing figures.
+- Keep one clear primary action in the current decision area. Pair yellow with dark text. Use quieter controls for secondary actions such as **Sit out**.
+- Use category icon and colour metadata from the [manifest](../data/questions.json). Keep a readable text label alongside the icon. Long names such as *Marvel Cinematic Universe* must wrap.
+- Base radius tokens are 16, 24 and 34 px. Party answer cards use 14 px and the regular party dialog uses 28 px. Reuse the nearest component before adding a new size.
+
+## Interaction states
+
+| Surface | What the player should see |
+| --- | --- |
+| Lobby | Both mode cards, votes, their own selection, the host and the ready count. State why Start is unavailable. |
+| Party Rush question | A/B/C options, countdown and connected answer count. Show **Locking in…** while saving and **Locked in** after acceptance. Hide choices from other players. |
+| Reveal | Mark the correct answer with a tick. Identify the player's own pick and mark a wrong pick with a cross. Show times and awards only when the server releases them. |
+| The Climb | Keep **Playing for**, **Team** and **Safe** distinct. Teammates suggest. The captain locks in, uses a lifeline or banks. Label captain-only controls and strike through spent lifelines. |
+| Roster | Distinguish **Watching**, **Reconnecting** and **Left** in text. Keep initials when an avatar is unavailable. |
+| Results | Lead with the outcome. Keep XP, personal-best feedback and review within reach in eligible modes. |
+| Failure | State what happened and give a safe next action. A failed save needs a way to check server state. A forfeit needs an explicit warning and a safe way to stay. |
+
+Keep keyboard focus visible. Use native buttons and dialogs, announce meaningful changes through a status region and respect reduced motion. Do not move the player's focus on each poll. Never rely on colour alone.
+
+## Layout ownership
+
+[The page](../index.html) loads several CSS layers. Check the final computed rule before raising selector specificity.
+
+| Area | Files |
+| --- | --- |
+| Shared shell and navigation | [unified-shell.css](../unified-shell.css), [mode-navigation.css](../mode-navigation.css) |
+| Home and friends | [home-redesign.css](../home-redesign.css), [social-redesign.css](../social-redesign.css) |
+| Questions, streak and review | [styles.css](../styles.css), [round-feedback.css](../round-feedback.css) |
+| Party and Daily | [party-rush.css](../party-rush.css), [daily-server.css](../daily-server.css) |
+| Discord layout and final overrides | [discord-layout.js](../discord-layout.js), [discord-responsive.css](../discord-responsive.css) |
+
+At 980 px and wider, Home uses three columns for 15 category choices. At 760 px and wider, the ranking list and footer share one scroll area. The party dialog compacts at 820 px wide or 680 px high and stacks the roster below the stage at 710 px wide or less. Respect safe-area insets. Picture-in-picture asks the player to expand while existing timers continue.
+
+## Visual regression checks
+
+| Viewport | Check manually |
+| --- | --- |
+| 1280 × 800 desktop | Reach all categories. Scroll a long leaderboard through its last row to the footer. |
+| 1024 × 576 Discord landscape | Try a long prompt, four players, a six-player roster, three lifelines and the final awards. Verify that every action is reachable. |
+| 390 × 844 phone | Open the category picker, vote, answer, bank and dismiss a confirmation. Check the order of controls and roster. |
+| 320 × 640 narrow phone | Test long aliases and answers, text wrapping, scrolling and safe exits without horizontal overflow. |
+
+Run `npm run test:frontend` for behaviour and layout assertions. Follow with a rendered check at the affected sizes. A DOM assertion cannot show whether the footer covers a row.

@@ -2,6 +2,14 @@
 
 Trivia Rush is a browser-based trivia game with 14 controlled question categories, solo rush games, live duels, turn-based challenges, leaderboards and opt-in notifications.
 
+## Project guides
+
+Start with the [project overview](docs/PROJECT_OVERVIEW.md) for the game, code map and test commands.
+
+- **Planning** · [Roadmap](docs/ROADMAP.md) · [Decisions](docs/DECISIONS.md) · [Changelog](docs/CHANGELOG.md)
+- **Gameplay and presentation** · [Game design](docs/GAME_DESIGN.md) · [Design system](docs/DESIGN_SYSTEM.md)
+- **Quality** · [Question standards](docs/QUESTION_STANDARDS.md) · [Known issues](docs/KNOWN_ISSUES.md)
+
 ## Current state
 
 - 1,450 sourced questions across 14 categories. History and Science each have 125 cards. The other categories each have 100.
