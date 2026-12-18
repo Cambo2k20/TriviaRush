@@ -296,16 +296,19 @@ body.trivia-shell-ready #gameScreen.active {
   justify-content: center;
 }
 
+body.shared-mode-navigation-ready[data-active-screen="duelGameScreen"] .mode-navigation-bar,
 body.shared-mode-navigation-ready[data-active-screen="gameScreen"] .mode-navigation-bar {
   display: none;
 }
 
+body.shared-mode-navigation-ready[data-active-screen="duelGameScreen"] .topbar,
 body.shared-mode-navigation-ready[data-active-screen="gameScreen"] .topbar {
   min-height: var(--activity-header-height);
   grid-template-areas: "brand utilities";
 }
 
 /* Let the card scroll as a unit when the full question and controls exceed its height. */
+#duelGameScreen .question-card > *,
 #gameScreen .question-card > * {
   flex-shrink: 0;
 }
@@ -332,7 +335,7 @@ body.trivia-shell-ready #duelGameScreen .question-card {
   flex: 1 1 auto;
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: safe center;
   overflow-y: auto;
 }
 
@@ -536,6 +539,7 @@ body.trivia-shell-ready[data-active-screen="resultsScreen"] {
   padding-bottom: 0;
 }
 
+body[data-active-screen="duelGameScreen"] footer,
 body[data-active-screen="resultsScreen"] footer {
   display: none;
 }
@@ -1561,6 +1565,62 @@ html[data-discord-layout="pip"] body.trivia-shell-ready #duelGameScreen .questio
   padding: 10px;
 }
 
+@media (max-width: 759px), (max-height: 660px) {
+  #duelGameScreen .duel-scoreboard {
+    grid-template-columns: minmax(0, 1fr) 78px minmax(0, 1fr);
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  #duelGameScreen .duel-player,
+  #duelGameScreen .duel-clock {
+    padding: 7px 4px;
+    line-height: 1.15;
+  }
+
+  #duelOpponentName {
+    max-width: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  #duelGameScreen .duel-clock span,
+  #duelGameScreen .duel-player small {
+    font-size: 0.72rem;
+    text-align: center;
+  }
+
+  body.trivia-shell-ready #duelGameScreen .question-card {
+    padding: 14px;
+  }
+
+  #duelQuestionText {
+    font-size: clamp(1.12rem, 5vw, 1.5rem);
+    min-height: 0;
+    margin: 14px 0;
+    overflow-wrap: anywhere;
+  }
+
+  #duelAnswerGrid {
+    gap: 8px;
+  }
+
+  #duelAnswerGrid .answer-button {
+    min-height: clamp(46px, 7dvh, 64px);
+    padding-block: 10px;
+  }
+
+  #duelGameScreen .game-actions {
+    margin-top: 10px;
+  }
+
+  #duelFeedback {
+    min-height: 20px;
+    margin-top: 6px;
+  }
+}
+
 @media (max-width: 759px) {
   body {
     height: auto;
@@ -1834,18 +1894,33 @@ html[data-discord-layout="pip"] body.trivia-shell-ready #duelGameScreen .questio
     overflow: visible;
   }
 
+  body.trivia-shell-ready[data-active-screen="duelGameScreen"] .app-shell,
   body.trivia-shell-ready[data-active-screen="gameScreen"] .app-shell {
     height: 100dvh;
     padding-bottom: calc(80px + var(--safe-bottom));
   }
 
+  body.trivia-shell-ready #duelGameScreen.active,
   body.trivia-shell-ready #gameScreen.active {
     height: 100%;
     overflow: hidden;
   }
 
+  body.trivia-shell-ready #duelGameScreen .question-card,
   body.trivia-shell-ready #gameScreen .question-card {
     overflow-y: auto;
+  }
+
+  #playerNameDialog .account-heading h2,
+  #leaveDuelTitle {
+    font-size: 1.5rem;
+    line-height: 1.15;
+    margin-bottom: 6px;
+  }
+
+  #playerNameDialog .account-heading,
+  #playerNameDialog .account-field {
+    margin-bottom: 14px;
   }
 
   body.trivia-shell-ready #resultsScreen.active {
