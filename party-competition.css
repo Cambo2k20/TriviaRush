@@ -1,0 +1,71 @@
+/* Server competition shares the party dialog's colours and display type. */
+#partyDialog .pc-entry {
+  display: grid; grid-template-columns: 34px minmax(0,1fr) 14px; align-items: center;
+  gap: 12px; text-align: left; padding: 10px 15px; border-radius: 14px;
+  border: 1px solid #68639e; background: linear-gradient(105deg,#373369,#1c2b53);
+}
+#partyDialog .pc-entry:hover:enabled { border-color: #bdb6fd; }
+.pc-entry svg { width: 30px; fill: none; stroke: var(--pr-gold); stroke-width: 1.85; stroke-linejoin: round; stroke-linecap: round; }
+.pc-entry strong { font: 750 1.2rem/1.2 var(--pr-font); }
+.pc-last { display: block; margin-top: 1px; color: #d5def6; font-size: .82rem; line-height: 1.4; overflow-wrap: anywhere; }
+.pc-panel, .pc-body { display: grid; grid-template-columns: minmax(0,1fr); gap: 14px; }
+#partyDialog .pc-panel h2 { font-size: clamp(1.83rem,4vw,2.85rem); outline: none; }
+#partyDialog .pc-panel .party-subtle { min-height: 38px; padding: 8px 14px; font-size: .86rem; }
+.pc-nav { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); padding: 4px; gap: 4px; border-radius: 14px; background: #0c1736; }
+#partyDialog .pc-nav button {
+  padding: 8px 2px; min-height: 39px; color: var(--pr-dim); border: 1px solid transparent; border-radius: 11px;
+  background: transparent; font-size: .92rem; font-weight: 750;
+}
+#partyDialog .pc-nav button:hover { color: white; background: #243661; }
+#partyDialog .pc-nav button[aria-pressed="true"] { background: #433b80; color: white; border-color: #8f86de; }
+.pc-heading { display: flex; align-items: center; justify-content: space-between; gap: 3px 8px; flex-wrap: wrap; }
+.pc-heading h3 { margin: 0; font: 750 1.38rem/1.2 var(--pr-font); }
+.pc-heading span, .pc-body > small { font-size: .82rem; color: var(--pr-mint); font-weight: 650; }
+#partyStage .pc-body p { font-size: .9rem; }
+.pr-copy { display: flex; gap: 8px 12px; align-items: center; flex-wrap: wrap; }
+.pr-copy small { color: var(--pr-mint); font-size: .82rem; }
+.pr-copy textarea {
+  width: 100%; min-width: 0; min-height: 5.5em; border: 1px solid #6176a4; border-radius: 10px;
+  background: #101d3c; color: white; font: inherit; padding: 8px; resize: vertical;
+}
+.pc-table tbody th small { display: block; font-weight: 500; color: var(--pr-dim); margin-top: 3px; }
+.pc-table { border-collapse: separate; border-spacing: 0 4px; width: 100%; font-size: .91rem; font-variant-numeric: tabular-nums; }
+.pc-table :is(td,th) { border: 0; text-align: right; white-space: nowrap; padding: 10px 9px; }
+.pc-table :is(td,th):first-child { text-align: center; border-radius: 10px 0 0 10px; }
+.pc-table :is(td,th):last-child { border-radius: 0 10px 10px 0; }
+.pc-table th:nth-child(2) { text-align: left; white-space: normal; overflow-wrap: anywhere; width: 100%; }
+.pc-table thead th { padding-block: 0 4px; color: var(--pr-dim); font-size: .8rem; }
+.pc-table tbody :is(th,td) { background: #101d3ce0; }
+.pc-table .pc-you :is(th,td) { background: #164458; }
+.pc-table .pc-first, .pc-table .pc-wins { color: var(--pr-gold); font-weight: 800; }
+.pc-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+.pc-metric {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 15px; border-radius: 15px;
+  background: linear-gradient(115deg,#242f63,#172143); border: 1px solid #4b5689; overflow-wrap: anywhere;
+}
+.pc-metric span { color: #e2e8ff; font-size: .84rem; font-weight: 650; }
+.pc-metric strong { color: var(--pr-gold); font: 800 clamp(1.4rem,2.7vw,2rem)/1.18 var(--pr-font); }
+.pc-metric small { color: var(--pr-dim); font-size: .82rem; }
+.pc-metric.coop { background: linear-gradient(115deg,#12424d,#16354c); border-color: #34747d; }
+.pc-metric.coop strong { color: var(--pr-mint); }
+.pc-metric.coop:last-child:nth-child(odd) { grid-column: 1/-1; }
+.pc-summary .pc-metric { padding: 9px 13px; gap: 1px; }
+.pc-summary strong { font-size: 1.35rem; }
+@media (max-width: 820px), (max-height: 680px) {
+  .pc-panel, .pc-body, #partyDialog[data-phase="lobby"] .pr-body { gap: 10px; }
+  #partyDialog .pc-entry { padding-block: 8px; }
+}
+@media (max-width: 510px) {
+  .pc-table { font-size: .81rem; }
+  .pc-table :is(td,th) { padding: 10px 5px; }
+  .pc-table thead th, .pc-heading span { font-size: .74rem; }
+  .pc-grid { gap: 7px; }
+  #partyDialog .pc-nav button { font-size: .8rem; }
+  .pc-metric, .pc-summary .pc-metric { padding: 10px; }
+  .pc-metric span, .pc-metric small { font-size: .76rem; }
+  .pc-metric strong { font-size: 1.24rem; }
+  .pc-heading h3 { font-size: 1.17rem; }
+}
+@media (max-width: 365px) {
+  .pc-table :is(td,th) { padding-inline: 3px; }
+}

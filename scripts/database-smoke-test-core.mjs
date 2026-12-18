@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { PGlite } from "@electric-sql/pglite";
+import { categoryTargets } from "./question-bank-targets.mjs";
 
 const ROOT = resolve(import.meta.dirname, "..");
 const db = new PGlite();
@@ -252,8 +253,8 @@ assert(
   "Category RPC must return all 14 categories."
 );
 assert(
-  phaseFiveCategoryResult.rows.every((row) => Number(row.question_count) === (["science", "history"].includes(row.category_id) ? 125 : 100)),
-  "Phase 5 category counts must include the Science and History expansions."
+  phaseFiveCategoryResult.rows.every((row) => Number(row.question_count) === categoryTargets.get(row.category_id)),
+  "Category counts must match the active targets in data/questions.json."
 );
 assert(
   phaseFiveCategoryResult.rows.every(

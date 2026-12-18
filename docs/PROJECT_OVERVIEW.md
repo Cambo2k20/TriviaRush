@@ -1,0 +1,65 @@
+# Trivia Rush project overview
+
+Trivia Rush is a quiz game for friends in a Discord voice call. Open the same Activity, meet in the lobby and vote for a race or a co-operative game. The browser version also supports Solo and duels.
+
+Design first for **2–4 friends**, check a group of six, and protect the existing 16-player limit. A successful evening means a player can join, understand their next action and play another game without organising a new room.
+
+This guide covers the repository through Phase 6 ([#78](https://github.com/Cambo2k20/TriviaRush/pull/78)) on 18 December 2026. For later changes, check [the changelog](CHANGELOG.md) and current `main`.
+
+## Start here
+
+| If you need to… | Read |
+| --- | --- |
+| Decide what to build next | [Roadmap](ROADMAP.md) separates shipped work from proposals |
+| Check a timer, point value, tie or disconnect | [Game design](GAME_DESIGN.md) |
+| Change a screen or fit a small Discord window | [Design system](DESIGN_SYSTEM.md) |
+| Add, correct or playtest questions | [Question standards](QUESTION_STANDARDS.md) |
+| Understand why a rule exists | [Decision log](DECISIONS.md) |
+| Investigate a reported problem | [Known issues](KNOWN_ISSUES.md) |
+| Find the change that introduced a behaviour | [Changelog](CHANGELOG.md) |
+
+## How a session works
+
+1. Cloudflare Workers serves the static game built from [index.html](../index.html). [app.js](../app.js) starts the Discord SDK inside the Activity and obtains a Supabase session. A failed Discord sign-in offers **Retry** or an explicit guest choice.
+2. The game loads the profile and checks for a saved round, duel link or nickname prompt before opening a lobby. On account changes it clears private UI and ignores stale responses.
+3. A signed-in player in a Discord server joins the room identified by **guild and Activity instance**. [server-membership.js](../server-membership.js) obtains permission and [discord-auth](../supabase/functions/discord-auth/index.ts) verifies the Discord account and guild. The instance ID separates rooms. Voice-channel attendance remains unverified.
+4. The client sends an action to a Supabase database function. The server validates the player, state and deadline, then returns only the information that player may see. The client renders that response and uses server time to display the countdown.
+
+## Where to change things
+
+| Area | Client | Server or data |
+| --- | --- | --- |
+| Lobby, category picks and results | [party-rush.js](../party-rush.js) | [Best of three](../supabase/migrations/20261218111741_party_series_and_social.sql), [difficulty, scoring and ranking](../supabase/migrations/20261218115122_phase_6_balance_and_polish.sql) |
+| Roster actions and friend presence | [party-social.js](../party-social.js), [app.js](../app.js) | [Party and social functions](../supabase/migrations/20261218111741_party_series_and_social.sql), [series and social tests](../scripts/party-series-social-test.mjs) |
+| Private party history | [party-history.js](../party-history.js) | [Completion trigger and access checks](../supabase/migrations/20261218095611_party_history.sql), [history tests](../scripts/party-history-test.mjs) |
+| Rivalries and awards | [party-history.js](../party-history.js) | [Private comparisons and totals](../supabase/migrations/20261218104313_party_collection.sql), [collection tests](../scripts/party-collection-test.mjs) |
+| Server standings and personal stats | [party-competition.js](../party-competition.js) | [Eligibility, ranking and records](../supabase/migrations/20261218102016_party_competition.sql), [competition tests](../scripts/party-competition-test.mjs) |
+| The Climb | [the-climb.js](../the-climb.js) | [Voting and co-op turns](../supabase/migrations/20261218053948_three_climb_lifelines.sql), [ladder fixture](../data/climb-ladder.json) |
+| Daily challenge | [daily-server.js](../daily-server.js) | [Daily pack and recap](../supabase/migrations/20261218011901_timed_server_challenge.sql), [current attempt handling](../supabase/migrations/20261218093242_party_reliability.sql) |
+| Solo, duels and voice | [app.js](../app.js), [voice-answers.js](../voice-answers.js) | [Scoring and private reviews](../supabase/migrations/20261218011857_gameplay_and_daily_rounds.sql), [recovery and settlement](../supabase/migrations/20261218003511_recover_games_and_settle_duels.sql) |
+| Lifetime duel history | [app.js](../app.js), [social-redesign.js](../social-redesign.js) | [Private history and paging](../supabase/migrations/20261218115122_phase_6_balance_and_polish.sql), [tests](../scripts/duel-admission-test.mjs) |
+| Friends and account controls | [social-redesign.js](../social-redesign.js), [player-privacy.js](../player-privacy.js) | [Baseline functions](../supabase/migrations/20260718172854_remote_schema_baseline.sql), [privacy controls](../supabase/migrations/20261217220024_player_privacy.sql) |
+| Progress and alerts | [Global](../progression-ui.js) and [category](../category-progression-ui.js) progress, [service worker](../sw.js) | [Database migrations](../supabase/migrations/), [notification dispatcher](../supabase/functions/dispatch-notifications/index.ts) |
+| Question content | [Category files](../data/categories/), [manifest](../data/questions.json) | [Seed builder](../scripts/build-question-seed.mjs), [content audit](../scripts/audit-question-bank.mjs) |
+
+**When debugging a party**, trace `public.party_rush` through `party_route` and `party_request`. The room lock serialises requests. A step identifier prevents an old tap from acting on the next question. A different device can take over the seat. Polling advances the room against the deadline, so a client that wakes up requests a fresh view. Inspect the last definition of each function across migrations.
+
+## Development and release
+
+Use Node.js 22 to match [CI](../.github/workflows/verify.yml). Run commands from the repository root.
+
+| Goal | Command |
+| --- | --- |
+| Install pinned dependencies and run the main suite | `npm ci` followed by `npm test` |
+| Exercise migrations with PGlite | `npm run test:baseline` |
+| Check browser flows and the distribution boundary | `npm run test:frontend` and `npm run test:cloudflare` |
+| Exercise real scheduled Solo settlement with Docker | `npm run test:solo-cron` |
+| Check Edge Functions with stubbed network calls | `deno test --allow-env tests` |
+
+For interactive testing, follow [local Supabase development](local-supabase-development.md) and use `npm run dev:local`. A generic file server can load production configuration. Keep database resets and the [sanitised seed](../supabase/seed.sql) local.
+
+For an approved release, check the pull request's latest commit. Apply any required forward migrations and matching Edge Functions in dependency order. Verify the [Cloudflare build](cloudflare-dist-deployment.md) against the merged commit. Merging frontend code alone does not apply database migrations. Keep credentials, private exports and test data out of the repository.
+
+## Keep the guides current
+
+Update the relevant rule or design guide in the same change as the feature. Record the reason for a lasting decision, link the merged work in the changelog and close issues with evidence. Historical rollout guides preserve their original dates and assumptions.

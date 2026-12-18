@@ -13,7 +13,7 @@ async function until(predicate, label) {
   throw new Error(`Timed out: ${label}`);
 }
 
-async function fixture({ recovery, mockRpc, previousDuel, speech, party = false, missingLaunch = false, overallBest, mythologyBest, rankUnavailable = false, score = 100, answered = 1, signInFailure, cached = "permanent" } = {}) {
+async function fixture({ recovery, mockRpc, previousDuel, speech, party = false, missingLaunch = false, overallBest, mythologyBest, rankUnavailable = false, score = 100, answered = 1, signInFailure, cached = "permanent", missingData = false } = {}) {
   const dom = new JSDOM(html, {
     url: `https://1527828246291550268.discordsays.com/${missingLaunch ? "" : "?frame_id=test&instance_id=test&platform=desktop"}`,
     runScripts: "outside-only", pretendToBeVisual: true, virtualConsole: new VirtualConsole()
@@ -55,7 +55,7 @@ async function fixture({ recovery, mockRpc, previousDuel, speech, party = false,
   const client = {
     functions: { invoke: async (fn, { body }) => {
       calls.push({ name: fn, body });
-      verified = body.action === "daily_server_access" && body.guild_id === "123456789";
+      if (fn === "discord-auth") verified = body.action === "daily_server_access" && body.guild_id === "123456789";
       return ok({ verified });
     } },
     auth: {
@@ -80,10 +80,14 @@ async function fixture({ recovery, mockRpc, previousDuel, speech, party = false,
     } }),
     rpc: async (name, parameters) => {
       calls.push({ name, parameters });
+      if (missingData && (name==="get_question_categories" || name==="get_leaderboard_v2" && parameters.p_limit===20) &&
+          calls.filter(c=>c.name===name && c.parameters?.p_limit===parameters?.p_limit).length===1) {
+        return {data:null,error:{code:"PGRST202",message:"Missing database function"}};
+      }
       if (name === "get_game_recovery") return ok(recovery || {});
       if (name === "party_rush" && !verified) return { data: null, error: { code: "PT403" } };
       const reply = mockRpc?.(name,parameters);
-      if (reply !== undefined) return ok(reply);
+      if (reply !== undefined) return ok(await reply);
       if (name === "get_question_categories") return ok([{ category_id: "mythology", label: "Mythology", question_count: 100 }]);
       if (name === "get_my_leaderboard_rank_v2") {
         if (rankUnavailable) return { error: { message: "Unavailable" }, data: null };
@@ -121,9 +125,9 @@ async function fixture({ recovery, mockRpc, previousDuel, speech, party = false,
         guildId = party ? "123456789" : null;
         instanceId = party ? "i-room" : null;
         clientId = "123";
-        async ready() {}
+        async ready() { w.testPartySdk=this; }
         async subscribeToLayoutModeUpdatesCompat(handler) { w.changeLayout = handler; }
-        commands = { authorize: async () => { calls.push({ name: "authorize" }); return { code: "test" }; }, setConfig: async () => ({}) };
+        commands = { authorize: async args => { calls.push({ name: "authorize", ...args }); return { code: "test" }; }, setConfig: async () => ({}) };
       } };
       continue;
     }
@@ -133,8 +137,25 @@ async function fixture({ recovery, mockRpc, previousDuel, speech, party = false,
   const click = (selector) => d.querySelector(selector).click();
   const active = () => d.querySelector(".screen.active")?.id;
   if (signInFailure) await until(() => d.querySelector("#discordSignInDialog").open, "sign-in recovery");
+  else if (missingData) await until(()=>d.querySelector("#startStatus button"),"question retry");
   else if (!missingLaunch) await until(() => !d.querySelector("#startButton").disabled, "startup");
   return { dom, w, d, client, calls, click, active, restoreExchange: () => { failure = null; }, setMode: (value) => { mode = value; }, resolveOld: () => finishOld?.(ok({ session_id: "old", score: 99999 })) };
+}
+
+{
+  const game=await fixture({missingData:true});
+  try {
+    const {d,click}=game;
+    assert.doesNotMatch(d.querySelector("#startStatus").textContent,/phase|database|migration/i);
+    click("#startStatus button");
+    await until(()=>!d.querySelector("#startButton").disabled,"restored question bank");
+    click("#leaderboardButton");
+    await until(()=>!d.querySelector("#leaderboardRetryButton").hidden,"ranking retry");
+    assert.match(d.querySelector("#leaderboardStatus").textContent,/temporarily unavailable/);
+    click("#leaderboardRetryButton");
+    await until(()=>d.querySelector("#leaderboardRetryButton").hidden,"rankings restored");
+    console.log("PASS In-app retries restore questions and rankings without migration instructions");
+  } finally {game.dom.window.close();}
 }
 
 const f = await fixture();
@@ -529,20 +550,30 @@ for (const pass of [false, true]) {
 console.log("PASS Solo reveal, pass, next multiplier, XP and private round review");
 
 {
+  let friend = "none";
   const party = await fixture({ party: true, mockRpc: (name, params) => {
+    if (name === "party_social" && params.p_action === "add") {
+      friend = "outgoing";
+      return {friend};
+    }
     if (name !== "party_rush") return;
     const phase = ({ start: "pick", pick: "question", answer: "reveal" })[params.p_action.slice(3)] ?? "lobby";
     const now = Date.now();
-    const defaults = { ready: true, playing: phase !== "lobby", level: 4, online: true, score: 0, hits: 0, streak: 0 };
+    const defaults = { ready: true, playing: phase !== "lobby", level: 4, online: true, score: 0, hits: 0, streak: 0, round_score: 0, rounds_won: 0 };
     return {
-      phase, number: 1, step: phase+"-step", host: 1, me: 1, picker: 1,
+      phase, number: 1, step: phase+"-step", host: 1, me: 1, picker: 1, best_of_three: true,
+      membership_expires_at: new Date(now+(phase==="question"?60000:3600000)).toISOString(),
       server_now: new Date(now).toISOString(), deadline: phase === "lobby" ? null : new Date(now+15000).toISOString(),
       categories: ["Science","Gaming","History"].map(label=>({label})), category: "Science",
-      question: { prompt: "Which is a planet?", options: ["Moon","Earth","Sun"], answer: phase === "reveal" ? "Earth" : null },
+      question: { prompt: "Which is a planet?", difficulty:"easy", options: ["Moon","Earth","Sun"], answer: phase === "reveal" ? "Earth" : null },
       players: [
         { ...defaults, seat: 1, name: "Tester", rank: 1,
           ...(phase === "reveal" ? { choice: 1, ms: 1500, points: 215, score: 215, fastest: true, streak: 1, hits: 1 } : {}) },
-        { ...defaults, seat: 2, name: "<img>", rank: 2, points: 0 }
+        { ...defaults, seat: 2, name: "<img>", rank: 2, points: 0, friend },
+        ...(phase==="question" ? [
+          { ...defaults, seat: 3, name: "Sam", online: false, left: true, locked: true },
+          { ...defaults, seat: 4, name: "Chris", online: false, left: false }
+        ] : [])
       ]
     };
   }});
@@ -557,11 +588,37 @@ console.log("PASS Solo reveal, pass, next multiplier, XP and private round revie
     assert.equal(calls.filter(c=>c.name==="discord-auth").length,1);
     assert.equal(get("#partyPlayers img"),null);
     assert.match(get("#partyPlayers").textContent,/<img>/);
+    assert.match(get("#partyStage").textContent,/Best of three/);
+    assert.equal(party.d.querySelectorAll(".ps-controls").length,1);
+    click(".ps-controls .party-subtle");
+    await until(()=>get(".ps-controls small")?.textContent==="Request sent","outgoing request");
+    const add=calls.find(c=>c.name==="party_social").parameters;
+    assert.equal(add.p_seat,2);
+    assert.equal(add.p_step,"lobby-step");
+    assert.equal(add.p_client,commands()[0].p_client);
+    assert.ok(calls.some(c=>c.name==="dispatch-notifications"));
+    click(".ps-challenge");
+    assert.equal(get(".ps-panel h2").textContent,"Challenge <img>");
+    assert.equal(get(".ps-panel img"),null);
+    const format=get(".ps-form select");
+    format.value="turn_based";
+    format.dispatchEvent(new party.dom.window.Event("change"));
+    assert.match(get(".ps-form p").textContent,/72 hours/);
+    click(".ps-panel .pr-meta button");
+    assert.equal(calls.filter(c=>c.name==="party_social").length,1);
     click(control("start"));
     await until(()=>get(control("pick")), "host category pick");
     assert.equal(commands().at(-1).p_step,"lobby-step");
     click(control("pick"));
     await until(()=>get(control("answer")), "ready to answer");
+    await until(()=>calls.filter(c=>c.name==="discord-auth").length===2, "silent renewal");
+    assert.deepEqual(calls.filter(c=>c.scope?.includes("guilds.members.read")).map(c=>c.prompt),["none","none"]);
+    assert.equal(get("#partyCount").textContent,"0 / 2 in");
+    assert.equal(get("#partyStage .pr-kicker").textContent,"ROUND 1 / 3");
+    assert.match(get("#partyStage .pr-topic").textContent,/Question 1 of 3 · Easy/);
+    assert.equal(get(".ps-controls"),null);
+    assert.match(get("#partyPlayers").textContent,/SamLeft/);
+    assert.match(get("#partyPlayers").textContent,/ChrisReconnecting/);
     assert.equal(get(".pr-option.right"),null);
     click("#partyLeave");
     assert.equal(get("#partyExit").hidden,false);
@@ -586,6 +643,231 @@ console.log("PASS Solo reveal, pass, next multiplier, XP and private round revie
     assert.equal(get("#partyDialog").open,false);
     console.log("PASS Discord auto-join, server verification, category picks, single-answer lock, leave and rejoin");
   } finally { party.dom.window.close(); }
+}
+
+{
+  let started=false, response="games", finishRequest;
+  const finished_at="2026-12-18T09:10:00Z";
+  const players=[1,2].map(seat=>({
+    seat,rank:1,name:seat===1?"Player":"<img>",you:seat===1,score:500,hits:3,best:2,
+    awards:{champion:500,quick:350},ready:true,online:true,level:4
+  }));
+  const party=await fixture({party:true,mockRpc:(name,p)=>{
+    if (name==="get_party_history") {
+      if (response==="loading") return new Promise(resolve=>{finishRequest=resolve;});
+      if (response==="empty") return {games:[]};
+      if (response==="failure") throw new Error("Offline");
+      return p.p_before ? {games:[{
+        mode:"climb",outcome:"miss",points:2000,cleared:9,lifelines:["swap","chance"],players,finished_at
+      }]} : {games:[{mode:"rush",players,finished_at}],next_before:"95"};
+    }
+    if (name==="party_rush") return {
+      phase:started?"pick":"lobby",step:started?"new":"old",me:1,host:2,picker:2,number:1,
+      mode:"rush",players:players.map(p=>({...p,playing:started})),categories:[{label:"History"}],
+      server_now:new Date().toISOString(),deadline:started?new Date(Date.now()+12000).toISOString():null
+    };
+  }});
+  try {
+    const {d,w,click,calls}=party;
+    const get=sel=>d.querySelector(sel);
+    const historyCalls=()=>calls.filter(c=>c.name==="get_party_history");
+    const open='[data-party="history"]';
+    await until(()=>get(open),"party history entry");
+    assert.equal(historyCalls().length,0);
+    click(open);
+    await until(()=>get(".ph-game"),"party results");
+    assert.equal(historyCalls()[0].parameters.p_guild,"123456789");
+    assert.equal(historyCalls()[0].parameters.p_before,null);
+    assert.match(get(".ph-game summary").textContent,/Tied for first/);
+    click(".ph-game summary");
+    assert.equal(get(".ph-game").open,true);
+    assert.equal(get(".ph-game img"),null);
+    assert.match(get(".ph-detail").textContent,/Quick Draw · 0.35s/);
+    let copied;
+    Object.defineProperty(w.navigator,"clipboard",{value:{writeText:async text=>{copied=text;}}});
+    assert.equal(copied,undefined);
+    click(".ph-game .pr-copy button");
+    await until(()=>get(".pr-copy small").textContent.includes("Copied"),"historical result copied");
+    assert.equal(copied,"Trivia Rush · Party Rush\nTied for #1 of 2 · 3/15 correct · 500 pts");
+    click(".ph-pages button");
+    await until(()=>get(".ph-team"),"older Climb");
+    assert.equal(historyCalls()[1].parameters.p_before,"95");
+    assert.match(get(".ph-game").textContent,/Missed question 10/);
+    assert.match(get(".ph-game").textContent,/Swap Question · Second Chance/);
+    click(".ph-game summary");
+    click(".ph-game .pr-copy button");
+    assert.equal(copied,"Trivia Rush · The Climb\nMissed · 9/12 cleared · 2,000 pts");
+    get("#partyDialog").dispatchEvent(new w.Event("cancel",{cancelable:true}));
+    assert.ok(get(open)&&get("#partyDialog").open);
+    response="failure";
+    click(open);
+    await until(()=>get(".ph-list button"),"history retry");
+    response="empty";
+    click(".ph-list button");
+    await until(()=>get(".ph-empty strong"),"no games");
+    click(".ph-panel .pr-meta button");
+    response="loading";
+    click(open);
+    await until(()=>finishRequest,"pending history call");
+    started=true;
+    d.dispatchEvent(new w.Event("visibilitychange"));
+    await until(()=>get("[data-party=pick]"),"starting match replaces history");
+    finishRequest({games:[]});
+    await pause(10);
+    assert.ok(get("[data-party=pick]")&&!get(".ph-panel"));
+    assert.ok(!calls.some(c=>c.parameters?.p_action==="v2:leave"));
+    console.log("PASS Party history, pagination, awards, Climb, errors and new game during a pending read");
+  } finally {party.dom.window.close();}
+}
+
+{
+  let state="ok",resolveCollection,started=false;
+  const row={name:"<img>",wins:4,draws:1,losses:2,yours:1540,theirs:1620,recent:["W","D","L","W","L"]};
+  const page={pages:2,rivals:[row],awards:{champion:{count:2,best:2315},quick:{count:1,best:0}}};
+  const party=await fixture({party:true,mockRpc:(name,p)=>{
+    if (name==="party_rush") return {
+      mode:"rush",step:started?"new":"lobby",phase:started?"pick":"lobby",me:1,host:1,picker:1,number:1,
+      players:[{name:"Player",ready:true,playing:true,seat:1,online:true,level:2}],
+      server_now:new Date().toISOString(),categories:[{label:"History"}]
+    };
+    if (name==="get_party_history") return {games:[]};
+    if (name!=="get_party_collection") return;
+    if (state==="fail") throw new Error("Offline");
+    if (state==="wait") return new Promise(resolve=>{resolveCollection=resolve;});
+    if (state==="empty") return {rivals:[],pages:0,awards:{}};
+    return p.p_page?{...page,rivals:[{...row,name:"RivalTwo"}]}:page;
+  }});
+  try {
+    const {d,click,calls}=party;
+    const get=sel=>d.querySelector(sel);
+    const tab=i=>click(".ph-tabs button:nth-child("+i+")");
+    const requests=()=>calls.filter(c=>c.name==="get_party_collection");
+    await until(()=>get('[data-party="history"]'),"party lobby");
+    click('[data-party="history"]');
+    await until(()=>get(".ph-games .ph-empty"),"games tab");
+    assert.equal(requests().length,0);
+    tab(2);
+    await until(()=>get(".ph-rival"),"first rival");
+    assert.equal(requests()[0].parameters.p_guild,"123456789");
+    assert.equal(requests()[0].parameters.p_page,0);
+    assert.equal(get(".ph-rival img"),null);
+    assert.match(get(".ph-rival").textContent,/<img>WDLWL4 wins · 1 draw · 2 losses.*1,540 – 1,620/);
+    click(".ph-collection .ph-pages button");
+    await until(()=>get(".ph-rival strong")?.textContent==="RivalTwo","next rivals");
+    assert.equal(requests()[1].parameters.p_page,1);
+    tab(3);
+    assert.equal(requests().length,2);
+    assert.equal(d.querySelectorAll(".ph-badge.earned").length,2);
+    assert.equal(d.querySelectorAll(".ph-badge").length,7);
+    assert.match(get(".ph-collection").textContent,/2 of 7.*Champion×2.*2,315 pts.*0.00s/);
+    tab(2);
+    assert.equal(get(".ph-rival strong").textContent,"RivalTwo");
+    tab(1);
+    state="fail";
+    tab(3);
+    await until(()=>get(".ph-collection button"),"retry collection");
+    state="empty";
+    click(".ph-collection button");
+    await until(()=>get(".ph-badges"),"locked awards");
+    assert.equal(get(".ph-badge.earned"),null);
+    tab(2);
+    assert.match(get(".ph-collection").textContent,/No rivalries/);
+    tab(1);
+    state="wait";
+    tab(2);
+    await until(()=>resolveCollection,"pending rivalries");
+    tab(3);
+    resolveCollection(page);
+    await until(()=>get(".ph-badges"),"switched to awards while loading");
+    assert.equal(get(".ph-rival"),null);
+    tab(1);
+    resolveCollection=null;
+    tab(3);
+    await until(()=>resolveCollection,"pending awards");
+    started=true;
+    d.dispatchEvent(new party.w.Event("visibilitychange"));
+    await until(()=>get("[data-party=pick]"),"start from awards");
+    resolveCollection(page);
+    await pause(20);
+    assert.ok(get("[data-party=pick]")&&!get(".ph-panel"));
+    console.log("PASS Private rivalry and award tabs, safe aliases, paging, retry, shared and stale reads");
+  } finally {party.dom.window.close();}
+}
+
+{
+  let mode="stats",finish;
+  const summary={
+    last_win:{names:["<img>","Maya"],score:2750},
+    week_start:"2026-12-14T00:00:00Z",week_end:"2026-12-21T00:00:00Z",
+    weekly:[{name:"<img>",rank:1,games:4,wins:2,diff:3,average:140.2,best:2750,you:true}],
+    records:{score:{names:["<img>"],count:1,value:2750},round:{names:["Maya"],count:1,value:720}},
+    climb:{points:2000,cleared:10,outcome:"miss"},
+    me:{games:4,wins:2,weekly_wins:2,weekly_rank:1,best:2750,hits:45,streak:7,climbs:3,
+      banked:1,summits:0,climb:{points:2000,cleared:8,outcome:"bank"}}
+  };
+  const party=await fixture({party:true,mockRpc:(name,p)=>{
+    if (name==="party_rush") return {
+      mode:"rush",step:"lobby",phase:"lobby",players:[{name:"Alex",ready:true,seat:1,online:true,level:2}],
+      me:1,host:1,server_now:new Date().toISOString(),number:0
+    };
+    if (name==="get_party_history") return {games:[]};
+    if (name!=="get_party_competition") return;
+    if (p.p_lobby_only) return {last_win:summary.last_win};
+    if (mode==="late") return new Promise(resolve=>{finish=resolve;});
+    if (mode==="fail") throw new Error("Disconnected");
+    if (mode==="empty") return {...summary,weekly:[],records:{},climb:null,me:{games:0,climbs:0}};
+    return summary;
+  }});
+  try {
+    const {w,d,click,calls}=party;
+    const get=sel=>d.querySelector(sel);
+    const open='[data-party="competition"]';
+    const back='.pc-panel .pr-meta button';
+    const requests=()=>calls.filter(c=>c.name==="get_party_competition");
+    await until(()=>get(".pc-last")?.textContent.includes("Maya"),"lobby winners");
+    assert.equal(requests()[0].parameters.p_guild,"123456789");
+    assert.equal(requests()[0].parameters.p_lobby_only,true);
+    assert.equal(get(".pc-entry img"),null);
+    click(open);
+    await until(()=>get(".pc-table"),"weekly table");
+    assert.match(get(".pc-table .pc-you").textContent,/<img> \(you\)/);
+    assert.equal(get(".pc-table img"),null);
+    assert.match(get(".pc-table .pc-you").textContent,/4 games2\+3140\.20/);
+    assert.match(get(".pc-body").textContent,/14 Dec.*20 Dec UTC/);
+    click(".pc-nav button:nth-child(2)");
+    assert.match(get(".pc-body").textContent,/Missed Q11/);
+    assert.match(get(".pc-body").textContent,/Best round720 ptsMaya/);
+    click(".pc-nav button:nth-child(3)");
+    assert.match(get(".pc-body").textContent,/75%/);
+    assert.match(get(".pc-body").textContent,/Banked/);
+    assert.equal(requests().length,2);
+    click(back);
+    assert.equal(d.activeElement,get(open));
+    click('[data-party="history"]');
+    await until(()=>get(".pc-summary strong"),"private summary");
+    assert.match(get(".pc-summary").textContent,/this week2.*2,000 pts/);
+    click(".ph-panel .pr-meta button");
+    mode="fail";
+    click(open);
+    await until(()=>get(".pc-body button"),"standings retry");
+    mode="empty";
+    click(".pc-body button");
+    await until(()=>get(".ph-empty"),"empty week");
+    const escape=new w.KeyboardEvent("keydown",{key:"Escape",bubbles:true,cancelable:true});
+    get(".pc-nav button").dispatchEvent(escape);
+    assert.ok(escape.defaultPrevented && get("#partyDialog").open);
+    assert.equal(d.activeElement,get(open));
+    mode="late";
+    click(open);
+    await until(()=>finish,"pending stats");
+    w.testPartySdk.guildId="999";
+    await until(()=>!get("#partyDialog").open,"clear party on server change");
+    finish(summary);
+    await pause(20);
+    assert.equal(get("#partyStage").textContent,"");
+    assert.ok(!get(".pc-table"));
+    console.log("PASS Server competition lobby, aliases, standings, personal summary, retry and stale server reads");
+  } finally {party.dom.window.close();}
 }
 
 {
@@ -616,11 +898,13 @@ console.log("PASS Solo reveal, pass, next multiplier, XP and private round revie
     await until(()=>get(vote),"mode ballot");
     click(vote);
     await until(()=>get('[data-mode="climb"] [data-party="start"]'),"climb selected");
+    assert.match(get(".pr-facts").textContent,/3lifelines/);
     click('[data-party="start"]');
     await until(()=>get('[data-party="lock"]'),"co-op turn");
     assert.equal(received("start")[0].parameters.p_pick,1);
     assert.equal(d.querySelectorAll(".cl-ladder li").length,12);
-    assert.equal(d.querySelectorAll(".cl-lifelines button").length,4);
+    assert.deepEqual([...d.querySelectorAll(".cl-lifelines button")].map(b=>b.textContent),
+      ["50/50","Second Chance","Swap Question"]);
     assert.equal(get('[data-party="lock"]').disabled,true);
     click('[data-party="suggest"][data-pick="2"]');
     await until(()=>get('[data-party="lock"]:enabled'),"captain can confirm selection");
@@ -633,6 +917,11 @@ console.log("PASS Solo reveal, pass, next multiplier, XP and private round revie
     click('[data-party="confirm"]');
     await until(()=>get(".cl-score"),"shared banked result");
     assert.equal(get(".cl-score").textContent,"10 points");
+    click("#partyStage .pr-copy button");
+    const field=get(".pr-copy textarea");
+    await until(()=>!field.hidden,"manual copy when clipboard is unavailable");
+    assert.equal(field.value,"Trivia Rush · The Climb\nBanked · 1/12 cleared · 10 pts");
+    assert.equal(field.selectionEnd,field.value.length);
     assert.equal(received("bank").length,1);
     console.log("PASS Mode vote, captain choices, 12-step ladder, lifeline cancellation and bank confirmation");
   } finally {party.dom.window.close();}

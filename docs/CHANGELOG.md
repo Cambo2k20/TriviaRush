@@ -1,0 +1,80 @@
+# Trivia Rush changelog
+
+[Project overview](PROJECT_OVERVIEW.md) · [Game rules](GAME_DESIGN.md) · [Roadmap](ROADMAP.md)
+
+Selected changes merged into `main`, newest first. Dates follow repository history. Cloudflare builds, database migrations and Edge Function deployments can finish separately. For the full record, see [commit history](https://github.com/Cambo2k20/TriviaRush/commits/main/).
+
+## 18 December 2026
+
+### Geography expansion and five replacements
+
+- Added 25 [Geography questions](../data/categories/geography.json) on landmarks, landscapes and map skills, bringing the bank to 1,500. Replaced [five overlapping questions](QUESTION_STANDARDS.md#editorial-review-queue) and preserved earlier games. [#79](https://github.com/Cambo2k20/TriviaRush/pull/79)
+
+### Mythology expansion
+
+- Added 25 voice-playtested Mythology cards. The category now has 125 questions, bringing the bank to 1,475. The update preserves the original 100 Mythology IDs and previous results. [#77](https://github.com/Cambo2k20/TriviaRush/pull/77)
+
+### Gameplay balance and polish · Phase 6
+
+- [Phase 6](../supabase/migrations/20261218115122_phase_6_balance_and_polish.sql) deals easy, medium and hard questions in order, ranks weekly ties by round difference and points per question, and adds Best round. [#78](https://github.com/Cambo2k20/TriviaRush/pull/78)
+- **Online → History** shows filtered lifetime totals and loads older matches in pages of five. Participants can copy anonymous results for Party Rush and The Climb from the final or saved game.
+- Added retries for unavailable questions and clearer ranking errors. [Reviewed eight pairs](QUESTION_STANDARDS.md#editorial-review-queue) without changing published cards.
+
+### Best-of-three Party Rush and lobby challenges
+
+- Party Rush ends after two round wins or three rounds of three questions. The first ready arrival picks, then the turn rotates in lobby order. The [migration](../supabase/migrations/20261218111741_party_series_and_social.sql) keeps older results intact. [#76](https://github.com/Cambo2k20/TriviaRush/pull/76)
+- Players can add friends, answer requests and set up live or turn-based duels in the lobby. Only accepted friends see presence, based on recent activity and timed games.
+
+### Private rivalries and award collections · Phase 5C
+
+- **Party history** now compares your finishes against each opponent in Party Rush and tracks the seven existing awards. The [migration](../supabase/migrations/20261218104313_party_collection.sql) reads saved results. Server standings and scoring stay the same. [#75](https://github.com/Cambo2k20/TriviaRush/pull/75)
+
+### Server standings · Phase 5B
+
+- Verified members see weekly Party Rush standings, records and the last winner under game aliases. The [migration](../supabase/migrations/20261218102016_party_competition.sql) limits these shared views to new games. [#74](https://github.com/Cambo2k20/TriviaRush/pull/74)
+- **My stats** and the summary in **Party history** are private to the player. Full results remain available only to verified participants.
+
+### Private party history · Phase 5A
+
+- Added a lobby history of completed Party Rush and Climb games. Results survive room cleanup and are visible to verified participants. The [database migration](../supabase/migrations/20261218095611_party_history.sql) precedes the lobby update. Earlier games have no backfill. [#72](https://github.com/Cambo2k20/TriviaRush/pull/72)
+
+### Party reliability · Phase 4
+
+- **Party Rush** now counts connected players when closing a question. The roster distinguishes leaving from reconnecting. Returning players keep their seats and scores.
+- **Party Rush and The Climb** remember which questions were actually shown in a server. Hidden spares and future steps stay out of that history.
+- **Discord access** renews silently near expiry. Connected games and unfinished daily attempts get limited time to continue if renewal fails. The sign-in flow can recover an interrupted first registration with a matching account marker.
+- **Layout** changes improve desktop categories, leaderboard scrolling and disabled lifelines. See [#71](https://github.com/Cambo2k20/TriviaRush/pull/71).
+
+### The Climb and the shared lobby · Phase 3
+
+- **Three shared lifelines.** Retired Ask the Server and preserved the question and time for teams already voting. Captains retain 50/50, Second Chance and Swap Question. Lobby votes and teammate suggestions still work. [#70](https://github.com/Cambo2k20/TriviaRush/pull/70)
+- **The Climb.** Added a co-operative 12-question ladder, rotating captains, checkpoints at 100 and 2,000, banking and a 100,000 summit. Added voting between modes before the host starts. [#69](https://github.com/Cambo2k20/TriviaRush/pull/69)
+- **Party Rush.** Added automatic Discord Activity lobbies, server membership checks, host transfer, spectators, rotating category picks, five rounds of three questions and end-of-game awards. [#68](https://github.com/Cambo2k20/TriviaRush/pull/68)
+
+### Round feedback and recovery · Phases 1 and 2
+
+- Aligned Phase 2 migration filenames with the recorded Supabase versions. [#67](https://github.com/Cambo2k20/TriviaRush/pull/67)
+- Added shuffled choices and card snapshots, missed-answer reviews, clearer multiplier and XP feedback, timed daily challenges with speed scoring and recaps, and revised answer choices for 158 questions. [#66](https://github.com/Cambo2k20/TriviaRush/pull/66)
+- Added Solo and duel recovery, explicit leave and forfeit controls, scheduled settlement of abandoned duels, clearer voice matching and a nickname prompt. A lost connection alone no longer decides a live duel. [#65](https://github.com/Cambo2k20/TriviaRush/pull/65)
+
+## 17 December 2026
+
+- Made Discord identity sharing opt-in and added player safety controls, including blocking and reporting. [#64](https://github.com/Cambo2k20/TriviaRush/pull/64)
+- Published the Terms of Service and Privacy Policy for the Discord Activity. [#63](https://github.com/Cambo2k20/TriviaRush/pull/63)
+
+## 6 December 2026
+
+- Added 25 approved History cards after playtesting and 25 verified Science cards, bringing the bank to 1,450 across 14 categories. [#62](https://github.com/Cambo2k20/TriviaRush/pull/62) and [#61](https://github.com/Cambo2k20/TriviaRush/pull/61)
+- Introduced daily challenges and leaderboards for Discord servers. Timing and scoring changed on 18 December. [#60](https://github.com/Cambo2k20/TriviaRush/pull/60)
+- Updated linked Discord names on Account and leaderboards. The 17 December privacy change governs public sharing. [#59](https://github.com/Cambo2k20/TriviaRush/pull/59) and [#58](https://github.com/Cambo2k20/TriviaRush/pull/58)
+- Improved Discord sign-in, account switching and duel admission. [#57](https://github.com/Cambo2k20/TriviaRush/pull/57)
+
+## 28 November 2026
+
+- Added category coverage on replay, optional Solo music, scheduled settlement for overdue rounds and recovery of disconnected Solo scores. [#56](https://github.com/Cambo2k20/TriviaRush/pull/56), [#55](https://github.com/Cambo2k20/TriviaRush/pull/55) and [#54](https://github.com/Cambo2k20/TriviaRush/pull/54)
+- Prioritised unanswered questions, compared scores with personal category bests and exposed unique question counts and category rankings. [#53](https://github.com/Cambo2k20/TriviaRush/pull/53), [#52](https://github.com/Cambo2k20/TriviaRush/pull/52), [#51](https://github.com/Cambo2k20/TriviaRush/pull/51) and [#50](https://github.com/Cambo2k20/TriviaRush/pull/50)
+- Served fonts from the Activity origin and improved category selection, replay and results navigation. [#49](https://github.com/Cambo2k20/TriviaRush/pull/49), [#48](https://github.com/Cambo2k20/TriviaRush/pull/48), [#47](https://github.com/Cambo2k20/TriviaRush/pull/47) and [#46](https://github.com/Cambo2k20/TriviaRush/pull/46)
+
+## Maintaining this record
+
+For the next entry, include the merge date, player-visible change, pull request and any migration or compatibility detail needed to understand the release. Keep unshipped ideas in the [roadmap](ROADMAP.md).

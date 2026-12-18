@@ -2361,3 +2361,47 @@ body.trivia-shell-ready #startScreen .home-category-browser {
     box-shadow: none;
   }
 }
+
+/* Five rows keep All categories and all fourteen topics together on desktop.
+   Retain scrolling for unusually small embeds and larger text settings. */
+@media (min-width: 980px) {
+  #startScreen .home-category-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-auto-rows: minmax(58px, 1fr);
+    gap: clamp(6px, 1.2dvh, 12px);
+    padding: 0;
+  }
+  #startScreen .home-category-card {
+    padding: 4px clamp(6px, .85vw, 14px);
+    gap: clamp(6px, .8vw, 12px);
+  }
+  #startScreen .home-category-icon,
+  #startScreen .home-category-icon svg {
+    width: clamp(27px, 2.8vw, 40px);
+    height: clamp(27px, 2.8vw, 40px);
+  }
+  #startScreen .home-category-card strong {
+    font-size: clamp(.81rem, 1.13vw, 1rem);
+    line-height: 1.18;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+  }
+}
+
+@media (min-width: 980px) and (max-height: 760px) {
+  #startScreen .home-hero-v2 h1 { font-size: clamp(1.7rem, 5.4dvh, 2.4rem); line-height: 1.04; }
+  #startScreen .daily-entry { margin-block: 7px; padding-block: 6px; }
+  #startScreen #homeSoloStats:not([hidden]) { padding-block: 4px; margin-block: 6px 9px; }
+}
+
+/* Keep the entire ranking list and footer in the same scroll area. */
+@media (min-width: 760px) {
+  body.trivia-shell-ready[data-active-screen="leaderboardScreen"] .app-shell {
+    grid-template-rows: auto minmax(max-content, 1fr) auto;
+    overflow-y: auto;
+  }
+  body.trivia-shell-ready .app-shell > #leaderboardScreen.active {
+    height: max-content;
+    overflow: visible;
+  }
+}

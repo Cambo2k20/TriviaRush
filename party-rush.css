@@ -125,6 +125,61 @@ button.party-entry { background: #252550; border-color: #5e5b9f; }
   width: 82%; height: 70%; background: linear-gradient(white 47%,#83f5dd 47%);
   transform: rotate(9deg); clip-path: polygon(2% 86%,43% 9%,62% 50%,74% 34%,100% 86%);
 }
+/* Match the lobby's lightning and mountain emblems in the results list. */
+#partyDialog .pr-history-open, #partyDialog .ph-panel button {
+  font-size: .86rem; min-height: 38px; padding: 8px 13px; white-space: nowrap;
+}
+#partyDialog .pr-history-open { background: #192850b8; border-color: #8381c3; }
+.ph-panel, .ph-list { display: grid; gap: 10px; grid-template-columns: minmax(0,1fr); }
+.ph-panel h2 { outline: none; }
+#partyStage .ph-panel p { font-size: .91rem; }
+.ph-list { margin-top: 6px; }
+.ph-game { background: #101d3ce0; border: 1px solid #445786; border-radius: 15px; }
+.ph-game[open], .ph-game:hover { border-color: #8581cd; }
+.ph-game[data-mode="climb"]:is([open],:hover) { border-color: #49afa4; }
+.ph-game summary {
+  cursor: pointer; display: grid; grid-template-columns: 38px minmax(0,1fr) auto 12px;
+  align-items: center; gap: 13px; padding: 12px 15px; list-style: none; border-radius: inherit;
+}
+.ph-game summary::-webkit-details-marker { display: none; }
+.ph-game .pr-mark { position: static; width: 36px; border-width: 1px; }
+.ph-game[data-mode="climb"] .pr-mark { background: #209386; border-color: #85f5df; box-shadow: inset 0 -4px 0 #094c56; }
+.ph-game[data-mode="climb"] .pr-mark span {
+  background: linear-gradient(white 47%,#83f5dd 47%); width: 85%;
+  clip-path: polygon(2% 86%,43% 9%,62% 50%,74% 34%,100% 86%);
+}
+.ph-copy { min-width: 0; display: flex; gap: 1px 10px; align-items: baseline; flex-wrap: wrap; }
+.ph-copy strong, .ph-total, .ph-empty strong { font: 750 1.26rem/1.25 var(--pr-font); }
+.ph-copy time, .ph-player small { display: block; color: var(--pr-dim); font-size: .78rem; }
+.ph-copy > span { width: 100%; font-size: .89rem; overflow-wrap: anywhere; }
+.ph-total, .ph-gold { color: var(--pr-gold); }
+.ph-game[data-mode="climb"] .ph-total { color: var(--pr-mint); }
+.ph-arrow { font: 600 1.5rem/1 Inter, sans-serif; color: var(--pr-dim); }
+.ph-game[open] .ph-arrow { transform: rotate(90deg); }
+.ph-detail { padding: 13px 16px; border-top: 1px solid var(--pr-line); overflow-wrap: anywhere; }
+.ph-results { list-style: none; padding: 0; margin: 0; }
+.ph-player { display: grid; grid-template-columns: 28px minmax(0,1fr) auto; gap: 8px; font-size: .92rem; }
+.ph-player + .ph-player { padding-top: 12px; margin-top: 12px; border-top: 1px solid var(--pr-line); }
+.ph-awards, .ph-team { display: flex; flex-wrap: wrap; gap: 6px; grid-column: 2/-1; }
+.ph-team { margin-block: 9px; }
+.ph-team span, .ph-awards span { font-size: .76rem; font-weight: 650; padding: 4px 8px; border-radius: 8px; }
+.ph-team span { color: #97f9ec; background: #194052; }
+.ph-awards span { color: #e3ddff; background: #373670; }
+.ph-empty { padding: 32px 16px; background: #101d3c99; text-align: center; border-radius: 14px; }
+.ph-empty strong { display: block; margin-bottom: 5px; }
+.ph-pages { display: flex; gap: 12px; justify-content: space-between; }
+.ph-pages button:only-child { margin-inline: auto; }
+@media (max-width: 510px) {
+  .ph-game summary { grid-template-columns: 27px minmax(0,1fr) auto 10px; gap: 7px; padding: 11px 9px; }
+  .ph-game .pr-mark { width: 25px; }
+  .ph-copy strong, .ph-total { font-size: 1rem; }
+  .ph-copy time { width: 100%; font-size: .67rem; }
+  .ph-copy > span { font-size: .78rem; }
+  .ph-detail { padding: 10px; }
+  .ph-player { font-size: .85rem; grid-template-columns: 22px minmax(0,1fr) auto; }
+  .ph-awards { grid-column: 1/-1; }
+  #partyDialog .pr-history-open { font-size: .78rem; padding-inline: 9px; }
+}
 #partyDialog[data-phase="lobby"] .pr-facts { margin: 0; padding-block: 10px; }
 #partyDialog[data-phase="lobby"] .pr-body { gap: 15px; }
 #partyDialog[data-phase="lobby"] .pr-rules p { margin-top: .65rem; font-size: .88rem; }
@@ -249,7 +304,6 @@ button.party-entry { background: #252550; border-color: #5e5b9f; }
 #partyDialog[data-mode="climb"] #partyStage,
 #partyDialog[data-mode="climb"] #partyStage .pr-body { gap: 13px; }
 #partyDialog[data-mode="climb"] .pr-body { margin-top: 0; }
-#partyDialog[data-phase="poll"] #partyStage h2 { font-size: clamp(1.45rem,3.1vw,2.05rem); }
 .cl-strip {
   display: grid; grid-template-columns: 1.4fr 1fr 1fr; text-align: center;
   background: #0c1d38bb; border-radius: 14px; padding: 10px 0; border: 1px solid #387581;
@@ -274,10 +328,14 @@ button.party-entry { background: #252550; border-color: #5e5b9f; }
 #partyDialog[data-mode="climb"] .party-row { padding-block: 7px; }
 #partyDialog .pr-option.removed { text-decoration: line-through; opacity: .53; }
 #partyDialog .pr-option .cl-tally { font-size: .78rem; flex-shrink: 0; color: inherit; }
-.cl-lifelines { display: grid; grid-template-columns: .65fr 1.2fr 1.2fr 1.2fr; gap: 7px; }
+.cl-lifelines { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 7px; }
 #partyDialog .cl-lifelines button {
   font-size: .84rem; font-weight: 700; padding: .45rem; color: var(--pr-mint);
   background: #18374a; border-color: #398586;
+}
+.cl-captain-only { grid-column: 1 / -1; color: var(--pr-dim); font-weight: 700; }
+#partyDialog .cl-lifelines button:disabled {
+  color: #c4d0e8; border-color: #526484; background: #1c2942; opacity: .65; cursor: default;
 }
 #partyDialog .cl-lifelines button.spent { text-decoration: line-through; opacity: .55; }
 #partyDialog[data-mode="climb"][data-phase="final"] .pr-body { margin: auto 0; }
@@ -295,7 +353,7 @@ button.party-entry { background: #252550; border-color: #5e5b9f; }
   #partyDialog .cl-lifelines button { font-size: .77rem; }
 }
 @media (max-width: 710px) {
-  .cl-lifelines { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .cl-lifelines { grid-template-columns: .75fr 1fr 1fr; }
   #partyDialog[data-mode="climb"] .pr-kicker { font-size: .72rem; letter-spacing: .05em; }
   #partyDialog[data-mode="climb"]:not([data-phase="lobby"]) #partyPlayers { max-height: none; }
   #partyDialog[data-mode="climb"] #partyStandings { padding-top: 16px; }

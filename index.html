@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#111936">
-  <meta name="description" content="A fast, voice-enabled browser trivia game built for GitHub Pages.">
+  <meta name="description" content="Play Trivia Rush solo, challenge a friend or join a Discord party for quick quizzes and team games.">
   <title>Trivia Rush</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icons/trivia-rush-192.png">
@@ -14,15 +14,18 @@
   <link rel="stylesheet" href="progression-ui.css?v=1">
   <link rel="stylesheet" href="category-progression-ui.css?v=1">
   <link rel="stylesheet" href="home-redesign.css?v=7">
-  <link rel="stylesheet" href="social-redesign.css?v=2">
+  <link rel="stylesheet" href="social-redesign.css?v=3">
   <link rel="stylesheet" href="unified-shell.css?v=1">
-  <link rel="stylesheet" href="mobile-shell-polish.css?v=1">
+  <link rel="stylesheet" href="mobile-shell-polish.css?v=2">
   <link rel="stylesheet" href="mobile-home-hotfix.css?v=1">
   <link rel="stylesheet" href="mode-navigation.css?v=7">
   <link rel="stylesheet" href="daily-server.css?v=2">
   <link rel="stylesheet" href="round-feedback.css?v=1">
-  <link rel="stylesheet" href="party-rush.css?v=2">
-  <link rel="stylesheet" href="discord-responsive.css?v=14">
+  <link rel="stylesheet" href="party-rush.css?v=5">
+  <link rel="stylesheet" href="party-competition.css?v=2">
+  <link rel="stylesheet" href="party-collection.css?v=1">
+  <link rel="stylesheet" href="party-social.css?v=1">
+  <link rel="stylesheet" href="discord-responsive.css?v=15">
 </head>
 <body>
   <audio id="soloMusic" preload="none" loop>
@@ -968,6 +971,15 @@
         <button id="toggleHandle" type="button" class="secondary-button"></button>
       </section>
       <details>
+        <summary>Discord parties and daily challenges</summary>
+        <p>Discord checks your membership of this server. The check lasts an hour and can renew silently. If it expires during play, you can continue the same party game for up to 15 minutes or an unfinished daily challenge for up to 3 minutes.</p>
+        <p>We check hourly for party rooms idle for over an hour and remove them with their player seats. To reduce repeats, we keep a separate record of the last time each question appeared in your server. This record contains only the server ID, question ID and time.</p>
+        <p>Completed party results stay in Party history after the room closes. Only players in that game with current server access can see them. We show game aliases and hide blocked players’ names. Unlinking Discord or deleting your account removes your identity from these results.</p>
+        <p>Only accepted, unblocked friends can see whether you’re Online, In a game or Offline. We stop counting a tab after 60 seconds without a visible activity update.</p>
+        <p>Your private Rivalries and Awards tabs use your saved Party Rush results in this server. Blocking someone removes the comparison for both players.</p>
+        <p>Verified members of this server can see weekly standings, records and the last Party Rush winner under game aliases. Only games completed since standings launched count. Your personal stats stay private.</p>
+      </details>
+      <details>
         <summary>Report a player or a bug</summary>
         <form id="reportForm">
           <label for="reportKind">Issue</label>
@@ -1165,13 +1177,17 @@
   <script src="progression-ui.js?v=4"></script>
   <script src="category-progression-ui.js?v=7"></script>
   <script src="vendor/discord-embedded-app-sdk.js"></script>
-  <script src="daily-server.js?v=2"></script>
+  <script src="server-membership.js?v=1"></script>
+  <script src="daily-server.js?v=3"></script>
   <script src="player-privacy.js?v=1"></script>
   <script src="voice-answers.js?v=1"></script>
-  <script src="the-climb.js?v=1"></script>
-  <script src="party-rush.js?v=2"></script>
-  <script src="app.js?v=46"></script>
-  <script src="social-redesign.js?v=6"></script>
+  <script src="the-climb.js?v=3"></script>
+  <script src="party-history.js?v=5"></script>
+  <script src="party-competition.js?v=3"></script>
+  <script src="party-social.js?v=1"></script>
+  <script src="party-rush.js?v=9"></script>
+  <script src="app.js?v=52"></script>
+  <script src="social-redesign.js?v=8"></script>
   <script src="home-redesign.js?v=7"></script>
   <script src="unified-shell.js?v=1"></script>
   <script src="mode-navigation.js?v=4"></script>

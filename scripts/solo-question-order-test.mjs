@@ -62,7 +62,7 @@ export async function testSoloQuestionOrder(db) {
   assert.equal(new Set(replayIds).size, replayIds.length);
   assert.ok(replayIds.every(id => !answered.has(id)), "Replay must exclude every previous answer while fresh questions remain");
 
-  // The returning player answered 99 in Online and passed the last. Their opponent answered that last one.
+  // The returning player answered all but one in Online and passed the last. Their opponent answered that last one.
   const { rows: [match] } = await db.query(`
     insert into public.duel_matches(room_code, host_id, guest_id, game_mode, category_id)
     values ('DRAWTEST', $1, $2, 'rush_60', 'mythology') returning id`, [returningPlayer, newPlayer]);
@@ -77,7 +77,7 @@ export async function testSoloQuestionOrder(db) {
           from public.trivia_questions where category_id = 'mythology' and is_active) q`, [match.id, returningPlayer, lastId]);
   await db.query(`
     insert into public.duel_answers(match_id, player_id, position, question_id, request_id, selected_index, is_correct, response_ms, points_awarded)
-    select $1, $2, 100, id, gen_random_uuid(), correct_index, true, 400, 100 from public.trivia_questions where id = $3`, [match.id, newPlayer, lastId]);
+    select $1, $2, $4, id, gen_random_uuid(), correct_index, true, 400, 100 from public.trivia_questions where id = $3`, [match.id, newPlayer, lastId, bank.length]);
 
   async function coverage() {
     const result = await playerQuery("select public.get_my_category_progression() as payload");
@@ -85,10 +85,10 @@ export async function testSoloQuestionOrder(db) {
   }
 
   const nearComplete = await start(returningPlayer);
-  assert.equal(await coverage(), 99);
+  assert.equal(await coverage(), bank.length - 1);
   assert.equal(nearComplete.question.question_id, lastId, "The sole unanswered question must be first");
   await submit(nearComplete.run_id, nearComplete.question, false);
-  assert.equal(await coverage(), 100);
+  assert.equal(await coverage(), bank.length);
   const oldest = await next(nearComplete.run_id);
   assert.ok(bank.slice(0, 10).some(q => q.id === oldest.question_id), "Repeat within the oldest group");
   await submit(nearComplete.run_id, oldest, true);
@@ -106,5 +106,5 @@ export async function testSoloQuestionOrder(db) {
   const mixed = await start(returningPlayer, "mixed");
   const mythology = new Set(bank.map(q => q.id));
   assert.ok((await deck(mixed.run_id)).every(id => !mythology.has(id)), "Mixed rounds must prioritize unanswered questions across categories");
-  console.log("PASS Solo selection: 0/80 replay repeats after 3 answers, 99 to 100 coverage, shuffled replay groups and mixed rounds");
+  console.log("PASS Solo selection: 0/80 replay repeats after 3 answers, full category coverage, shuffled replay groups and mixed rounds");
 }

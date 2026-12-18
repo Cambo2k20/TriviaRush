@@ -1,0 +1,49 @@
+# Trivia Rush roadmap
+
+[Project overview](PROJECT_OVERVIEW.md) · [Known issues](KNOWN_ISSUES.md) · [Release history](CHANGELOG.md)
+
+**Last reviewed 18 December 2026.** The latest content release brings the bank to 1,500 questions. Phase 6 covers gameplay balance and polish. Further ideas below are proposals.
+
+## Delivered
+
+| Milestone | What players can do | Evidence |
+| --- | --- | --- |
+| Foundation | Play Solo and duels, earn XP, manage friends, control Discord identity sharing and enter a server daily | [Earlier releases](CHANGELOG.md) |
+| Phase 1 · Recovery | Resume a round, leave a duel deliberately and keep a score-based result after a disconnect | [#65](https://github.com/Cambo2k20/TriviaRush/pull/65) |
+| Phase 2 · Round feedback | Review misses, play timed dailies and get shuffled choices and less predictable questions | [#66](https://github.com/Cambo2k20/TriviaRush/pull/66) and [#67](https://github.com/Cambo2k20/TriviaRush/pull/67) |
+| Phases 3A and 3B · Shared lobby and Party Rush | Join a Discord Activity together, watch, pick categories and race to answer | [#68](https://github.com/Cambo2k20/TriviaRush/pull/68) |
+| Phase 3C · The Climb | Vote for co-op, rotate captains and use three shared lifelines | [#69](https://github.com/Cambo2k20/TriviaRush/pull/69) and [#70](https://github.com/Cambo2k20/TriviaRush/pull/70) |
+| Phase 4 · Party reliability | Continue through brief membership interruptions, leave or reconnect clearly and see fewer repeat cards | [#71](https://github.com/Cambo2k20/TriviaRush/pull/71) |
+| Phase 5A · Private party history | Revisit completed games you played on the current server, including awards and Climb outcomes | [#72](https://github.com/Cambo2k20/TriviaRush/pull/72) |
+| Phase 5B · Server standings | See weekly wins, server records and the last winner, plus personal stats and a private history summary | [#74](https://github.com/Cambo2k20/TriviaRush/pull/74) |
+| Phase 5C · Private rivalries and awards | Compare scores with each Party Rush opponent and revisit all seven awards | [#75](https://github.com/Cambo2k20/TriviaRush/pull/75) |
+| Best-of-three Party Rush and lobby social controls | Take turns choosing categories, add friends, challenge players and see friend status | [#76](https://github.com/Cambo2k20/TriviaRush/pull/76) |
+| Phase 6 · Gameplay balance and polish | Play escalating rounds, compare weekly results and best rounds, copy party summaries, page through lifetime duels and retry failed loads | [#78](https://github.com/Cambo2k20/TriviaRush/pull/78) |
+| Mythology expansion | Play 25 more Mythology questions across three difficulty levels | [#77](https://github.com/Cambo2k20/TriviaRush/pull/77) |
+| Geography expansion and question refresh | Play 25 more Geography cards and five new questions in place of repeated facts | [#79](https://github.com/Cambo2k20/TriviaRush/pull/79) |
+
+Phase numbers have been reused. The second independent assessment called its social proposals “Phase 4”. The historical `phase-5-*` guides cover earlier progression and challenge work. Use the milestone **name** and linked change when comparing plans.
+
+## What party history covers
+
+[Party history](../supabase/migrations/20261218095611_party_history.sql) lets participants look back at their own games. A player can answer “Who won our last game?” and “How high did we climb?” from the lobby. The private question record, `party_seen`, cannot reconstruct results from before this change.
+
+The [server standings](GAME_DESIGN.md#server-standings) cover new results across rooms in the same server. Only verified members can read them. Earlier games still contribute to the participant's own private totals. See [D09](DECISIONS.md#d09--share-new-server-standings-under-game-aliases).
+
+The [private collection](GAME_DESIGN.md#rivalries-and-awards) compares only players who finished a Party Rush together, including any recorded departures. The Climb stays separate.
+
+## Other candidates
+
+These are planning estimates for a small friend group. They are open to revision after playtesting.
+
+| Candidate | Player benefit | Relative effort | What comes first |
+| --- | --- | --- | --- |
+| Beaten-score alerts | Let a player know when a record changes | Medium | Agree on opt-in alert limits |
+| Fairer Pass, shared fastest bonus or double points in the final round | Test tactical choices and comebacks | Small per experiment | Trial one change at a time against [current rules](GAME_DESIGN.md) |
+| Closest-number questions, server packs or Daily Climb | Add variety after repeated games | Larger | Prototype one format and review content quality, fairness and moderation needs |
+
+## Before choosing the next release
+
+- Play a two-person race and a four-person Climb in Discord. Record any interruptions, repeated prompts or confusing controls.
+- Check the [open issues](KNOWN_ISSUES.md) against the latest code. Prioritise incorrect results or blocked access over new features.
+- Give the selected milestone a name, a short scope and observable completion checks. Move it to **Delivered** after verifying the release.

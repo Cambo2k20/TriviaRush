@@ -5,7 +5,6 @@
     const format = n => n.toLocaleString("en-GB");
     const lifelines = {
       fifty: ["50/50", "Remove one wrong answer, leaving two options."],
-      ask: ["Ask the Server", "Pause the question for a 12-second anonymous vote. Teammates and spectators in this Activity can vote."],
       chance: ["Second Chance", "Get 30 more seconds to try again after a miss on this question."],
       swap: ["Swap Question", "Get a fresh question at the same difficulty with a new 45-second timer."]
     };
@@ -28,7 +27,7 @@
     }
     function render(s,body) {
       const d=s.data, c=d.climb, q=d.question, me=player(d,d.me);
-      const captain=d.me===d.picker, poll=d.phase==="poll", reveal=d.phase==="reveal";
+      const captain=d.me===d.picker, reveal=d.phase==="reveal";
       const captainName=d.picker ? name(player(d,d.picker)) : "A teammate";
       const points=format(c.points);
       const note=(message,style="")=>{
@@ -56,31 +55,24 @@
       }
       body.append(strip);
       const role=captain?"You’re captain":captainName+" is captain";
-      body.append(el("div","pr-topic",poll?"Ask the Server · Anonymous vote":d.category+" · "+role));
+      body.append(el("div","pr-topic",d.category+" · "+role));
       body.append(el("h2","",q.prompt));
       const options=el("div","pr-options");
-      const tally=c.poll?.reduce((t,x)=>t+x,0);
       q.options.forEach((answer,i)=>{
         const out=c.removed.includes(i);
         const right=reveal && answer===q.answer;
-        const selected=i===(poll?c.voted:reveal?c.chosen:d.mine);
+        const selected=i===(reveal?c.chosen:d.mine);
         const state=right?"right":out?"removed":selected?(reveal?"wrong":"selected"):"";
-        const b=button("",poll?"poll":"suggest","pr-option "+state,i);
-        b.disabled=out || reveal || !!s.confirm || (poll ? captain || c.voted!=null : !me.playing);
+        const b=button("","suggest","pr-option "+state,i);
+        b.disabled=out || reveal || !!s.confirm || !me.playing;
         b.setAttribute("aria-pressed",String(selected));
         b.append(el("span","pr-key",out?"–":right?"✓":labels[i]),el("span","",answer));
         const votes=Object.values(c.suggestions).filter(v=>v===i).length;
         if (reveal && selected) b.append(el("small","","Team"));
-        else if (poll && selected) b.append(el("small","","You"));
-        else if (!poll && !reveal && votes) b.append(el("small","cl-tally",votes+(votes===1?" pick":" picks")));
+        else if (!reveal && votes) b.append(el("small","cl-tally",votes+(votes===1?" pick":" picks")));
         options.append(b);
       });
       body.append(options);
-      if (poll) {
-        note((captain?"Waiting for the party":c.voted!=null?"Vote recorded":"Vote for an answer")+
-          " · "+c.ballots+(c.ballots===1?" vote":" votes")+" · Question paused");
-        return;
-      }
       if (reveal) {
         const hit=c.result==="hit" || c.result==="summit";
         note(hit ? (c.checkpoints.includes(d.number) ? "Checkpoint secured! " : "Correct! ")+points+" points" :
@@ -96,8 +88,6 @@
         body.append(bar);
         return;
       }
-      if (c.poll) note(tally ? "Server vote · "+c.poll.map((n,i)=>labels[i]+" "+Math.round(n*100/tally)+"%").join(" · ") :
-        "No votes came in during the poll.","pr-mint");
       if (c.missed!=null) note("Second Chance · "+(c.missed<0?"Time ran out.":"That was a miss.")+" Try again.","pr-mint");
       else if (c.chance) note("Second Chance is active for this question.","pr-mint");
       else if (c.swapped) note("Question swapped · Same prize, fresh timer.","pr-mint");
@@ -108,19 +98,21 @@
         decide.append(lock);
         if (c.points>0) decide.append(button("Bank "+points,"bank"));
         body.append(decide);
-      } else note(!me.playing ? "Watching · You can vote during Ask the Server." :
+      } else note(!me.playing ? "Watching · You can play next game." :
         d.mine==null?"Suggest an answer. The captain makes the final call.":"You suggested "+labels[d.mine]+". You can change your pick.");
       const tools=el("div","cl-lifelines");
+      if (!captain) tools.append(el("small","cl-captain-only","Lifelines · Captain only"));
       for (const [key,[label,info]] of Object.entries(lifelines)) {
         const used=c.used.includes(key);
         const b=button(label,key,"party-subtle");
         b.disabled=!captain || used || (key==="fifty" && c.removed.length>0);
         if (used) b.classList.add("spent");
-        b.title=used?"Already used":info;
+        b.title=used?"Already used":!captain?"Captain only":info;
         tools.append(b);
       }
       body.append(tools);
     }
-    return { ladder,render,needsConfirmation:kind=>kind==="bank" || Object.hasOwn(lifelines,kind) };
+    return { ladder,render,lifelineCount:Object.keys(lifelines).length,
+      needsConfirmation:kind=>kind==="bank" || Object.hasOwn(lifelines,kind) };
   };
 })();

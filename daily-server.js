@@ -2,6 +2,7 @@
   "use strict";
 
   window.createDailyServerChallenge = function ({ getContext, request, verify, discordName, renderReview }) {
+    const membership = window.createServerMembership({ getContext, verify });
     const dialog = document.querySelector("#dailyServerDialog");
     const get = id => dialog.querySelector("#daily" + id);
     const message = get("Message");
@@ -43,6 +44,7 @@
 
     function reset() {
       generation++;
+      membership.reset();
       busy = false;
       clear();
       if (dialog.open) dialog.close();
@@ -254,13 +256,9 @@
         kind === "verify" ? "Checking Discord membership…" : "Loading today’s challenge…";
       try {
         if (kind === "verify") {
-          const { code } = await sdk.commands.authorize({
-            client_id: sdk.clientId, response_type: "code", scope: ["identify", "guilds.members.read"]
-          });
+          const verified = await membership.check(true);
           if (!current()) return;
-          const verified = await verify(code, guildId);
-          if (!current()) return;
-          if (!verified.data?.verified || verified.error) throw new Error("Membership check failed");
+          if (!verified) throw new Error("Membership check failed");
         }
         const params = { p_guild_id: guildId, p_action: kind === "verify" ? "view" : kind };
         if (["start", "answer", "next"].includes(kind)) params.p_day = view.day;
@@ -269,8 +267,15 @@
           params.p_position = view.question.position;
           params.p_choice = choice;
         }
-        const { data, error } = await request(params);
+        let response = await request(params);
         if (!current()) return;
+        if (response?.error?.code === "PT403" && kind !== "verify" && await membership.check()) {
+          if (!current()) return;
+          // Position, day and the server's original deadline still apply.
+          response = await request(params);
+        }
+        if (!current()) return;
+        const { data, error } = response;
         if (error?.code === "PT403") {
           clear();
           message.textContent = "Verify your Discord membership to see this server’s daily challenge.";
@@ -279,6 +284,7 @@
           throw error || new Error("Missing challenge");
         } else {
           render(data);
+          if (data.status !== "complete") membership.renew(data);
         }
       } catch {
         if (!current()) return;
