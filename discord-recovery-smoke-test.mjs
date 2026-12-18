@@ -83,7 +83,7 @@ async function fixture({ recovery, mockRpc, previousDuel, speech, party = false,
       if (name === "get_game_recovery") return ok(recovery || {});
       if (name === "party_rush" && !verified) return { data: null, error: { code: "PT403" } };
       const reply = mockRpc?.(name,parameters);
-      if (reply !== undefined) return ok(reply);
+      if (reply !== undefined) return ok(await reply);
       if (name === "get_question_categories") return ok([{ category_id: "mythology", label: "Mythology", question_count: 100 }]);
       if (name === "get_my_leaderboard_rank_v2") {
         if (rankUnavailable) return { error: { message: "Unavailable" }, data: null };
@@ -596,6 +596,72 @@ console.log("PASS Solo reveal, pass, next multiplier, XP and private round revie
     assert.equal(get("#partyDialog").open,false);
     console.log("PASS Discord auto-join, server verification, category picks, single-answer lock, leave and rejoin");
   } finally { party.dom.window.close(); }
+}
+
+{
+  let started=false, response="games", finishRequest;
+  const finished_at="2026-12-18T09:10:00Z";
+  const players=[1,2].map(seat=>({
+    seat,rank:1,name:seat===1?"Player":"<img>",you:seat===1,score:500,hits:3,best:2,
+    awards:{champion:500,quick:350},ready:true,online:true,level:4
+  }));
+  const party=await fixture({party:true,mockRpc:(name,p)=>{
+    if (name==="get_party_history") {
+      if (response==="loading") return new Promise(resolve=>{finishRequest=resolve;});
+      if (response==="empty") return {games:[]};
+      if (response==="failure") throw new Error("Offline");
+      return p.p_before ? {games:[{
+        mode:"climb",outcome:"miss",points:2000,cleared:9,lifelines:["swap","chance"],players,finished_at
+      }]} : {games:[{mode:"rush",players,finished_at}],next_before:"95"};
+    }
+    if (name==="party_rush") return {
+      phase:started?"pick":"lobby",step:started?"new":"old",me:1,host:2,picker:2,number:1,
+      mode:"rush",players:players.map(p=>({...p,playing:started})),categories:[{label:"History"}],
+      server_now:new Date().toISOString(),deadline:started?new Date(Date.now()+12000).toISOString():null
+    };
+  }});
+  try {
+    const {d,w,click,calls}=party;
+    const get=sel=>d.querySelector(sel);
+    const historyCalls=()=>calls.filter(c=>c.name==="get_party_history");
+    const open='[data-party="history"]';
+    await until(()=>get(open),"party history entry");
+    assert.equal(historyCalls().length,0);
+    click(open);
+    await until(()=>get(".ph-game"),"party results");
+    assert.equal(historyCalls()[0].parameters.p_guild,"123456789");
+    assert.equal(historyCalls()[0].parameters.p_before,null);
+    assert.match(get(".ph-game summary").textContent,/Tied for first/);
+    click(".ph-game summary");
+    assert.equal(get(".ph-game").open,true);
+    assert.equal(get(".ph-game img"),null);
+    assert.match(get(".ph-detail").textContent,/Quick Draw · 0.35s/);
+    click(".ph-pages button");
+    await until(()=>get(".ph-team"),"older Climb");
+    assert.equal(historyCalls()[1].parameters.p_before,"95");
+    assert.match(get(".ph-game").textContent,/Missed question 10/);
+    assert.match(get(".ph-game").textContent,/Swap Question · Second Chance/);
+    get("#partyDialog").dispatchEvent(new w.Event("cancel",{cancelable:true}));
+    assert.ok(get(open)&&get("#partyDialog").open);
+    response="failure";
+    click(open);
+    await until(()=>get(".ph-list button"),"history retry");
+    response="empty";
+    click(".ph-list button");
+    await until(()=>get(".ph-empty strong"),"no games");
+    click(".ph-panel .pr-meta button");
+    response="loading";
+    click(open);
+    await until(()=>finishRequest,"pending history call");
+    started=true;
+    d.dispatchEvent(new w.Event("visibilitychange"));
+    await until(()=>get("[data-party=pick]"),"starting match replaces history");
+    finishRequest({games:[]});
+    await pause(10);
+    assert.ok(get("[data-party=pick]")&&!get(".ph-panel"));
+    assert.ok(!calls.some(c=>c.parameters?.p_action==="v2:leave"));
+    console.log("PASS Party history, pagination, awards, Climb, errors and new game during a pending read");
+  } finally {party.dom.window.close();}
 }
 
 {

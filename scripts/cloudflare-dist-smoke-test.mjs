@@ -137,6 +137,7 @@ async function main() {
     "sw.js",
     "app.js",
     "party-rush.js",
+    "party-history.js",
     "server-membership.js",
     "the-climb.js",
     "party-rush.css",

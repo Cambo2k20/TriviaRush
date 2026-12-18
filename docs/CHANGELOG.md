@@ -2,11 +2,13 @@
 
 [Project overview](PROJECT_OVERVIEW.md) · [Game rules](GAME_DESIGN.md) · [Roadmap](ROADMAP.md)
 
-Selected changes merged into `main` through [#71](https://github.com/Cambo2k20/TriviaRush/pull/71), newest first. Dates follow repository history. Cloudflare builds, database migrations and Edge Function deployments can finish separately. For the full record, see [commit history](https://github.com/Cambo2k20/TriviaRush/commits/main/).
+Selected changes merged into `main`, newest first. Dates follow repository history. Cloudflare builds, database migrations and Edge Function deployments can finish separately. For the full record, see [commit history](https://github.com/Cambo2k20/TriviaRush/commits/main/).
 
 ## 18 December 2026
 
-For the subsequent private party history work, see [Phase 5A](https://github.com/Cambo2k20/TriviaRush/pull/72) and [the rules for saved results](GAME_DESIGN.md).
+### Private party history · Phase 5A
+
+- Added a lobby history of completed Party Rush and Climb games. Results survive room cleanup and are visible to verified participants. The [database migration](../supabase/migrations/20261218095611_party_history.sql) precedes the lobby update. Earlier games have no backfill. [#72](https://github.com/Cambo2k20/TriviaRush/pull/72)
 
 ### Party reliability · Phase 4
 

@@ -65,8 +65,8 @@ Follow the [question standards](QUESTION_STANDARDS.md) for source checks, playte
 
 ## D08 · Limit party history to participants
 
-**Phase 5A design · [#72](https://github.com/Cambo2k20/TriviaRush/pull/72)**
+**Accepted · [#72](https://github.com/Cambo2k20/TriviaRush/pull/72)**
 
-Friends can look back at a game without making their activity visible to the whole server. The [history migration](https://github.com/Cambo2k20/TriviaRush/blob/dda8e27d9e5159ad32437b0989e88eba0630598a/supabase/migrations/20261218095611_party_history.sql) saves a completed game once, keyed by room and start time. Results survive room cleanup. There is no backfill for earlier games.
+Friends can look back at a game without making their activity visible to the whole server. The [history migration](../supabase/migrations/20261218095611_party_history.sql) saves a completed game once, keyed by room and start time. Results survive room cleanup. There is no backfill for earlier games.
 
 Readers need current verified membership and a place in that game. Names come from current profiles. Blocked names are hidden and account removal or Discord unlinking permanently detaches the player's identity from saved results. Preserve those boundaries when designing summaries or rivalry records.

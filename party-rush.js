@@ -45,7 +45,7 @@
     return panel;
   }
 
-  window.createPartyRush = function ({ getContext, request, verify, onToggle, tone }) {
+  window.createPartyRush = function ({ getContext, request, history, verify, onToggle, tone }) {
     const $ = id => document.getElementById("party" + id);
     const dialog = $("Dialog"), stage = $("Stage"), list = $("Players");
     if (!dialog) return;
@@ -230,6 +230,10 @@
       const round = Math.ceil(d.number/3);
       const ready = d.players.filter(p=>p.ready).length;
       const phase = d.phase;
+      // Keep the live roster and polling while browsing. A new game always
+      // takes over the stage, even if a history request is still in flight.
+      if (phase==="lobby" && s.historyOpen) return;
+      s.historyOpen=false;
       const key = JSON.stringify([d.step,d.host,d.mine,ready,me.ready,d.picker,player(d,d.picker)?.name,
         d.mode,d.votes,d.vote,d.climb?.suggestions,s.confirm]);
       if (s.stageKey === key) return;
@@ -243,6 +247,7 @@
         (phase==="final" ? "THE CLIMB" : "THE CLIMB · "+d.number+" / 12") :
         phase==="final" ? "FINAL RESULTS" : "ROUND " + round + " / 5");
       header.append(kicker);
+      if (phase==="lobby") header.append(button("Party history","history","party-subtle pr-history-open"));
       const body = el("div","pr-body");
       const title = text => body.append(el("h2","",text));
       const note = text => body.append(el("p","",text));
@@ -456,6 +461,7 @@
         const code=error?.code;
         if (verifying || ["PT403","PT410","PT423","22023"].includes(code)) {
           s.data=null;
+          s.historyOpen=false;
           s.stageKey="";
           s.rosterKey="";
           $("Connection").textContent = "Paused";
@@ -480,6 +486,22 @@
       }
     }
 
+    function closeHistory(s) {
+      s.historyOpen=false;
+      s.stageKey="";
+      drawStage(s);
+      dialog.scrollTop=0;
+      stage.querySelector('[data-party="history"]')?.focus({preventScroll:true});
+    }
+    function openHistory(s) {
+      if (!live(s) || s.data?.phase!=="lobby" || s.pending) return;
+      s.historyOpen=true;
+      window.openPartyHistory({
+        stage, el, seconds, close:()=>closeHistory(s),
+        active:()=>live(s) && s.historyOpen,
+        load:before=>history({p_guild:s.guild,p_before:before})
+      });
+    }
     function askLeave() {
       const s=current;
       if (!s) return;
@@ -491,7 +513,8 @@
     $("Leave").addEventListener("click",askLeave);
     dialog.addEventListener("cancel",e=>{
       e.preventDefault();
-      if (!$("Exit").hidden) $("Exit").hidden=true;
+      if (current?.historyOpen) closeHistory(current);
+      else if (!$("Exit").hidden) $("Exit").hidden=true;
       else askLeave();
     });
     dialog.addEventListener("close",()=>{if (!dialog.open && current) reset();});
@@ -499,6 +522,7 @@
       const b=event.target.closest("button[data-party]");
       if (!b || b.disabled || !current) return;
       const kind=b.dataset.party;
+      if (kind==="history") return openHistory(current);
       if (kind==="stay") { $("Exit").hidden=true; stage.focus(); return; }
       if (kind==="leave") return reset();
       if (kind==="retry") return void send(current,current.data?"view":"join",null,current.needsConsent);

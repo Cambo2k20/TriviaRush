@@ -2,9 +2,9 @@
 
 [Project overview](PROJECT_OVERVIEW.md) · [Known issues](KNOWN_ISSUES.md) · [Release history](CHANGELOG.md)
 
-**Last reviewed 18 December 2026.** Phase 4, party reliability, shipped in [#71](https://github.com/Cambo2k20/TriviaRush/pull/71). Phase 5A, private party history, follows in [#72](https://github.com/Cambo2k20/TriviaRush/pull/72).
+**Last reviewed 18 December 2026.** The latest merged milestone is Phase 5A, private party history. Further ideas below are proposals.
 
-## Delivered through Phase 4
+## Delivered
 
 | Milestone | What players can do | Evidence |
 | --- | --- | --- |
@@ -14,14 +14,15 @@
 | Phases 3A and 3B · Shared lobby and Party Rush | Join a Discord Activity together, watch, pick categories and race to answer | [#68](https://github.com/Cambo2k20/TriviaRush/pull/68) |
 | Phase 3C · The Climb | Vote for co-op, rotate captains and use three shared lifelines | [#69](https://github.com/Cambo2k20/TriviaRush/pull/69) and [#70](https://github.com/Cambo2k20/TriviaRush/pull/70) |
 | Phase 4 · Party reliability | Continue through brief membership interruptions, leave or reconnect clearly and see fewer repeat cards | [#71](https://github.com/Cambo2k20/TriviaRush/pull/71) |
+| Phase 5A · Private party history | Revisit completed games you played on the current server, including awards and Climb outcomes | [#72](https://github.com/Cambo2k20/TriviaRush/pull/72) |
 
 Phase numbers have been reused. The second independent assessment called its social proposals “Phase 4”. The historical `phase-5-*` guides cover earlier progression and challenge work. Use the milestone **name** and linked change when comparing plans.
 
-## Phase 5A · Private party history
+## What party history covers
 
-The [Phase 5A change](https://github.com/Cambo2k20/TriviaRush/pull/72) adds a private list of completed games. Participants can answer “Who won our last game?” and “How high did we climb?” from the lobby. The `party_seen` record alone cannot reconstruct earlier results. The history view needs both the database migration and the updated lobby.
+[Party history](../supabase/migrations/20261218095611_party_history.sql) lets participants look back at their own games. A player can answer “Who won our last game?” and “How high did we climb?” from the lobby. The private question record, `party_seen`, cannot reconstruct results from before this change.
 
-## Candidate follow-up · A personal party summary
+## Recommended next step · A personal party summary
 
 **Proposed.** Give each player a short summary above their own game list. Start with this week's Party Rush wins and their best Climb in this server. Use completed games the player is already allowed to see. A public server table would need a separate decision about visibility.
 

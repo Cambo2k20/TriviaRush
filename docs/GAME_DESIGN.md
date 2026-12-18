@@ -2,7 +2,7 @@
 
 [Project overview](PROJECT_OVERVIEW.md) · [Decisions](DECISIONS.md) · [Possible changes](ROADMAP.md)
 
-The rules below cover [Phase 4](https://github.com/Cambo2k20/TriviaRush/pull/71) and the separate Phase 5A history feature. Scores, attempts and deadlines belong to the server. A reconnect resumes the server's state.
+These rules reflect the code through [#72](https://github.com/Cambo2k20/TriviaRush/pull/72). Scores, attempts and deadlines belong to the server. A reconnect resumes the server's state.
 
 | Mode | Players | Goal | Clock |
 | --- | --- | --- | --- |
@@ -22,11 +22,11 @@ After sign-in and any recovery prompt, players in the same server Activity enter
 - **Leave** immediately removes the player from the live answer count. A silent connection becomes **Reconnecting** after 16 seconds. Rejoining an active game restores the seat and score.
 - The host can take everyone back to the lobby from the final screen. Otherwise the final lasts 30 seconds.
 
-### Party history · Phase 5A
+### Party history
 
-Through Phase 4, scores and awards expire with the game. In builds with [#72](https://github.com/Cambo2k20/TriviaRush/pull/72), **Party history** in the lobby lists completed games you played in this server. Results appear newest first, five at a time. Starting a game returns the group to play.
+Open **Party history** in the lobby to revisit completed games you played in this server. Results appear newest first, five at a time. Starting a game returns the group to play.
 
-Party Rush saves places, scores, correct counts, best streaks and awards. The Climb saves the team, ending, questions cleared, points and lifelines used. A player who started and later disconnected keeps their result if the game finishes. Spectating or abandoning the whole game earns no entry. Party results give no XP or leaderboard credit.
+Party Rush saves places, scores, correct answer totals, best streaks and awards. The Climb saves the team, ending, questions cleared, points and lifelines used. A player who started and later disconnected keeps their result if the game finishes. Spectators and unfinished games have no entry. Party results give no XP or leaderboard credit.
 
 ## Party Rush
 
