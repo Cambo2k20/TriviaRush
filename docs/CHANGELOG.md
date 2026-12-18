@@ -6,6 +6,10 @@ Selected changes merged into `main`, newest first. Dates follow repository histo
 
 ## 18 December 2026
 
+### Private rivalries and award collections · Phase 5C
+
+- **Party history** now compares your finishes against each opponent in Party Rush and tracks the seven existing awards. The [migration](../supabase/migrations/20261218103400_party_collection.sql) reads saved results. Server standings and scoring stay the same.
+
 ### Server standings · Phase 5B
 
 - Verified members see weekly Party Rush standings, records and the last winner under game aliases. The [migration](../supabase/migrations/20261218102016_party_competition.sql) limits these shared views to new games. [#74](https://github.com/Cambo2k20/TriviaRush/pull/74)

@@ -8,12 +8,16 @@
   const tools = { fifty: "50/50", chance: "Second Chance", swap: "Swap Question" };
   const outcomes = { summit: "Summit reached", bank: "Banked", miss: "Missed", timeout: "Timed out" };
   const awards = [
-    ["champion", "Champion"], ["quick", "Quick Draw"], ["mastermind", "Mastermind"],
-    ["streak", "On Fire"], ["slow", "Eventually"], ["wrong", "Confidently Wrong"],
-    ["comeback", "Comeback King"]
+    ["champion","Champion","Highest positive score","M6 3h12v5a6 6 0 0 1-12 0z M6 5H2q0 7 6 7 M18 5h4q0 7-6 7 M12 14v6 M8 21h8"],
+    ["quick","Quick Draw","Fastest correct answer","M14 2 4 14h7l-1 8 10-13h-7z"],
+    ["mastermind","Mastermind","Most correct answers","M9 18c0-4-4-4-4-9a7 7 0 1 1 14 0c0 5-4 5-4 9z M10 21h4 M9 9l3 3 3-3 M12 12v6"],
+    ["streak","On Fire","Longest correct streak","M12 2c0 6-8 7-8 13a8 8 0 0 0 16 0c0-3-1-5-3-7l-2 4c0-5-1-8-3-10z M12 15l-2 3a2 2 0 1 0 4 0z"],
+    ["slow","Eventually","Slowest correct answer","M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18 M12 7v5l4 2"],
+    ["wrong","Confidently Wrong","Fastest wrong answer","M7 3h10l4 4v10l-4 4H7l-4-4V7z M9 9l6 6 M15 9l-6 6"],
+    ["comeback","Comeback King","Most places gained","M3 18l7-7 4 4 7-9 M14 6h7v7"]
   ];
 
-  window.openPartyHistory = function ({stage, el, seconds, close, active, load, summary}) {
+  window.openPartyHistory = function ({stage, el, seconds, close, active, load, loadCollection, summary}) {
     const panel = el("section","ph-panel");
     const header = el("div","pr-meta");
     const title = el("h2","","Party history");
@@ -21,8 +25,8 @@
     const cursors = [null];
     const dialog = stage.closest("dialog");
     const current = () => active() && panel.isConnected;
-    function control(label, action) {
-      const b = el("button","party-subtle",label);
+    function control(label, action, style="party-subtle") {
+      const b = el("button",style,label);
       b.type = "button";
       b.addEventListener("click", action);
       return b;
@@ -30,7 +34,14 @@
     header.append(el("span","pr-kicker","THIS SERVER"),control("← Lobby",close));
     title.tabIndex = -1;
     list.setAttribute("aria-live","polite");
-    panel.append(header,title,el("p","","Games you played in this server"),summary,list);
+    const tabs=el("div","pc-nav ph-tabs");
+    tabs.setAttribute("role","group");
+    tabs.setAttribute("aria-label","Party history");
+    const games=el("div","ph-games");
+    games.append(el("p","","Games you played in this server"),summary,list);
+    const collection=el("div","ph-collection");
+    collection.setAttribute("aria-live","polite");
+    panel.append(header,title,tabs,games,collection);
     stage.replaceChildren(panel);
 
     function rushPlayer(p) {
@@ -90,6 +101,121 @@
       card.append(summary,detail);
       return card;
     }
+
+    function collectionTitle(label) {
+      const row=el("div","pc-heading");
+      row.append(el("h3","",label),el("span","","Only you"));
+      collection.append(row);
+    }
+    function awardValue(key,n) {
+      if (key==="champion") return points(n);
+      if (key==="mastermind") return n+" / 15 correct";
+      if (key==="streak") return n+" in a row";
+      if (key==="comeback") return "+"+n+(n===1?" place":" places");
+      return seconds(n);
+    }
+    function drawAwards(earned) {
+      const unlocked=awards.filter(([key])=>earned[key]).length;
+      collectionTitle(unlocked+" of "+awards.length+" collected");
+      collection.append(el("p","","Party Rush awards in this server. Shared awards count for each winner."));
+      const grid=el("ul","ph-badges");
+      for (const [key,label,hint,path] of awards) {
+        const record=earned[key];
+        const card=el("li","ph-badge"+(record?" earned":""));
+        const icon=document.createElementNS("http://www.w3.org/2000/svg","svg");
+        icon.setAttribute("viewBox","0 0 24 24");
+        icon.setAttribute("aria-hidden","true");
+        const symbol=document.createElementNS(icon.namespaceURI,"path");
+        symbol.setAttribute("d",path);
+        icon.append(symbol);
+        card.append(icon,el("strong","",label),el("b","",record?"×"+record.count:"Locked"),
+          el("small","",hint));
+        if (record) card.append(el("span","","Best · "+awardValue(key,record.best)));
+        grid.append(card);
+      }
+      collection.append(grid);
+    }
+    function drawRivals({rivals,pages}) {
+      collectionTitle("Head to head");
+      if (!rivals.length) {
+        const empty=el("div","ph-empty");
+        empty.append(el("strong","","No rivalries to show"),
+          el("p","","Finish Party Rush with another player in this server to compare scores."));
+        collection.append(empty);
+      } else {
+        collection.append(el("p","","Each shared Party Rush counts once. Your last five results run from oldest to newest."));
+      }
+      const tally=(n,label)=>n+" "+label+(n===1?"":label==="loss"?"es":"s");
+      const labels={W:"Win",D:"Draw",L:"Loss"};
+      for (const r of rivals) {
+        const card=el("article","ph-rival");
+        const form=el("div","ph-form");
+        for (const outcome of r.recent) {
+          const tag=el("span","ph-"+outcome,outcome);
+          tag.title=labels[outcome];
+          tag.setAttribute("aria-label",labels[outcome]);
+          form.append(tag);
+        }
+        card.append(el("strong","",r.name),form,
+          el("b","",[tally(r.wins,"win"),tally(r.draws,"draw"),tally(r.losses,"loss")].join(" · ")),
+          el("small","","Last game · You "+r.yours.toLocaleString("en-GB")+" – "+r.theirs.toLocaleString("en-GB")));
+        collection.append(card);
+      }
+      if (pages>1 || page>0) {
+        const nav=el("div","ph-pages");
+        if (page>0) nav.append(control("← Previous",()=>fetchCollection(page-1)));
+        if (page+1<pages) nav.append(control("Next →",()=>fetchCollection(page+1)));
+        collection.append(nav);
+      }
+    }
+    let view=0,page=0,version=0,data,pending=false;
+    function drawCollection() {
+      collection.replaceChildren();
+      if (view===1) drawRivals(data);
+      else drawAwards(data.awards);
+    }
+    async function fetchCollection(target) {
+      const request=++version;
+      pending=true;
+      data=null;
+      dialog.scrollTop=0;
+      tabs.children[view].focus({preventScroll:true});
+      collection.replaceChildren(el("p","ph-empty","Loading your results…"));
+      try {
+        const response=await loadCollection(target);
+        if (!current() || request!==version) return;
+        if (response.error || !Array.isArray(response.data?.rivals) || !response.data.awards) throw response.error || new Error();
+        data=response.data;
+        page=target;
+        drawCollection();
+      } catch (error) {
+        if (!current() || request!==version) return;
+        data=null;
+        collection.replaceChildren(el("p","",error?.code==="PT403" ?
+          "Return to the lobby to verify your server membership." : "Couldn’t load your results."),
+          control("Try again",()=>fetchCollection(target)));
+      } finally {
+        if (request===version) pending=false;
+      }
+    }
+    function select(index) {
+      view=index;
+      [...tabs.children].forEach((b,i)=>b.setAttribute("aria-pressed",String(i===view)));
+      games.hidden=view!==0;
+      collection.hidden=view===0;
+      if (!view) {
+        ++version;
+        pending=false;
+        data=null;
+        page=0;
+        collection.replaceChildren();
+      } else if (data) drawCollection();
+      else if (!pending) void fetchCollection(page);
+    }
+    ["Games","Rivalries","Awards"].forEach((label,index)=>{
+      tabs.append(control(label,()=>select(index),""));
+    });
+    select(0);
 
     async function showPage() {
       dialog.scrollTop = 0;

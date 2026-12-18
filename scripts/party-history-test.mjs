@@ -77,6 +77,10 @@ export async function testPartyHistory({db,query,one,as,people,grant,guild}) {
       await query("update trivia_private.party_rooms set phase='final' where id=$1",[id]);
     }
     assert.equal(await count(),9);
+    const collection=await as(a,"select public.get_party_collection($1) result",[guild]);
+    assert.equal(collection.rivals.length,2,"The departed player counts, the spectator does not");
+    assert.ok(collection.rivals.every(r=>r.draws===2),"Both shared first and zero scores are draws");
+    assert.equal(collection.awards.champion.count,2,"Only the positive tie adds a Champion award");
     assert.deepEqual(await history(a,newest.next_before),older,"Stable pages during new finishes");
     await query("delete from trivia_private.party_rooms where guild_id=$1",[guild]);
     assert.equal(await count(),9);

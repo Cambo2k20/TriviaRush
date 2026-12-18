@@ -41,6 +41,11 @@ Choose **Party history** in the Discord lobby to see games you played in this se
 
 Only verified participants can read a match. Spectators and abandoned games have no saved result. A player who disconnects or leaves after starting keeps their place in a completed game. History uses current aliases, hides blocked players’ names and detaches accounts permanently when unlinked or deleted. Results survive room cleanup. Party games award no XP and leave Solo and duel rankings unchanged.
 
+- **Rivalries** compares your final score with each opponent you faced in Party Rush. See wins, draws, losses, the last score and your five most recent results against each player. A block in either direction removes the comparison.
+- **Awards** shows how many times you earned each of the seven Party Rush awards and your best result for each. Shared awards count once for each winner.
+
+Both views are private to you and cover all your saved Party Rush games in this server, including earlier games. The Climb stays in **Games** and **My stats**.
+
 ### Server standings
 
 Choose **Server standings** in the lobby to see this week's Party Rush table, server records and **My stats**. The lobby shows the last Party Rush winner. Verified members of the same Discord server can see these shared results under game aliases. Only games completed since standings launched count towards them.
@@ -112,6 +117,7 @@ Apply the following migrations from `supabase/migrations/` in order after Phase 
 7. `*_party_reliability.sql` adds private server question history, membership grace periods and service-only lookup for interrupted Discord registrations. Deploy the matching `discord-auth` Edge Function after this migration. Retry only recovers a confirmed internal account with the matching admin-created signup marker. Run `deno test --allow-env tests` to exercise sign-in and membership with simulated requests.
 8. `*_party_history.sql` saves completed games alongside the last scored answer or bank action. It exposes a read-only history operation, with five results per page. Install before releasing the lobby button. There is no backfill of earlier parties.
 9. `*_party_competition.sql` enables server standings for future finishes and exposes `get_party_competition` to verified members. Apply it before publishing the standings panel. Existing results remain private.
+10. `*_party_collection.sql` adds the read-only `get_party_collection` operation for the caller’s rivalries and award totals. Apply it before publishing the new history tabs. It uses existing results and requires no data backfill.
 
 Publish the frontend immediately after the database changes. Relaunch any open Discord Activities to load the new lobby. Existing results do not need a backfill. Use `supabase/seed.sql` only when setting up a fresh local database.
 

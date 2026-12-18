@@ -665,6 +665,80 @@ console.log("PASS Solo reveal, pass, next multiplier, XP and private round revie
 }
 
 {
+  let state="ok",resolveCollection,started=false;
+  const row={name:"<img>",wins:4,draws:1,losses:2,yours:1540,theirs:1620,recent:["W","D","L","W","L"]};
+  const page={pages:2,rivals:[row],awards:{champion:{count:2,best:2315},quick:{count:1,best:0}}};
+  const party=await fixture({party:true,mockRpc:(name,p)=>{
+    if (name==="party_rush") return {
+      mode:"rush",step:started?"new":"lobby",phase:started?"pick":"lobby",me:1,host:1,picker:1,number:1,
+      players:[{name:"Player",ready:true,playing:true,seat:1,online:true,level:2}],
+      server_now:new Date().toISOString(),categories:[{label:"History"}]
+    };
+    if (name==="get_party_history") return {games:[]};
+    if (name!=="get_party_collection") return;
+    if (state==="fail") throw new Error("Offline");
+    if (state==="wait") return new Promise(resolve=>{resolveCollection=resolve;});
+    if (state==="empty") return {rivals:[],pages:0,awards:{}};
+    return p.p_page?{...page,rivals:[{...row,name:"RivalTwo"}]}:page;
+  }});
+  try {
+    const {d,click,calls}=party;
+    const get=sel=>d.querySelector(sel);
+    const tab=i=>click(".ph-tabs button:nth-child("+i+")");
+    const requests=()=>calls.filter(c=>c.name==="get_party_collection");
+    await until(()=>get('[data-party="history"]'),"party lobby");
+    click('[data-party="history"]');
+    await until(()=>get(".ph-games .ph-empty"),"games tab");
+    assert.equal(requests().length,0);
+    tab(2);
+    await until(()=>get(".ph-rival"),"first rival");
+    assert.equal(requests()[0].parameters.p_guild,"123456789");
+    assert.equal(requests()[0].parameters.p_page,0);
+    assert.equal(get(".ph-rival img"),null);
+    assert.match(get(".ph-rival").textContent,/<img>WDLWL4 wins · 1 draw · 2 losses.*1,540 – 1,620/);
+    click(".ph-collection .ph-pages button");
+    await until(()=>get(".ph-rival strong")?.textContent==="RivalTwo","next rivals");
+    assert.equal(requests()[1].parameters.p_page,1);
+    tab(3);
+    assert.equal(requests().length,2);
+    assert.equal(d.querySelectorAll(".ph-badge.earned").length,2);
+    assert.equal(d.querySelectorAll(".ph-badge").length,7);
+    assert.match(get(".ph-collection").textContent,/2 of 7.*Champion×2.*2,315 pts.*0.00s/);
+    tab(2);
+    assert.equal(get(".ph-rival strong").textContent,"RivalTwo");
+    tab(1);
+    state="fail";
+    tab(3);
+    await until(()=>get(".ph-collection button"),"retry collection");
+    state="empty";
+    click(".ph-collection button");
+    await until(()=>get(".ph-badges"),"locked awards");
+    assert.equal(get(".ph-badge.earned"),null);
+    tab(2);
+    assert.match(get(".ph-collection").textContent,/No rivalries/);
+    tab(1);
+    state="wait";
+    tab(2);
+    await until(()=>resolveCollection,"pending rivalries");
+    tab(3);
+    resolveCollection(page);
+    await until(()=>get(".ph-badges"),"switched to awards while loading");
+    assert.equal(get(".ph-rival"),null);
+    tab(1);
+    resolveCollection=null;
+    tab(3);
+    await until(()=>resolveCollection,"pending awards");
+    started=true;
+    d.dispatchEvent(new party.w.Event("visibilitychange"));
+    await until(()=>get("[data-party=pick]"),"start from awards");
+    resolveCollection(page);
+    await pause(20);
+    assert.ok(get("[data-party=pick]")&&!get(".ph-panel"));
+    console.log("PASS Private rivalry and award tabs, safe aliases, paging, retry, shared and stale reads");
+  } finally {party.dom.window.close();}
+}
+
+{
   let mode="stats",finish;
   const summary={
     last_win:{names:["<img>","Maya"],score:2750},

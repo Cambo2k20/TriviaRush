@@ -45,7 +45,7 @@
     return panel;
   }
 
-  window.createPartyRush = function ({ getContext, request, history, competition, verify, onToggle, tone }) {
+  window.createPartyRush = function ({ getContext, request, history, collection, competition, verify, onToggle, tone }) {
     const $ = id => document.getElementById("party" + id);
     const dialog = $("Dialog"), stage = $("Stage"), list = $("Players");
     if (!dialog) return;
@@ -534,6 +534,7 @@
       if (kind==="competition") return standings.open({stage,active,close,load});
       window.openPartyHistory({
         stage, el, seconds, close, active, summary:standings.summary({active,load}),
+        loadCollection:page=>collection({p_guild:s.guild,p_page:page}),
         load:before=>history({p_guild:s.guild,p_before:before})
       });
     }
