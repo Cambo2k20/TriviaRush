@@ -19,11 +19,13 @@ Open Trivia Rush in a Discord server to join the party for that Activity instanc
 
 **Vote for a game** by selecting Party Rush or The Climb. Each player gets one vote and can change it until the host starts. The game with the most votes wins. The host breaks ties with their vote. Without a deciding vote the default is Party Rush. Both games support 2–16 players and spectators.
 
-**Party Rush** supports 2–16 players. Choose **Sit out** to watch. Late arrivals watch until the next game. Players take turns picking one of three categories, with an automatic pick after 12 seconds. Each of five rounds has three questions in a different category. Everyone sees the same choices and has 15 seconds per question. Answers lock on the first tap and appear together when everyone answers or time runs out.
+**Party Rush** supports 2–16 players. Choose **Sit out** to watch. Late arrivals watch until the next game. Players take turns picking one of three categories, with an automatic pick after 12 seconds. Each of five rounds has three questions in a different category. Everyone sees the same choices and has 15 seconds per question. Answers lock on the first tap and appear together when all connected players answer or time runs out. Choosing Leave removes a player from the count immediately. A lost connection shows as Reconnecting after 16 seconds. Returning players keep their seats and scores.
 
 A correct answer earns 100 points plus up to 100 for speed. The fastest correct answer earns another 25 and every third consecutive correct answer earns 50. Ties share places. Each round shows the standings and the final screen gives awards. The host can return everyone to the lobby or wait for the automatic return after 30 seconds. Scores belong to this party game and do not award XP or affect existing leaderboards.
 
 The server checks linked Discord membership using the same permission as Daily. The Discord SDK supplies the Activity instance ID to separate parties within that server. The database checks server membership, not presence in the specific instance. Players see game aliases and levels by default. Shared handles and available Discord avatars respect the account sharing setting. The client polls for updates while the party is open. An hourly job removes rooms idle for more than an hour.
+
+Party Rush and The Climb share a private record of the last time a question was shown in this server. New deals prefer unseen cards, then reuse the oldest eligible cards. Swapping counts both questions. Unplayed cards and unused spares stay available. Solo and duel history are unchanged.
 
 ## The Climb
 
@@ -45,7 +47,7 @@ Each new challenge gives you 15 seconds per question. The timer continues if you
 
 Finish to see the question the most players missed. Yesterday’s recap is available before starting today’s round.
 
-Opening this mode can ask for Discord’s `guilds.members.read` permission. The `discord-auth` Edge Function checks membership for the current server and matches it to the player’s linked Discord account.
+The `discord-auth` Edge Function checks membership for the current server and matches it to the player’s linked Discord account. Party and Daily try `guilds.members.read` silently and show a Verify button when consent is needed. They try to renew the one-hour check in the background during its last ten minutes. An already connected player can continue the same party game for up to 15 minutes after expiry. An unfinished daily attempt has up to three minutes. Neither allowance changes a question deadline or allows a new game.
 
 ## Repository layout
 
@@ -77,7 +79,7 @@ public credentials at runtime and cannot silently fall through to production.
 
 ## Database deployment
 
-Apply the following migrations from `supabase/migrations/` in order on top of Phase 1 before publishing the frontend.
+Apply the following migrations from `supabase/migrations/` in order after Phase 1, including `20261218003511_recover_games_and_settle_duels.sql` for recovery and duel settlement.
 
 1. `20261218011857_gameplay_and_daily_rounds.sql` adds saved card order, shared draws and completed-round review.
 2. `20261218011901_timed_server_challenge.sql` adds timed play for newly created server days. Existing packs keep the original one-point, untimed rules for everyone until midnight UTC.
@@ -85,6 +87,7 @@ Apply the following migrations from `supabase/migrations/` in order on top of Ph
 4. `*_party_rush.sql` creates private party state, the authenticated party operation and idle cleanup. It reuses the existing `discord-auth` server membership check.
 5. `*_the_climb.sql` adds mode ballots and co-op play to the same party operation. It preserves active Party Rush games. Existing clients can finish a Party Rush game and relaunch to join The Climb.
 6. `*_three_climb_lifelines.sql` retires the in-game poll. It resumes any paused question with its saved time and keeps lobby voting and team suggestions.
+7. `*_party_reliability.sql` adds private server question history, membership grace periods and service-only lookup for interrupted Discord registrations. Deploy the matching `discord-auth` Edge Function after this migration. Retry only recovers a confirmed internal account with the matching admin-created signup marker. Run `deno test --allow-env tests` to exercise sign-in and membership with simulated requests.
 
 Publish the frontend immediately after the database changes. Relaunch any open Discord Activities to load the new lobby. Existing results do not need a backfill. Use `supabase/seed.sql` only when setting up a fresh local database.
 

@@ -278,6 +278,10 @@ button.party-entry { background: #252550; border-color: #5e5b9f; }
   font-size: .84rem; font-weight: 700; padding: .45rem; color: var(--pr-mint);
   background: #18374a; border-color: #398586;
 }
+.cl-captain-only { grid-column: 1 / -1; color: var(--pr-dim); font-weight: 700; }
+#partyDialog .cl-lifelines button:disabled {
+  color: #c4d0e8; border-color: #526484; background: #1c2942; opacity: .65; cursor: default;
+}
 #partyDialog .cl-lifelines button.spent { text-decoration: line-through; opacity: .55; }
 #partyDialog[data-mode="climb"][data-phase="final"] .pr-body { margin: auto 0; }
 .cl-summit { width: 96px; height: 76px; transform: none; }

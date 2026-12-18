@@ -31,6 +31,10 @@ export async function testPartyRush(db) {
   }
   await assert.rejects(rpc(a,"join",null,null,room,"999"),{code:"PT403"});
   await assert.rejects(as(a,"select * from trivia_private.party_rooms"),{code:"42501"});
+  await assert.rejects(as(a,"select * from trivia_private.party_seen"),{code:"42501"});
+  await assert.rejects(as(a,"select trivia_private.party_deck(gen_random_uuid(),null)"),{code:"42501"});
+  const seenCount = async () => (await one(
+    "select count(*)::int as n from trivia_private.party_seen where guild_id=$1",[guild])).n;
   await db.exec("set role anon");
   try { await assert.rejects(query("select public.party_rush('123','i-test',gen_random_uuid(),'join')"),{code:"42501"}); }
   finally { await db.exec("reset role"); }
@@ -66,6 +70,7 @@ export async function testPartyRush(db) {
     await assert.rejects(rpc(picker===a?b:a,"pick",state,0),{code:"PT409"});
     state=round===3 ? await tick() : await rpc(picker,"pick",state,1);
     assert.equal(state.phase,"ready");
+    assert.equal(await seenCount(),round*3,"Future cards must not count as shown");
     assert.equal(state.question,null);
     categories.add(state.category);
     for (let index=0;index<3;index++) {
@@ -74,6 +79,8 @@ export async function testPartyRush(db) {
       assert.equal(state.phase,"question");
       assert.equal(state.number,n);
       assert.equal(state.question.answer,null);
+      assert.equal(state.question.id,undefined);
+      assert.equal(await seenCount(),n);
       assert.equal(state.question.options.length,3);
       assert.deepEqual((await rpc(b)).question,state.question);
       prompts.add(state.question.prompt);
@@ -153,5 +160,71 @@ export async function testPartyRush(db) {
   assert.equal(seat(returned,returned.me).playing,true);
   assert.equal(returned.players.filter(p=>p.ready).length,16);
   console.log("PASS Verified parties, isolation, host transfer, 16 seats, spectators, 5 rounds, timed scoring, retries, hidden choices and awards");
-  await testClimb({query,one,people,rpc});
+  const play = (user, action="view", data, choice) => rpc(user,"v2:"+action,data,choice,"small");
+  const advance = async () => {
+    await query("update trivia_private.party_rooms set expires_at=now()-interval '1 second' where instance_id='small'");
+    return play(a);
+  };
+  const host = await play(a,"join");
+  const friend = await play(b,"join");
+  const third = await play(c,"join");
+  const pick = await play(a,"start",host,0);
+  const category = pick.categories[0].id;
+  await play(a,"pick",pick,0);
+  const question = await advance();
+  assert.equal(question.phase,"question");
+  assert.ok(Date.parse(question.membership_expires_at)>Date.parse(question.server_now));
+  const currentRoom = (await one("select id from trivia_private.party_rooms where instance_id='small'")).id;
+  const disconnect = id => query("update trivia_private.party_seats set seen=clock_timestamp()-interval '18 seconds' where seat=$1",[id]);
+  await disconnect(third.me);
+  const locked = await play(a,"answer",question,0);
+  assert.equal(locked.phase,"question");
+  assert.equal(seat(locked,third.me).online,false);
+  assert.equal(seat(locked,third.me).left,false);
+  await query("update trivia_private.daily_server_members set expires_at=clock_timestamp() where player_id=$1",[b.id]);
+  await query("select trivia_private.privacy_maintenance()");
+  await assert.rejects(play(b,"join"),{code:"PT403"});
+  await assert.rejects(rpc(b,"join",null,null,"unverified-room"),{code:"PT403"});
+  const reveal = await play(b,"answer",locked,1);
+  assert.equal(reveal.phase,"reveal");
+  assert.equal(seat(reveal,friend.me).choice,1);
+  assert.equal(seat(reveal,third.me).choice,undefined);
+  await query("update trivia_private.daily_server_members set expires_at=now()-interval '16 minutes' where player_id=$1",[b.id]);
+  await assert.rejects(play(b),{code:"PT403"});
+  await query("select trivia_private.privacy_maintenance()");
+  assert.equal(await one("select 1 from trivia_private.daily_server_members where player_id=$1",[b.id]),undefined);
+  await grant(b);
+  assert.equal((await play(c,"join")).me,third.me);
+  const next = await advance();
+  await play(c,"leave");
+  const only = await play(a,"answer",next,1);
+  assert.equal(seat(only,third.me).left,true);
+  await play(b,"leave");
+  const solo = await play(a);
+  assert.equal(solo.phase,"reveal");
+  assert.equal(seat(solo,friend.me).left,true);
+  assert.equal(seat(await play(b,"join"),friend.me).score,seat(reveal,friend.me).score);
+  assert.equal(await seenCount(),17);
+
+  // Fill a server's category except for three known cards. A second room
+  // must use those first and another guild must not inherit this history.
+  const ids = (await query(`select id from public.trivia_questions where is_active and category_id=$1
+    and id not in (select question_id from trivia_private.party_seen where guild_id=$2) order by id limit 3`,
+    [category,guild])).rows.map(r=>r.id);
+  assert.equal(ids.length,3);
+  await db.exec("begin");
+  try {
+    await query(`insert into trivia_private.party_seen select $1,id,now() from public.trivia_questions
+      where is_active and category_id=$2 and id<>all($3::bigint[]) on conflict do nothing`,[guild,category,ids]);
+    const draw = async id => (await one("select trivia_private.party_deck($1,$2) as deck",[id,category])).deck.map(q=>q.id);
+    const other = (await one("select id from trivia_private.party_rooms where instance_id='other-instance'")).id;
+    assert.deepEqual(new Set(await draw(other)),new Set(ids));
+    await query("update trivia_private.party_rooms set guild_id='112233' where id=$1",[currentRoom]);
+    await query("insert into trivia_private.party_seen select '112233',unnest($1::bigint[]),now()",[ids]);
+    assert.ok((await draw(currentRoom)).every(id=>!ids.includes(id)));
+    await query("insert into trivia_private.party_seen select $1,unnest($2::bigint[]),now()-interval '2 days'",[guild,ids]);
+    assert.deepEqual(new Set(await draw(other)),new Set(ids),"Recycle the oldest after exhaustion");
+  } finally { await db.exec("rollback"); }
+  console.log("PASS Connected answers, explicit leave, reconnects, bounded membership, server-specific coverage and recycling");
+  await testClimb({query,one,people,rpc,seenCount});
 }

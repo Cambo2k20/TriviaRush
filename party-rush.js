@@ -45,10 +45,11 @@
     return panel;
   }
 
-  window.createPartyRush = function ({ getContext, request, verify, withTimeout, onToggle, tone }) {
+  window.createPartyRush = function ({ getContext, request, verify, onToggle, tone }) {
     const $ = id => document.getElementById("party" + id);
     const dialog = $("Dialog"), stage = $("Stage"), list = $("Players");
     if (!dialog) return;
+    const membership = window.createServerMembership({ getContext, verify });
     const entries = new Map();
     let current = null;
 
@@ -88,16 +89,17 @@
       if (text) panel.append(el("span", "", text));
       if (retry) panel.append(button(retry, "retry"));
     }
-    function reset() {
+    function reset(leave = true) {
       const s = current;
       current = null;
+      membership.reset();
       if (s) {
         clearTimeout(s.poll);
         clearInterval(s.timer);
         if (s.listen) {
           Promise.resolve(s.sdk.unsubscribe?.("ACTIVITY_INSTANCE_PARTICIPANTS_UPDATE", s.listen)).catch(() => {});
         }
-        if (getContext().user?.id === s.user && s.data) {
+        if (leave && getContext().user?.id === s.user && s.data) {
           void Promise.resolve(request(params(s, "leave"))).catch(() => {});
         }
       }
@@ -170,13 +172,14 @@
       $("Ladder").hidden = !d.climb;
       if (d.climb) climb.ladder($("Ladder"),d);
       $("ListTitle").textContent = lobby ? "In the party" : reveal ? "Everyone’s answers" : "Standings";
+      const connected = playing(d).filter(p => p.online);
       $("Count").textContent = lobby ? rows.filter(p => p.ready).length + " / 16" :
-        d.phase === "question" ? rows.filter(p => p.locked).length + " / " + playing(d).length + " in" :
+        d.phase === "question" ? connected.filter(p => p.locked).length + " / " + connected.length + " in" :
         playing(d).length + " playing";
       $("Invite").hidden = !lobby || !s.sdk.commands.openInviteDialog;
       if (d.climb) {
         $("ListTitle").textContent = "Your team";
-        $("Count").textContent = playing(d).length+" playing";
+        $("Count").textContent = connected.length+" playing";
       }
       const items = rows.map(p => {
         const item = el("li", "party-row" + (p.seat===d.me ? " self" : "") + (p.online ? "" : " away"));
@@ -199,10 +202,10 @@
         const copy = el("div","pr-row-copy");
         copy.append(el("strong","",name(p)+(p.seat===d.me ? " (you)" : "")));
         let info = lobby ? "Level " + p.level + (p.seat===d.host ? " · Host" : "") :
-          !p.playing ? "Watching" : !p.online ? "Reconnecting" : p.hits + " correct";
-        if (p.playing && reveal) info = p.choice == null ? "Time out" :
+          !p.playing ? "Watching" : !p.online ? (p.left ? "Left" : "Reconnecting") : p.hits + " correct";
+        if (p.playing && p.online && reveal) info = p.choice == null ? "Time out" :
           labels[p.choice] + " · " + seconds(p.ms) + (p.fastest ? " · Fastest" : "");
-        if (p.playing && d.phase==="question" && p.locked) info = "Locked in";
+        if (p.playing && p.online && d.phase==="question" && p.locked) info = "Locked in";
         if (ranked && p.movement) info += " · " + (p.movement>0 ? "▲ " : "▼ ") + Math.abs(p.movement);
         if (d.climb && p.playing && p.online) info = p.seat===d.picker ? "Captain" : "Teammate";
         copy.append(el("small","",info));
@@ -294,7 +297,8 @@
         const rules = el("details","pr-rules");
         rules.append(el("summary","","How to play"),el("p","","The game with the most votes wins. The host’s vote breaks ties. With no deciding vote, Party Rush starts."),el("p","",coop ?
           "The captain rotates each question. Only the captain can bank points or spend a shared lifeline. A miss drops you to the last checkpoint, 100 after question 4 or 2,000 after question 8. At zero, the captain’s selection counts, then the leading team choice. An unresolved tie or no answer counts as a miss." :
-          "100 for a correct answer, up to 100 for speed, 25 for fastest correct and 50 for every third hit in a streak. No points for a miss or timeout."));
+          "When all connected players answer or time runs out, everyone sees the results. Earn 100 for a correct answer, up to 100 for speed, 25 for fastest correct and 50 for every third hit in a streak. No points for a miss or timeout."));
+        rules.append(el("p","","To avoid repeats, both modes remember when this server last saw each question."));
         body.append(rules);
       } else if (phase==="pick") {
         const canPick = d.picker === d.me;
@@ -384,6 +388,8 @@
       const different = s.data?.step !== data.step;
       if (different || s.data?.picker!==data.picker) s.confirm=null;
       s.data=data;
+      s.needsConsent=false;
+      membership.renew(data);
       s.failures=0;
       s.end = performance.now() + Date.parse(data.deadline)-Date.parse(data.server_now)-Math.min(400,latency/2);
       $("Connection").textContent = "Connected";
@@ -407,10 +413,10 @@
       queue(s, data.deadline ? Math.min(delay,Math.max(65,s.end-performance.now()+12)) : delay);
     }
 
-    async function send(s, kind, choice, allowVerify=true) {
+    async function send(s, kind, choice, interactive=false) {
       if (!live(s) || s.pending) return;
       clearTimeout(s.poll);
-      const start = performance.now();
+      let start = performance.now();
       const serial = ++s.serial;
       const fresh = () => live(s) && s.serial === serial;
       s.pending = kind!=="view";
@@ -424,23 +430,22 @@
       }
       let verifying=false;
       try {
-        let response = await request(params(s,kind,choice));
+        const original = params(s,kind,choice);
+        let response = await request(original);
         if (!fresh()) return;
-        if (response?.error?.code==="PT403" && allowVerify) {
+        if (response?.error?.code==="PT403") {
           verifying=true;
           s.pending=true;
           $("Connection").textContent = "Verifying";
-          message("Allow Discord to verify that you’re a member of this server.");
-          const { code } = await withTimeout(s.sdk.commands.authorize({
-            client_id: s.sdk.clientId, response_type: "code", scope: ["identify","guilds.members.read"]
-          }), 60000);
+          message("Checking Discord server membership…");
+          const verified = await membership.check(interactive);
           if (!fresh()) return;
-          const checked = await verify(code,s.guild);
-          if (!fresh()) return;
-          if (!checked?.data?.verified || checked.error) throw new Error("Membership required");
+          if (!verified) throw new Error("Membership required");
           verifying=false;
-          // Resume at the stored step. Never silently submit an old answer.
-          response = await request(params(s,"join"));
+          // PT403 rejected the action before processing it. Keep its original
+          // step and client so a late retry cannot act on the next question.
+          start = performance.now();
+          response = await request(original);
           if (!fresh()) return;
         }
         if (response?.error) throw response.error;
@@ -461,7 +466,8 @@
           $("Leave").textContent="Other modes";
           message(code==="PT423" ? "You can’t join this party with your current block settings." :
             code==="PT410" ? "This session ended or you joined from another device." :
-            "Server membership couldn’t be verified. You can retry or play another mode.", "Rejoin party");
+            "Verify your Discord server membership to join this party.", verifying || code==="PT403" ? "Verify and join" : "Rejoin party");
+          s.needsConsent=verifying || code==="PT403";
           return;
         }
         $("Connection").textContent = "Reconnecting";
@@ -495,7 +501,7 @@
       const kind=b.dataset.party;
       if (kind==="stay") { $("Exit").hidden=true; stage.focus(); return; }
       if (kind==="leave") return reset();
-      if (kind==="retry") return void send(current,current.data?"view":"join");
+      if (kind==="retry") return void send(current,current.data?"view":"join",null,current.needsConsent);
       if (kind==="confirm" && current.confirm) {
         const action=current.confirm;
         current.confirm=null;
@@ -523,7 +529,9 @@
     document.addEventListener("visibilitychange",()=>{
       if (current && !document.hidden && current.data && !current.pending) queue(current,0);
     });
-    window.addEventListener("pagehide",reset);
+    // A reload or suspended Activity may reconnect. Only a deliberate exit
+    // sends Leave, otherwise normal presence expiry marks the seat offline.
+    window.addEventListener("pagehide",()=>reset(false));
     document.addEventListener("DOMContentLoaded",()=>setTimeout(refreshEntries,0),{once:true});
     return { open, reset };
   };

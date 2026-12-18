@@ -21,8 +21,8 @@
   <link rel="stylesheet" href="mode-navigation.css?v=7">
   <link rel="stylesheet" href="daily-server.css?v=2">
   <link rel="stylesheet" href="round-feedback.css?v=1">
-  <link rel="stylesheet" href="party-rush.css?v=3">
-  <link rel="stylesheet" href="discord-responsive.css?v=14">
+  <link rel="stylesheet" href="party-rush.css?v=4">
+  <link rel="stylesheet" href="discord-responsive.css?v=15">
 </head>
 <body>
   <audio id="soloMusic" preload="none" loop>
@@ -968,6 +968,11 @@
         <button id="toggleHandle" type="button" class="secondary-button"></button>
       </section>
       <details>
+        <summary>Discord parties and daily challenges</summary>
+        <p>Discord checks your membership of this server. The check lasts an hour and can renew silently. If it expires during play, you can continue the same party game for up to 15 minutes or an unfinished daily challenge for up to 3 minutes.</p>
+        <p>We check hourly for party rooms idle for over an hour and remove them with their player seats. To reduce repeats, we keep a separate record of the last time each question appeared in your server. This record contains only the server ID, question ID and time.</p>
+      </details>
+      <details>
         <summary>Report a player or a bug</summary>
         <form id="reportForm">
           <label for="reportKind">Issue</label>
@@ -1165,12 +1170,13 @@
   <script src="progression-ui.js?v=4"></script>
   <script src="category-progression-ui.js?v=7"></script>
   <script src="vendor/discord-embedded-app-sdk.js"></script>
-  <script src="daily-server.js?v=2"></script>
+  <script src="server-membership.js?v=1"></script>
+  <script src="daily-server.js?v=3"></script>
   <script src="player-privacy.js?v=1"></script>
   <script src="voice-answers.js?v=1"></script>
-  <script src="the-climb.js?v=2"></script>
-  <script src="party-rush.js?v=3"></script>
-  <script src="app.js?v=46"></script>
+  <script src="the-climb.js?v=3"></script>
+  <script src="party-rush.js?v=4"></script>
+  <script src="app.js?v=47"></script>
   <script src="social-redesign.js?v=6"></script>
   <script src="home-redesign.js?v=7"></script>
   <script src="unified-shell.js?v=1"></script>

@@ -35,7 +35,7 @@ export async function testLifelineMigration(db, sql) {
   console.log("PASS Lifeline migration restores paused turns, preserves spent lifelines and leaves Party Rush untouched");
 }
 
-export async function testClimb({ query, one, people, rpc }) {
+export async function testClimb({ query, one, people, rpc, seenCount }) {
   const [host, friend, observer] = people;
   let room, oneSeat, twoSeat;
   const play = (user, act="view", state, pick=null) => rpc(user,"v2:"+act,state,pick,room);
@@ -83,7 +83,10 @@ export async function testClimb({ query, one, people, rpc }) {
     return s;
   };
 
+  const before=await seenCount();
   let s=await start("summit");
+  assert.equal(await seenCount(),before+1);
+  assert.equal(s.question.id,undefined);
   const cards=await deck();
   assert.equal(new Set(cards.map(c=>c.prompt)).size,15);
   assert.equal(JSON.stringify(s).includes(cards[1].prompt),false);
@@ -110,6 +113,7 @@ export async function testClimb({ query, one, people, rpc }) {
       assert.equal((await play(host)).climb.suggestions[twoSeat],1);
       const original=s;
       s=await play(host,"swap",s);
+      assert.equal(await seenCount(),before+2,"Only the original and the revealed spare have been shown");
       assert.notEqual(original.question.prompt,s.question.prompt);
       assert.deepEqual(s.climb.suggestions,{});
       assert.equal((await play(host,"swap",original)).step,s.step);
