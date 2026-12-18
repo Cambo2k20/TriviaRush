@@ -515,14 +515,26 @@
     });
   }
 
+  // Share the existing verified Discord guild membership with the daily quiz.
+  const verifyServer = (code, guildId) => supabaseClient.functions.invoke("discord-auth", {
+    body: { action: "daily_server_access", code, guild_id: guildId },
+    signal: AbortSignal.timeout(15000)
+  });
+
+  const party = window.createPartyRush?.({
+    getContext: () => ({ sdk: discordSdk, user: state.user }),
+    request: params => readOptionalRpc("party_rush", params),
+    verify: verifyServer,
+    withTimeout,
+    onToggle: syncSoloMusic,
+    tone: playTone
+  });
+
   const dailyServer = window.createDailyServerChallenge?.({
     renderReview,
     getContext: () => ({ sdk: discordSdk, user: state.user }),
     request: (params) => readOptionalRpc("daily_server_challenge", params),
-    verify: (code, guildId) => supabaseClient.functions.invoke("discord-auth", {
-      body: { action: "daily_server_access", code, guild_id: guildId },
-      signal: AbortSignal.timeout(15000)
-    }),
+    verify: verifyServer,
     discordName
   });
 
@@ -555,6 +567,9 @@
     if (account !== state.accountVersion || state.starting || state.recoveryMode ||
         !elements.startScreen.classList.contains("active") || document.querySelector("dialog[open]")) return;
     await handleDuelLink(saved);
+    if (account === state.accountVersion && !state.starting && !state.recoveryMode &&
+        elements.startScreen.classList.contains("active") && !document.querySelector("dialog[open]") &&
+        document.documentElement.dataset.discordLayout !== "pip") party?.open();
   }
 
   function setPlayer(user) {
@@ -563,6 +578,7 @@
     if (previousId === user?.id) return;
     state.accountVersion++;
     dailyServer?.reset();
+    party?.reset();
     clearReview();
     if (reviewDialog.open) reviewDialog.close();
     playerPrivacy?.reset();
@@ -5504,7 +5520,7 @@
       if (button.id === "roundMusicToggle") button.title = label;
       else button.textContent = `♫ ${label}`;
     }
-    if (!state.soloMusicEnabled || !(inMenu || inRound) || document.hidden) {
+    if (!state.soloMusicEnabled || !(inMenu || inRound) || document.hidden || document.querySelector("#partyDialog")?.open) {
       if (!track.paused) track.pause();
       return;
     }

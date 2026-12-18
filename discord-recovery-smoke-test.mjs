@@ -13,7 +13,7 @@ async function until(predicate, label) {
   throw new Error(`Timed out: ${label}`);
 }
 
-async function fixture({ recovery, mockRpc, previousDuel, speech, missingLaunch = false, overallBest, mythologyBest, rankUnavailable = false, score = 100, answered = 1, signInFailure, cached = "permanent" } = {}) {
+async function fixture({ recovery, mockRpc, previousDuel, speech, party = false, missingLaunch = false, overallBest, mythologyBest, rankUnavailable = false, score = 100, answered = 1, signInFailure, cached = "permanent" } = {}) {
   const dom = new JSDOM(html, {
     url: `https://1527828246291550268.discordsays.com/${missingLaunch ? "" : "?frame_id=test&instance_id=test&platform=desktop"}`,
     runScripts: "outside-only", pretendToBeVisual: true, virtualConsole: new VirtualConsole()
@@ -51,7 +51,13 @@ async function fixture({ recovery, mockRpc, previousDuel, speech, missingLaunch 
   const user = { id: "test-user", email: "test@example.test", is_anonymous: false, user_metadata: { password_setup_complete: true } };
   const guest = { id: "guest-user", is_anonymous: true };
   const existing = cached === "guest" ? guest : cached === "permanent" ? user : null;
+  let verified = false;
   const client = {
+    functions: { invoke: async (fn, { body }) => {
+      calls.push({ name: fn, body });
+      verified = body.action === "daily_server_access" && body.guild_id === "123456789";
+      return ok({ verified });
+    } },
     auth: {
       onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }),
       getSession: async () => ok({ session: existing && { user: existing } }),
@@ -75,6 +81,7 @@ async function fixture({ recovery, mockRpc, previousDuel, speech, missingLaunch 
     rpc: async (name, parameters) => {
       calls.push({ name, parameters });
       if (name === "get_game_recovery") return ok(recovery || {});
+      if (name === "party_rush" && !verified) return { data: null, error: { code: "PT403" } };
       const reply = mockRpc?.(name,parameters);
       if (reply !== undefined) return ok(reply);
       if (name === "get_question_categories") return ok([{ category_id: "mythology", label: "Mythology", question_count: 100 }]);
@@ -111,6 +118,9 @@ async function fixture({ recovery, mockRpc, previousDuel, speech, missingLaunch 
     if (script === "vendor/supabase.js") continue;
     if (script === "vendor/discord-embedded-app-sdk.js" && !missingLaunch) {
       w.DiscordEmbeddedApp = { DiscordSDK: class {
+        guildId = party ? "123456789" : null;
+        instanceId = party ? "i-room" : null;
+        clientId = "123";
         async ready() {}
         async subscribeToLayoutModeUpdatesCompat(handler) { w.changeLayout = handler; }
         commands = { authorize: async () => { calls.push({ name: "authorize" }); return { code: "test" }; }, setConfig: async () => ({}) };
@@ -517,3 +527,63 @@ for (const pass of [false, true]) {
   } finally { game.dom.window.close(); }
 }
 console.log("PASS Solo reveal, pass, next multiplier, XP and private round review");
+
+{
+  const party = await fixture({ party: true, mockRpc: (name, params) => {
+    if (name !== "party_rush") return;
+    const phase = ({ start: "pick", pick: "question", answer: "reveal" })[params.p_action] ?? "lobby";
+    const now = Date.now();
+    const defaults = { ready: true, playing: phase !== "lobby", level: 4, online: true, score: 0, hits: 0, streak: 0 };
+    return {
+      phase, number: 1, step: phase+"-step", host: 1, me: 1, picker: 1,
+      server_now: new Date(now).toISOString(), deadline: phase === "lobby" ? null : new Date(now+15000).toISOString(),
+      categories: ["Science","Gaming","History"].map(label=>({label})), category: "Science",
+      question: { prompt: "Which is a planet?", options: ["Moon","Earth","Sun"], answer: phase === "reveal" ? "Earth" : null },
+      players: [
+        { ...defaults, seat: 1, name: "Tester", rank: 1,
+          ...(phase === "reveal" ? { choice: 1, ms: 1500, points: 215, score: 215, fastest: true, streak: 1, hits: 1 } : {}) },
+        { ...defaults, seat: 2, name: "<img>", rank: 2, points: 0 }
+      ]
+    };
+  }});
+  try {
+    const { d, calls, click } = party;
+    const control = action => '[data-party="' + action + '"]';
+    const get = selector => d.querySelector(selector);
+    const commands = () => calls.filter(c=>c.name === "party_rush").map(c=>c.parameters);
+    await until(()=>get("#partyDialog[open] [data-party=start]"), "verified auto-join");
+    assert.equal(commands()[0].p_instance,"i-room");
+    assert.equal(commands()[0].p_guild,"123456789");
+    assert.equal(calls.filter(c=>c.name==="discord-auth").length,1);
+    assert.equal(get("#partyPlayers img"),null);
+    assert.match(get("#partyPlayers").textContent,/<img>/);
+    click(control("start"));
+    await until(()=>get(control("pick")), "host category pick");
+    assert.equal(commands().at(-1).p_step,"lobby-step");
+    click(control("pick"));
+    await until(()=>get(control("answer")), "ready to answer");
+    assert.equal(get(".pr-option.right"),null);
+    click("#partyLeave");
+    assert.equal(get("#partyExit").hidden,false);
+    click(control("stay"));
+    const answer = get('[data-party="answer"][data-pick="1"]');
+    answer.click();
+    answer.click();
+    await until(()=>get(".pr-option.right"), "party answer reveal");
+    assert.equal(commands().filter(c=>c.p_action==="answer").length,1);
+    assert.equal(commands().at(-1).p_step,"question-step");
+    assert.equal(commands().at(-1).p_pick,1);
+    assert.match(get("#partyStage").textContent,/215 points/);
+    click("#partyLeave");
+    click(control("leave"));
+    assert.equal(get("#partyDialog").open,false);
+    assert.equal(commands().at(-1).p_action,"leave");
+    click("#startScreen .party-entry");
+    await until(()=>get("#partyDialog[open] [data-party=start]"), "rejoin via Home");
+    assert.notEqual(commands().at(-1).p_client,commands()[0].p_client);
+    click("#partyLeave");
+    assert.equal(party.active(),"startScreen");
+    assert.equal(get("#partyDialog").open,false);
+    console.log("PASS Discord auto-join, server verification, category picks, single-answer lock, leave and rejoin");
+  } finally { party.dom.window.close(); }
+}

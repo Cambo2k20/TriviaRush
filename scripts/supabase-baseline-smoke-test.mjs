@@ -1,4 +1,5 @@
 import { testGameplay, testChoiceMigration } from "./gameplay-test.mjs";
+import { testPartyRush } from "./party-rush-test.mjs";
 import { testGameRecovery } from "./game-recovery-test.mjs";
 import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
@@ -156,6 +157,7 @@ try {
   await testDailyServer(fresh);
   await testGameRecovery(fresh);
   await testGameplay(fresh);
+  await testPartyRush(fresh);
 } finally {
   await fresh.close();
 }
