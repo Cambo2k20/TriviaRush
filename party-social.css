@@ -1,6 +1,18 @@
-#partyDialog[data-phase="lobby"] .party-row:not(.self) { background: #182748; margin-top: 6px; }
+#partyDialog[data-phase="lobby"] .party-row { padding: 7px 8px; gap: 6px; }
+#partyDialog[data-phase="lobby"] .party-row:not(.self) { background: #182748; }
+#partyDialog[data-phase="lobby"] .party-row + .party-row { margin-top: 5px; }
+.party-row:has(.ps-toggle) { grid-template-columns: 36px minmax(0,1fr) auto 36px; }
+#partyDialog .ps-toggle {
+  width: 36px; height: 36px; padding: 0; border-radius: 10px; position: relative;
+  color: #dbe6ff; background: #24365f; border: 1px solid #435982; line-height: 1; letter-spacing: .08em;
+}
+#partyDialog .ps-toggle:is(:hover,[aria-expanded="true"]) { background: #384e85; border-color: #91afe3; }
+.ps-incoming::after {
+  content: ""; position: absolute; top: -2px; right: -2px; border: 2px solid #182748;
+  width: 10px; height: 10px; background: var(--pr-gold); border-radius: 50%;
+}
 .ps-controls, .ps-invite { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-.ps-controls { grid-column: 1/-1; }
+.ps-controls { grid-column: 1/-1; padding: 7px 0 2px; border-top: 1px solid #35496e; scroll-margin-block: 8px; }
 #partyDialog .ps-controls button {
   padding: 7px 10px; min-height: 34px; font-size: .78rem; font-weight: 700; border-radius: 10px;
 }
@@ -23,6 +35,7 @@
 .ps-form label:nth-child(3), .ps-form p, .ps-form button { grid-column: 1/-1; }
 #partyDialog .pr-rounds { font-size: .8rem; text-align: right; }
 .pr-rounds small { display: block; font-weight: 500; color: var(--pr-dim); margin-top: 2px; }
+#partyStage .ph-reason { margin-top: 12px; font-size: .85rem; }
 @media (max-width: 385px) {
   #partyDialog .ps-controls button { padding-inline: 6px; }
   .ps-form { grid-template-columns: minmax(0,1fr); }

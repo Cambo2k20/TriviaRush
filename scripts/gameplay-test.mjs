@@ -1,6 +1,62 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 
+// Simulate the upgrade, including an old saved card that already has the
+// wrong option order. Only the local fixtures have their grades set by hand.
+export async function testReviewUpgrade(db, sql) {
+  await db.exec("begin");
+  try {
+    const {rows:[host,guest]} = await db.query(`
+      with u as (insert into auth.users(id) values (gen_random_uuid()), (gen_random_uuid()) returning id)
+      insert into public.profiles(id,display_name) select id,'Legacy'||row_number() over () from u returning id`);
+    const {rows:[run]} = await db.query(`insert into public.game_runs(player_id,game_mode,category_id,started_at,ends_at,status)
+      values ($1,'rush_60','mixed',now()-interval '1 minute',now(),'completed') returning id`,[host.id]);
+    const {rows:[duel]} = await db.query(`insert into public.duel_matches(room_code,host_id,guest_id,game_mode,category_id,status)
+      values ('REVIEWED',$1,$2,'rush_60','mixed','completed') returning id`,[host.id,guest.id]);
+    await db.query(`insert into public.duel_players(match_id,player_id,player_role)
+      values ($1,$2,'host'),($1,$3,'guest')`,[duel.id,host.id,guest.id]);
+    await db.query(`insert into public.game_run_questions(run_id,position,question_id,card)
+      select $1,n,q.id,case when n=1 then jsonb_build_object('prompt',q.question_text,
+        'options',q.answers,'answer',q.answers->>q.correct_index) end
+      from (values (1,'got_023'),(2,'hp_089'),(3,'hp_012')) t(n,k)
+      join public.trivia_questions q on q.question_key=k`,[run.id]);
+    await db.query(`insert into public.game_run_answers(run_id,position,question_id,request_id,selected_index,is_correct,response_ms,points_awarded)
+      select run_id,position,question_id,gen_random_uuid(),
+        case position when 1 then (q.correct_index+1)%3 when 2 then q.correct_index end,
+        position=1,500,case when position=1 then 150 else 0 end
+      from public.game_run_questions d join public.trivia_questions q on d.question_id=q.id where run_id=$1`,[run.id]);
+    await db.query(`insert into public.duel_match_questions(match_id,position,question_id)
+      select $1,n,q.id from (values (1,'entertainment-090'),(2,'entertainment-095'),(3,'entertainment-097'),(4,'science-040')) t(n,k)
+      join public.trivia_questions q on q.question_key=k`,[duel.id]);
+    await db.query(`insert into public.duel_answers(match_id,player_id,position,question_id,request_id,selected_index,
+        is_correct,response_ms,points_awarded,answered_at)
+      select match_id,$2,position,question_id,gen_random_uuid(),case when position=2 then 1 else 0 end,
+        position<>1,500,case when position=1 then 0 else 125 end,'2026-07-17 04:00Z'
+      from public.duel_match_questions where match_id=$1`,[duel.id,host.id]);
+    const read = async (id,format) => (await db.query("select public.get_round_review($1,$2) as result",[id,format])).rows[0].result;
+    await db.query("select set_config('request.jwt.claim.sub',$1,true)",[host.id]);
+    const before = await read(duel.id,"duel");
+    assert.ok(before.every(r => (r.choice === r.correct_answer) !== r.is_correct));
+    await db.exec(sql);
+    const after = await read(duel.id,"duel");
+    assert.deepEqual(after.map(r => r.choice),["F. W. Murnau","Blue Note Records","New Jersey","Chloroplasts"]);
+    assert.ok(after.every(r => !r.choice_unavailable && (r.choice === r.correct_answer) === r.is_correct));
+    assert.deepEqual(after.map(r => [r.is_correct,r.points]),before.map(r => [r.is_correct,r.points]));
+    const solo = await read(run.id,"solo");
+    assert.deepEqual(solo.map(r => [r.choice_unavailable,r.choice,r.is_correct,r.points]),
+      [[true,null,true,150],[true,null,false,0],[false,null,false,0]]);
+    await db.exec(`update public.trivia_questions set answers=jsonb_build_array(answers->2,answers->0,answers->1),
+      correct_index=(correct_index+1)%3,question_text='Later edit '||question_key
+      where question_key in ('got_023','hp_089','hp_012','science-040')`);
+    assert.deepEqual(await read(run.id,"solo"),solo);
+    assert.deepEqual(await read(duel.id,"duel"),after);
+  } finally {
+    await db.exec("rollback");
+  }
+  await db.exec(sql);
+  console.log("PASS Archived Duel order, unavailable Solo choices, passes, unchanged grades and later edits");
+}
+
 export async function testGameplay(db) {
   const { rows: [host, guest, observer] } = await db.query(`
     with people as (insert into auth.users(id) select gen_random_uuid() from generate_series(1,3) returning id)

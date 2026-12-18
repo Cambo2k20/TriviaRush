@@ -287,6 +287,32 @@ button.party-entry { background: #252550; border-color: #5e5b9f; }
   .pr-mode b { font-size: 1.2rem; }
   .pr-votes { font-size: .71rem; }
 }
+/* Discord's short landscape window needs room for a live invitation,
+   both votes, the start controls, standings and six complete seats. */
+@media (min-width: 711px) and (max-height: 720px) {
+  #partyDialog[data-phase="lobby"] { --pr-pad: 13px; max-height: calc(100dvh - 16px - var(--safe-top,0px) - var(--safe-bottom,0px)); }
+  #partyDialog[data-phase="lobby"] .party-head { padding-block: 6px; }
+  #partyDialog[data-phase="lobby"] .party-grid { grid-template-columns: minmax(0,1.8fr) minmax(290px,1fr); }
+  #partyDialog[data-phase="lobby"] #partyStage,
+  #partyDialog[data-phase="lobby"] #partyStage .pr-body { gap: 8px; }
+  #partyDialog[data-phase="lobby"] #partyStage .pr-body h2 { font-size: 2rem; }
+  #partyDialog[data-phase="lobby"] .pr-mode { padding: 8px 13px; gap: 1px; }
+  #partyDialog[data-phase="lobby"] .pr-mode small { padding-block: 0; }
+  #partyDialog[data-phase="lobby"] .pr-mode b { font-size: 1.45rem; }
+  #partyDialog[data-phase="lobby"] .pr-mode .pr-mark { width: clamp(23px, calc(10vw - 56px), 38px); }
+  #partyDialog[data-phase="lobby"] .pr-body > p { font-size: .89rem; line-height: 1.35; }
+  #partyDialog[data-phase="lobby"] .pr-facts { padding-block: 7px; grid-template-columns: 1fr 1.45fr 1fr; }
+  #partyDialog[data-phase="lobby"] .pr-facts > div { display: flex; align-items: center; justify-content: center; gap: 6px; }
+  #partyDialog[data-phase="lobby"] .pr-facts b { font-size: 1.28rem; }
+  #partyDialog[data-phase="lobby"] .pr-facts small { font-size: .78rem; }
+  #partyDialog[data-phase="lobby"] .pc-entry { padding: 6px 12px; }
+  #partyDialog[data-phase="lobby"] .ps-invite { padding: 4px 10px; font-size: .84rem; }
+  #partyDialog[data-phase="lobby"] .ps-invite button { min-height: 34px; padding: 6px 12px; }
+  #partyDialog[data-phase="lobby"] #partyStandings header { margin-bottom: 9px; }
+  #partyDialog[data-phase="lobby"] #partyPlayers { max-height: min(63dvh,420px); }
+  #partyDialog[data-phase="lobby"] #partyPlayers .party-row { padding-block: 5px; }
+  #partyDialog[data-phase="lobby"] .pr-row-copy { gap: 0; line-height: 1.25; }
+}
 @media (prefers-reduced-motion: no-preference) {
   #partyDialog[data-phase="standings"] .pr-top li, #partyDialog[data-phase="final"] .pr-award {
     animation: pr-show .32s both;

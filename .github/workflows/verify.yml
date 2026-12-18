@@ -4,12 +4,9 @@ on:
   pull_request:
     branches:
       - main
-  push:
-    branches:
-      - phase-5-foundation
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   solo-expiry-cron:
@@ -28,107 +25,17 @@ jobs:
     timeout-minutes: 10
 
     steps:
-      - name: Check out repository branch
-        uses: actions/checkout@v4
-        with:
-          ref: ${{ github.head_ref || github.ref_name }}
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-
-      - name: Apply generated assets to the current production page
-        run: node scripts/sync-social-branch-with-main.mjs
-
-      - name: Install test dependencies
-        run: npm ci
-
-      - name: Verify question bank
-        run: npm run test:questions && npm run test:content
-
-      - name: Verify authoritative database flow
-        run: npm run test:database
-
-      - name: Verify migrated database, guest onboarding and Solo rounds
-        run: npm run test:baseline
-
-      - name: Verify global progression foundation
-        run: npm run test:global-progression
-
-      - name: Verify solo global progression
-        run: npm run test:global-progression-solo
-
-      - name: Verify live duel global progression
-        run: npm run test:global-progression-live-duels
-
-      - name: Verify turn-based global progression
-        run: npm run test:global-progression-turn-based
-
-      - name: Verify historical progression backfill
-        run: npm run test:global-progression-backfill
-
-      - name: Verify category progression
-        run: npm run test:category-progression
-
-      - name: Verify core frontend flow
-        run: node smoke-test.mjs
-
-      - name: Verify global progression UI
-        run: node progression-ui-smoke-test.mjs
-
-      - name: Verify category mastery UI
-        run: node category-progression-ui-smoke-test.mjs
-
-      - name: Verify Home redesign
-        run: node home-redesign-smoke-test.mjs
-
-      - name: Verify social redesign
-        run: node social-redesign-smoke-test.mjs
-
-      - name: Verify social account guard
-        run: node social-account-guard-smoke-test.mjs
-
-      - name: Verify social page integration
-        run: node social-page-integration-smoke-test.mjs
-
-      - name: Verify unified shell
-        run: node unified-shell-smoke-test.mjs
-
-      - name: Verify mobile shell polish
-        run: node mobile-shell-polish-smoke-test.mjs
-
-      - name: Verify mobile Home hotfix
-        run: node mobile-home-hotfix-smoke-test.mjs
-
-      - name: Verify mode navigation
-        run: node mode-navigation-smoke-test.mjs
-
-      - name: Verify Discord recovery and layout
-        run: node discord-recovery-smoke-test.mjs && node discord-responsive-layout-smoke-test.mjs && node daily-server-smoke-test.mjs
-
-      - name: Verify Cloudflare distribution
-        run: npm run test:cloudflare
-
-      - name: Capture social redesign screenshots
-        run: node scripts/capture-social-redesign.mjs
-
-      - name: Upload social redesign screenshots
-        uses: actions/upload-artifact@v4
-        with:
-          name: social-redesign-screenshots
-          path: artifacts/social-redesign/*.png
-          if-no-files-found: error
-
-      - name: Commit generated production page
-        if: github.event_name == 'pull_request'
-        run: |
-          if git diff --quiet -- index.html; then
-            exit 0
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add index.html
-          git commit -m "Wire category mastery assets into the production page"
-          git push
+      - run: npm ci
+      - name: Verify content, database, frontend and Cloudflare build
+        run: npm test
+      - name: Check Discord authentication, server access and player privacy
+        run: npm run test:edge
+      - name: Verify the party lobby in Chrome
+        run: npm run test:lobby
+      - name: Check the build left tracked files untouched
+        run: git diff --exit-code HEAD

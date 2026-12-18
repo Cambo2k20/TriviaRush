@@ -17,7 +17,7 @@
     ["comeback","Comeback King","Most places gained","M3 18l7-7 4 4 7-9 M14 6h7v7"]
   ];
 
-  window.openPartyHistory = function ({stage, el, seconds, close, active, load, loadCollection, summary, resultControl}) {
+  window.openPartyHistory = function ({stage, el, seconds, close, active, load, loadCollection, summary, resultControl, explainResult}) {
     const panel = el("section","ph-panel");
     const header = el("div","pr-meta");
     const title = el("h2","","Party history");
@@ -98,6 +98,8 @@
         const rows = el("ol","ph-results");
         for (const p of game.players) rows.append(rushPlayer(p,game.questions));
         detail.append(rows);
+        const reason=explainResult?.(game.players);
+        if (reason) detail.append(el("p","ph-reason",reason));
       }
       detail.append(resultControl(game));
       card.append(summary,detail);

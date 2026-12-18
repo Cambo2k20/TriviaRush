@@ -444,7 +444,11 @@
       const heading = document.createElement("strong");
       heading.textContent = row.position + ". " + row.prompt;
       li.append(heading);
-      if (!row.is_correct) {
+      if (row.choice_unavailable) {
+        const result = document.createElement("p");
+        result.textContent = (row.is_correct ? "Correct" : "Incorrect") + " · Original choice unavailable";
+        li.append(result);
+      } else if (!row.is_correct) {
         const choice = document.createElement("p");
         choice.textContent = row.choice == null ? (timed ? "Time ran out" : "Passed") : "Your answer · " + row.choice;
         li.append(choice);

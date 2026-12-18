@@ -11,7 +11,7 @@ Test account changes with two accounts on the same device. Repeat the Discord ch
 | ID | What a player encounters | Where to look and how to check a fix |
 | --- | --- | --- |
 | B28, N7 | Discord duel links and policy links use a fixed Workers hostname. Phase 6 corrected the page description. | Check `copyDuelInviteLink` and policy link handling in [app.js](../app.js) before a domain change. Test a copied invite from both Discord and the web. |
-| N8 | Older rounds without a card snapshot can display edited question text or choices in a review. | Inspect `get_round_review` in [the gameplay migration](../supabase/migrations/20261218011857_gameplay_and_daily_rounds.sql). Test one older round and one snapshotted round after an edit. Keep original scores intact. |
+| N8 | The original choice order for 13 Solo answers from 17 July could not be verified. Older answers can have missing or late snapshots. | The [review tests](../scripts/gameplay-test.mjs) cover four recovered Duel cards, unavailable choices, passes and later bank edits. Recorded grades and points remain authoritative. Matching an old grade alone cannot identify which wrong choice a player picked. |
 
 ## Gameplay trade-offs
 
@@ -49,4 +49,4 @@ Record platform, viewport, number of players, phase, expected and actual behavio
 
 ## Test coverage to watch
 
-[CI](../.github/workflows/verify.yml) runs the game and database checks. Run `deno test --allow-env tests` separately for the Edge Functions. The workflow still captures redesign screenshots and can commit a regenerated `index.html` to a pull request. Confirm the final diff and checks refer to the same commit.
+[CI](../.github/workflows/verify.yml) runs the game, database, Edge Function and headless Chrome checks with read-only repository access. [Lobby checks](../scripts/party-lobby-layout-test.mjs) cover a pending invitation, six players at 1024 × 576, compact actions and results. Discord and API responses are simulated. Confirm access and wrapping in a real Activity before judging the live experience.

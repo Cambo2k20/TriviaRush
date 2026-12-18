@@ -6,6 +6,12 @@ Selected changes merged into `main`, newest first. Dates follow repository histo
 
 ## 18 December 2026
 
+### Phase 7A · Reliability and polish
+
+- Recovered four archived Duel cards and marked 13 conflicting Solo choices unavailable. Preserved recorded grades, points and XP. Older decks now retain their previous cards when the bank changes.
+- Made room for six players and a pending invitation in a short Discord lobby. Added a menu per player, formatted award values and explained how round wins and bonuses affect placement. Scoring rules are unchanged.
+- Updated the [privacy page](../privacy.html) and [deployment list](../README.md#database-deployment). Added checks for missing migrations, Edge Functions and the lobby in Chrome. Pull request checks now have read-only access.
+
 ### Geography expansion and five replacements
 
 - Added 25 [Geography questions](../data/categories/geography.json) on landmarks, landscapes and map skills, bringing the bank to 1,500. Replaced [five overlapping questions](QUESTION_STANDARDS.md#editorial-review-queue) and preserved earlier games. [#79](https://github.com/Cambo2k20/TriviaRush/pull/79)

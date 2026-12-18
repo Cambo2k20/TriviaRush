@@ -10,6 +10,8 @@
     "generate:vapid": "node scripts/generate-vapid-keys.mjs",
     "test:cloudflare": "node scripts/cloudflare-dist-smoke-test.mjs",
     "test:local-development": "node scripts/local-development-smoke-test.mjs",
+    "test:edge": "npx --yes deno@2.9.9 test --no-lock --node-modules-dir=none --allow-env tests",
+    "test:lobby": "node scripts/party-lobby-layout-test.mjs",
     "test:questions": "node scripts/build-question-seed.mjs",
     "test:content": "node scripts/audit-question-bank.mjs",
     "test:database": "node scripts/database-smoke-test.mjs",
@@ -26,6 +28,7 @@
   },
   "devDependencies": {
     "@electric-sql/pglite": "0.5.4",
-    "jsdom": "29.1.1"
+    "jsdom": "29.1.1",
+    "playwright-core": "1.62.1"
   }
 }
