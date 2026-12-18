@@ -21,7 +21,7 @@
   <link rel="stylesheet" href="mode-navigation.css?v=7">
   <link rel="stylesheet" href="daily-server.css?v=2">
   <link rel="stylesheet" href="round-feedback.css?v=1">
-  <link rel="stylesheet" href="party-rush.css?v=1">
+  <link rel="stylesheet" href="party-rush.css?v=2">
   <link rel="stylesheet" href="discord-responsive.css?v=14">
 </head>
 <body>
@@ -1070,7 +1070,7 @@
     <ol id="reviewList" class="answer-review"></ol>
   </dialog>
 
-  <dialog id="partyDialog" aria-label="Party Rush">
+  <dialog id="partyDialog" aria-label="Discord party">
     <div class="party-shell">
       <header class="party-head">
         <div class="party-brand"><img src="icons/trivia-rush-header-logo.png" alt="">TRIVIA <b>RUSH</b></div>
@@ -1087,6 +1087,7 @@
       <div class="party-grid">
         <section id="partyStage" aria-label="Game" tabindex="-1"></section>
         <aside id="partyStandings" aria-label="Party members">
+          <section id="partyLadder" aria-label="The Climb ladder" hidden></section>
           <header><h3 id="partyListTitle">In the party</h3><span id="partyCount"></span></header>
           <ol id="partyPlayers"></ol>
           <button type="button" class="party-subtle" id="partyInvite" hidden>+ Invite friends</button>
@@ -1167,7 +1168,8 @@
   <script src="daily-server.js?v=2"></script>
   <script src="player-privacy.js?v=1"></script>
   <script src="voice-answers.js?v=1"></script>
-  <script src="party-rush.js?v=1"></script>
+  <script src="the-climb.js?v=1"></script>
+  <script src="party-rush.js?v=2"></script>
   <script src="app.js?v=46"></script>
   <script src="social-redesign.js?v=6"></script>
   <script src="home-redesign.js?v=7"></script>

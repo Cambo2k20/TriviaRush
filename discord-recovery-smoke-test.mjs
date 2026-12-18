@@ -531,7 +531,7 @@ console.log("PASS Solo reveal, pass, next multiplier, XP and private round revie
 {
   const party = await fixture({ party: true, mockRpc: (name, params) => {
     if (name !== "party_rush") return;
-    const phase = ({ start: "pick", pick: "question", answer: "reveal" })[params.p_action] ?? "lobby";
+    const phase = ({ start: "pick", pick: "question", answer: "reveal" })[params.p_action.slice(3)] ?? "lobby";
     const now = Date.now();
     const defaults = { ready: true, playing: phase !== "lobby", level: 4, online: true, score: 0, hits: 0, streak: 0 };
     return {
@@ -570,14 +570,14 @@ console.log("PASS Solo reveal, pass, next multiplier, XP and private round revie
     answer.click();
     answer.click();
     await until(()=>get(".pr-option.right"), "party answer reveal");
-    assert.equal(commands().filter(c=>c.p_action==="answer").length,1);
+    assert.equal(commands().filter(c=>c.p_action==="v2:answer").length,1);
     assert.equal(commands().at(-1).p_step,"question-step");
     assert.equal(commands().at(-1).p_pick,1);
     assert.match(get("#partyStage").textContent,/215 points/);
     click("#partyLeave");
     click(control("leave"));
     assert.equal(get("#partyDialog").open,false);
-    assert.equal(commands().at(-1).p_action,"leave");
+    assert.equal(commands().at(-1).p_action,"v2:leave");
     click("#startScreen .party-entry");
     await until(()=>get("#partyDialog[open] [data-party=start]"), "rejoin via Home");
     assert.notEqual(commands().at(-1).p_client,commands()[0].p_client);
@@ -586,4 +586,54 @@ console.log("PASS Solo reveal, pass, next multiplier, XP and private round revie
     assert.equal(get("#partyDialog").open,false);
     console.log("PASS Discord auto-join, server verification, category picks, single-answer lock, leave and rejoin");
   } finally { party.dom.window.close(); }
+}
+
+{
+  // Test the rendered actions separately from the full SQL match.
+  let phase="lobby", mode="rush", mine=null, version=1;
+  const party=await fixture({party:true,mockRpc:(name,p)=>{
+    if (name!=="party_rush") return;
+    const act=p.p_action.slice(3);
+    if (act==="mode") mode=p.p_pick===1?"climb":"rush";
+    if (act==="start") {phase="question";version++;}
+    if (act==="suggest") mine=p.p_pick;
+    if (act==="bank") {phase="final";version++;}
+    const roster=[1,2].map(seat=>({seat,name:"Friend"+seat,online:true,ready:true,playing:phase!=="lobby",level:1}));
+    const climb=phase==="lobby"?null:{
+      ladder:JSON.parse(readFileSync("data/climb-ladder.json","utf8")).prizes,checkpoints:[4,8],target:20,
+      points:10,safe:0,removed:[],used:[],suggestions:mine==null?{}:{1:mine},result:phase==="final"?"bank":null
+    };
+    return {mode,phase,climb,mine,players:roster,me:1,host:1,picker:1,number:2,
+      step:String(version),votes:mode==="rush"?[0,0]:[0,1],vote:mode==="rush"?null:1,
+      category:"History",question:{prompt:"Pick a letter",options:["X","Y","Z"]},
+      server_now:new Date().toISOString(),deadline:phase==="lobby"?null:new Date(Date.now()+45000).toISOString()};
+  }});
+  try {
+    const {d,click,calls}=party;
+    const get=sel=>d.querySelector(sel);
+    const received=action=>calls.filter(c=>c.parameters?.p_action==="v2:"+action);
+    const vote='[data-party="mode"][data-pick="1"]';
+    await until(()=>get(vote),"mode ballot");
+    click(vote);
+    await until(()=>get('[data-mode="climb"] [data-party="start"]'),"climb selected");
+    click('[data-party="start"]');
+    await until(()=>get('[data-party="lock"]'),"co-op turn");
+    assert.equal(received("start")[0].parameters.p_pick,1);
+    assert.equal(d.querySelectorAll(".cl-ladder li").length,12);
+    assert.equal(d.querySelectorAll(".cl-lifelines button").length,4);
+    assert.equal(get('[data-party="lock"]').disabled,true);
+    click('[data-party="suggest"][data-pick="2"]');
+    await until(()=>get('[data-party="lock"]:enabled'),"captain can confirm selection");
+    assert.equal(get('[data-party="lock"]').dataset.pick,"2");
+    click('[data-party="swap"]');
+    click('[data-party="cancel"]');
+    assert.equal(received("swap").length,0);
+    click('[data-party="bank"]');
+    assert.equal(received("bank").length,0);
+    click('[data-party="confirm"]');
+    await until(()=>get(".cl-score"),"shared banked result");
+    assert.equal(get(".cl-score").textContent,"10 points");
+    assert.equal(received("bank").length,1);
+    console.log("PASS Mode vote, captain choices, 12-step ladder, lifeline cancellation and bank confirmation");
+  } finally {party.dom.window.close();}
 }

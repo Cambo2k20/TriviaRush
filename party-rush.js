@@ -1,6 +1,6 @@
 (() => {
   "use strict";
-  const actions = ["pick", "answer", "play", "watch", "start", "back"];
+  const actions = ["pick", "answer", "play", "watch", "start", "back", "mode", "suggest", "lock", "poll"];
   const labels = ["A", "B", "C"];
   const el = (tag, style, text) => {
     const node = document.createElement(tag);
@@ -20,6 +20,7 @@
   const name = p => p?.handle ? "@" + p.handle : p?.name || "Player";
   const playing = data => data.players.filter(p => p.playing);
   const inGame = data => data && !["lobby","final"].includes(data.phase);
+  const climb = window.createClimbPanel({el,button,labels,name,player,playing});
 
   function awards(players) {
     const panel = el("div", "pr-awards");
@@ -61,7 +62,7 @@
         if (!entries.has(daily)) {
           const link = button("", "join", "daily-entry party-entry");
           const copy = el("span");
-          copy.append(el("strong", "", "Party Rush"), el("small", "", "Join your Discord party"));
+          copy.append(el("strong", "", "Discord party"), el("small", "", "Party Rush or The Climb"));
           link.append(el("span", "daily-entry-icon", "ϟ"), copy, el("span", "", "›"));
           link.addEventListener("click", open);
           entries.set(daily, link);
@@ -77,7 +78,7 @@
     };
     const params = (s, action, choice) => ({
       p_guild: s.guild, p_instance: s.instance, p_client: s.client,
-      p_action: action, p_step: s.data?.step ?? null, p_pick: choice ?? null
+      p_action: "v2:"+action, p_step: s.data?.step ?? null, p_pick: choice ?? null
     });
 
     function message(text, retry) {
@@ -103,6 +104,7 @@
       if (dialog.open) dialog.close();
       list.replaceChildren();
       stage.replaceChildren();
+      $("Ladder").replaceChildren();
       $("Exit").hidden = true;
       message("");
       refreshEntries();
@@ -160,20 +162,26 @@
       const d = s.data, lobby = d.phase === "lobby", reveal = d.phase === "reveal";
       const ranked = ["standings", "final"].includes(d.phase);
       const rows = d.players;
-      const key = JSON.stringify([d.phase,d.host,rows]);
+      const key = JSON.stringify([d.phase,d.host,rows,d.picker,d.number,d.climb?.suggestions,d.climb?.points]);
       if (key === s.rosterKey) return;
       s.rosterKey = key;
       const old = new Map([...list.children].map(item => [item.dataset.seat, item.getBoundingClientRect().top]));
       $("Standings").hidden = false;
+      $("Ladder").hidden = !d.climb;
+      if (d.climb) climb.ladder($("Ladder"),d);
       $("ListTitle").textContent = lobby ? "In the party" : reveal ? "Everyone’s answers" : "Standings";
       $("Count").textContent = lobby ? rows.filter(p => p.ready).length + " / 16" :
         d.phase === "question" ? rows.filter(p => p.locked).length + " / " + playing(d).length + " in" :
         playing(d).length + " playing";
       $("Invite").hidden = !lobby || !s.sdk.commands.openInviteDialog;
+      if (d.climb) {
+        $("ListTitle").textContent = "Your team";
+        $("Count").textContent = playing(d).length+" playing";
+      }
       const items = rows.map(p => {
         const item = el("li", "party-row" + (p.seat===d.me ? " self" : "") + (p.online ? "" : " away"));
         item.dataset.seat = p.seat;
-        if (lobby) {
+        if (lobby || d.climb) {
           const icon = el("span", "pr-avatar", name(p).replace(/^@/,"").slice(0,2).toUpperCase());
           icon.dataset.colour = String(p.seat%4);
           if (s.faces.has(p.avatar_key)) {
@@ -196,10 +204,11 @@
           labels[p.choice] + " · " + seconds(p.ms) + (p.fastest ? " · Fastest" : "");
         if (p.playing && d.phase==="question" && p.locked) info = "Locked in";
         if (ranked && p.movement) info += " · " + (p.movement>0 ? "▲ " : "▼ ") + Math.abs(p.movement);
+        if (d.climb && p.playing && p.online) info = p.seat===d.picker ? "Captain" : "Teammate";
         copy.append(el("small","",info));
-        const detail = lobby ? (p.ready ? "Playing" : "Watching") :
+        const detail = d.climb ? labels[d.climb.suggestions[p.seat]] || "" : lobby ? (p.ready ? "Playing" : "Watching") :
           p.playing ? (reveal ? "+" + p.points : p.score.toLocaleString()) : "";
-        const value = el("b",lobby && p.ready || reveal && p.points ? "pr-mint" : reveal && p.playing ? "pr-red" : "",detail);
+        const value = el("b",d.climb || lobby && p.ready || reveal && p.points ? "pr-mint" : reveal && p.playing ? "pr-red" : "",detail);
         item.append(copy,value);
         return item;
       });
@@ -218,14 +227,17 @@
       const round = Math.ceil(d.number/3);
       const ready = d.players.filter(p=>p.ready).length;
       const phase = d.phase;
-      const key = JSON.stringify([d.step,d.host,d.mine,ready,me.ready,player(d,d.picker)?.name]);
+      const key = JSON.stringify([d.step,d.host,d.mine,ready,me.ready,d.picker,player(d,d.picker)?.name,
+        d.mode,d.votes,d.vote,d.climb?.suggestions,d.climb?.ballots,d.climb?.voted,s.confirm]);
       if (s.stageKey === key) return;
       s.stageKey = key;
       const focus = document.activeElement?.dataset;
       dialog.dataset.phase = phase;
+      dialog.dataset.mode = d.mode || "rush";
       $("Leave").textContent = inGame(d) ? "Leave" : "Other modes";
       const header = el("div","pr-meta");
-      const kicker = el("span","pr-kicker",phase==="lobby" ? "DISCORD PARTY" :
+      const kicker = el("span","pr-kicker",phase==="lobby" ? "UP NEXT · "+(d.mode==="climb"?"THE CLIMB":"PARTY RUSH") : d.climb ?
+        (phase==="final" ? "THE CLIMB" : "THE CLIMB · "+d.number+" / 12") :
         phase==="final" ? "FINAL RESULTS" : "ROUND " + round + " / 5");
       header.append(kicker);
       const body = el("div","pr-body");
@@ -236,15 +248,31 @@
         clock.setAttribute("role","timer");
         header.append(clock);
       }
-      if (phase === "lobby") {
-        const mark = el("div","pr-mark");
-        mark.setAttribute("aria-hidden","true");
-        mark.append(el("span","","ϟ"));
-        body.append(mark);
-        title("Party Rush");
-        note("Take turns picking categories. Answer faster than your friends to win.");
+      if (d.climb) {
+        climb.render(s,body);
+      } else if (phase === "lobby") {
+        const coop = d.mode==="climb";
+        title("Vote for a game");
+        const modes = el("div","pr-modes");
+        for (const [i,label] of ["Party Rush","The Climb"].entries()) {
+          const count = d.votes?.[i] || 0;
+          const mode = button("","mode","pr-mode",i);
+          mode.disabled = !me.ready;
+          mode.setAttribute("aria-pressed",String(d.vote===i));
+          const mark = el("span","pr-mark");
+          mark.setAttribute("aria-hidden","true");
+          mark.append(el("span"));
+          mode.append(mark,el("small","",i ? "CO-OP" : "VERSUS"),el("b","",label),
+            el("span","pr-votes",(d.vote===i?"✓ You · ":"")+count+(count===1?" vote":" votes")));
+          modes.append(mode);
+        }
+        body.append(modes);
+        note(coop ? "Reach 100,000 together. Suggest an answer, then let your captain lock it in." :
+          "Take turns picking categories. Answer faster than your friends to win.");
         const stats = el("div","pr-facts");
-        for (const [number,unit] of [["5","rounds"],["15","questions"],["15s","per question"]]) {
+        const facts = coop ? [["12","questions"],["4","lifelines"],["45s","per question"]] :
+          [["5","rounds"],["15","questions"],["15s","per question"]];
+        for (const [number,unit] of facts) {
           const group = el("div");
           group.append(el("b","",number),el("small","",unit));
           stats.append(group);
@@ -252,7 +280,8 @@
         body.append(stats);
         const bar = el("div","pr-actions");
         if (host && me.ready) {
-          const start = button(ready<2 ? "Waiting for another player" : "Start with "+ready+" players","start","pr-primary");
+          const start = button(ready<2 ? "Waiting for another player" :
+            "Start "+(coop?"The Climb":"Party Rush")+" · "+ready+" players","start","pr-primary",coop?1:0);
           start.disabled = ready<2;
           bar.append(start);
         } else {
@@ -263,7 +292,9 @@
         bar.append(toggle);
         body.append(bar);
         const rules = el("details","pr-rules");
-        rules.append(el("summary","","How scoring works"),el("p","","100 for a correct answer, up to 100 for speed, 25 for fastest correct and 50 for every third hit in a streak. No points for a miss or timeout."));
+        rules.append(el("summary","","How to play"),el("p","","The game with the most votes wins. The host’s vote breaks ties. With no deciding vote, Party Rush starts."),el("p","",coop ?
+          "The captain rotates each question. Only the captain can bank points or spend a shared lifeline. A miss drops you to the last checkpoint, 100 after question 4 or 2,000 after question 8. At zero, the captain’s selection counts, then the leading team choice. An unresolved tie or no answer counts as a miss." :
+          "100 for a correct answer, up to 100 for speed, 25 for fastest correct and 50 for every third hit in a streak. No points for a miss or timeout."));
         body.append(rules);
       } else if (phase==="pick") {
         const canPick = d.picker === d.me;
@@ -339,10 +370,10 @@
       if (!clock) return;
       const label = (s.data.phase==="final" ? "Lobby in " : "") + n+"s";
       if (clock.textContent !== label) clock.textContent = label;
-      clock.classList.toggle("urgent",n<=4 && ["pick","question"].includes(s.data.phase));
+      clock.classList.toggle("urgent",n<=4 && ["pick","question","poll"].includes(s.data.phase));
       const count = stage.querySelector(".pr-countdown");
       if (count && count.textContent!==String(n)) count.textContent = n ? String(n) : "Go!";
-      if (!remaining) stage.querySelectorAll(".pr-option").forEach(b=>{b.disabled=true;});
+      if (!remaining) stage.querySelectorAll("button").forEach(b=>{b.disabled=true;});
     }
     function queue(s, delay) {
       clearTimeout(s.poll);
@@ -351,6 +382,7 @@
 
     function accept(s,data,latency) {
       const different = s.data?.step !== data.step;
+      if (different || s.data?.picker!==data.picker) s.confirm=null;
       s.data=data;
       s.failures=0;
       s.end = performance.now() + Date.parse(data.deadline)-Date.parse(data.server_now)-Math.min(400,latency/2);
@@ -362,11 +394,14 @@
         dialog.scrollTop = 0;
         if (!inGame(data)) $("Exit").hidden = true;
         if ($("Exit").hidden) stage.focus({preventScroll:true});
-        if (data.phase==="reveal" && player(data,data.me)?.playing) tone?.(player(data,data.me).points ? 690 : 220,0.09);
+        if (data.phase==="reveal" && player(data,data.me)?.playing) {
+          const hit = data.climb ? ["hit","summit"].includes(data.climb.result) : player(data,data.me).points;
+          tone?.(hit ? 690 : 220,0.09);
+        }
         if (data.phase==="question") tone?.(500,0.045);
       }
       tick(s);
-      const delay = data.phase==="lobby" ? 2400 : data.phase==="pick" ? 750 : data.phase==="question" ? 1100 : 2600;
+      const delay = data.phase==="lobby" ? 1600 : data.phase==="pick" || data.phase==="poll" ? 750 : data.phase==="question" ? 1100 : 2600;
       // Aim the next read at the common server deadline, independent of the
       // last regular poll. The database decides whether time has elapsed.
       queue(s, data.deadline ? Math.min(delay,Math.max(65,s.end-performance.now()+12)) : delay);
@@ -461,10 +496,21 @@
       if (kind==="stay") { $("Exit").hidden=true; stage.focus(); return; }
       if (kind==="leave") return reset();
       if (kind==="retry") return void send(current,current.data?"view":"join");
+      if (kind==="confirm" && current.confirm) {
+        const action=current.confirm;
+        current.confirm=null;
+        return void send(current,action);
+      }
+      if (kind==="cancel" || climb.needsConfirmation(kind)) {
+        current.confirm=kind==="cancel"?null:kind;
+        drawStage(current);
+        stage.querySelector('[data-party="confirm"]')?.focus({preventScroll:true});
+        return;
+      }
       if (actions.includes(kind)) void send(current,kind,b.dataset.pick==null?null:Number(b.dataset.pick));
     });
     dialog.addEventListener("keydown",e=>{
-      if (e.repeat || e.altKey || e.ctrlKey || e.metaKey || !$("Exit").hidden) return;
+      if (e.repeat || e.altKey || e.ctrlKey || e.metaKey || !$("Exit").hidden || current?.confirm) return;
       const i = ["1","2","3","a","b","c"].indexOf(e.key.toLowerCase());
       if (i>=0) stage.querySelectorAll(".pr-option")[i%3]?.click();
     });

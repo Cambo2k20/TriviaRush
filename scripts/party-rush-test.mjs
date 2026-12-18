@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
+import { testClimb } from "./climb-test.mjs";
 
 export async function testPartyRush(db) {
   const guild = "123456789012345678";
@@ -152,4 +153,5 @@ export async function testPartyRush(db) {
   assert.equal(seat(returned,returned.me).playing,true);
   assert.equal(returned.players.filter(p=>p.ready).length,16);
   console.log("PASS Verified parties, isolation, host transfer, 16 seats, spectators, 5 rounds, timed scoring, retries, hidden choices and awards");
+  await testClimb({query,one,people,rpc});
 }
