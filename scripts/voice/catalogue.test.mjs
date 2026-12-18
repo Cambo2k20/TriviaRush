@@ -23,6 +23,7 @@ test("pack exports each clip once and excludes grading data and option order", a
   assert.deepEqual(index.cards[0].choices.map(file => index.clips[file].text).sort(), [...card.choices].sort());
   const html = await readFile(join(folder, "Listen.html"), "utf8");
   assert.ok(!html.includes(deck[1].question));
+  assert.ok(html.includes("https://the-trivia-api.com/") && html.includes("CC BY-NC 4.0"));
   const embedded = html.match(/<script id="source" type="application\/json">(.*)<\/script>/)[1];
   assert.deepEqual(JSON.parse(embedded), index);
   await writeFile(join(folder, plan(deck)[0].file), "truncated");

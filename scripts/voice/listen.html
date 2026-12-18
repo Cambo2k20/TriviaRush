@@ -31,6 +31,8 @@ button.active{border-color:var(--mint);background:#163f50}
 #controls{flex-wrap:wrap;justify-content:start}
 #status{color:var(--mint);min-height:1.5em;margin:14px 0 0;font-size:14px}
 footer{text-align:center;margin:22px 0}
+footer p{margin:8px auto;max-width:62ch}
+footer a{color:inherit;text-underline-offset:3px}
 [hidden]{display:none!important}
 @media(max-width:540px){.bar{display:grid;grid-template-columns:100%;gap:8px}.bar>*{width:100%}header{margin-bottom:16px;gap:4px}nav{gap:6px}nav button{min-width:0;font-size:14px;padding:10px}#controls{display:grid;grid-template-columns:1fr}}
 </style>
@@ -55,7 +57,10 @@ footer{text-align:center;margin:22px 0}
     <span id="position"></span>
     <button id="next">Next →</button>
   </nav>
-  <footer id="summary"></footer>
+  <footer>
+    <p id="summary"></p>
+    <p>Some Science and History questions are adapted from <a href="https://the-trivia-api.com/" target="_blank" rel="noopener noreferrer">The Trivia API</a> under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener noreferrer">CC BY-NC 4.0</a>.</p>
+  </footer>
 </main>
 <script id="source" type="application/json">/*CATALOGUE*/</script>
 <script>
@@ -68,9 +73,10 @@ const rows = cards.map(c => [c.id, text(c.question), ...c.choices.map(text)].joi
 for (const name of new Set(cards.map(c => c.category))) get("category").add(new Option(name, name));
 get("summary").textContent = format(cards.length) + " questions  ·  " + format(Object.keys(clips).length) + " recordings  ·  Offline";
 const audio = new Audio();
-let results = cards, index = 0, timer, generation = 0;
+let results = cards, index = 0, timer, generation = 0, playing = false;
 function stop(message = "") {
   generation++;
+  playing = false;
   clearTimeout(timer);
   audio.onended = audio.onerror = null;
   audio.pause();
@@ -80,6 +86,7 @@ function stop(message = "") {
 }
 function play(files) {
   stop();
+  playing = true;
   const version = generation;
   get("play").textContent = "Stop";
   function fail() {
@@ -120,7 +127,7 @@ function render() {
     button.onclick = () => play([file]);
     get("options").append(button);
   }
-  get("play").onclick = () => get("play").textContent === "Stop" ? stop() : play([card.question, ...card.choices]);
+  get("play").onclick = () => playing ? stop() : play([card.question, ...card.choices]);
   get("prompt").onclick = () => play([card.question]);
 }
 function filter() {
