@@ -19,7 +19,8 @@
     let rollover;
     let clock;
 
-    function clear() {
+    function clear(keepVoice = false) {
+      if (!keepVoice) window.TriviaRushVoice?.stop("daily");
       window.clearTimeout(rollover);
       window.clearTimeout(clock);
       get("Timer").hidden = get("Trail").hidden = get("Reveal").hidden = true;
@@ -124,6 +125,7 @@
         timer.style.setProperty("--remaining", (ms / 15000) * 360 + "deg");
         timer.classList.toggle("urgent", ms <= 4000);
         if (ms <= 0) {
+          window.TriviaRushVoice?.stop("daily");
           enableControls(false);
           // Only the server closes this position. Re-read it instead of
           // inventing an answer or assuming a response was lost.
@@ -170,7 +172,7 @@
 
     function render(data) {
       const previous = view;
-      clear();
+      clear(data.status === "playing");
       view = data;
       get("Date").dateTime = data.day;
       get("Date").textContent = dayFormat.format(new Date(data.day + "T12:00:00Z"));
@@ -203,6 +205,9 @@
           options.append(button);
         });
         if (previous?.question?.position !== q.position) get("Prompt").focus();
+        if (get("Timer").hidden || get("Timer").textContent !== "0s") {
+          window.TriviaRushVoice?.show("daily", [data.day, q.position], q.prompt, q.options);
+        }
         return;
       }
 
@@ -237,6 +242,7 @@
 
     async function load(kind, choice) {
       if (!dialog.open || busy) return;
+      if (kind === "answer") window.TriviaRushVoice?.stop("daily");
       const { sdk, user } = getContext();
       if (!sdk?.guildId || !user?.id || user.is_anonymous) {
         clear();

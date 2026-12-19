@@ -1,0 +1,64 @@
+/* The same per-device preference is available inside each game and dialog. */
+button[data-voice-host]:not([hidden]),
+#partyDialog .party-head button[data-voice-host]:not([hidden]) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 44px;
+  min-height: 40px;
+  padding: 6px 12px;
+  border: 1px solid #97b5f24d;
+  border-radius: var(--radius-md, 14px);
+  color: #d7e1ff;
+  background: #a4bcff12;
+  font-size: .84rem;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+button[data-voice-host]::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+}
+
+button[data-voice-host][aria-pressed="true"]:not([hidden]),
+#partyDialog .party-head button[data-voice-host][aria-pressed="true"]:not([hidden]) {
+  color: #78f4e4;
+  border-color: #58ebd999;
+  background: #44e6d720;
+}
+
+button[data-voice-host][aria-pressed="true"]::before { background: currentColor; }
+button[data-voice-host][data-voice-state="playing"]::before { box-shadow: 0 0 8px #67ffeb; }
+button[data-voice-host][data-voice-state="fallback"]::before { background: #ffdf82; }
+button[data-voice-host]:focus-visible { outline: 3px solid #a6f7ec; outline-offset: 2px; }
+#dailyServerDialog [data-voice-host] { margin-top: 8px; }
+body:has(.screen.active [data-voice-host]:not([hidden])) #hostToggle { display: none; }
+#gameScreen .game-actions:has([data-voice-host]:not([hidden])) {
+  grid-template-columns: minmax(64px, 1fr) minmax(0, 1.6fr) auto 44px;
+}
+
+@media (max-width: 710px) {
+  #partyDialog .party-head [data-voice-host] { margin-left: auto; }
+  #partyDialog #partyLeave { margin-left: 0; }
+}
+
+@media (max-width: 480px) {
+  #partyDialog .party-brand { font-size: 0; gap: 0; }
+  #gameScreen .game-actions:has([data-voice-host]:not([hidden])) {
+    gap: 6px;
+    grid-template-columns: minmax(52px, 1fr) minmax(44px, 1.2fr) auto 44px;
+  }
+  #gameScreen .game-actions > button, #duelGameScreen .game-actions > button { padding-inline: 6px; }
+  #gameScreen .game-actions:has([data-voice-host]:not([hidden])) #voiceButtonText {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}

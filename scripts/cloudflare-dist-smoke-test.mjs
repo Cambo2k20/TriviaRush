@@ -1,6 +1,7 @@
 import { lstat, readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { JSDOM } from "jsdom";
+import { bank, plan } from "./voice/pack.mjs";
 import {
   buildCloudflareDist,
   collectLocalReferences,
@@ -122,6 +123,11 @@ async function checkPlayerPolicies() {
 async function main() {
   const builtFiles = await buildCloudflareDist();
   const files = await listDistributionEntries(DIST_DIR);
+  assert(!files.some(file => /^(artifacts|clips|scripts\/voice)\/|^(trial\.(js|css)|player\.js)$/.test(file)),
+    "Keep the private voice preview outside the live build");
+  const audio = files.filter(file => file.startsWith("audio/leda/")).sort();
+  const expected = plan(bank()).map(({ file }) => "audio/leda/" + file).sort();
+  assert(JSON.stringify(audio) === JSON.stringify(expected), "Leda must cover the active bank without shipping a catalogue");
 
   assert(
     JSON.stringify([...files].sort()) === JSON.stringify([...builtFiles].sort()),
@@ -148,6 +154,8 @@ async function main() {
     "party-rush.css",
     "social-auth-guard.css",
     "voice-answers.js",
+    "voice-player.js",
+    "leda-host.js",
     "runtime-config.js",
     "styles.css",
     "vendor/supabase.js",

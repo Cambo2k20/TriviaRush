@@ -6,6 +6,7 @@ package.json
 package-lock.json
 
 scripts/
+artifacts/
 tests/
 docs/
 supabase/

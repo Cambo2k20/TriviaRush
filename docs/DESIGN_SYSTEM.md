@@ -25,6 +25,8 @@ Use the existing CSS variables. The party dialog has its own palette scoped to `
 
 ## Interaction states
 
+**Leda** uses a pressed button with an outlined dot when off and a filled mint dot when on. A glow indicates playback and gold identifies a fallback. The home switch and game buttons reflect the same preference. Keep microphone input and music distinct.
+
 | Surface | What the player should see |
 | --- | --- |
 | Lobby | Both mode cards, votes, their own selection, the host and the ready count. State why Start is unavailable. |

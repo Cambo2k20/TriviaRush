@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en-GB">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Trivia Rush · Leda</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--gold:#ffd657;--mint:#54dfd0;--ink:#f4f6ff;--muted:#b1bddb;--rule:#354269}
+body{margin:0;background:radial-gradient(ellipse at 10% 0,#222758,transparent 65%),#0f1431;color:var(--ink);font:16px/1.45 system-ui,sans-serif;min-height:100svh}
+main{max-width:800px;margin:auto;padding:clamp(16px,4vw,42px)}
+header,.bar,nav,#controls{display:flex;gap:12px;align-items:center;justify-content:space-between}
+header{margin-bottom:24px;font-size:14px;color:var(--muted);flex-wrap:wrap}
+strong{font-size:20px;letter-spacing:.065em;color:var(--ink);font-weight:950}
+b{color:var(--gold)}
+input,select,button{font:inherit;color:inherit;border:1px solid var(--rule);background:#1b2649;border-radius:12px;min-height:46px;padding:10px 14px;min-width:0}
+input{flex:1}select{width:40%;text-overflow:ellipsis}
+button{cursor:pointer;font-weight:650}button:hover:not(:disabled){border-color:var(--mint)}
+button:disabled{cursor:default;opacity:.55}
+:focus-visible{outline:3px solid var(--mint);outline-offset:3px}
+article{background:#171e3e;border:1px solid var(--rule);padding:clamp(16px,4vw,32px);border-radius:22px;margin:16px 0;box-shadow:0 14px 40px #03071e40}
+nav,footer{font-size:14px;color:var(--muted)}
+nav button{min-width:88px}
+small{color:var(--mint);display:block;letter-spacing:.05em;font-weight:750;margin-bottom:12px}
+h1{font-size:clamp(22px,3.8vw,31px);line-height:1.25;letter-spacing:-.025em;margin:0 0 22px;overflow-wrap:anywhere}
+#options{display:grid;gap:8px;margin:18px 0 0}
+#options button{text-align:left;display:flex;align-items:center;gap:14px;overflow-wrap:anywhere}
+#options button::before{content:"▶";font-size:12px;color:var(--mint)}
+button.active{border-color:var(--mint);background:#163f50}
+#play{color:#181e3b;background:var(--gold);border-color:var(--gold);font-weight:800}
+#controls{flex-wrap:wrap;justify-content:start}
+#status{color:var(--mint);min-height:1.5em;margin:14px 0 0;font-size:14px}
+footer{text-align:center;margin:22px 0}
+footer p{margin:8px auto;max-width:62ch}
+footer a{color:inherit;text-underline-offset:3px}
+[hidden]{display:none!important}
+@media(max-width:540px){.bar{display:grid;grid-template-columns:100%;gap:8px}.bar>*{width:100%}header{margin-bottom:16px;gap:4px}nav{gap:6px}nav button{min-width:0;font-size:14px;padding:10px}#controls{display:grid;grid-template-columns:1fr}}
+</style>
+<main>
+  <header><strong>TRIVIA <b>RUSH</b></strong><span>Leda · British English</span></header>
+  <div class="bar">
+    <input id="search" type="search" aria-label="Search recordings" placeholder="Search questions, choices or IDs">
+    <select id="category" aria-label="Filter by category"><option value="">All categories</option></select>
+  </div>
+  <article>
+    <small id="label"></small>
+    <h1 id="question"></h1>
+    <div id="controls">
+      <button id="play">Play question and choices</button>
+      <button id="prompt">Question only</button>
+    </div>
+    <div id="options"></div>
+    <p id="status" role="status"></p>
+  </article>
+  <nav aria-label="Browse recordings">
+    <button id="prev">← Previous</button>
+    <span id="position"></span>
+    <button id="next">Next →</button>
+  </nav>
+  <footer>
+    <p id="summary"></p>
+    <p>Some Science and History questions are adapted from <a href="https://the-trivia-api.com/" target="_blank" rel="noopener noreferrer">The Trivia API</a> under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener noreferrer">CC BY-NC 4.0</a>.</p>
+  </footer>
+</main>
+<script id="source" type="application/json">/*CATALOGUE*/</script>
+<script>
+"use strict";
+const { cards, clips } = JSON.parse(document.getElementById("source").textContent);
+const get = id => document.getElementById(id);
+const format = n => n.toLocaleString("en-GB");
+const text = file => clips[file].text;
+const rows = cards.map(c => [c.id, text(c.question), ...c.choices.map(text)].join(" ").toLowerCase());
+for (const name of new Set(cards.map(c => c.category))) get("category").add(new Option(name, name));
+get("summary").textContent = format(cards.length) + " questions  ·  " + format(Object.keys(clips).length) + " recordings  ·  Offline";
+const audio = new Audio();
+let results = cards, index = 0, timer, generation = 0, playing = false;
+function stop(message = "") {
+  generation++;
+  playing = false;
+  clearTimeout(timer);
+  audio.onended = audio.onerror = null;
+  audio.pause();
+  for (const el of document.querySelectorAll(".active")) el.classList.remove("active");
+  get("play").textContent = "Play question and choices";
+  get("status").textContent = message;
+}
+function play(files) {
+  stop();
+  playing = true;
+  const version = generation;
+  get("play").textContent = "Stop";
+  function fail() {
+    if (version === generation) stop("Open Listen.html in the extracted folder with its MP3 files.");
+  }
+  function start(i) {
+    if (version !== generation) return;
+    const file = files[i], choice = results[index].choices.indexOf(file);
+    const target = choice < 0 ? get("prompt") : get("options").children[choice];
+    target.classList.add("active");
+    get("status").textContent = choice < 0 ? "Reading the question" : "Reading choice " + (choice + 1);
+    audio.onended = () => {
+      if (version !== generation) return;
+      target.classList.remove("active");
+      if (i + 1 === files.length) stop("Finished");
+      else timer = setTimeout(() => start(i + 1), choice < 0 ? 160 : 90);
+    };
+    audio.onerror = fail;
+    audio.src = file;
+    audio.play().catch(fail);
+  }
+  start(0);
+}
+function render() {
+  stop();
+  const card = results[index];
+  get("position").textContent = card ? format(index + 1) + " of " + format(results.length) : "0 matches";
+  get("prev").disabled = index === 0;
+  get("next").disabled = index >= results.length - 1;
+  get("label").textContent = card ? card.category + "  /  " + card.id : "Search";
+  get("question").textContent = card ? text(card.question) : "No recordings found";
+  get("options").replaceChildren();
+  get("controls").hidden = !card;
+  if (!card) return stop("Try a different search or choose All categories.");
+  for (const file of card.choices) {
+    const button = document.createElement("button");
+    button.textContent = text(file);
+    button.onclick = () => play([file]);
+    get("options").append(button);
+  }
+  get("play").onclick = () => playing ? stop() : play([card.question, ...card.choices]);
+  get("prompt").onclick = () => play([card.question]);
+}
+function filter() {
+  const term = get("search").value.toLowerCase().trim(), category = get("category").value;
+  results = cards.filter((c, i) => (!category || category === c.category) && rows[i].includes(term));
+  index = 0;
+  render();
+}
+get("search").oninput = get("category").onchange = filter;
+get("prev").onclick = () => { index--; render(); };
+get("next").onclick = () => { index++; render(); };
+window.addEventListener("pagehide", () => stop());
+document.addEventListener("visibilitychange", () => { if (document.hidden) stop(); });
+render();
+</script>
+</html>

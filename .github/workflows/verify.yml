@@ -37,5 +37,7 @@ jobs:
         run: npm run test:edge
       - name: Verify the party lobby in Chrome
         run: npm run test:lobby
+      - name: Verify the private Solo voice playtest in Chrome
+        run: node scripts/voice/check-layout.mjs
       - name: Check the build left tracked files untouched
         run: git diff --exit-code HEAD
