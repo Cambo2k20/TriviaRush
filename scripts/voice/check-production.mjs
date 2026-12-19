@@ -31,7 +31,7 @@ export async function checkProduction(browser) {
           select() { return this; }, eq() { return this; },
           maybeSingle: async () => ({ data: { id: user.id, display_name: "Test" } })
         }),
-        rpc: window.testRpc
+        rpc: (method, params) => window.testRpc(method, params)
       }) };
     });
     await page.route("**/*", route => {
