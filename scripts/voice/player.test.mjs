@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 import { cards, recording } from "./pack.mjs";
 
-const src = readFileSync(new URL("./player.js", import.meta.url), "utf8");
+const src = readFileSync(new URL("../../voice-player.js", import.meta.url), "utf8");
 const recordings = [cards[0].question, ...cards[0].choices].map(t => recording(t).file);
 function fixture(options = {}) {
   const events = [], sources = [];

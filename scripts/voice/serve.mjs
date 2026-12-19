@@ -26,7 +26,8 @@ export async function startPreview({ port = 8791, folder = directory, host = "12
     ...Array.from(source.matchAll(/href="([\w-]+\.css)/g), match => match[1])]) {
     assets.set("/" + name, join(root, name));
   }
-  for (const name of ["player.js", "trial.js", "trial.css"]) assets.set("/" + name, join(root, "scripts/voice", name));
+  assets.set("/player.js", join(root, "voice-player.js"));
+  for (const name of ["trial.js", "trial.css"]) assets.set("/" + name, join(root, "scripts/voice", name));
   for (const { file } of plan()) assets.set("/clips/" + file, join(folder, file));
   const missing = await pending(folder);
   const server = createServer(async (req, res) => {

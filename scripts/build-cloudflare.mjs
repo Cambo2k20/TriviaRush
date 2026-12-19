@@ -8,6 +8,7 @@ import {
 } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { publishVoiceAssets } from "./voice/assets.mjs";
 
 const SCRIPT_FILE = fileURLToPath(import.meta.url);
 export const ROOT_DIR = path.resolve(path.dirname(SCRIPT_FILE), "..");
@@ -312,6 +313,7 @@ export async function buildCloudflareDist() {
     }
   }
 
+  await publishVoiceAssets(DIST_DIR);
   const files = await listFiles(DIST_DIR);
   console.log(`Built Cloudflare distribution with ${files.length} allowlisted files.`);
   return files;

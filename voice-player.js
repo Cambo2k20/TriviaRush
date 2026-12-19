@@ -1,8 +1,8 @@
 "use strict";
 
-// Decode the four files together. Either play a complete card in display order or
+// Decode the visible files together. Either play a complete card in display order or
 // read the whole card with the device voice, without mixing speakers mid-sentence.
-function createSoloVoicePlayer({ audio, load, status, timeout = 1800 }) {
+function createSoloVoicePlayer({ audio, load, status, timeout = 1800, prefix = "/clips/" }) {
   let generation = 0;
   let sources = [];
   let abort;
@@ -10,6 +10,7 @@ function createSoloVoicePlayer({ audio, load, status, timeout = 1800 }) {
   function stop() {
     generation++;
     abort?.abort();
+    abort = null;
     for (const source of sources) source.stop();
     sources = [];
     status("idle");
@@ -24,17 +25,17 @@ function createSoloVoicePlayer({ audio, load, status, timeout = 1800 }) {
     try {
       const files = question.recordings;
       if (document.hidden) return;
-      if (!audio || !Array.isArray(files) || files.length !== 4 ||
+      if (!audio || !Array.isArray(files) || files.length < 2 || files.length > 4 ||
           !files.every(name => /^[a-f0-9]{64}\.mp3$/.test(name))) throw new Error("No voice pack");
       status("loading");
       const ready = Promise.all([audio.resume(), ...files.map(async file => {
-        const bytes = await load("/clips/" + file, controller.signal);
+        const bytes = await load(prefix + file, controller.signal);
         return audio.decodeAudioData(bytes);
       })]);
       const [, ...buffers] = await Promise.race([ready, new Promise((_, reject) => {
         timer = setTimeout(() => reject(new Error("Audio timeout")), timeout);
       })]);
-      if (current !== generation) return;
+      if (current !== generation || document.hidden) return;
       if (audio.state !== "running") throw new Error("Audio paused");
       const start = audio.currentTime + 0.015;
       let at = start;
@@ -42,7 +43,7 @@ function createSoloVoicePlayer({ audio, load, status, timeout = 1800 }) {
         const source = audio.createBufferSource();
         source.buffer = buffer;
         source.connect(audio.destination);
-        if (i === 3) source.onended = () => {
+        if (i === buffers.length - 1) source.onended = () => {
           if (current === generation) status("ready");
         };
         source.start(at);
@@ -53,6 +54,7 @@ function createSoloVoicePlayer({ audio, load, status, timeout = 1800 }) {
     } catch {
       if (current !== generation) return;
       stop();
+      if (document.hidden) return;
       fallback();
       status("fallback");
     } finally {

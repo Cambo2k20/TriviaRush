@@ -7,6 +7,7 @@ import { chromium } from "playwright-core";
 import { startPreview } from "./serve.mjs";
 import { bank, plan } from "./pack.mjs";
 import { writeCatalogue } from "./catalogue.mjs";
+import { checkProduction } from "./check-production.mjs";
 
 // Empty pack forces the real Solo client to use its browser voice. No Google account in CI.
 const folder = await mkdtemp(join(tmpdir(), "trivia-voice-ui-"));
@@ -14,6 +15,7 @@ const { server, url } = await startPreview({ port: 0, folder });
 let browser;
 try {
   browser = await chromium.launch({ channel: "chrome", headless: true });
+  await checkProduction(browser);
   const page = await browser.newPage();
   page.setDefaultTimeout(7000);
   const errors = [];

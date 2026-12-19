@@ -113,8 +113,8 @@ Calculate lifetime duel statistics and pages on the server for the same signed-i
 
 ## D15 · Record British English narration separately from gameplay
 
-**Approved for recording · [Private preview and full bank](solo-voice-playtest.md)**
+**Approved for gameplay · [Leda voice host](solo-voice-playtest.md)**
 
-The owner liked Leda in the ten-card Solo preview and approved the 1,500-card recording run on 18 December 2026. Keep the tested speed and pitch. Record each prompt and choice separately so the server can shuffle choices. Reuse identical text with the same voice settings. The preview falls back to browser speech for a whole question if a clip is unavailable.
+After the ten-card playtest, the owner approved the 1,500-card recording run and public distribution of 4,898 audio clips in [#81](https://github.com/Cambo2k20/TriviaRush/pull/81). Reuse identical phrases at the tested speed and pitch. Keep the existing per-device opt-in and let each player interrupt narration independently.
 
-Generate privately with a persistent spending record. A client needs only the current card's files in display order. Keep the private catalogue, all credentials and generation tools out of the live client. Enabling recordings in Discord remains a separate release decision.
+Generate privately with a persistent spending record. Only request the visible card in display order. Never ship a catalogue, grading data, credentials or generation tools in the live client. If a clip fails, use browser speech for the full card where supported. Preserve the server clock.

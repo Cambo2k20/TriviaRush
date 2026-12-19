@@ -624,6 +624,7 @@
     historyFormat = "all";
     historyPage = null;
     state.accountVersion++;
+    window.TriviaRushVoice?.stop();
     dailyServer?.reset();
     party?.reset();
     clearReview();
@@ -2549,6 +2550,8 @@
   }
 
   function showScreen(screen) {
+    if (screen !== elements.gameScreen) window.TriviaRushVoice?.stop("solo");
+    if (screen !== elements.duelGameScreen) window.TriviaRushVoice?.stop("duel");
     if (reviewDialog.open && !screen.classList.contains("active")) reviewDialog.close();
     if (screen === elements.startScreen && !screen.classList.contains("active") && state.user) {
       void window.TriviaRushCategoryProgressionUI?.refresh();
@@ -2727,9 +2730,6 @@
 
     showScreen(elements.gameScreen);
     renderQuestion();
-    if (state.hostEnabled) {
-      speakQuestion();
-    }
     timerLoop();
   }
 
@@ -2818,9 +2818,6 @@
     state.locked = false;
 
     renderQuestion();
-    if (state.hostEnabled) {
-      speakQuestion();
-    }
   }
 
   function renderQuestion() {
@@ -2843,6 +2840,9 @@
       button.addEventListener("click", () => selectAnswer(index));
       elements.answerGrid.appendChild(button);
     });
+    if (window.TriviaRushVoice) {
+      window.TriviaRushVoice.show("solo", question.position, question.question, question.answers);
+    } else if (state.hostEnabled) speakQuestion();
   }
 
   async function selectAnswer(index) {
@@ -5292,6 +5292,7 @@
       button.addEventListener("click", () => submitDuelAnswer(index));
       elements.duelAnswerGrid.appendChild(button);
     });
+    window.TriviaRushVoice?.show("duel", question.position, question.question, question.answers);
   }
 
   async function submitDuelAnswer(selectedIndex) {
@@ -5303,6 +5304,7 @@
     }
 
     state.duelLocked = true;
+    window.TriviaRushVoice?.stop("duel");
     const question = state.duelQuestion;
     const buttons = [...elements.duelAnswerGrid.querySelectorAll(".answer-button")];
     buttons.forEach((button) => { button.disabled = true; });
@@ -5397,6 +5399,7 @@
         elements.duelPhaseLabel.textContent = "GET READY";
       } else {
         const remaining = Math.max(0, Math.ceil((Date.parse(duel.ends_at) - now) / 1000));
+        if (!remaining) window.TriviaRushVoice?.stop("duel");
         elements.duelTimerValue.textContent = String(remaining);
         elements.duelPhaseLabel.textContent = "SECONDS";
       }
@@ -5516,6 +5519,7 @@
   }
 
   function stopDuelRuntime() {
+    window.TriviaRushVoice?.stop("duel");
     if (elements.leaveDuelDialog.open) elements.leaveDuelDialog.close();
     if (state.duelPollTimer !== null) {
       window.clearInterval(state.duelPollTimer);
@@ -5623,6 +5627,7 @@
     elements.hostToggle.setAttribute("aria-pressed", String(state.hostEnabled));
     localStorage.setItem("triviaRushHost", String(state.hostEnabled));
 
+    if (window.TriviaRushVoice) return window.TriviaRushVoice.setEnabled(state.hostEnabled);
     if (!state.hostEnabled) {
       stopSpeaking();
     } else if (window.TriviaRushSoloHost && state.currentQuestion && !state.locked && !state.listening) {
@@ -5638,6 +5643,7 @@
 
     state.soundEnabled = savedSound === null ? true : savedSound === "true";
     state.hostEnabled = savedHost === "true";
+    window.TriviaRushVoice?.setEnabled(state.hostEnabled);
 
     elements.soundToggle.setAttribute("aria-pressed", String(state.soundEnabled));
     elements.soundToggle.querySelector("span").textContent = state.soundEnabled ? "🔊" : "🔇";
@@ -5651,7 +5657,7 @@
       .join(". ");
 
     const text = `${question.question}. ${answerText}.`;
-    // Only the isolated Solo preview installs a recorded host. Production uses browser speech.
+    // The private preview can replay its own ten-card pack.
     if (window.TriviaRushSoloHost) {
       stopSpeaking();
       window.TriviaRushSoloHost.play(question, () => speak(text, true));
@@ -5661,7 +5667,7 @@
   }
 
   function speak(text, fallback = false) {
-    if (window.TriviaRushSoloHost && !fallback) return;
+    if ((window.TriviaRushVoice || window.TriviaRushSoloHost) && !fallback) return;
     if (!state.hostEnabled || !("speechSynthesis" in window)) {
       return;
     }
@@ -5675,6 +5681,7 @@
   }
 
   function stopSpeaking() {
+    window.TriviaRushVoice?.stop("solo");
     window.TriviaRushSoloHost?.stop();
     if ("speechSynthesis" in window) {
       window.speechSynthesis.cancel();

@@ -17,7 +17,7 @@ try {
     const path = new URL(route.request().url());
     if (path.origin !== url) return route.abort();
     if (route.request().resourceType() === "script" &&
-        !/^\/(server-membership|the-climb|party-(history|competition|social|rush))\.js$/.test(path.pathname)) {
+        !/^\/(voice-player|leda-host|server-membership|the-climb|party-(history|competition|social|rush))\.js$/.test(path.pathname)) {
       return route.fulfill({ contentType: "application/javascript", body: "" });
     }
     return route.continue();
@@ -65,6 +65,7 @@ try {
     await checkVisible(selector);
   }
   assert.equal(await page.locator(".ps-toggle").count(),5);
+  await checkVisible("#partyDialog [data-voice-host]");
   const incoming = page.locator(".ps-incoming");
   await incoming.focus();
   await page.keyboard.press("Enter");

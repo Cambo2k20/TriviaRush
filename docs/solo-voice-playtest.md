@@ -1,4 +1,14 @@
-# Solo voice playtest
+# Leda voice host
+
+## In the game
+
+Turn on **Leda voice host** on the home screen or tap **Leda** in a game. The preference is local to this device and starts off for new players. Each player controls their own narration. Listen to the question and its choices in the order shown, or answer straight away. No timer waits for audio. Microphone answers and music have separate controls.
+
+The [host](../leda-host.js) computes filenames from displayed text and requests only the current MP3s. The [player](../voice-player.js) decodes them together. A missing or slow clip switches the whole card to browser speech where available. The small indicator turns gold for fallback. No browser request goes to Google Cloud Text-to-Speech.
+
+[Build inputs](../scripts/voice/assets.mjs) contain only filename hashes and MP3 bytes, split into 64 compressed groups. The Cloudflare build extracts 4,898 individual recordings for the first 1,500 cards under `/audio/leda/`. Rebuild the groups with `node scripts/voice/assets.mjs` from a complete approved pack in `artifacts/solo-voice/`. Run `npm run test:voice` and `npm run test:cloudflare` to check coverage. Keep the ZIP, catalogue, listening page and billing records private.
+
+## Solo voice playtest
 
 This is an isolated test of ten existing cards. The first is the Scottish kelpie card. The questions stay in the same sequence so that two runs are easy to compare. Each run shuffles the choices. Use **2 minutes** to hear every option, then **60 seconds** to try the usual Solo pace.
 
@@ -23,7 +33,7 @@ npm run voice:pack -- --generate --project=YOUR_PROJECT_ID
 
 The generator uses [en-GB-Chirp3-HD-Leda](https://docs.cloud.google.com/text-to-speech/docs/list-voices-and-types) with default rate and pitch. It sends only individual question and choice strings to Google. The script uses a short-lived token in memory and stops at the first error. It refuses packs above 40 clips or 1,500 characters. Check the remaining estimate before resuming an interrupted run. Never put tokens, service account files or project credentials in the game or repository.
 
-Generated files stay outside git and the Cloudflare distribution. Playback only fetches same-origin MP3s. There is no synthesis endpoint on the preview server. Binding defaults to loopback. In Google Cloud Shell use the [private web preview](https://docs.cloud.google.com/shell/docs/using-web-preview) on port 8791 while the session is active.
+The private preview files stay outside Git and the Cloudflare distribution. Only the approved MP3s are packaged for production. Preview playback fetches same-origin MP3s and offers no synthesis endpoint. Binding defaults to loopback. In Google Cloud Shell use the [private web preview](https://docs.cloud.google.com/shell/docs/using-web-preview) on port 8791 while the session is active.
 
 ## Full recording bank
 

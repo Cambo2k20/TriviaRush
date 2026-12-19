@@ -33,9 +33,9 @@ The [server standings](GAME_DESIGN.md#server-standings) cover new results across
 
 The [private collection](GAME_DESIGN.md#rivalries-and-awards) compares only players who finished a Party Rush together, including any recorded departures. The Climb stays separate.
 
-## Approved for recording · British English voice
+## Implemented · British English voice
 
-The [ten-card preview](solo-voice-playtest.md) led to approval for the full Leda recording pack. The ten complete readings take 59.7 seconds before answer feedback. Preserve early interruption and the live 60-second Solo timer. Before any rollout, try recorded playback inside Discord on desktop and mobile, including mute, reconnects, poor connections and the browser voice fallback. The live game still uses its existing voice.
+[Leda](solo-voice-playtest.md) covers all 1,500 cards across the game. The ten preview readings take 59.7 seconds before feedback. Preserve early interruption and the 60-second Solo timer. Follow up with desktop and mobile Discord sessions to check voice balance during calls, mute, reconnects, poor connections and fallback.
 
 ## Other candidates
 

@@ -150,6 +150,7 @@
       if (retry) panel.append(button(retry, "retry"));
     }
     function reset(leave = true) {
+      window.TriviaRushVoice?.stop("party");
       const s = current;
       current = null;
       membership.reset();
@@ -471,6 +472,7 @@
       }
       if (!s.data?.deadline) return;
       const remaining = Math.max(0,s.end-performance.now());
+      if (!remaining) window.TriviaRushVoice?.stop("party");
       const n = Math.ceil(remaining/1000);
       const clock = stage.querySelector(".pr-time");
       if (!clock) return;
@@ -502,6 +504,13 @@
       }
       drawStage(s);
       drawRoster(s);
+      if (data.phase === "question" && data.mine == null && (!data.deadline || s.end > performance.now())) {
+        const { prompt, options } = data.question;
+        const visible = options.filter((_, i) => !data.climb?.removed.includes(i));
+        window.TriviaRushVoice?.show("party", data.number, prompt, visible);
+      } else {
+        window.TriviaRushVoice?.stop("party");
+      }
       if (data.phase==="lobby" && !s.panel && performance.now()>=s.nextPreview) {
         s.nextPreview=performance.now()+60000;
         void refreshWinner(s,data.step);
@@ -525,6 +534,7 @@
 
     async function send(s, kind, choice, interactive=false) {
       if (!live(s) || s.pending) return;
+      if (["answer","suggest","lock","swap","bank"].includes(kind)) window.TriviaRushVoice?.stop("party");
       clearTimeout(s.poll);
       let start = performance.now();
       const serial = ++s.serial;
@@ -565,6 +575,7 @@
         if (!fresh()) return;
         const code=error?.code;
         if (verifying || ["PT403","PT410","PT423","22023"].includes(code)) {
+          window.TriviaRushVoice?.stop("party");
           s.data=null;
           s.panel=null;
           s.stageKey="";

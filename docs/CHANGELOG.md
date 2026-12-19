@@ -4,6 +4,10 @@
 
 Selected changes merged into `main`, newest first. Dates follow repository history. Cloudflare builds, database migrations and Edge Function deployments can finish separately. For the full record, see [commit history](https://github.com/Cambo2k20/TriviaRush/commits/main/).
 
+## 19 December 2026
+
+- Added the optional Leda voice host to Solo, duels, Party Rush, The Climb and daily challenges. Players can interrupt narration at any time. The 1,500 cards share 4,898 recordings, with no change to scoring or timers. [#81](https://github.com/Cambo2k20/TriviaRush/pull/81)
+
 ## 18 December 2026
 
 ### Phase 7A · Reliability and polish

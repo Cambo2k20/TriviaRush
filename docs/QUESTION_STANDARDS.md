@@ -53,6 +53,8 @@ For the detailed report, run `node scripts/audit-question-bank.mjs --output ques
 
 For [recorded narration](solo-voice-playtest.md#full-recording-bank), changing a single prompt or choice only affects that phrase. Keep the text identical to the reviewed card, check which recordings are missing and reuse unchanged clips. Keep the source answer order out of the listening index. The index never determines the correct answer.
 
+Before promoting changed text, run the offline recording inventory. Include approved replacements in the [playback assets](solo-voice-playtest.md#in-the-game). The distribution check compares the filenames against the active bank. Never run paid synthesis as part of a test or build.
+
 ## Editorial review queue
 
 The Phase 6 review flagged eight pairs. The [question refresh](../supabase/migrations/20261218130431_refresh_questions_and_expand_geography.sql) replaced one card in each of the five overlapping pairs. The replacements retain the original IDs, difficulty levels and answer slots. Earlier games keep their dealt prompts and choices. The three pairs below test different facts.

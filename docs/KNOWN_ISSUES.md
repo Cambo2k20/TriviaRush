@@ -24,6 +24,8 @@ These are current rules. Changing them would affect how friends compare scores o
 
 ## Verify in Discord
 
+Check Leda in a real voice channel on mobile and desktop. Enable narration for one player only, join late, reconnect, mute and use a Climb swap. Listen for unexpected replays, noisy microphones and interruptions to the call. Browser automation cannot reproduce Discord’s audio routing.
+
 | Check | Expected result |
 | --- | --- |
 | Stay in a party across an hour and continue into another game | Renewal runs in the background. A failure leaves the current question clock intact. If consent is needed, the player can choose Verify. |
