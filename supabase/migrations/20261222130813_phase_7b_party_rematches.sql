@@ -362,7 +362,10 @@ begin
     if action<>'start' then
       return base || jsonb_build_object('mode',case when selected=1 then 'climb' else 'rush' end,
         'votes',votes,'vote',my_vote,
-        'session',trivia_private.party_session(r.id,t),
+        -- The last poll of a game can cross into the lobby during membership
+        -- grace. That response must not include other players' session stats.
+        'session',case when (base->>'membership_expires_at')::timestamptz>t
+          then trivia_private.party_session(r.id,t) else '[]'::jsonb end,
         'next_picker',(select seat from trivia_private.party_seats
           where room_id=r.id and ready and seen>t-interval '16 seconds'
           order by last_category_at nulls first,joined,seat limit 1));

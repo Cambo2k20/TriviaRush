@@ -102,6 +102,11 @@ export async function testRematches({people,rpc,one,query,as,grant,guild}) {
   await act(b,"leave",state);
   await act(c,"leave",state);
   assert.deepEqual((await act(a,"again",state)).rematch,{mine:true,ready:1,total:1});
-  assert.equal((await tick()).phase,"lobby");
+  await query("update trivia_private.daily_server_members set expires_at=clock_timestamp() where player_id=$1 and guild_id=$2",[a.id,guild]);
+  const expired=await tick();
+  assert.equal(expired.phase,"lobby");
+  assert.deepEqual(expired.session,[],"Final-to-lobby poll during membership grace must withhold session stats");
+  await grant(a);
+  assert.equal((await act(a)).session[0].games,2);
   console.log("PASS Rematches, 2–0 and 2–1 rotation, scoped totals, expired grants, stale votes, spectators and Climb reset");
 }
