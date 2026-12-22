@@ -18,6 +18,7 @@
     dragon: "🐉",
     thunderbolt: "⚡",
     wand: "🪄",
+    sabres: "⚔️",
     shield: "🛡️"
   });
   function isDiscordActivity() {

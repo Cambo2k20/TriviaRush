@@ -72,6 +72,25 @@ test("visible text only, shuffled choices, opt-in mid-turn and no repeat from pa
   assert.ok(sources.every(s => s.stopped));
 });
 
+test("Star Wars reads the visible prompt and choices with Leda in each mode", async () => {
+  const card = cards.find(c => c.id === "star_wars-001");
+  for (const mode of ["solo", "duel", "party", "daily"]) {
+    const { host, speech, requests, sources } = fixture();
+    const choices = [...card.choices].reverse();
+    const show = () => host.show(mode, 1, card.question, choices);
+    show();
+    assert.equal(requests.length, 0);
+    host.setEnabled(true);
+    await until(() => sources.length === 4);
+    show();
+    assert.deepEqual(sources.map(s => s.buffer.data), [card.question, ...choices].map(file));
+    assert.equal(requests.length, 4);
+    assert.equal(speech.length, 0);
+    host.stop();
+    assert.ok(sources.every(s => s.stopped));
+  }
+});
+
 test("late responses after answer, account reset, hide or mute cannot revive a turn", async () => {
   for (const mode of ["solo", "duel", "daily", "party"]) {
     let release;

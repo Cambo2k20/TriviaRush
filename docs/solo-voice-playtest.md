@@ -6,7 +6,13 @@ Turn on **Leda voice host** on the home screen or tap **Leda** in a game. The pr
 
 The [host](../leda-host.js) computes filenames from displayed text and requests only the current MP3s. The [player](../voice-player.js) decodes them together. A missing or slow clip switches the whole card to browser speech where available. The small indicator turns gold for fallback. No browser request goes to Google Cloud Text-to-Speech.
 
-[Build inputs](../scripts/voice/assets.mjs) contain only filename hashes and MP3 bytes, split into 64 compressed groups. The Cloudflare build extracts 4,898 individual recordings for the first 1,500 cards under `/audio/leda/`. Rebuild the groups with `node scripts/voice/assets.mjs` from a complete approved pack in `artifacts/solo-voice/`. Run `npm run test:voice` and `npm run test:cloudflare` to check coverage. Keep the ZIP, catalogue, listening page and billing records private.
+[Build inputs](../scripts/voice/assets.mjs) contain only filename hashes and MP3 bytes, split into 64 compressed groups. The Cloudflare build extracts 5,254 individual recordings for 1,600 cards under `/audio/leda/`. Rebuild the groups with `node scripts/voice/assets.mjs` from a complete approved pack in `artifacts/solo-voice/`. Run `npm run test:voice` and `npm run test:cloudflare` to check coverage. Keep the ZIP, catalogue, listening page and billing records private.
+
+### Star Wars practice sets
+
+Use `npm run voice:playtest -- --star-wars=1` and substitute 1–10 for the set number. Each set runs ten [Star Wars questions](QUESTION_STANDARDS.md#star-wars-playtest) through the same private Solo server. The server sends one visible question, with shuffled choices, and reveals the answer after submission. Only recordings for the selected set are served by the preview. Missing files use browser speech when available.
+
+The Star Wars pack uses 364 unique phrases. Eight recordings are shared with other categories. The 356 new clips cover 8,229 characters in the same British English voice. Keep the generation ledger separate from the original set. Both the browser and the private preview play the prompt and choices in display order.
 
 ## Solo voice playtest
 

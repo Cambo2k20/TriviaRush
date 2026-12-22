@@ -6,6 +6,7 @@ Selected changes merged into `main`, newest first. Dates follow repository histo
 
 ## 22 December 2026
 
+- Added 100 [Star Wars questions](QUESTION_STANDARDS.md#star-wars-playtest) and 356 new Leda recordings. The category picker fits all 15 topics and All categories in a four-by-four grid on desktop. Existing results and question IDs stay intact. [#82](https://github.com/Cambo2k20/TriviaRush/pull/82)
 - Added two original match tracks and twelve sound effects. The Climb builds tension at each checkpoint and Party Rush picks up in the last four seconds. Each player can balance music, feedback and Leda independently on their device. The menu lounge remains optional.
 
 ## 19 December 2026

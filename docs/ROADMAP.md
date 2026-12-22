@@ -2,7 +2,7 @@
 
 [Project overview](PROJECT_OVERVIEW.md) · [Known issues](KNOWN_ISSUES.md) · [Release history](CHANGELOG.md)
 
-**Last reviewed 18 December 2026.** The latest content release brings the bank to 1,500 questions. Phase 7A covers historical review accuracy, lobby layout and release checks. Further ideas below are proposals.
+**Last reviewed 22 December 2026.** The Star Wars expansion brings the bank to 1,600 questions across 15 categories. Phase 7A covers historical review accuracy, lobby layout and release checks. Further ideas below are proposals.
 
 ## Delivered
 
@@ -22,6 +22,7 @@
 | Mythology expansion | Play 25 more Mythology questions across three difficulty levels | [#77](https://github.com/Cambo2k20/TriviaRush/pull/77) |
 | Geography expansion and question refresh | Play 25 more Geography cards and five new questions in place of repeated facts | [#79](https://github.com/Cambo2k20/TriviaRush/pull/79) |
 | Phase 7A · Reliability and polish | See clear historical reviews, use compact lobby actions and understand results when the points leader loses | [#80](https://github.com/Cambo2k20/TriviaRush/pull/80) |
+| Star Wars | Choose a fifteenth category with 100 questions and optional narration for each prompt and choice | [#82](https://github.com/Cambo2k20/TriviaRush/pull/82) · [Practice sets](QUESTION_STANDARDS.md#star-wars-playtest) |
 
 Phase numbers have been reused. The second independent assessment called its social proposals “Phase 4”. The historical `phase-5-*` guides cover earlier progression and challenge work. Use the milestone **name** and linked change when comparing plans.
 
@@ -35,7 +36,7 @@ The [private collection](GAME_DESIGN.md#rivalries-and-awards) compares only play
 
 ## Implemented · British English voice
 
-[Leda](solo-voice-playtest.md) covers all 1,500 cards across the game. The ten preview readings take 59.7 seconds before feedback. Preserve early interruption and the 60-second Solo timer. Follow up with desktop and mobile Discord sessions to check voice balance during calls, mute, reconnects, poor connections and fallback.
+[Leda](solo-voice-playtest.md) uses 5,254 recordings to cover all 1,600 cards across the game. The ten preview readings take 59.7 seconds before feedback. Preserve early interruption and the 60-second Solo timer. Follow up with desktop and mobile Discord sessions to check voice balance during calls, mute, reconnects, poor connections and fallback.
 
 ## Implemented · Match audio
 
