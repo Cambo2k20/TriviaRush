@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 import test from "node:test";
 import assert from "node:assert/strict";
+import { JSDOM } from "jsdom";
 
 const source = readFileSync(new URL("../../match-audio.js", import.meta.url), "utf8");
 const flush = () => new Promise(resolve => setImmediate(resolve));
@@ -48,6 +49,31 @@ function make({ settings = {}, read, blocked } = {}) {
     cues: () => starts.filter(s => !s.loop).map(s => s.buffer),
     active: () => starts.filter(s => s.loop && !s.stopped).map(s => s.buffer) };
 }
+
+test("Sound still opens and mutes music with older HTML or an older Leda host", () => {
+  const html = readFileSync(new URL("../../index.html", import.meta.url), "utf8");
+  const controls = readFileSync(new URL("../../sound-controls.js", import.meta.url), "utf8");
+  for (const older of ["page", "host"]) {
+    const { window } = new JSDOM(html, { runScripts: "outside-only" });
+    try {
+      const { document } = window;
+      const dialog = document.getElementById("soundDialog");
+      dialog.showModal = () => { dialog.open = true; }; // Not implemented in jsdom.
+      if (older === "page") document.getElementById("ledaOptions").remove();
+      window.eval(source);
+      window.eval(controls);
+      window.TriviaRushVoice = older === "host" ? {} : { settings: () => ({ content: "all", rate: 1 }) };
+      document.querySelector("[data-audio-settings]").click();
+      assert.ok(dialog.open, older);
+      assert.equal(dialog.querySelector("#ledaOptions:not([hidden])"), null);
+      assert.equal(dialog.querySelector("#musicVolume").value, "26");
+      dialog.querySelector("[data-channel=music] button").click();
+      assert.equal(dialog.querySelector("#musicVolume").value, "0");
+    } finally {
+      window.close();
+    }
+  }
+});
 
 test("one loop per scene, device volume, Leda ducking, microphone and visibility", async () => {
   const { audio, gains, starts, active, requests, events, document } = make();

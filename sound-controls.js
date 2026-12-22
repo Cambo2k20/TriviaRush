@@ -13,19 +13,18 @@
   const content = dialog.querySelector("#ledaContent");
   const speed = dialog.querySelector("#ledaSpeed");
 
-  for (const select of [content,speed]) {
-    select.addEventListener("change", () => {
-      window.TriviaRushVoice?.configure(content.value,Number(speed.value));
-    });
-  }
-  dialog.querySelector("#replayLeda").addEventListener("click", () => {
+  // The page and voice host can update separately during a deployment.
+  options?.addEventListener("change", () => {
+    window.TriviaRushVoice?.configure?.(content.value, Number(speed.value));
+  });
+  dialog.querySelector("#replayLeda")?.addEventListener("click", () => {
     dialog.close();
-    window.TriviaRushVoice?.replay();
+    window.TriviaRushVoice?.replay?.();
   });
 
   function render() {
-    const narration = window.TriviaRushVoice?.settings();
-    options.hidden = !narration;
+    const narration = options && window.TriviaRushVoice?.settings?.();
+    if (options) options.hidden = !narration;
     if (narration) {
       content.value = narration.content;
       speed.value = String(narration.rate);
