@@ -30,6 +30,7 @@ Check Leda in a real voice channel on mobile and desktop. Enable narration for o
 
 | Check | Expected result |
 | --- | --- |
+| Start alone in each mode | Complete nine Rush questions, bank a Climb prize and check My solo stats. A friend joining late can watch, then play after Back to lobby. Check that the server standings stay unchanged. |
 | Finish a 2–0 race with four people and play again | Third and fourth players pick next. Withdraw and vote again, check a late spectator stays out, then compare the standings on both devices. |
 | Try Leda at 1.2× and replay a prompt | A question-only reading omits the choices. Answering stops replay. The countdown and another player's settings stay unchanged. |
 | Stay in a party across an hour and continue into another game | Renewal runs in the background. A failure leaves the current question clock intact. If consent is needed, the player can choose Verify. |
@@ -51,7 +52,7 @@ Record platform, viewport, number of players, phase, expected and actual behavio
 | N3 | Visible party cards now contribute to private per-server question history. Participants can review completed games through [private party history](../supabase/migrations/20261218095611_party_history.sql). Earlier games have no backfill. |
 | B14 | A verified interrupted registration can be recovered when the account carries the matching admin-created marker. [Sign-up tests](../tests/discord-signup.test.ts) cover this guard. Older unmarked accounts need separate investigation. |
 | B26, N10 | [Responsive fixes](../discord-responsive.css) and [lifeline styles](../party-rush.css) shipped in [#71](https://github.com/Cambo2k20/TriviaRush/pull/71). Repeat the [viewport checks](DESIGN_SYSTEM.md) after layout changes. |
-| N6, N12 | The shared lobby is for Discord servers. The first player can wait alone, invite someone or choose Other modes. Direct messages and the web use the regular menu. |
+| N6, N12 | The shared lobby is for Discord servers. The first player can start either game alone, invite someone or choose Other modes. Direct messages and the web use the regular menu. |
 
 ## Test coverage to watch
 

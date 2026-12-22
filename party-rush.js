@@ -21,6 +21,34 @@
   const playing = data => data.players.filter(p => p.playing);
   const inGame = data => data && !["lobby","final"].includes(data.phase);
   const climb = window.createClimbPanel({el,button,labels,name,player,playing});
+  const points = n => n.toLocaleString("en-GB")+" pts";
+
+  function soloStats(stats, expanded) {
+    const panel=el("details","pr-solo-stats");
+    panel.open=expanded;
+    panel.append(el("summary","","My solo stats"));
+    const grid=el("div","pc-grid");
+    const card=(label,mode,rows)=>{
+      const box=el("section","pc-metric"+(mode==="climb"?" coop":""));
+      const result=stats[mode];
+      box.append(el("span","",label));
+      if (!result) {
+        box.append(el("strong","","No runs yet"),el("small","","Finish a solo game to set your best."));
+      } else {
+        box.append(el("strong","",points(result.best)),el("small","",mode==="rush"?"High score":"Best prize"));
+        const list=el("dl");
+        for (const [key,value] of [["Games",result.games],["Average",points(result.average)],...rows(result)]) {
+          list.append(el("dt","",key),el("dd","",value));
+        }
+        box.append(list);
+      }
+      grid.append(box);
+    };
+    card("Party Rush","rush",r=>[["Correct",r.hits+" / "+(9*r.games)],["Accuracy",r.accuracy+"%"],["Best streak",r.streak]]);
+    card("The Climb","climb",c=>[["Highest step",c.cleared+" / 12"],["Summits",c.summits],["Banked",c.banked]]);
+    panel.append(grid,el("small","","Only you · Solo games in this server. Unanswered questions count towards accuracy."));
+    return panel;
+  }
 
   function sessionStandings(d, expanded) {
     const panel = el("details", "pr-session");
@@ -55,7 +83,9 @@
   function finalActions(d,me,host,body) {
     const vote = d.rematch;
     const bar = el("div", "pr-actions pr-rematch");
-    if (vote && me.playing && vote.total>=2) {
+    if (d.solo && me.playing) {
+      bar.append(button("Play again","again","pr-primary"));
+    } else if (vote && me.playing && vote.total>=2) {
       const action = button(vote.mine ? "Cancel rematch" : "Play again",
         vote.mine ? "withdraw" : "again", vote.mine ? "party-subtle pr-opted" : "pr-primary");
       action.append(el("span", "pr-ready", vote.ready+" / "+vote.total+" ready"));
@@ -64,6 +94,7 @@
     }
     if (host) bar.append(button("Back to lobby","back",bar.childElementCount ? "party-subtle" : "pr-primary"));
     if (bar.childElementCount) body.append(bar);
+    if (d.solo && me.playing) return;
     const hint = el("small","pr-rematch-hint",
       vote && me.playing && vote.total>=2 ? "Starts when every connected player is ready." :
         me.playing ? "Returning to the lobby together." : "Watching · Join the next game in the lobby.");
@@ -89,13 +120,15 @@
 
   // Build both the live and saved summaries from numeric results alone.
   // Never copy rendered roster text, private identities, prompts or answers.
-  function resultControl({mode,players,questions=15,outcome,cleared,points}) {
+  function resultControl({mode,players,questions=15,outcome,cleared,points,solo}) {
     const self=players.find(p=>p.you);
     if (!self) return document.createDocumentFragment();
     let text;
     if (mode==="climb") {
       const finish={summit:"Summit reached",bank:"Banked",miss:"Missed",timeout:"Time ran out"}[outcome];
-      text="Trivia Rush · The Climb\n"+finish+" · "+cleared+"/12 cleared · "+points.toLocaleString("en-GB")+" pts";
+      text="Trivia Rush · The Climb"+(solo?" · Solo":"")+"\n"+finish+" · "+cleared+"/12 cleared · "+points.toLocaleString("en-GB")+" pts";
+    } else if (solo) {
+      text="Trivia Rush · Party Rush · Solo\n"+self.hits+"/"+questions+" correct · "+self.score.toLocaleString("en-GB")+" pts";
     } else {
       const shared=players.some(p=>!p.you && p.rank===self.rank);
       const rank=(shared?"Tied for #":"#")+self.rank+" of "+players.length;
@@ -158,7 +191,7 @@
     const dialog = $("Dialog"), stage = $("Stage"), list = $("Players");
     if (!dialog) return;
     const membership = window.createServerMembership({ getContext, verify });
-    const standings = window.createPartyCompetition({el,button,seconds});
+    const standings = window.createPartyCompetition({el,button,seconds,soloStats});
     const roster = window.createPartySocial({el,name,list,dialog});
     const entries = new Map();
     let current = null;
@@ -275,7 +308,8 @@
       const d = s.data, lobby = d.phase === "lobby", reveal = d.phase === "reveal";
       const ranked = ["standings", "final"].includes(d.phase);
       const rows = d.players;
-      const key = JSON.stringify([d.phase,d.host,rows,d.picker,d.number,d.climb?.suggestions,d.climb?.points]);
+      const best=d.solo_stats?.[d.mode || "rush"];
+      const key = JSON.stringify([d.phase,d.host,rows,d.picker,d.number,d.climb?.suggestions,d.climb?.points,d.solo,best?.best]);
       if (key === s.rosterKey) return;
       s.rosterKey = key;
       const old = new Map([...list.children].map(item => [item.dataset.seat, item.getBoundingClientRect().top]));
@@ -292,10 +326,14 @@
         $("ListTitle").textContent = "Your team";
         $("Count").textContent = connected.length+" playing";
       }
+      if (d.solo) {
+        $("ListTitle").textContent = d.climb ? "Climber" : "Score";
+        $("Count").textContent = best ? "Best · "+points(best.best) : "Solo";
+      }
       const items = rows.map(p => {
         const item = el("li", "party-row" + (p.seat===d.me ? " self" : "") + (p.online ? "" : " away"));
         item.dataset.seat = p.seat;
-        if (lobby || d.climb) {
+        if (lobby || d.climb || d.solo) {
           const icon = el("span", "pr-avatar", name(p).replace(/^@/,"").slice(0,2).toUpperCase());
           icon.dataset.colour = String(p.seat%4);
           if (s.faces.has(p.avatar_key)) {
@@ -318,12 +356,14 @@
           labels[p.choice] + " · " + seconds(p.ms) + (p.fastest ? " · Fastest" : "");
         if (p.playing && p.online && d.phase==="question" && p.locked) info = "Locked in";
         if (ranked && p.movement) info += " · " + (p.movement>0 ? "▲ " : "▼ ") + Math.abs(p.movement);
-        if (d.climb && p.playing && p.online) info = p.seat===d.picker ? "Captain" : "Teammate";
+        if (d.climb && p.playing && p.online) info = d.solo ? "Step "+d.number+" of 12" : p.seat===d.picker ? "Captain" : "Teammate";
+        if (d.solo && !d.climb && p.playing && p.online && !reveal) info=p.hits+" / 9 correct · Streak "+p.streak;
         copy.append(el("small","",info));
         const detail = d.climb ? labels[d.climb.suggestions[p.seat]] || "" : lobby ? (p.ready ? "Playing" : "Watching") :
           p.playing ? (reveal ? "+" + p.points : p.score.toLocaleString()) : "";
         const value = el("b",d.climb || lobby && p.ready || reveal && p.points ? "pr-mint" : reveal && p.playing ? "pr-red" : "",detail);
-        if (d.best_of_three && p.playing && !lobby && !d.climb) {
+        if (d.solo && p.playing && !d.climb) value.textContent=points(p.score);
+        if (d.best_of_three && p.playing && !lobby && !d.climb && !d.solo) {
           value.classList.add("pr-rounds");
           value.textContent=p.rounds_won+(p.rounds_won===1?" round":" rounds");
           value.append(el("small","",ranked?p.score.toLocaleString()+" pts":
@@ -350,6 +390,8 @@
       const round = Math.ceil(d.number/3);
       const ready = d.players.filter(p=>p.ready).length;
       const phase = d.phase;
+      const soloStart=phase==="lobby" && ready===1 && me.ready;
+      const best=d.solo_stats?.[d.mode || "rush"];
       // Keep the live roster and polling while browsing. A new game always
       // takes over the stage, even if a panel request is still in flight.
       if (phase==="lobby" && s.panel) {
@@ -359,21 +401,24 @@
       }
       s.panel=null;
       const key = JSON.stringify([d.step,d.host,d.mine,ready,me.ready,d.picker,player(d,d.picker)?.name,
-        d.mode,d.votes,d.vote,d.invite,d.climb?.suggestions,s.confirm,d.rematch,d.next_picker,
+        d.mode,d.votes,d.vote,d.invite,d.climb?.suggestions,s.confirm,d.rematch,d.next_picker,d.solo,d.solo_stats,
         player(d,d.next_picker)?.name,d.session?.map(row=>[row, player(d,row.seat)?.name])]);
       if (s.stageKey === key) return;
       s.stageKey = key;
       const focus = document.activeElement?.dataset;
       const sessionOpen = dialog.dataset.phase===phase && !!stage.querySelector(".pr-session[open]");
       const sessionFocused = document.activeElement?.matches(".pr-session summary");
+      const soloOpen = dialog.dataset.phase===phase && !!stage.querySelector(".pr-solo-stats[open]");
+      const soloFocused = document.activeElement?.matches(".pr-solo-stats summary");
       dialog.dataset.phase = phase;
       dialog.dataset.mode = d.mode || "rush";
       $("Leave").textContent = inGame(d) ? "Leave" : "Other modes";
       const header = el("div","pr-meta");
-      const kicker = el("span","pr-kicker",phase==="lobby" ? "UP NEXT · "+(d.mode==="climb"?"THE CLIMB":"PARTY RUSH") : d.climb ?
+      const kicker = el("span","pr-kicker",phase==="lobby" ? (soloStart?"SOLO · ":"UP NEXT · ")+(d.mode==="climb"?"THE CLIMB":"PARTY RUSH") : d.climb ?
         (phase==="final" ? "THE CLIMB" : "THE CLIMB · "+d.number+" / 12") :
           phase==="final" ? "FINAL RESULTS" : "ROUND " + round + (d.best_of_three?" / 3":" / 5"));
       header.append(kicker);
+      if (d.solo) kicker.textContent="SOLO · "+kicker.textContent;
       if (phase==="lobby") header.append(button("Party history","history","party-subtle pr-history-open"));
       const body = el("div","pr-body");
       const title = text => body.append(el("h2","",text));
@@ -388,28 +433,34 @@
       } else if (phase === "lobby") {
         const coop = d.mode==="climb";
         if (d.invite) body.append(roster.invitation(d.invite,()=>void submitSocial(s,"join",null,{p_code:d.invite.code})));
-        title("Vote for a game");
+        title(soloStart?"Choose a game":"Vote for a game");
         const modes = el("div","pr-modes");
         for (const [i,label] of ["Party Rush","The Climb"].entries()) {
           const count = d.votes?.[i] || 0;
           const mode = button("","mode","pr-mode",i);
           mode.disabled = !me.ready;
-          mode.setAttribute("aria-pressed",String(d.vote===i));
+          const chosen=soloStart ? Number(coop)===i : d.vote===i;
+          mode.setAttribute("aria-pressed",String(chosen));
           const mark = el("span","pr-mark");
           mark.setAttribute("aria-hidden","true");
           mark.append(el("span"));
-          mode.append(mark,el("small","",i ? "CO-OP" : "VERSUS"),el("b","",label),
-            el("span","pr-votes",(d.vote===i?"✓ You · ":"")+count+(count===1?" vote":" votes")));
+          mode.append(mark,el("small","",i ? (soloStart?"LADDER":"CO-OP") : "VERSUS"),el("b","",label),
+            el("span","pr-votes",soloStart ? (chosen?"✓ Selected":i?"12 steps":"High score") :
+              (d.vote===i?"✓ You · ":"")+count+(count===1?" vote":" votes")));
           modes.append(mode);
         }
         body.append(modes);
         const opener = player(d,d.next_picker);
-        note(coop ? "Reach 100,000 together. Suggest an answer, then let your captain lock it in." :
+        if (soloStart) note((coop ? "Climb all 12 steps alone or bank your points." :
+          "Pick three categories and chase your high score.")+
+          (best ? " Your best · "+points(best.best) : " Invite friends to play together."));
+        else note(coop ? "Reach 100,000 together. Suggest an answer, then let your captain lock it in." :
           "Best of three. Win two rounds. "+(opener ?
             (d.next_picker===d.me ? "You pick" : opener.name+" picks")+" the first category." :
             "Take turns picking categories."));
         const stats = el("div","pr-facts");
         const facts = coop ? [["12","questions"],[climb.lifelineCount,"lifelines"],["45s","per question"]] :
+          soloStart ? [["3","rounds"],["9","questions"],["15s","per question"]] :
           [["3","rounds max"],["3","questions per round"],["15s","per question"]];
         for (const [number,unit] of facts) {
           const group = el("div");
@@ -419,9 +470,8 @@
         body.append(stats);
         const bar = el("div","pr-actions");
         if (host && me.ready) {
-          const start = button(ready<2 ? "Waiting for another player" :
-            "Start "+(coop?"The Climb":"Party Rush")+" · "+ready+" players","start","pr-primary",coop?1:0);
-          start.disabled = ready<2;
+          const start = button("Start "+(coop?"The Climb":"Party Rush")+(soloStart?" solo":" · "+ready+" players"),
+            "start","pr-primary",coop?1:0);
           bar.append(start);
         } else {
           bar.append(el("strong","pr-hint",me.ready ? "Waiting for "+name(player(d,d.host))+" to start" : "You’re watching"));
@@ -432,13 +482,19 @@
         body.append(bar);
         body.append(standings.entry(s.lastWin));
         const rules = el("details","pr-rules");
-        rules.append(el("summary","","How to play"),el("p","","The game with the most votes wins. The host’s vote breaks ties. With no deciding vote, Party Rush starts."),el("p","",coop ?
+        rules.append(el("summary","","How to play"));
+        if (soloStart) rules.append(el("p","",coop ?
+          "Choose an answer and lock it in. At zero your selection counts. Bank your prize or keep climbing. A miss drops you to your last checkpoint, 100 at step 4 or 2,000 at step 8." :
+          "You pick every category. Each round goes from easy to medium to hard. Earn 100 points for a correct answer, up to 100 for speed and 50 for every third hit in a streak. Play all nine questions."),
+          el("p","","Solo games count towards your own stats in this server. Friends who join can watch and play in the next lobby."));
+        else rules.append(el("p","","The game with the most votes wins. The host’s vote breaks ties. With no deciding vote, Party Rush starts."),el("p","",coop ?
           "The captain rotates each question. Only the captain can bank points or spend a shared lifeline. A miss drops you to the last checkpoint, 100 after question 4 or 2,000 after question 8. At zero, the captain’s selection counts, then the leading team choice. An unresolved tie or no answer counts as a miss." :
           "When all connected players answer or time runs out, everyone sees the results. Earn 100 for a correct answer, up to 100 for speed, 25 for fastest correct and 50 for every third hit in a streak. No points for a miss or timeout."));
-        if (!coop) rules.append(el("p","","Each round goes from easy to medium to hard. Most points in a round wins it. Tied rounds award no win. After three rounds, total points break a tie on rounds won. Equal totals share the result. Picks rotate across games. Players who haven’t picked go first, then whoever picked least recently."));
+        if (!coop && !soloStart) rules.append(el("p","","Each round goes from easy to medium to hard. Most points in a round wins it. Tied rounds award no win. After three rounds, total points break a tie on rounds won. Equal totals share the result. Picks rotate across games. Players who haven’t picked go first, then whoever picked least recently."));
         rules.append(el("p","","To avoid repeats, both modes remember when this server last saw each question."));
         rules.append(el("p","","Verified server members can see Party Rush standings and winners under game aliases. The Climb shows a team record without names. Only participants can open a full result."));
         const more = el("div","pr-more");
+        if (d.solo_stats) more.append(soloStats(d.solo_stats,soloOpen));
         if (d.session?.length) more.append(sessionStandings(d,sessionOpen));
         more.append(rules);
         body.append(more);
@@ -482,6 +538,13 @@
         const status = el("p",show && me.points ? "pr-mint" : "",feedback);
         status.setAttribute("role","status");
         body.append(status);
+      } else if (d.solo) {
+        const runner=players[0];
+        title(phase==="final" ? (best?.record?"New high score!":"Run complete") : "Round "+round+" complete");
+        body.append(el("div","cl-score",points(runner.score)));
+        if (phase==="final") note(runner.hits+"/9 correct · Best streak "+runner.stats.best);
+        else note(points(runner.round_score)+" this round · "+runner.hits+"/"+d.number+" correct so far");
+        if (phase!=="final") note("Next up · Round "+(round+1));
       } else if (phase==="standings") {
         const winner=players.find(p=>p.won_round);
         title(!d.best_of_three ? "Round "+round+" complete" : !winner ? "Round "+round+" drawn" :
@@ -508,17 +571,20 @@
       }
       if (phase==="final") {
         const c=d.climb;
+        if (d.solo && best && (c || !best.record)) note((best.record?"New personal best":"Personal best")+" · "+points(best.best));
         finalActions(d,me,host,body);
         if (me.playing) body.append(resultControl({
           mode:c?"climb":"rush",players:players.map(p=>({...p,you:p.seat===d.me})),questions:d.number,
-          outcome:c?.result,cleared:c?.result==="summit"?12:d.number-1,points:c?.points
+          outcome:c?.result,cleared:c?.result==="summit"?12:d.number-1,points:c?.points,solo:d.solo
         }));
         if (d.session?.length) body.append(sessionStandings(d,sessionOpen));
-        if (!c) body.append(awards(players,d.number));
+        if (d.solo && d.solo_stats) body.append(soloStats(d.solo_stats,soloOpen));
+        if (!c && !d.solo) body.append(awards(players,d.number));
       }
       stage.replaceChildren(header,body);
       if (me && !me.playing && inGame(d)) kicker.textContent += " · SPECTATING";
       if (sessionFocused) stage.querySelector(".pr-session summary")?.focus({preventScroll:true});
+      if (soloFocused) stage.querySelector(".pr-solo-stats summary")?.focus({preventScroll:true});
       if (focus?.party && actions.includes(focus.party)) {
         const next=["again","withdraw"].includes(focus.party) ? stage.querySelector(".pr-ready")?.parentElement :
           [...stage.querySelectorAll("button")].find(btn=>btn.dataset.party===focus.party && btn.dataset.pick===focus.pick);
@@ -734,7 +800,7 @@
         const {data,error}=await competition({p_guild:s.guild,p_lobby_only:false});
         if (error || !data?.me) throw error || new Error("Unavailable");
         if (active() && s.previewVersion===version) s.lastWin=data.last_win;
-        return data;
+        return {...data,solo_stats:s.data?.solo_stats};
       };
       if (kind==="competition") return standings.open({stage,active,close,load});
       window.openPartyHistory({
@@ -748,6 +814,7 @@
       if (!s) return;
       if (s.socialBusy) return;
       if (inGame(s.data) && player(s.data,s.data.me)?.playing) {
+        $("Exit").querySelector("span").textContent=s.data.solo?"This ends your solo run.":"The party will keep playing.";
         $("Exit").hidden=false;
         $("Exit").querySelector("button").focus();
       } else reset();
@@ -791,7 +858,10 @@
         stage.querySelector('[data-party="confirm"]')?.focus({preventScroll:true});
         return;
       }
-      if (actions.includes(kind)) void send(current,kind,b.dataset.pick==null?null:Number(b.dataset.pick));
+      if (actions.includes(kind)) {
+        const solo=kind==="start" && current.data.players.filter(p=>p.ready).length===1;
+        void send(current,solo?"solo":kind,b.dataset.pick==null?null:Number(b.dataset.pick));
+      }
     });
     dialog.addEventListener("keydown",e=>{
       if (e.repeat || e.altKey || e.ctrlKey || e.metaKey || !$("Exit").hidden || current?.confirm) return;

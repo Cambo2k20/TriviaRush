@@ -28,6 +28,7 @@
     function render(s,body) {
       const d=s.data, c=d.climb, q=d.question, me=player(d,d.me);
       const captain=d.me===d.picker, reveal=d.phase==="reveal";
+      const solo=d.solo, self=solo && me.playing;
       const captainName=d.picker ? name(player(d,d.picker)) : "A teammate";
       const points=format(c.points);
       const note=(message,style="")=>{
@@ -37,22 +38,26 @@
       };
       if (d.phase==="final") {
         const summit=c.result==="summit", bank=c.result==="bank";
-        body.append(el("div","cl-summit"),el("h2","",summit?"You reached the summit!":bank?"Points banked!":"Climb complete"),
+        body.append(el("div","cl-summit"),el("h2","",summit?(solo && !self?"Summit reached!":"You reached the summit!"):bank?"Points banked!":"Climb complete"),
           el("div","cl-score",points+" points"));
-        note(summit ? "All 12 questions cleared together." : bank ?
+        if (solo) note(summit ? "All 12 steps cleared." : bank ?
+          "Prize banked after step "+(d.number-1)+" of 12." :
+          (c.result==="timeout"?"Time ran out":"Incorrect answer")+" on step "+d.number+" of 12. "+
+          (c.safe?"Checkpoint secured · "+format(c.safe)+" points.":"No checkpoint reached."));
+        else note(summit ? "All 12 questions cleared together." : bank ?
           "Your team banked its winnings after question "+(d.number-1)+"." :
           (c.result==="timeout"?"Time ran out":"The team missed")+" on question "+d.number+". "+
           (c.safe?"You kept your checkpoint points.":"You hadn’t reached a checkpoint yet."));
         return;
       }
       const strip=el("div","cl-strip");
-      for (const [label,value] of [["Playing for",c.target],["Team",c.points],["Safe",c.safe]]) {
+      for (const [label,value] of [["Playing for",c.target],[solo?"Prize":"Team",c.points],["Safe",c.safe]]) {
         const score=el("div");
         score.append(el("small","",label),el("strong","",format(value)));
         strip.append(score);
       }
       body.append(strip);
-      const role=captain?"You’re captain":captainName+" is captain";
+      const role=solo ? "Step "+d.number+" of 12" : captain?"You’re captain":captainName+" is captain";
       body.append(el("div","pr-topic",d.category+" · "+role));
       body.append(el("h2","",q.prompt));
       const options=el("div","pr-options");
@@ -66,8 +71,8 @@
         b.setAttribute("aria-pressed",String(selected));
         b.append(el("span","pr-key",out?"–":right?"✓":labels[i]),el("span","",answer));
         const votes=Object.values(c.suggestions).filter(v=>v===i).length;
-        if (reveal && selected) b.append(el("small","","Team"));
-        else if (!reveal && votes) b.append(el("small","cl-tally",votes+(votes===1?" pick":" picks")));
+        if (reveal && selected) b.append(el("small","",solo?(self?"Your pick":"Pick"):"Team"));
+        else if (!solo && !reveal && votes) b.append(el("small","cl-tally",votes+(votes===1?" pick":" picks")));
         options.append(b);
       });
       body.append(options);
@@ -79,7 +84,7 @@
       }
       if (s.confirm) {
         const banking=s.confirm==="bank";
-        const [title,description]=banking ? ["Bank "+points,"End the game for everyone and keep "+points+" points."] : lifelines[s.confirm];
+        const [title,description]=banking ? ["Bank "+points,(solo?"End your run":"End the game for everyone")+" and keep "+points+" points."] : lifelines[s.confirm];
         note(description);
         const bar=el("div","pr-actions");
         bar.append(button(banking?title:"Use "+title,"confirm","pr-primary"),button("Cancel","cancel"));
@@ -99,13 +104,13 @@
       } else note(!me.playing ? "Watching · You can play next game." :
         d.mine==null?"Suggest an answer. The captain makes the final call.":"You suggested "+labels[d.mine]+". You can change your pick.");
       const tools=el("div","cl-lifelines");
-      if (!captain) tools.append(el("small","cl-captain-only","Lifelines · Captain only"));
+      if (!captain && !solo) tools.append(el("small","cl-captain-only","Lifelines · Captain only"));
       for (const [key,[label,info]] of Object.entries(lifelines)) {
         const used=c.used.includes(key);
         const b=button(label,key,"party-subtle");
         b.disabled=!captain || used || (key==="fifty" && c.removed.length>0);
         if (used) b.classList.add("spent");
-        b.title=used?"Already used":!captain?"Captain only":info;
+        b.title=used?"Already used":!captain?(solo?"Watching":"Captain only"):info;
         tools.append(b);
       }
       body.append(tools);

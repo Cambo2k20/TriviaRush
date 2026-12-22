@@ -6,6 +6,11 @@ Selected changes merged into `main`, newest first. Dates follow repository histo
 
 ## 22 December 2026
 
+### Single-player Discord lobby
+
+- Start Party Rush alone to chase a high score across nine questions, or take on all 12 steps of The Climb. Friends can watch and join you in the next lobby.
+- Open **My solo stats** to see your progress in this server. Solo finishes stay separate from multiplayer results and the timed Solo mode on Home. [#88](https://github.com/Cambo2k20/TriviaRush/pull/88) · [Database migration](../supabase/migrations/20261222171503_discord_single_player.sql)
+
 ### Phase 7B · Rematches and narration
 
 - Category picks continue across races. Party Rush and The Climb support unanimous rematches and show Party Rush session standings in the current room.

@@ -6,8 +6,8 @@ Scores, attempts and deadlines belong to the server. A reconnect resumes the ser
 
 | Mode | Players | Goal | Clock |
 | --- | --- | --- | --- |
-| Party Rush | 2–16 | Win two rounds of three questions | 15 seconds per question |
-| The Climb | 2–16 on one team | Bank a prize or clear all 12 steps | 45 seconds per step |
+| Party Rush | 1–16 | Chase a solo high score or win two rounds against friends | 15 seconds per question |
+| The Climb | 1–16 | Bank a prize or clear all 12 steps, alone or as a team | 45 seconds per step |
 | Daily server challenge | One attempt per player | Beat the server on the same five questions | 15 seconds per question |
 | Solo | 1 | Set a personal best | 60 seconds total |
 | Live duel | 2 | Beat an opponent playing at the same time | 30, 60 or 90 seconds |
@@ -18,15 +18,23 @@ Scores, attempts and deadlines belong to the server. A reconnect resumes the ser
 After sign-in and any recovery prompt, players in the same server Activity enter one lobby. The first eligible player hosts. The host can change when someone leaves or loses connection. **Other modes** returns to the regular menu. **Discord party** opens the lobby again.
 
 - Each connected, ready player can change their vote until the host starts. The mode with more votes wins. The host's vote breaks a tie. Without a deciding vote, Party Rush wins.
-- **Sit out** makes a player a spectator. Late arrivals watch until the next game. Starting needs at least two players.
+- **Sit out** makes a player a spectator. Late arrivals watch until the next game. A host with one ready seat can start a solo run. If the number of players changes the format before the server starts, the lobby refreshes for a new selection.
 - **Leave** immediately removes the player from the live answer count. A silent connection becomes **Reconnecting** after 16 seconds. Rejoining an active game restores the seat and score.
 - In the lobby, open **•••** on a player's row to add a friend or accept or decline their request. A gold dot marks an incoming request. Escape closes the actions and returns focus to the player. Choose **Challenge** to set the duel format, category and duration. Confirming leaves the party. A live invite offers **Join duel** to the recipient. A turn-based challenge becomes playable after the sender finishes.
-- **Play again** requests a rematch of the same mode. The server starts a fresh game once all connected competitors agree, with a minimum of two. The host can still choose **Back to lobby**. Watching or joining late never opts a spectator in. Votes can be withdrawn and expire with the 30-second result screen.
+- **Play again** in multiplayer requests a rematch of the same mode. The server starts a fresh game once all connected competitors agree, with a minimum of two. The host can still choose **Back to lobby**. Watching or joining late never opts a spectator in. Votes can be withdrawn and expire with the 30-second result screen.
 - **Session standings** in the lobby and results show Party Rush totals for the current roster in this Activity. Rank by wins, then accuracy and best streak. Tied winners with positive scores each earn a win. Accuracy counts all questions played across completed games, including timeouts. A new room starts empty. The Climb keeps its separate team results.
+
+### Playing alone in Discord
+
+Party Rush always deals three rounds of three questions. Choose a category before each round. Score 100 for each correct answer, up to 100 for speed and 50 for every third consecutive correct answer. There are no fastest-player bonuses or round wins. Solo picks leave the multiplayer rotation untouched.
+
+In The Climb, make every selection yourself. Confirm the answer or wait for the timer. All 12 steps, checkpoints, banking and lifelines work as they do for a team. **Play again** immediately starts a fresh attempt in either mode. **Back to lobby** lets friends join the next game. If the player leaves, spectators return to the lobby.
+
+**My solo stats** shows this server’s completed solo attempts. Party Rush accuracy includes timeouts across all nine questions per run. Climb progress tracks the highest step cleared even if the prize falls back to a checkpoint. A bank counts as a finish. An abandoned run does not. The timed Solo game on Home, multiplayer history, session standings and XP are independent.
 
 ### Party history
 
-Open **Party history** in the lobby to revisit completed games you played in this server. Results appear newest first, five at a time. Starting a game returns the group to play.
+Open **Party history** in the lobby to revisit completed multiplayer games you played in this server. Results appear newest first, five at a time. Starting a game returns the group to play.
 
 Party Rush saves places, questions played, round wins, scores, correct answer totals, best streaks and awards. The Climb saves the team, ending, questions cleared, points and lifelines used. A player who started and later disconnected keeps their result if the game finishes. Spectators and unfinished games have no entry. Party results award no XP and leave Solo and duel rankings unchanged.
 

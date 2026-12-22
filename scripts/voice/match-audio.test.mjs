@@ -232,6 +232,18 @@ test("a late Lounge playback error cannot disrupt the next match", async () => {
   assert.deepEqual(active(), ["party-rush"]);
 });
 
+test("a solo race celebrates only a personal best", async () => {
+  const { audio, cues } = make();
+  const me = { playing: true, rank: 1 };
+  const finish = record => ({ phase: "final", step: 13, solo: true, solo_stats: { rush: { record } } });
+  audio.party({ step: 12 }, finish(false), me);
+  await flush();
+  assert.deepEqual(cues(), []);
+  audio.party({ step: 12 }, finish(true), me);
+  await flush();
+  assert.deepEqual(cues(), ["round-win"]);
+});
+
 test("two and four players hear one clock per second, no result before reveal or on repeated polls", async () => {
   for (const count of [2, 4]) {
     const { audio, cues, active } = make();

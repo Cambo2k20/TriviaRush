@@ -31,16 +31,28 @@ try {
       friend:[null,"incoming","outgoing","friends","none","none"][i]
     }));
     const results = players.slice(0,2).map((p,i) => ({
-      ...p, playing:true, rank:i+1, you:i===0, rounds_won:2-i, hits:6-i, score:1075+15*i,
+      ...p, playing:true, rank:i+1, you:i===0, rounds_won:2-i, hits:6-i, streak:2, score:1075+15*i,
       best:4, stats:{best:4,quick:1550+100*i}, awards:{}
     }));
-    let final=false, again=false;
+    let final=false, again=false, single=false, mode=0;
+    window.singlePlayer=()=>{ single=true; };
     const session = players.slice(0,4).map((p,i)=>({
       seat:p.seat, wins:3-i, games:6, best:7-i, accuracy:83-i*8
     }));
     const game = window.createPartyRush({
       getContext: () => ({user:{id:"fixture"},sdk}),
-      request: async ({p_action}) => {
+      request: async ({p_action,p_pick}) => {
+        if (single) {
+          if (p_action==="v2:mode") mode=p_pick;
+          if (p_action==="v2:solo") final=true;
+          if (p_action==="v2:back") final=false;
+          const phase=final?"final":"lobby";
+          return {data:{phase,step:phase,host:1,me:1,mode:mode?"climb":"rush",solo:final,
+            players:[final?results[0]:players[0]],number:final?9:0,vote:mode,best_of_three:true,
+            solo_stats:{rush:{games:2,best:1075,average:965,hits:12,accuracy:67,streak:4,record:final},
+              climb:{games:1,best:2000,average:2000,cleared:8,banked:1,summits:0}},
+            server_now:new Date().toISOString()}};
+        }
         if (p_action==="v2:start") final=true;
         if (p_action==="v2:again") again=true;
         if (p_action==="v2:withdraw") again=false;
@@ -53,7 +65,8 @@ try {
           rematch:final?{mine:again,ready:again?1:0,total:2}:null,
           server_now:new Date().toISOString()}};
       },
-      competition: async () => ({data:{me:{},last_win:{names:["Maya"],score:1260}}}),
+      competition: async () => ({data:{me:{},last_win:{names:["Maya"],score:1260},weekly:[],
+        week_start:"2026-12-21T00:00:00Z",week_end:"2026-12-28T00:00:00Z"}}),
       history: async () => ({data:{games:[{players:results,mode:"rush",questions:9,finished_at:new Date().toISOString()}]}})
     });
     game.open();
@@ -131,8 +144,33 @@ try {
   await start.waitFor();
   await standings.locator("summary").click();
   assert.equal(await standings.locator("tbody tr").count(),4);
+  await page.evaluate(()=>window.singlePlayer());
+  await page.getByRole("button",{name:"Start Party Rush solo"}).waitFor();
+  const stats=page.locator(".pr-solo-stats");
+  await stats.locator("summary").click();
+  assert.match(await stats.innerText(),/1,075 pts.*67%.*2,000 pts.*8 \/ 12/s);
+  for (const [width,height] of [[320,640],[390,844],[1024,576]]) {
+    await page.setViewportSize({width,height});
+    assert.ok(await page.locator("#partyDialog").evaluate(d=>d.scrollWidth<=d.clientWidth),
+      "Solo stats overflow at "+width);
+    await checkVisible("[data-party=start]");
+  }
+  await stats.locator("summary").click();
+  await page.locator("[data-party=mode]").nth(1).click();
+  await page.getByRole("button",{name:"Start The Climb solo"}).waitFor();
+  await page.locator("[data-party=mode]").first().click();
+  await page.getByRole("button",{name:"Start Party Rush solo"}).click();
+  await page.getByText("New high score!").waitFor();
+  assert.doesNotMatch(await page.locator("#partyStage").innerText(),/You win|Champion|ready|rounds won/);
+  await checkVisible("[data-party=again]");
+  await page.locator("[data-party=back]").click();
+  await start.waitFor();
+  await page.locator("[data-party=competition]").click();
+  await page.getByRole("button",{name:"My stats"}).click();
+  await page.locator(".pc-body .pr-solo-stats[open]").waitFor();
+  assert.match(await stats.innerText(),/1,075 pts.*2,000 pts/s);
   assert.deepEqual(errors,[]);
-  console.log("PASS 6-player lobby, invitation, responsive controls, menu focus, placements, award and history in Chrome");
+  console.log("PASS 6-player lobby, invitations, mobile layout, placements, history, solo starts and private stats in Chrome");
 } finally {
   await browser?.close();
   server.close();
