@@ -19,6 +19,11 @@ export async function checkProduction(browser) {
     }));
     page.setDefaultTimeout(8000);
     page.on("pageerror", error => errors.push(error.message));
+    const loungeRequests = [];
+    page.on("request", request => {
+      const { pathname, search } = new URL(request.url());
+      if (pathname === "/audio/solo-lounge.mp3") loungeRequests.push(pathname + search);
+    });
     page.on("response", response => {
       const { pathname, search } = new URL(response.url());
       if (response.ok() && pathname.startsWith("/audio/match/")) audio.push(pathname + search);
@@ -90,9 +95,17 @@ export async function checkProduction(browser) {
     assert.equal(await page.getAttribute("#homeHostToggle", "aria-pressed"), "false");
     await page.click("#homeHostToggle");
     assert.equal(clips.length, 0);
+    assert.deepEqual(loungeRequests, [], "leave Lounge unloaded until a player asks for music");
+    const lounge = page.locator("#soloMusic");
+    await page.click("#startScreen [data-solo-music]");
+    await page.waitForFunction(() => document.querySelector("#soloMusic").currentTime > 0);
+    assert.equal(loungeRequests[0], "/audio/solo-lounge.mp3?v=2");
+    assert.ok(await lounge.evaluate(el => el.loop && !el.paused && Math.abs(el.duration - 193.2) < .25),
+      "play the complete Lobby Time recording on repeat");
     await page.click("#startButton");
     const button = page.locator("#gameScreen [data-voice-host]");
     await page.waitForSelector('#gameScreen [data-voice-state="playing"]');
+    assert.ok(await lounge.evaluate(el => el.paused), "stop Lounge before the first spoken question");
     const lines = [await page.locator("#questionText").textContent(),
       ...await page.locator("#answerGrid button span:last-child").allTextContents()];
     assert.equal(lines.length, 4);
@@ -168,7 +181,7 @@ export async function checkProduction(browser) {
     assert.equal(await button.getAttribute("data-voice-state"), "idle");
     assert.deepEqual(errors, []);
     assert.equal(await page.evaluate(() => window.startedLoops.length), 2);
-    console.log("Chrome passed real match music and Leda playback, responsive sound controls, mute, pass and answer.");
+    console.log("Chrome passed Lounge, match music and Leda playback, responsive sound controls, mute, pass and answer.");
   } finally {
     await page.close();
     server.close();

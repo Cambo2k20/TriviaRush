@@ -123,6 +123,8 @@ Generate privately with a persistent spending record. Only request the visible c
 
 Use two original looping tracks and twelve short MP3 cues. Fetch each file on demand and share one Web Audio context with Leda. Lower the mix during narration and silence it during Solo microphone input so friends can still talk and answer. Keep narration opt-in, honour previous mutes and store independent levels on the device.
 
+Serve the [credited lounge recording](../audio/CREDITS.md) from the game itself. Stream it through one media element connected to the Music channel only after the player opts in. This keeps a three-minute track out of the decoded match audio cache on mobile.
+
 Only a confirmed game state may play an outcome or lifeline cue. A local tap can acknowledge a selection. Audio must never delay a submission, reveal an answer early or change a timer. A blocked player or failed download leaves the visual game intact. No new speech generation or external music service is needed.
 
 ## D17 · Keep the thinking time quiet

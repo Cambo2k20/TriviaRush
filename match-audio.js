@@ -21,6 +21,8 @@
   };
   const clips = new Map();
   const effects = new Set();
+  const loungePlayer = document.querySelector("#soloMusic");
+  let loungeSource;
   let ctx, music, filter, sounds, voice;
   let scene, song, source, pending;
   let generation = 0, climbStage = 0;
@@ -82,7 +84,7 @@
 
   function buffer(name) {
     if (!clips.has(name)) {
-      const url = name === "lounge" ? "/audio/solo-lounge.mp3" : "/audio/match/" + name + ".mp3?v=2";
+      const url = "/audio/match/" + name + ".mp3?v=2";
       const request = fetch(url, { cache: "force-cache", credentials: "omit" })
         .then(response => {
           if (!response.ok) throw new Error("Audio unavailable");
@@ -104,13 +106,38 @@
   function silenceMusic() {
     pending = null;
     retryAfter = 0;
+    if (loungePlayer && !loungePlayer.paused) loungePlayer.pause();
     if (source) source.stop();
     source = null;
+  }
+
+  function fadeIn() {
+    music.gain.cancelScheduledValues(ctx.currentTime);
+    music.gain.setValueAtTime(0, ctx.currentTime);
+    mix();
   }
 
   async function sync() {
     if (!ctx || hidden || !enabled.music || !song || source || pending ||
         ctx.state !== "running" || performance.now() < retryAfter) return;
+    if (song === "lounge") {
+      // Stream the full song through the same mixer without caching minutes of decoded audio.
+      if (!loungePlayer?.paused) return;
+      const token = pending = {};
+      try {
+        if (!loungeSource) {
+          loungeSource = ctx.createMediaElementSource(loungePlayer);
+          loungeSource.connect(filter);
+        }
+        fadeIn();
+        await loungePlayer.play();
+      } catch {
+        if (pending === token) retryAfter = performance.now() + 10000;
+      } finally {
+        if (pending === token) pending = null;
+      }
+      return;
+    }
     const token = pending = {};
     const sound = await buffer(song);
     if (token !== pending) return;
@@ -122,9 +149,7 @@
     node.loop = true;
     node.connect(filter);
     source = node;
-    music.gain.cancelScheduledValues(ctx.currentTime);
-    music.gain.setValueAtTime(0, ctx.currentTime);
-    mix();
+    fadeIn();
     node.start();
   }
 
