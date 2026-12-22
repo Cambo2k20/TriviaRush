@@ -1,0 +1,59 @@
+(() => {
+  "use strict";
+  const audio = window.TriviaRushAudio;
+  const dialog = document.querySelector("#soundDialog");
+  if (!audio || !dialog) return;
+  const host = document.querySelector("#hostToggle");
+  const rows = [...dialog.querySelectorAll("[data-channel]")].map(row => ({
+    channel: row.dataset.channel, input: row.querySelector("input"),
+    output: row.querySelector("output"), toggle: row.querySelector("button")
+  }));
+  const loungeButtons = document.querySelectorAll("[data-solo-music]");
+
+  function render() {
+    for (const { channel, toggle, input, output } of rows) {
+      const on = audio.enabled[channel], value = on ? audio.level[channel] : 0;
+      input.value = value;
+      input.style.setProperty("--fill", value + "%");
+      output.value = value + "%";
+      input.setAttribute("aria-valuetext", on ? value + "%" : "Muted");
+      toggle.textContent = on ? "On" : "Off";
+      toggle.setAttribute("aria-pressed", String(on));
+    }
+    for (const button of loungeButtons) {
+      button.setAttribute("aria-pressed", String(audio.lounge()));
+      button.textContent = audio.lounge() ? "♫ Lounge on" : "♫ Lounge off";
+    }
+  }
+
+  function adjust(channel, on, level) {
+    audio.setChannel(channel, on, level);
+    if (channel === "voice" && on !== (host.getAttribute("aria-pressed") === "true")) host.click();
+    render();
+  }
+
+  for (const { channel, input, toggle } of rows) {
+    toggle.addEventListener("click", () => adjust(channel, !audio.enabled[channel]));
+    input.addEventListener("input", () => adjust(channel, input.valueAsNumber > 0, input.valueAsNumber || undefined));
+    const sample = () => {
+      if (channel === "effects" && audio.enabled.effects) audio.cue("lock", .7);
+    };
+    input.addEventListener("change", sample);
+    toggle.addEventListener("click", sample);
+  }
+
+  for (const button of loungeButtons) {
+    button.addEventListener("click", () => { audio.toggleLounge(); render(); });
+  }
+  for (const trigger of document.querySelectorAll("[data-audio-settings]")) {
+    trigger.addEventListener("click", () => {
+      if (dialog.open) return;
+      render();
+      dialog.showModal();
+    });
+  }
+  dialog.addEventListener("click", event => {
+    if (event.target === dialog) dialog.close();
+  });
+  render();
+})();

@@ -58,7 +58,7 @@ test("preview can only serve trial assets and the Solo RPC surface", async t => 
   t.after(() => server.close());
   const html = await (await fetch(url)).text();
   assert.deepEqual([...html.matchAll(/<script src="([^"]+)"/g)].map(m => m[1]),
-    ["/voice-answers.js", "/player.js", "/trial.js", "/app.js"]);
+    ["/voice-answers.js", "/player.js", "/match-audio.js", "/sound-controls.js", "/trial.js", "/app.js"]);
   for (const path of ["runtime-config.js", "data/categories/science.json", "scripts/voice/pack.mjs",
     "vendor/supabase.js", "clips/secret.mp3", ".env"]) {
     assert.equal((await fetch(url + "/" + path)).status, 404, path);

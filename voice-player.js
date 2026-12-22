@@ -2,7 +2,7 @@
 
 // Decode the visible files together. Either play a complete card in display order or
 // read the whole card with the device voice, without mixing speakers mid-sentence.
-function createSoloVoicePlayer({ audio, load, status, timeout = 1800, prefix = "/clips/" }) {
+function createSoloVoicePlayer({ audio, destination, load, status, timeout = 1800, prefix = "/clips/" }) {
   let generation = 0;
   let sources = [];
   let abort;
@@ -42,7 +42,7 @@ function createSoloVoicePlayer({ audio, load, status, timeout = 1800, prefix = "
       for (const [i, buffer] of buffers.entries()) {
         const source = audio.createBufferSource();
         source.buffer = buffer;
-        source.connect(audio.destination);
+        source.connect(destination || audio.destination);
         if (i === buffers.length - 1) source.onended = () => {
           if (current === generation) status("ready");
         };

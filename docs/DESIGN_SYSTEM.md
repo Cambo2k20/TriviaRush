@@ -42,6 +42,8 @@ Use the existing CSS variables. The party dialog has its own palette scoped to `
 
 Keep keyboard focus visible. Use native buttons and dialogs, announce meaningful changes through a status region and respect reduced motion. Do not move the player's focus on each poll. Never rely on colour alone.
 
+**Sound** opens from the speaker icon at home and during play. Give Music, Sound effects and Leda voice separate labelled sliders with a percentage and a pressed on/off button. Zero mutes the channel. Switching it back on restores its last non-zero level. Use the same compact dialog in the party and daily overlays, with a visible keyboard focus ring and a reminder that time keeps running.
+
 ## Layout ownership
 
 [The page](../index.html) loads several CSS layers. Check the final computed rule before raising selector specificity.

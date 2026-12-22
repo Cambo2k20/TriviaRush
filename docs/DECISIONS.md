@@ -118,3 +118,9 @@ Calculate lifetime duel statistics and pages on the server for the same signed-i
 After the ten-card playtest, the owner approved the 1,500-card recording run and public distribution of 4,898 audio clips in [#81](https://github.com/Cambo2k20/TriviaRush/pull/81). Reuse identical phrases at the tested speed and pitch. Keep the existing per-device opt-in and let each player interrupt narration independently.
 
 Generate privately with a persistent spending record. Only request the visible card in display order. Never ship a catalogue, grading data, credentials or generation tools in the live client. If a clip fails, use browser speech for the full card where supported. Preserve the server clock.
+
+## D16 · Mix match audio on each player's device
+
+Use two original looping tracks and twelve short MP3 cues. Fetch each file on demand and share one Web Audio context with Leda. Lower the mix during narration and silence it during Solo microphone input so friends can still talk and answer. Keep narration opt-in, honour previous mutes and store independent levels on the device.
+
+Only a confirmed game state may play an outcome or lifeline cue. A local tap can acknowledge a selection. Audio must never delay a submission, reveal an answer early or change a timer. A blocked player or failed download leaves the visual game intact. No new speech generation or external music service is needed.

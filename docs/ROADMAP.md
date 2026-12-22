@@ -37,6 +37,10 @@ The [private collection](GAME_DESIGN.md#rivalries-and-awards) compares only play
 
 [Leda](solo-voice-playtest.md) covers all 1,500 cards across the game. The ten preview readings take 59.7 seconds before feedback. Preserve early interruption and the 60-second Solo timer. Follow up with desktop and mobile Discord sessions to check voice balance during calls, mute, reconnects, poor connections and fallback.
 
+## Implemented · Match audio
+
+Two original tracks, twelve feedback cues and separate device levels are in the client. Test the default music and effects levels alongside Leda and friends in a real Discord call before adding further tracks. See [Discord checks](KNOWN_ISSUES.md#verify-in-discord).
+
 ## Other candidates
 
 These are planning estimates for a small friend group. They are open to revision after playtesting.

@@ -19,6 +19,7 @@ export async function startPreview({ port = 8791, folder = directory, host = "12
     .replace("<title>Trivia Rush</title>", "<title>Trivia Rush · Solo voice playtest</title>")
     .replace("</head>", '<link rel="stylesheet" href="/trial.css"></head>')
     .replace("</body>", '<script src="/voice-answers.js"></script><script src="/player.js"></script>' +
+      '<script src="/match-audio.js"></script><script src="/sound-controls.js"></script>' +
       '<script src="/trial.js"></script><script src="/app.js"></script></body>');
   const assets = new Map();
   for (const name of ["app.js", "voice-answers.js", "audio/solo-lounge.mp3", "icons/trivia-rush-192.png",
@@ -27,6 +28,11 @@ export async function startPreview({ port = 8791, folder = directory, host = "12
     assets.set("/" + name, join(root, name));
   }
   assets.set("/player.js", join(root, "voice-player.js"));
+  for (const name of ["match-audio.js", "sound-controls.js"]) assets.set("/" + name, join(root, name));
+  for (const cue of ["party-rush", "countdown", "question", "lock", "miss", "correct", "streak", "round-win"]) {
+    const path = "/audio/match/" + cue + ".mp3";
+    assets.set(path, join(root, path));
+  }
   for (const name of ["trial.js", "trial.css"]) assets.set("/" + name, join(root, "scripts/voice", name));
   for (const { file } of plan()) assets.set("/clips/" + file, join(folder, file));
   const missing = await pending(folder);

@@ -17,7 +17,7 @@ try {
     const path = new URL(route.request().url());
     if (path.origin !== url) return route.abort();
     if (route.request().resourceType() === "script" &&
-        !/^\/(voice-player|leda-host|server-membership|the-climb|party-(history|competition|social|rush))\.js$/.test(path.pathname)) {
+        !/^\/(match-audio|sound-controls|voice-player|leda-host|server-membership|the-climb|party-(history|competition|social|rush))\.js$/.test(path.pathname)) {
       return route.fulfill({ contentType: "application/javascript", body: "" });
     }
     return route.continue();
@@ -66,6 +66,14 @@ try {
   }
   assert.equal(await page.locator(".ps-toggle").count(),5);
   await checkVisible("#partyDialog [data-voice-host]");
+  const sound = "#partyDialog [data-audio-settings]";
+  await checkVisible(sound);
+  await page.locator(sound).click();
+  await page.locator("#soundDialog[open]").waitFor();
+  await page.keyboard.press("Escape");
+  await page.locator("#soundDialog[open]").waitFor({state:"hidden"});
+  assert.ok(await page.locator(sound).evaluate(node => node === document.activeElement));
+  await checkVisible("[data-party=start]");
   const incoming = page.locator(".ps-incoming");
   await incoming.focus();
   await page.keyboard.press("Enter");
@@ -82,6 +90,7 @@ try {
   for (const [width,height] of [[390,844],[800,600],[1280,800],[1024,576]]) {
     await page.setViewportSize({width,height});
     assert.ok(await page.locator("#partyDialog").evaluate(d => d.scrollWidth<=d.clientWidth));
+    await checkVisible(sound);
     await checkVisible("[data-party=start]");
   }
   await page.locator("[data-party=history]").click();

@@ -169,8 +169,6 @@
     starting: false,
     gameEnded: false,
     pendingQuestionTimer: null,
-    soundEnabled: true,
-    soloMusicEnabled: false,
     hostEnabled: false,
     recognition: null,
     voiceQuestion: null,
@@ -347,7 +345,6 @@
     resultTopic: document.querySelector("#resultTopic"),
     replayTarget: document.querySelector("#replayTarget"),
     roundDetails: document.querySelector("#roundDetails"),
-    soundToggle: document.querySelector("#soundToggle"),
     hostToggle: document.querySelector("#hostToggle"),
 
     leaderboardButton: document.querySelector("#leaderboardButton"),
@@ -538,9 +535,7 @@
       enterDuelRoom(data.match_id, data.room_code || "", action !== "join",
         action === "turn_based" ? "turn_based" : "live");
     },
-    verify: verifyServer,
-    onToggle: syncSoloMusic,
-    tone: playTone
+    verify: verifyServer
   });
 
   const dailyServer = window.createDailyServerChallenge?.({
@@ -625,6 +620,7 @@
     historyPage = null;
     state.accountVersion++;
     window.TriviaRushVoice?.stop();
+    window.TriviaRushAudio?.reset();
     dailyServer?.reset();
     party?.reset();
     clearReview();
@@ -2175,13 +2171,6 @@
     updateLeaderboardCategoryControl();
   }
   function bindEvents() {
-    for (const button of document.querySelectorAll("[data-solo-music]")) {
-      button.addEventListener("click", () => {
-        state.soloMusicEnabled = !state.soloMusicEnabled;
-        syncSoloMusic();
-      });
-    }
-    document.addEventListener("visibilitychange", syncSoloMusic);
     elements.categorySelect.addEventListener("change", loadHomeRankings);
     document.querySelector(".brand")?.addEventListener("click", (event) => {
       event.preventDefault();
@@ -2250,10 +2239,6 @@
         speakQuestion();
       }
     });
-    elements.soundToggle?.addEventListener(
-      "click",
-      toggleSound
-    );
     elements.hostToggle?.addEventListener(
       "click",
       toggleHost
@@ -2569,7 +2554,7 @@
       screen === elements.duelWaitingScreen ||
       screen === elements.duelGameScreen;
 
-    syncSoloMusic();
+    window.TriviaRushAudio?.screen();
 
     if (screen === elements.startScreen) void loadHomeRankings();
 
@@ -2639,10 +2624,7 @@
       elements.countdownNumber.textContent =
         value;
 
-      playTone(
-        value === "GO!" ? 660 : 440,
-        value === "GO!" ? 0.16 : 0.09
-      );
+      if (value !== "GO!") window.TriviaRushAudio?.cue("countdown", .78);
 
       await wait(
         value === "GO!" ? 450 : 650
@@ -2840,6 +2822,7 @@
       button.addEventListener("click", () => selectAnswer(index));
       elements.answerGrid.appendChild(button);
     });
+    window.TriviaRushAudio?.cue("question", .6);
     if (window.TriviaRushVoice) {
       window.TriviaRushVoice.show("solo", question.position, question.question, question.answers);
     } else if (state.hostEnabled) speakQuestion();
@@ -2859,6 +2842,7 @@
 
     stopRecognition();
     stopSpeaking();
+    window.TriviaRushAudio?.cue("lock", .75);
 
     const buttons = [
       ...elements.answerGrid.querySelectorAll(
@@ -2905,7 +2889,7 @@
       elements.feedback.className =
         "feedback correct";
 
-      playSuccessSound();
+      window.TriviaRushAudio?.result(true, state.streak);
 
       if (state.hostEnabled) {
         speak(
@@ -2926,7 +2910,7 @@
       elements.feedback.className =
         "feedback wrong";
 
-      playWrongSound();
+      window.TriviaRushAudio?.result(false);
 
       if (state.hostEnabled) {
         speak(
@@ -2980,7 +2964,7 @@
     elements.feedback.textContent = `Passed — the answer was ${response.correct_answer}.`;
     elements.feedback.className = "feedback";
     updateHud();
-    playTone(260, 0.08);
+    window.TriviaRushAudio?.cue("lock", .55);
     state.pendingQuestionTimer = window.setTimeout(
       nextQuestion,
       getNextQuestionDelay(response.next_question_at)
@@ -3105,7 +3089,7 @@
     if (serverPayload) applyAuthoritativeStats(serverPayload);
     renderSoloResults();
     showScreen(elements.resultsScreen);
-    playFinishSound();
+    window.TriviaRushAudio?.cue("round-win", .8);
     state.leaderboardRows = [];
     if (state.hostEnabled) {
       speak(`Time. You scored ${state.score} points with ${state.correct} correct answers.`);
@@ -5292,6 +5276,7 @@
       button.addEventListener("click", () => submitDuelAnswer(index));
       elements.duelAnswerGrid.appendChild(button);
     });
+    window.TriviaRushAudio?.cue("question", .6);
     window.TriviaRushVoice?.show("duel", question.position, question.question, question.answers);
   }
 
@@ -5305,6 +5290,7 @@
 
     state.duelLocked = true;
     window.TriviaRushVoice?.stop("duel");
+    window.TriviaRushAudio?.cue("lock", .75);
     const question = state.duelQuestion;
     const buttons = [...elements.duelAnswerGrid.querySelectorAll(".answer-button")];
     buttons.forEach((button) => { button.disabled = true; });
@@ -5351,6 +5337,7 @@
     syncDuelClock(response.server_now);
     if (state.duelQuestion !== question) return;
     revealChoices(buttons, question.answers, selectedIndex, response);
+    if (selectedIndex != null) window.TriviaRushAudio?.result(response.is_correct, response.streak);
     showMultiplier("duelMultiplier", response.streak);
     elements.duelFeedback.textContent = response.is_correct
       ? `Correct! +${response.points_awarded}`
@@ -5397,6 +5384,7 @@
         const count = Math.max(0, Math.ceil((Date.parse(duel.starts_at) - now) / 1000));
         elements.duelTimerValue.textContent = String(count);
         elements.duelPhaseLabel.textContent = "GET READY";
+        window.TriviaRushAudio?.countdown(state.activeDuelId, count);
       } else {
         const remaining = Math.max(0, Math.ceil((Date.parse(duel.ends_at) - now) / 1000));
         if (!remaining) window.TriviaRushVoice?.stop("duel");
@@ -5516,6 +5504,7 @@
     };
     document.querySelector("#duelReview").hidden = !self.questions_answered;
     showScreen(elements.duelResultsScreen);
+    if (outcome === "win") window.TriviaRushAudio?.cue("round-win");
   }
 
   function stopDuelRuntime() {
@@ -5590,40 +5579,9 @@
     else if (key === "v") toggleVoiceRecognition();
   }
 
-  function syncSoloMusic() {
-    const track = document.querySelector("#soloMusic");
-    const inMenu = elements.startScreen.classList.contains("active") || elements.resultsScreen.classList.contains("active");
-    const inRound = elements.countdownScreen.classList.contains("active") || elements.gameScreen.classList.contains("active");
-    for (const button of document.querySelectorAll("[data-solo-music]")) {
-      button.setAttribute("aria-pressed", String(state.soloMusicEnabled));
-      const label = state.soloMusicEnabled ? "Music on" : "Music off";
-      if (button.id === "roundMusicToggle") button.title = label;
-      else button.textContent = `♫ ${label}`;
-    }
-    if (!state.soloMusicEnabled || !(inMenu || inRound) || document.hidden || document.querySelector("#partyDialog")?.open) {
-      if (!track.paused) track.pause();
-      return;
-    }
-    track.volume = inRound ? 0.10 : 0.28;
-    if (track.paused) {
-      track.play().catch(error => {
-        if (error.name === "AbortError") return;
-        state.soloMusicEnabled = false;
-        syncSoloMusic();
-      });
-    }
-  }
-
-  function toggleSound() {
-    state.soundEnabled = !state.soundEnabled;
-    elements.soundToggle.setAttribute("aria-pressed", String(state.soundEnabled));
-    elements.soundToggle.querySelector("span").textContent = state.soundEnabled ? "🔊" : "🔇";
-    localStorage.setItem("triviaRushSound", String(state.soundEnabled));
-    playTone(500, 0.06);
-  }
-
   function toggleHost() {
     state.hostEnabled = !state.hostEnabled;
+    window.TriviaRushAudio?.setChannel("voice", state.hostEnabled);
     elements.hostToggle.setAttribute("aria-pressed", String(state.hostEnabled));
     localStorage.setItem("triviaRushHost", String(state.hostEnabled));
 
@@ -5638,15 +5596,12 @@
   }
 
   function loadPreferences() {
-    const savedSound = localStorage.getItem("triviaRushSound");
     const savedHost = localStorage.getItem("triviaRushHost");
 
-    state.soundEnabled = savedSound === null ? true : savedSound === "true";
     state.hostEnabled = savedHost === "true";
+    window.TriviaRushAudio?.setChannel("voice", state.hostEnabled);
     window.TriviaRushVoice?.setEnabled(state.hostEnabled);
 
-    elements.soundToggle.setAttribute("aria-pressed", String(state.soundEnabled));
-    elements.soundToggle.querySelector("span").textContent = state.soundEnabled ? "🔊" : "🔇";
     elements.hostToggle.setAttribute("aria-pressed", String(state.hostEnabled));
   }
 
@@ -5704,12 +5659,14 @@
 
     state.recognition.addEventListener("start", () => {
       state.listening = true;
+      window.TriviaRushAudio?.microphone(true);
       elements.voiceButton.classList.add("listening");
       elements.voiceButtonText.textContent = "Listening…";
     });
 
     state.recognition.addEventListener("end", () => {
       state.listening = false;
+      window.TriviaRushAudio?.microphone(false);
       elements.voiceButton.classList.remove("listening");
       elements.voiceButtonText.textContent = "Answer by voice";
     });
@@ -5748,6 +5705,7 @@
   }
 
   function stopRecognition() {
+    window.TriviaRushAudio?.microphone(false);
     state.voiceQuestion = null;
     if (state.recognition && state.listening) {
       state.recognition.stop();
@@ -5762,49 +5720,6 @@
       return;
     }
     elements.feedback.textContent = "Try the full answer or say “option A”, “option B” or “option C”.";
-  }
-
-  function playTone(frequency, duration) {
-    if (!state.soundEnabled) {
-      return;
-    }
-
-    try {
-      const AudioContext = window.AudioContext || window.webkitAudioContext;
-      const context = new AudioContext();
-      const oscillator = context.createOscillator();
-      const gain = context.createGain();
-
-      oscillator.type = "sine";
-      oscillator.frequency.value = frequency;
-      gain.gain.setValueAtTime(0.0001, context.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.12, context.currentTime + 0.01);
-      gain.gain.exponentialRampToValueAtTime(0.0001, context.currentTime + duration);
-
-      oscillator.connect(gain);
-      gain.connect(context.destination);
-      oscillator.start();
-      oscillator.stop(context.currentTime + duration + 0.02);
-      oscillator.addEventListener("ended", () => context.close());
-    } catch (error) {
-      console.warn("Audio playback unavailable:", error);
-    }
-  }
-
-  function playSuccessSound() {
-    playTone(600, 0.09);
-    window.setTimeout(() => playTone(820, 0.12), 80);
-  }
-
-  function playWrongSound() {
-    playTone(230, 0.12);
-    window.setTimeout(() => playTone(170, 0.16), 90);
-  }
-
-  function playFinishSound() {
-    playTone(440, 0.1);
-    window.setTimeout(() => playTone(550, 0.1), 100);
-    window.setTimeout(() => playTone(720, 0.18), 200);
   }
 
   function soloComparison(score, best, label) {

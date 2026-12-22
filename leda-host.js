@@ -17,10 +17,11 @@
   let enabled = false;
   let current = null;
   let generation = 0;
-  let audio, player, utterance;
+  let audio, destination, player, utterance;
   const buttons = document.querySelectorAll("[data-voice-host]");
 
   function status(state) {
+    window.TriviaRushAudio?.speaking(state === "playing" || (state === "fallback" && !!utterance));
     const label = state === "fallback" ? (utterance ? "Browser voice" : "Voice unavailable")
       : state === "playing" ? "Leda is reading" : "Leda voice host";
     for (const button of buttons) {
@@ -34,6 +35,10 @@
     if (!enabled) return;
     try {
       const Audio = window.AudioContext || window.webkitAudioContext;
+      if (!audio && window.TriviaRushAudio) {
+        const bus = window.TriviaRushAudio.voiceBus();
+        if (bus) ({ audio, destination } = bus);
+      }
       if (!audio && Audio) audio = new Audio();
       if (audio && audio.state !== "running") audio.resume().catch(() => {});
     } catch { /* Browser speech remains available if Web Audio is blocked. */ }
@@ -61,6 +66,13 @@
       utterance = new window.SpeechSynthesisUtterance(lines.join(". "));
       utterance.lang = "en-GB";
       utterance.rate = 1.08;
+      utterance.volume = (window.TriviaRushAudio?.level.voice ?? 100) / 100;
+      const line = utterance;
+      line.onend = line.onerror = () => {
+        if (line !== utterance) return;
+        utterance = null;
+        status("ready");
+      };
       window.speechSynthesis.speak(utterance);
     } catch { utterance = null; }
   }
@@ -80,7 +92,7 @@
       if (!audio) throw new Error("No audio device");
       const recordings = await Promise.all(lines.map(filename));
       if (ticket !== generation || document.hidden) return;
-      player ??= createSoloVoicePlayer({ audio, load, status, prefix: "/audio/leda/" });
+      player ??= createSoloVoicePlayer({ audio, destination, load, status, prefix: "/audio/leda/" });
       await player.play({ recordings }, () => fallback(lines));
     } catch {
       if (ticket !== generation || document.hidden) return;

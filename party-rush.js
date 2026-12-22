@@ -103,7 +103,7 @@
     return panel;
   }
 
-  window.createPartyRush = function ({ getContext, request, history, collection, competition, social, onDuel, notify, verify, onToggle, tone }) {
+  window.createPartyRush = function ({ getContext, request, history, collection, competition, social, onDuel, notify, verify }) {
     const $ = id => document.getElementById("party" + id);
     const dialog = $("Dialog"), stage = $("Stage"), list = $("Players");
     if (!dialog) return;
@@ -171,7 +171,7 @@
       $("Exit").hidden = true;
       message("");
       refreshEntries();
-      if (s) onToggle?.();
+      if (s) window.TriviaRushAudio?.screen();
     }
     function open() {
       refreshEntries();
@@ -188,7 +188,7 @@
       stage.replaceChildren(el("small","pr-kicker","DISCORD PARTY"), el("h2","","Joining the lobby…"),
         el("p","","Discord may ask you to confirm your server membership."));
       dialog.showModal();
-      onToggle?.();
+      window.TriviaRushAudio?.enter("party");
       s.timer = setInterval(() => tick(s), 90);
       void send(s, "join");
       watchParticipants(s);
@@ -474,6 +474,7 @@
       const remaining = Math.max(0,s.end-performance.now());
       if (!remaining) window.TriviaRushVoice?.stop("party");
       const n = Math.ceil(remaining/1000);
+      window.TriviaRushAudio?.partyClock(s.data, n);
       const clock = stage.querySelector(".pr-time");
       if (!clock) return;
       const label = (s.data.phase==="final" ? "Lobby in " : "") + n+"s";
@@ -489,6 +490,7 @@
     }
 
     function accept(s,data,latency) {
+      const previous = s.data;
       const different = s.data?.step !== data.step;
       if (different || s.data?.picker!==data.picker) s.confirm=null;
       s.data=data;
@@ -504,6 +506,7 @@
       }
       drawStage(s);
       drawRoster(s);
+      window.TriviaRushAudio?.party(previous, data, player(data, data.me));
       if (data.phase === "question" && data.mine == null && (!data.deadline || s.end > performance.now())) {
         const { prompt, options } = data.question;
         const visible = options.filter((_, i) => !data.climb?.removed.includes(i));
@@ -519,11 +522,6 @@
         dialog.scrollTop = 0;
         if (!inGame(data)) $("Exit").hidden = true;
         if ($("Exit").hidden) stage.focus({preventScroll:true});
-        if (data.phase==="reveal" && player(data,data.me)?.playing) {
-          const hit = data.climb ? ["hit","summit"].includes(data.climb.result) : player(data,data.me).points;
-          tone?.(hit ? 690 : 220,0.09);
-        }
-        if (data.phase==="question") tone?.(500,0.045);
       }
       tick(s);
       const delay = data.phase==="lobby" ? 1600 : data.phase==="pick" ? 750 : data.phase==="question" ? 1100 : 2600;
@@ -535,6 +533,7 @@
     async function send(s, kind, choice, interactive=false) {
       if (!live(s) || s.pending) return;
       if (["answer","suggest","lock","swap","bank"].includes(kind)) window.TriviaRushVoice?.stop("party");
+      if (kind === "answer" || kind === "lock") window.TriviaRushAudio?.cue(kind === "lock" ? "captain-lock" : "lock");
       clearTimeout(s.poll);
       let start = performance.now();
       const serial = ++s.serial;
@@ -576,6 +575,7 @@
         const code=error?.code;
         if (verifying || ["PT403","PT410","PT423","22023"].includes(code)) {
           window.TriviaRushVoice?.stop("party");
+          window.TriviaRushAudio?.enter("party");
           s.data=null;
           s.panel=null;
           s.stageKey="";
