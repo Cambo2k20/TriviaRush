@@ -13,6 +13,12 @@ export async function testPartyRush(db) {
   const room = "i-12345-gc-123456789012345678-300";
   const query = (sql, args=[]) => db.query(sql, args);
   const one = async (sql, args) => (await query(sql,args)).rows[0];
+  // Check the server's interval on entry, before another view updates touched.
+  const assertClock = async (state,seconds) => {
+    const {ms}=await one(`select (extract(epoch from expires_at-touched)*1000)::int as ms
+      from trivia_private.party_rooms where step=$1`,[state.step]);
+    assert.equal(ms,seconds*1000,`${state.climb?"Climb":"Rush"} ${state.phase} duration`);
+  };
   const people = (await query(`
     with u as (insert into auth.users(id) select gen_random_uuid() from generate_series(1,17) returning id)
     insert into public.profiles(id,display_name) select id,'Party'||row_number() over () from u returning id
@@ -83,6 +89,7 @@ export async function testPartyRush(db) {
       const n=3*round+index+1;
       state=await tick();
       assert.equal(state.phase,"question");
+      await assertClock(state,15);
       assert.equal(state.number,n);
       assert.equal(state.question.difficulty,["easy","medium","hard"][index]);
       assert.equal(state.question.answer,null);
@@ -120,6 +127,7 @@ export async function testPartyRush(db) {
       if (n===4) await clock();
       state=await rpc(b,"answer",state,n===1 ? hit : (hit+1)%3);
       assert.equal(state.phase,"reveal");
+      await assertClock(state,1);
       assert.equal(state.question.answer,key);
       const x=seat(state,first.me),y=seat(state,second.me);
       assert.equal(x.fastest,true);
@@ -133,6 +141,7 @@ export async function testPartyRush(db) {
     }
     state=await tick();
     assert.equal(state.phase,round===1?"final":"standings");
+    await assertClock(state,round===1?30:3);
     assert.equal(seat(state,first.me).rank,1);
     assert.equal(seat(state,first.me).rounds_won,round+1);
     if(round===0) state=await tick();
@@ -234,11 +243,11 @@ export async function testPartyRush(db) {
     assert.deepEqual(new Set(await draw(other)),new Set(ids),"Recycle the oldest after exhaustion");
   } finally { await db.exec("rollback"); }
   console.log("PASS Connected answers, explicit leave, reconnects, bounded membership, server-specific coverage and recycling");
-  await testClimb({query,one,people,rpc,seenCount});
+  await testClimb({query,one,people,rpc,seenCount,assertClock});
   await testPartyHistory({db,query,one,as,people,grant,guild});
   await testCompetition({db,query,one,as,people,grant,guild});
   await testPartyCollection({db,query,one,as,people,grant,guild});
   await testSeriesAndSocial({db,query,one,people});
   await testRematches({people,rpc,one,query,as,grant,guild});
-  await testPartySolo({people,rpc,one,query,as,grant,guild});
+  await testPartySolo({people,rpc,one,query,as,grant,guild,assertClock});
 }

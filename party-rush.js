@@ -651,7 +651,10 @@
         if ($("Exit").hidden) stage.focus({preventScroll:true});
       }
       tick(s);
-      const delay = data.phase==="lobby" ? 1600 : data.phase==="pick" ? 750 :
+      // The last answer can trigger a one-second Rush reveal between regular polls.
+      const waitingForReveal = data.phase==="question" && !data.climb &&
+        (data.mine!=null || !player(data,data.me)?.playing);
+      const delay = waitingForReveal ? 400 : data.phase==="lobby" ? 1600 : data.phase==="pick" ? 750 :
         ["question","final"].includes(data.phase) ? 1100 : 2600;
       // Aim the next read at the common server deadline, independent of the
       // last regular poll. The database decides whether time has elapsed.

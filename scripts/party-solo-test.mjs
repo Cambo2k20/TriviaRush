@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 
 // Exercise the authenticated RPC, including early reveals, rejoining and the
 // real end-of-game trigger. Only advance clocks and inspect private fixtures.
-export async function testPartySolo({people,rpc,one,query,as,grant,guild}) {
+export async function testPartySolo({people,rpc,one,query,as,grant,guild,assertClock}) {
   const [a,b]=people;
   const room="solo-discord";
   const act=(p,kind="view",state,pick)=>rpc(p,"v2:"+kind,state,pick,room);
@@ -53,6 +53,7 @@ export async function testPartySolo({people,rpc,one,query,as,grant,guild}) {
         const right=await answer();
         const reveal=await act(a,"answer",q,perfect?right:(right+1)%3);
         assert.equal(reveal.phase,"reveal");
+        await assertClock(reveal,1);
         const me=seat(reveal);
         assert.equal(me.fastest,false);
         assert.equal(me.rounds_won,0);
@@ -61,6 +62,7 @@ export async function testPartySolo({people,rpc,one,query,as,grant,guild}) {
       state=await tick();
       if(round!==2){
         assert.equal(state.phase,"standings");
+        await assertClock(state,3);
         state=await tick();
       }
     }
@@ -102,6 +104,7 @@ export async function testPartySolo({people,rpc,one,query,as,grant,guild}) {
     state=await act(a,"suggest",state,correct);
     state=await act(a,"lock",state,correct);
     assert.equal(state.phase,"reveal");
+    await assertClock(state,2);
     if(n===4 || n===8) assert.equal(state.climb.safe,n===4?100:2000);
     state=await tick();
   }

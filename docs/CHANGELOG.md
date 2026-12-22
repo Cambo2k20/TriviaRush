@@ -6,6 +6,11 @@ Selected changes merged into `main`, newest first. Dates follow repository histo
 
 ## 22 December 2026
 
+### Faster Discord games
+
+- Party Rush shows the correct answer for one second and the standings for three seconds between rounds.
+- The Climb shows the correct answer for two seconds. Both changes apply to solo and multiplayer games. [#89](https://github.com/Cambo2k20/TriviaRush/pull/89) · [Database migration](../supabase/migrations/20261222182616_party_rush_pacing.sql)
+
 ### Single-player Discord lobby
 
 - Start Party Rush alone to chase a high score across nine questions, or take on all 12 steps of The Climb. Friends can watch and join you in the next lobby.
