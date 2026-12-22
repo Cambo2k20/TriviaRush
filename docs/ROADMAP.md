@@ -28,6 +28,10 @@
 
 Phase numbers have been reused. The second independent assessment called its social proposals “Phase 4”. The historical `phase-5-*` guides cover earlier progression and challenge work. Use the milestone **name** and linked change when comparing plans.
 
+## Phase 7B · Awaiting release
+
+The [rematch update](../supabase/migrations/20261222130813_phase_7b_party_rematches.sql) carries category picks across races, counts unanimous rematch requests and shows Party Rush standings for this room. Sound adds question-only narration, playback speed and replay. Check an early finish and a three-round race, seat changes, a Climb rematch and voice chat on mobile and desktop.
+
 ## What party history covers
 
 [Party history](../supabase/migrations/20261218095611_party_history.sql) lets participants look back at their own games. A player can answer “Who won our last game?” and “How high did we climb?” from the lobby. The private question record, `party_seen`, cannot reconstruct results from before this change.

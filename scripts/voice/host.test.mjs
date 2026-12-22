@@ -12,7 +12,7 @@ const cards = bank();
 const first = cards[0];
 const file = text => "/audio/leda/" + recording(text).file;
 
-function fixture({ fetch, audio = true } = {}) {
+function fixture({ fetch, audio = true, storage = new Map() } = {}) {
   const events = {}, requests = [], sources = [], speech = [];
   const document = { hidden: false, querySelectorAll: () => [],
     addEventListener: (name, fn) => { events[name] = fn; } };
@@ -27,11 +27,12 @@ function fixture({ fetch, audio = true } = {}) {
     async resume() {}
     async decodeAudioData(data) { return { data, duration: 1 }; }
     createBufferSource() {
-      return { connect() {}, start() { sources.push(this); }, stop() { this.stopped = true; } };
+      return { playbackRate:{value:1}, connect() {}, start(at) { this.at=at; sources.push(this); }, stop() { this.stopped = true; } };
     }
   };
   runInNewContext(src, {
     crypto: webcrypto, TextEncoder, document, window, AbortController, setTimeout, clearTimeout,
+    localStorage: {getItem: key=>storage.get(key), setItem: (key,value)=>storage.set(key,value)},
     async fetch(url, options) {
       requests.push({ url, options });
       if (fetch) return fetch(url, options);
@@ -70,6 +71,41 @@ test("visible text only, shuffled choices, opt-in mid-turn and no repeat from pa
   await until(() => sources.length === 11);
   host.setEnabled(false);
   assert.ok(sources.every(s => s.stopped));
+});
+
+test("question only, replay and faster readings honour current choices, storage and mute", async () => {
+  const storage = new Map();
+  const {host,sources,requests} = fixture({storage});
+  host.configure("question",1.2);
+  host.show("party",1,first.question,first.choices);
+  host.replay();
+  assert.equal(requests.length,0);
+  host.setEnabled(true);
+  await until(()=>sources.length===1);
+  assert.equal(sources[0].playbackRate.value,1.2);
+  assert.equal(requests.length,1);
+  assert.equal(requests[0].url,file(first.question));
+  const remaining=first.choices.slice(1);
+  host.show("party",1,first.question,remaining);
+  await wait(10);
+  assert.equal(requests.length,1,"50/50 should not restart a prompt-only reading");
+  host.replay();
+  await until(()=>sources.length===2);
+  assert.ok(sources[0].stopped);
+  const saved=fixture({storage,audio:false});
+  saved.host.setEnabled(true);
+  saved.host.show("solo",1,first.question,first.choices);
+  assert.deepEqual(saved.speech,[first.question]);
+  assert.equal(saved.host.settings().rate,1.2);
+  host.configure("all",1.2);
+  await until(()=>sources.length===5);
+  assert.deepEqual(sources.slice(2).map(s=>s.buffer.data),[first.question,...remaining].map(file));
+  assert.ok(Math.abs(sources[3].at-sources[2].at-1/1.2-.16)<.0001);
+  host.stop("party");
+  host.replay();
+  await wait(10);
+  assert.equal(requests.length,5);
+  assert.ok(sources.every(s=>s.stopped));
 });
 
 test("Star Wars reads the visible prompt and choices with Leda in each mode", async () => {

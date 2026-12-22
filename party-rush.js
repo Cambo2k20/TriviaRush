@@ -1,6 +1,6 @@
 (() => {
   "use strict";
-  const actions = ["pick", "answer", "play", "watch", "start", "back", "mode", "suggest", "lock"];
+  const actions = ["pick", "answer", "play", "watch", "start", "back", "mode", "suggest", "lock", "again", "withdraw"];
   const labels = ["A", "B", "C"];
   const el = (tag, style, text) => {
     const node = document.createElement(tag);
@@ -21,6 +21,56 @@
   const playing = data => data.players.filter(p => p.playing);
   const inGame = data => data && !["lobby","final"].includes(data.phase);
   const climb = window.createClimbPanel({el,button,labels,name,player,playing});
+
+  function sessionStandings(d, expanded) {
+    const panel = el("details", "pr-session");
+    panel.open = expanded;
+    const title = el("summary", "", "Session standings");
+    const table = el("table");
+    table.setAttribute("aria-label", "Party Rush in this Activity");
+    const labels = table.createTHead().insertRow();
+    for (const text of ["Player", "Wins", "Games", "Accuracy", "Best streak"]) {
+      const heading = el("th", "", text);
+      heading.scope = "col";
+      labels.append(heading);
+    }
+    const body = table.createTBody();
+    for (const score of d.session) {
+      const member = player(d,score.seat);
+      if (!member) continue;
+      const row = body.insertRow();
+      const alias = el("th", "", member.name);
+      alias.scope = "row";
+      if (score.seat===d.me) {
+        row.className = "self";
+        alias.append(el("small", "", "You"));
+      }
+      row.append(alias);
+      for (const n of [score.wins, score.games, score.accuracy+"%", score.best]) row.insertCell().textContent=n;
+    }
+    panel.append(title,table,el("small","","Party Rush in this Activity only. Accuracy includes unanswered questions."));
+    return panel;
+  }
+
+  function finalActions(d,me,host,body) {
+    const vote = d.rematch;
+    const bar = el("div", "pr-actions pr-rematch");
+    if (vote && me.playing && vote.total>=2) {
+      const action = button(vote.mine ? "Cancel rematch" : "Play again",
+        vote.mine ? "withdraw" : "again", vote.mine ? "party-subtle pr-opted" : "pr-primary");
+      action.append(el("span", "pr-ready", vote.ready+" / "+vote.total+" ready"));
+      action.setAttribute("aria-describedby","rematchHint");
+      bar.append(action);
+    }
+    if (host) bar.append(button("Back to lobby","back",bar.childElementCount ? "party-subtle" : "pr-primary"));
+    if (bar.childElementCount) body.append(bar);
+    const hint = el("small","pr-rematch-hint",
+      vote && me.playing && vote.total>=2 ? "Starts when every connected player is ready." :
+        me.playing ? "Returning to the lobby together." : "Watching · Join the next game in the lobby.");
+    hint.id="rematchHint";
+    hint.setAttribute("role","status");
+    body.append(hint);
+  }
 
   // Explain the server's placement. Older 15-question games used total points.
   function explainResult(players) {
@@ -309,10 +359,13 @@
       }
       s.panel=null;
       const key = JSON.stringify([d.step,d.host,d.mine,ready,me.ready,d.picker,player(d,d.picker)?.name,
-        d.mode,d.votes,d.vote,d.invite,d.climb?.suggestions,s.confirm]);
+        d.mode,d.votes,d.vote,d.invite,d.climb?.suggestions,s.confirm,d.rematch,d.next_picker,
+        player(d,d.next_picker)?.name,d.session?.map(row=>[row, player(d,row.seat)?.name])]);
       if (s.stageKey === key) return;
       s.stageKey = key;
       const focus = document.activeElement?.dataset;
+      const sessionOpen = dialog.dataset.phase===phase && !!stage.querySelector(".pr-session[open]");
+      const sessionFocused = document.activeElement?.matches(".pr-session summary");
       dialog.dataset.phase = phase;
       dialog.dataset.mode = d.mode || "rush";
       $("Leave").textContent = inGame(d) ? "Leave" : "Other modes";
@@ -350,8 +403,11 @@
           modes.append(mode);
         }
         body.append(modes);
+        const opener = player(d,d.next_picker);
         note(coop ? "Reach 100,000 together. Suggest an answer, then let your captain lock it in." :
-          "Best of three. Win two rounds to take the match. The first to join picks a category, then you take turns.");
+          "Best of three. Win two rounds. "+(opener ?
+            (d.next_picker===d.me ? "You pick" : opener.name+" picks")+" the first category." :
+            "Take turns picking categories."));
         const stats = el("div","pr-facts");
         const facts = coop ? [["12","questions"],[climb.lifelineCount,"lifelines"],["45s","per question"]] :
           [["3","rounds max"],["3","questions per round"],["15s","per question"]];
@@ -379,10 +435,13 @@
         rules.append(el("summary","","How to play"),el("p","","The game with the most votes wins. The host’s vote breaks ties. With no deciding vote, Party Rush starts."),el("p","",coop ?
           "The captain rotates each question. Only the captain can bank points or spend a shared lifeline. A miss drops you to the last checkpoint, 100 after question 4 or 2,000 after question 8. At zero, the captain’s selection counts, then the leading team choice. An unresolved tie or no answer counts as a miss." :
           "When all connected players answer or time runs out, everyone sees the results. Earn 100 for a correct answer, up to 100 for speed, 25 for fastest correct and 50 for every third hit in a streak. No points for a miss or timeout."));
-        if (!coop) rules.append(el("p","","Each round goes from easy to medium to hard. Most points in a round wins it. Tied rounds award no win. After three rounds, total points break a tie on rounds won. Equal totals share the result. Picks rotate through connected players in lobby order."));
+        if (!coop) rules.append(el("p","","Each round goes from easy to medium to hard. Most points in a round wins it. Tied rounds award no win. After three rounds, total points break a tie on rounds won. Equal totals share the result. Picks rotate across games. Players who haven’t picked go first, then whoever picked least recently."));
         rules.append(el("p","","To avoid repeats, both modes remember when this server last saw each question."));
         rules.append(el("p","","Verified server members can see Party Rush standings and winners under game aliases. The Climb shows a team record without names. Only participants can open a full result."));
-        body.append(rules);
+        const more = el("div","pr-more");
+        if (d.session?.length) more.append(sessionStandings(d,sessionOpen));
+        more.append(rules);
+        body.append(more);
       } else if (phase==="pick") {
         const canPick = d.picker === d.me;
         title(canPick ? "Your pick!" : d.picker ? name(player(d,d.picker))+" is picking" : "Picking a category");
@@ -446,21 +505,23 @@
         note(winners.map(name).join(", ")+" · "+(d.best_of_three ? won+(won===1?" round":" rounds")+" won · ":"")+
           (winners[0]?.score ?? 0).toLocaleString()+" points");
         if (d.best_of_three) note(explainResult(players));
-        if (host) body.append(button("Back to lobby","back","pr-primary"));
-        else note("Returning to the lobby together.");
       }
       if (phase==="final") {
         const c=d.climb;
+        finalActions(d,me,host,body);
         if (me.playing) body.append(resultControl({
           mode:c?"climb":"rush",players:players.map(p=>({...p,you:p.seat===d.me})),questions:d.number,
           outcome:c?.result,cleared:c?.result==="summit"?12:d.number-1,points:c?.points
         }));
+        if (d.session?.length) body.append(sessionStandings(d,sessionOpen));
         if (!c) body.append(awards(players,d.number));
       }
       stage.replaceChildren(header,body);
       if (me && !me.playing && inGame(d)) kicker.textContent += " · SPECTATING";
+      if (sessionFocused) stage.querySelector(".pr-session summary")?.focus({preventScroll:true});
       if (focus?.party && actions.includes(focus.party)) {
-        const next=[...stage.querySelectorAll("button")].find(btn=>btn.dataset.party===focus.party && btn.dataset.pick===focus.pick);
+        const next=["again","withdraw"].includes(focus.party) ? stage.querySelector(".pr-ready")?.parentElement :
+          [...stage.querySelectorAll("button")].find(btn=>btn.dataset.party===focus.party && btn.dataset.pick===focus.pick);
         if (next && !next.disabled) next.focus({preventScroll:true});
       }
     }
@@ -524,7 +585,8 @@
         if ($("Exit").hidden) stage.focus({preventScroll:true});
       }
       tick(s);
-      const delay = data.phase==="lobby" ? 1600 : data.phase==="pick" ? 750 : data.phase==="question" ? 1100 : 2600;
+      const delay = data.phase==="lobby" ? 1600 : data.phase==="pick" ? 750 :
+        ["question","final"].includes(data.phase) ? 1100 : 2600;
       // Aim the next read at the common server deadline, independent of the
       // last regular poll. The database decides whether time has elapsed.
       queue(s, data.deadline ? Math.min(delay,Math.max(65,s.end-performance.now()+12)) : delay);

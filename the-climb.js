@@ -43,8 +43,6 @@
           "Your team banked its winnings after question "+(d.number-1)+"." :
           (c.result==="timeout"?"Time ran out":"The team missed")+" on question "+d.number+". "+
           (c.safe?"You kept your checkpoint points.":"You hadn’t reached a checkpoint yet."));
-        if (d.host===d.me) body.append(button("Back to lobby","back","pr-primary"));
-        else note("Returning to the lobby together.");
         return;
       }
       const strip=el("div","cl-strip");

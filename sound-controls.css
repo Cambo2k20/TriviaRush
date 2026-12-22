@@ -90,6 +90,43 @@ button.mix-open, #partyDialog .party-head button.mix-open, #duelGameScreen .game
   border-radius: 12px;
 }
 .mix-bar button[aria-pressed="true"] { color: var(--cyan); border-color: #47e6d788; background: #47e6d714; }
+.mix-narration:not([hidden]) {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) 86px;
+  gap: 10px;
+  margin-top: 10px;
+}
+.mix-narration label { display: grid; gap: 4px; font-size: .82rem; color: var(--muted); font-weight: 650; }
+#soundDialog .mix-narration select, #soundDialog #replayLeda {
+  min-width: 0;
+  width: 100%;
+  min-height: 40px;
+  padding: 6px 9px;
+  font: 650 .88rem Inter, sans-serif;
+  border: 1px solid #94baff55;
+  border-radius: 12px;
+  background: #1d3057;
+  color: var(--text);
+}
+#soundDialog #replayLeda:not([hidden]) {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  align-items: center;
+  grid-column: 1/-1;
+  background: #47e6d710;
+  color: var(--cyan);
+  border-color: #47e6d75c;
+}
+@media (max-width: 370px) {
+  .mix-narration:not([hidden]) { grid-template-columns: minmax(0,1fr) 66px; gap: 6px; }
+  #soundDialog .mix-narration select { padding: 5px 2px; font-size: .77rem; }
+}
+@media (min-height: 531px) and (max-height: 660px) {
+  #soundDialog form { padding: 16px 20px; }
+  #soundDialog .mix-row { padding-top: 6px; margin-top: 6px; }
+  #soundDialog #mixHint { margin: 10px 0; }
+}
 #mixHint { margin: 14px 0; font-size: .83rem; line-height: 1.45; color: var(--muted); }
 #soundDialog .primary-button { min-height: 46px; width: 100%; justify-content: center; }
 #soundDialog :focus-visible, button.mix-open:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }

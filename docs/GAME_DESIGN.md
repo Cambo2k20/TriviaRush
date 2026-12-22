@@ -2,7 +2,7 @@
 
 [Project overview](PROJECT_OVERVIEW.md) · [Decisions](DECISIONS.md) · [Possible changes](ROADMAP.md)
 
-These rules cover Phase 6 ([#78](https://github.com/Cambo2k20/TriviaRush/pull/78)). Scores, attempts and deadlines belong to the server. A reconnect resumes the server's state.
+Scores, attempts and deadlines belong to the server. A reconnect resumes the server's state.
 
 | Mode | Players | Goal | Clock |
 | --- | --- | --- | --- |
@@ -21,7 +21,8 @@ After sign-in and any recovery prompt, players in the same server Activity enter
 - **Sit out** makes a player a spectator. Late arrivals watch until the next game. Starting needs at least two players.
 - **Leave** immediately removes the player from the live answer count. A silent connection becomes **Reconnecting** after 16 seconds. Rejoining an active game restores the seat and score.
 - In the lobby, open **•••** on a player's row to add a friend or accept or decline their request. A gold dot marks an incoming request. Escape closes the actions and returns focus to the player. Choose **Challenge** to set the duel format, category and duration. Confirming leaves the party. A live invite offers **Join duel** to the recipient. A turn-based challenge becomes playable after the sender finishes.
-- The host can take everyone back to the lobby from the final screen. Otherwise the final lasts 30 seconds.
+- **Play again** requests a rematch of the same mode. The server starts a fresh game once all connected competitors agree, with a minimum of two. The host can still choose **Back to lobby**. Watching or joining late never opts a spectator in. Votes can be withdrawn and expire with the 30-second result screen.
+- **Session standings** in the lobby and results show Party Rush totals for the current roster in this Activity. Rank by wins, then accuracy and best streak. Tied winners with positive scores each earn a win. Accuracy counts all questions played across completed games, including timeouts. A new room starts empty. The Climb keeps its separate team results.
 
 ### Party history
 
@@ -51,7 +52,9 @@ Verified server members can see the last Party Rush winner and open **Server sta
 
 ## Party Rush
 
-The first ready player in lobby order chooses the first category. Each round the pick moves to the next connected competitor in that order, wrapping around. With two players, the first picks rounds one and three and the second picks round two. They have 12 seconds to choose one of three offered categories. On timeout the server picks from the same list. A selected category cannot return that game.
+At the start of each race, players who have yet to pick in this room go first in join order. Everyone else follows in order of least recent pick. Each round advances through that order and skips disconnected players. A timed-out pick counts as a turn. For example, if Alex and Maya pick before a 2–0 finish, Casey and River pick first in the rematch. Playing The Climb between races leaves this order intact.
+
+The picker has 12 seconds to choose one of three categories. On timeout the server picks from the same list. A selected category cannot return that game.
 
 A three-second countdown starts the round. Everyone gets the same three questions in sequence. New rounds draw one easy, one medium and one hard card in order. Unseen and oldest-first selection applies within each difficulty. The first tap locks. Other players see who has answered, with choices hidden until the reveal. Each question ends when all connected competitors answer or the deadline passes. Spectators alone cannot close a question early.
 
@@ -122,7 +125,7 @@ Answer locks sound neutral. Correct answers, misses, streaks, checkpoints and wi
 
 The [private voice playtest](solo-voice-playtest.md) uses ten fixed prompts with shuffled options. Its optional two-minute clock gives the listener time to hear every choice. These rounds earn no XP and stay out of rankings. Regular Solo keeps its 60-second clock.
 
-In Solo, both duel formats, Party Rush, The Climb and the daily challenge, **Leda** reads the current prompt and choices on request. The preference applies to this player only. Selecting an answer, passing, using voice input or leaving the card stops speech. A swap or 50/50 updates the spoken choices. Party polls and teammates’ suggestions do not restart a reading. No audio state affects points or time.
+In Solo, both duel formats, Party Rush, The Climb and the daily challenge, **Sound** lets each player mute Leda, read just the question or include the choices. Playback speeds are 1×, 1.1× and 1.2×. **Replay question** restarts only the current reading. Selecting an answer, passing, using voice input or leaving the card stops speech. A swap changes the prompt. A 50/50 changes the spoken options only when choices are enabled. Party polls and teammate suggestions never restart a reading. No audio setting changes points or time.
 
 **Online → History** covers completed duels for the signed-in player. The All, Live and Turn-based filters and optional opponent number apply to lifetime totals and the match list together. Win rate is wins divided by completed matches including draws. Forfeiting counts as a loss. Cancelled games are excluded. Load five older matches at a time in descending order of finish time, then match ID.
 

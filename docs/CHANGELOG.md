@@ -4,6 +4,12 @@
 
 Selected changes merged into `main`, newest first. Dates follow repository history. Cloudflare builds, database migrations and Edge Function deployments can finish separately. For the full record, see [commit history](https://github.com/Cambo2k20/TriviaRush/commits/main/).
 
+## Unreleased · Phase 7B
+
+- Category picks continue across races. Party Rush and The Climb support unanimous rematches and show Party Rush session standings in the current room.
+- Leda can read the question alone. Sound offers two faster speeds and replay of the active card. Existing mutes, the standard speed, deadlines and scoring carry over.
+- Apply the [party migration](../supabase/migrations/20261222130813_phase_7b_party_rematches.sql) before updating the frontend.
+
 ## 22 December 2026
 
 - Replaced the busy match tracks with two quieter, longer loops and shortened seven everyday cues. Music returns gradually after Leda finishes and stays level through the last seconds. Countdown ticks skip spoken choices. Saved volumes and mutes carry over. [#84](https://github.com/Cambo2k20/TriviaRush/pull/84)
