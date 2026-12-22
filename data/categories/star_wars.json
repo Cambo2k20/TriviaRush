@@ -281,7 +281,7 @@
   [
     "star_wars-032",
     "easy",
-    "Who won the Oscar for composing the score of the 1977 Star Wars film?",
+    "Who won an Oscar for scoring the original Star Wars film?",
     "John Williams",
     "Jerry Goldsmith",
     "John Barry",
@@ -407,7 +407,7 @@
   [
     "star_wars-046",
     "medium",
-    "Which Rebel commander spots the trap at Endor and warns the fleet?",
+    "Which Rebel commander warns the fleet of a trap at Endor?",
     "Admiral Ackbar",
     "General Dodonna",
     "Admiral Raddus",
@@ -461,7 +461,7 @@
   [
     "star_wars-052",
     "medium",
-    "Who built C-3PO as a child?",
+    "Which child built C-3PO from spare parts?",
     "Anakin Skywalker",
     "Luke Skywalker",
     "Ezra Bridger",
@@ -740,7 +740,7 @@
   [
     "star_wars-083",
     "hard",
-    "Who leads Red Squadron during the attack on the second Death Star?",
+    "Who leads Red Squadron at the Battle of Endor?",
     "Wedge Antilles",
     "Garven Dreis",
     "Arvel Crynyd",
@@ -749,7 +749,7 @@
   [
     "star_wars-084",
     "hard",
-    "Which Ewok befriends Leia after the speeder bike chase?",
+    "Who befriends Leia after the speeder bike chase in Return of the Jedi?",
     "Wicket",
     "Logray",
     "Paploo",
@@ -803,7 +803,7 @@
   [
     "star_wars-090",
     "hard",
-    "What was Finn's stormtrooper designation?",
+    "What was Finn's designation before he defected?",
     "FN-2187",
     "FN-2199",
     "FN-2003",
