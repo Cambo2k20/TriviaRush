@@ -70,20 +70,21 @@
     idle: "Voice ready", loading: "Loading voice…", playing: "Leda is reading", ready: "Leda · Finished",
     fallback: "speechSynthesis" in window ? "Browser voice" : "Audio unavailable"
   };
-  let context;
-  try {
-    const Audio = window.AudioContext || window.webkitAudioContext;
-    if (Audio) context = new Audio();
-  } catch { /* The device voice can still be used. */ }
+  const bus = window.TriviaRushAudio?.voiceBus();
+  const context = bus?.audio;
 
   const player = createSoloVoicePlayer({
     audio: context,
+    destination: bus?.destination,
     async load(url, signal) {
       const response = await fetch(url, { signal });
       if (!response.ok) throw new Error("Clip unavailable");
       return response.arrayBuffer();
     },
-    status: state => { get("voiceStatus").textContent = labels[state]; }
+    status: state => {
+      window.TriviaRushAudio?.speaking(state === "playing");
+      get("voiceStatus").textContent = labels[state];
+    }
   });
   window.TriviaRushSoloHost = player;
   for (const button of [get("startButton"), get("playAgainButton"), get("repeatQuestion"), host]) {

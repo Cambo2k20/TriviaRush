@@ -25,6 +25,7 @@ const ENTRYPOINTS = [
 ];
 
 const ALLOWLIST_DIRECTORIES = [
+  "audio/match",
   "icons",
   "vendor"
 ];

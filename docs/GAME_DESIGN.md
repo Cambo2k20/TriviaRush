@@ -112,6 +112,12 @@ Locking an answer or timing out reveals the correct choice. **Next question** st
 
 A hit earns 100 plus up to 20 speed points. The first 500 ms earn the full bonus. Rank by correct answers, then total points, then least elapsed answering time. Exact ties share a place. The recap highlights the most missed question. **Copy result** lets the player share a spoiler-free summary.
 
+## Match audio
+
+Party Rush uses a quick instrumental with a lift in the last four seconds of an unanswered question and a soft tick for the final three. Solo, both duel formats and the daily challenge share that theme. The Climb has its own score that opens up after steps four and eight. Each shared lifeline has a distinct cue when the server confirms it.
+
+Answer locks sound neutral. Correct answers, misses, streaks, checkpoints and wins use the result already available to that player. A repeated party update never replays a result. Music and effects ease back while Leda speaks. Sound settings work during play and leave the clock running.
+
 ## Solo and duels
 
 The [private voice playtest](solo-voice-playtest.md) uses ten fixed prompts with shuffled options. Its optional two-minute clock gives the listener time to hear every choice. These rounds earn no XP and stay out of rankings. Regular Solo keeps its 60-second clock.

@@ -24,6 +24,8 @@ These are current rules. Changing them would affect how friends compare scores o
 
 ## Verify in Discord
 
+Play a two-person Party Rush and a four-person Climb on desktop and mobile with voice chat active. Check the final ticks, lifeline cues, checkpoint transitions and loop seams. Open Sound at a narrow width, change only one player's levels, background the Activity, reconnect and confirm the other players hear no change. Listen for speech masking or microphone feedback.
+
 Check Leda in a real voice channel on mobile and desktop. Enable narration for one player only, join late, reconnect, mute and use a Climb swap. Listen for unexpected replays, noisy microphones and interruptions to the call. Browser automation cannot reproduce Discord’s audio routing.
 
 | Check | Expected result |
