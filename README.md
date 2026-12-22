@@ -45,7 +45,7 @@ Use **Add friend** or **Challenge** beside a player in the lobby. Accept or decl
 
 The server checks linked Discord membership using the same permission as Daily. The Discord SDK supplies the Activity instance ID to separate parties within that server. The database checks server membership, not presence in the specific instance. Players see game aliases and levels by default. Shared handles and available Discord avatars respect the account sharing setting. The client polls for updates while the party is open. An hourly job removes rooms idle for more than an hour.
 
-Party Rush and The Climb share a private record of the last time a question was shown in this server. New deals prefer unseen cards, then reuse the oldest eligible cards. Swapping counts both questions. Unplayed cards and unused spares stay available. Solo and duel history are unchanged.
+Party Rush and The Climb share one question history per Discord server, including solo runs. Deals favour unseen questions, then the oldest eligible ones. The draw spaces out similar prompts, gives recently played categories a break and avoids questions set aside for other active rooms. A swap counts both questions. Unreached steps and unused spares never count as shown. No individual party question log is kept.
 
 ### Party history
 
@@ -146,6 +146,7 @@ Apply only missing migrations from `supabase/migrations/` in timestamp order. Th
 18. `20261222132704_phase_7b_party_rematches.sql` adds the room pick queue, session standings and rematch votes. Apply before serving the updated party and sound controls. The existing party RPC and Edge Functions keep their signatures.
 19. `20261222171503_discord_single_player.sql` enables single-player Discord starts and saves per-server solo stats. Apply before the new lobby scripts. No Edge Function changes are required.
 20. `20261222182616_party_rush_pacing.sql` sets Party Rush reveals to one second, round standings to three seconds and The Climb reveals to two seconds.
+21. `20261222194925_party_question_repeats.sql` improves question rotation across games on the same server. Existing decks, scores and question history stay intact.
 
 Publish the frontend after the database changes. Relaunch open Discord Activities to load the new lobby. Use `supabase/seed.sql` only when setting up a fresh local database.
 

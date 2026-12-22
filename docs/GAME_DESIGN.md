@@ -32,6 +32,14 @@ In The Climb, make every selection yourself. Confirm the answer or wait for the 
 
 **My solo stats** shows this server’s completed solo attempts. Party Rush accuracy includes timeouts across all nine questions per run. Climb progress tracks the highest step cleared even if the prize falls back to a checkpoint. A bank counts as a finish. An abandoned run does not. The timed Solo game on Home, multiplayer history, session standings and XP are independent.
 
+### Question rotation
+
+Both lobby games use the same history within a Discord server, whether you play alone or with friends. Only displayed questions count. Other active rooms temporarily get first use of their own decks. An unused swap or an unreached step goes back into the pool when the game ends.
+
+The draw favours questions the server has never seen at the required difficulty, then the oldest available ones. Party Rush also has to match the chosen category. A category with 20 hard questions can start repeating hard questions on its 21st round even if fresh easy questions remain. The Climb also uses questions from that pool.
+
+Among otherwise equal choices, the game favours a different answer and different wording from the last six questions in the category. It gives the three most recently played categories a break when offering Party Rush categories and spreads The Climb's steps across different categories when possible.
+
 ### Party history
 
 Open **Party history** in the lobby to revisit completed multiplayer games you played in this server. Results appear newest first, five at a time. Starting a game returns the group to play.
