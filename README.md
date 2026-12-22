@@ -137,7 +137,7 @@ Apply only missing migrations from `supabase/migrations/` in timestamp order. Th
 15. `*_refresh_questions_and_expand_geography.sql` replaces five overlapping questions, saves older cards and adds 25 Geography questions.
 16. `*_phase_7a_review_integrity.sql` restores four archived Duel cards, flags conflicting choices in reviews and preserves older cards on future edits. Grades, points and XP stay unchanged.
 17. `*_add_star_wars_category.sql` adds the Star Wars category and 100 approved cards. It refuses conflicting categories and card edits. No Edge Function changes.
-18. `20261222130813_phase_7b_party_rematches.sql` adds the room pick queue, session standings and rematch votes. Apply before serving the updated party and sound controls. The existing party RPC and Edge Functions keep their signatures.
+18. `20261222132704_phase_7b_party_rematches.sql` adds the room pick queue, session standings and rematch votes. Apply before serving the updated party and sound controls. The existing party RPC and Edge Functions keep their signatures.
 
 Publish the frontend after the database changes. Relaunch open Discord Activities to load the new lobby. Use `supabase/seed.sql` only when setting up a fresh local database.
 
