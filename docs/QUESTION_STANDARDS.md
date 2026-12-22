@@ -6,7 +6,7 @@ A good card has one answer the group can defend after the reveal. A player shoul
 
 ## Question bank
 
-The [manifest](../data/questions.json) defines active categories, targets, sources and protected keys. [Category files](../data/categories/) contain the cards. The [Star Wars set](../data/categories/star_wars.json) brings the bank to 1,600 cards across 15 categories. The [upgrade](../supabase/migrations/20261222061018_add_star_wars_category.sql) preserves existing cards and refuses conflicting keys.
+The [manifest](../data/questions.json) defines active categories, targets, sources and protected keys. [Category files](../data/categories/) contain the cards. The [Star Wars set](../data/categories/star_wars.json) brings the bank to 1,600 cards across 15 categories. The [upgrade](../supabase/migrations/20261222112525_add_star_wars_category.sql) preserves existing cards and refuses conflicting keys.
 
 | Categories | Cards each | Easy each | Medium each | Hard each |
 | --- | ---: | ---: | ---: | ---: |
