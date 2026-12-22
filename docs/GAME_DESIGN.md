@@ -66,7 +66,7 @@ The picker has 12 seconds to choose one of three categories. On timeout the serv
 
 A three-second countdown starts the round. Everyone gets the same three questions in sequence. New rounds draw one easy, one medium and one hard card in order. Unseen and oldest-first selection applies within each difficulty. The first tap locks. Other players see who has answered, with choices hidden until the reveal. Each question ends when all connected competitors answer or the deadline passes. Spectators alone cannot close a question early.
 
-The five-second reveal shows choices, times and points. The player with the most points in that round wins it. A tie for first gives nobody a round win. A second round win ends the match immediately after the reveal. Otherwise, standings appear for six seconds between rounds. After round three, rank by round wins, then total points. Equal results share a place. Speed and streak bonuses can put a player with fewer correct answers ahead on points. A player can still lose 2–1 with a higher total if most of those points came from a single round.
+The one-second reveal shows choices, times and points. The player with the most points in that round wins it. A tie for first gives nobody a round win. A second round win ends the match immediately after the reveal. Otherwise, standings appear for three seconds between rounds. After round three, rank by round wins, then total points. Equal results share a place. Speed and streak bonuses can put a player with fewer correct answers ahead on points. A player can still lose 2–1 with a higher total if most of those points came from a single round.
 
 | Scoring component | Points |
 | --- | --- |
@@ -101,7 +101,7 @@ Players discuss the question and may change their suggestions. The rotating capt
 
 Each correct answer replaces the team total. After clearing step 10 the captain can bank **10,000**. An unprotected miss at step 11 ends the game with **2,000**. Clearing step 12 finishes with **100,000**.
 
-At zero, the captain's selected answer counts. Without one, the unique leading suggestion among connected teammates counts. A tie or no selection counts as a miss.
+At zero, the captain's selected answer counts. Without one, the unique leading suggestion among connected teammates counts. A tie or no selection counts as a miss. The correct answer appears for two seconds before the next step or the final result.
 
 ### Three shared lifelines
 

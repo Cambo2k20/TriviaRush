@@ -35,7 +35,7 @@ export async function testLifelineMigration(db, sql) {
   console.log("PASS Lifeline migration restores paused turns, preserves spent lifelines and leaves Party Rush untouched");
 }
 
-export async function testClimb({ query, one, people, rpc, seenCount }) {
+export async function testClimb({ query, one, people, rpc, seenCount, assertClock }) {
   const [host, friend, observer] = people;
   let room, oneSeat, twoSeat;
   const play = (user, act="view", state, pick=null) => rpc(user,"v2:"+act,state,pick,room);
@@ -146,6 +146,7 @@ export async function testClimb({ query, one, people, rpc, seenCount }) {
       const wrong=((await right(s))+1)%3;
       s=await decide(captain,s,wrong);
       assert.equal(s.phase,"question");
+      await assertClock(s,30);
       assert.equal(s.question.answer,null);
       assert.equal(s.climb.missed,wrong);
       assert.equal(s.mine,null);
@@ -159,12 +160,14 @@ export async function testClimb({ query, one, people, rpc, seenCount }) {
     const hit=await right(s);
     const revealed=await decide(captain,s,hit);
     assert.equal(revealed.phase,"reveal");
+    await assertClock(revealed,2);
     assert.equal(revealed.question.answer,s.question.options[hit]);
     assert.equal(revealed.climb.points,prizes[n-1]);
     assert.equal(revealed.climb.safe,n>=8?2000:n>=4?100:0);
     assert.equal((await play(captain,"lock",s,hit)).step,revealed.step);
     const prev=s;
     s=await expire();
+    await assertClock(s,n===12?30:45);
     assert.equal((await play(captain,"bank",prev)).step,s.step);
   }
   assert.equal(s.phase,"final");
@@ -197,7 +200,9 @@ export async function testClimb({ query, one, people, rpc, seenCount }) {
   await play(friend,"suggest",s,await right(s));
   assert.equal((await expire(friend)).climb.points,10);
   s=await expire(friend);
-  assert.equal((await expire(friend)).climb.result,"timeout");
+  const timeout=await expire(friend);
+  assert.equal(timeout.climb.result,"timeout");
+  await assertClock(timeout,2);
   s=await start("team-timeout");
   await play(friend,"suggest",s,await right(s));
   assert.equal((await expire()).climb.result,"hit");

@@ -33,6 +33,8 @@ Open Trivia Rush in a Discord server to join the party for that Activity instanc
 
 **Multiplayer Party Rush** supports 2–16 players. Choose **Sit out** to watch. Late arrivals watch until the next game. Pick order carries across matches in the same room. Players without a turn go first in join order, then whoever picked least recently. Each round skips disconnected players. Choose one of three categories within 12 seconds or the server picks for you. Each round has one easy, one medium and one hard question in that order. Everyone sees the same choices and has 15 seconds per question. Answers lock on the first tap and appear together when all connected players answer or time runs out. Choosing Leave removes a player from the count immediately. A lost connection shows as Reconnecting after 16 seconds. Returning players keep their seats and scores.
 
+In solo and multiplayer Party Rush, answers appear for one second and standings appear for three seconds between rounds.
+
 A correct answer earns 100 points plus up to 100 for speed. The fastest correct answer earns another 25 and every third consecutive correct answer earns 50. The sole leader in points for a round wins it. A tied round awards no win. Win two rounds to finish early. After three rounds, the most round wins take the match. Total points break a tie and equal totals share the place. The host can return everyone to the lobby or wait for the automatic return after 30 seconds. Scores belong to this party game and do not award XP or affect existing leaderboards.
 
 **Play again** in a multiplayer game starts a fresh game of the same mode as soon as all connected competitors agree. At least two are required. Anyone can withdraw their own vote while waiting. Spectators can join at the next lobby. Open **Session standings** in the lobby or results to see wins, games, accuracy and best streak for Party Rush in this room.
@@ -68,7 +70,7 @@ Only you can see your personal stats, which include all your saved games in this
 
 ## The Climb
 
-Play as one team. Discuss each question and tap an answer to suggest it. Change your pick as often as you like. A rotating captain locks in the final choice. Each turn lasts 45 seconds. At zero, the captain’s current selection counts. If they have no selection, the leading team pick counts. A tie without a captain’s pick or no answer counts as a miss.
+Play as one team. Discuss each question and tap an answer to suggest it. Change your pick as often as you like. A rotating captain locks in the final choice. Each turn lasts 45 seconds. At zero, the captain’s current selection counts. If they have no selection, the leading team pick counts. A tie without a captain’s pick or no answer counts as a miss. The Climb shows the correct answer for two seconds after each completed question, whether you play alone or with a team.
 
 The [12 question values](data/climb-ladder.json) are 10, 20, 50, 100, 250, 500, 1,000, 2,000, 5,000, 10,000, 50,000 and 100,000. Each correct answer replaces the team score with that value. Every four questions the difficulty goes up. Questions 4 and 8 secure 100 and 2,000 points. A miss ends the game at the last checkpoint, or zero before the first. The captain can bank the current winnings before locking in a new answer.
 
@@ -143,6 +145,7 @@ Apply only missing migrations from `supabase/migrations/` in timestamp order. Th
 17. `*_add_star_wars_category.sql` adds the Star Wars category and 100 approved cards. It refuses conflicting categories and card edits. No Edge Function changes.
 18. `20261222132704_phase_7b_party_rematches.sql` adds the room pick queue, session standings and rematch votes. Apply before serving the updated party and sound controls. The existing party RPC and Edge Functions keep their signatures.
 19. `20261222171503_discord_single_player.sql` enables single-player Discord starts and saves per-server solo stats. Apply before the new lobby scripts. No Edge Function changes are required.
+20. `20261222181559_party_rush_pacing.sql` sets Party Rush reveals to one second, round standings to three seconds and The Climb reveals to two seconds.
 
 Publish the frontend after the database changes. Relaunch open Discord Activities to load the new lobby. Use `supabase/seed.sql` only when setting up a fresh local database.
 
