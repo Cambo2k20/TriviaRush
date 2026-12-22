@@ -28,6 +28,7 @@ const categorySelect = window.document.querySelector("#categorySelect");
   ["game_of_thrones", "Game of Thrones", "dragon", "#9B1C1C"],
   ["mythology", "Mythology", "thunderbolt", "#C9A227"],
   ["harry_potter", "Harry Potter", "wand", "#4B2E83"],
+  ["star_wars", "Star Wars", "sabres", "#FFE25C"],
   ["marvel_cinematic_universe", "Marvel Cinematic Universe", "shield", "#ED1D24"]
 ].forEach(([value, label, iconKey, color]) => {
   const option = window.document.createElement("option");
@@ -65,7 +66,7 @@ const assert = (name, condition) => {
 };
 
 assert("redesign stylesheet linked", html.includes('href="home-redesign.css?v=7"'));
-assert("redesign runtime linked", html.includes('src="home-redesign.js?v=7"'));
+assert("redesign runtime linked", html.includes('src="home-redesign.js?v=8"'));
 assert("mockup hero markup present", Boolean(window.document.querySelector(".home-hero-v2")));
 assert("desktop hero uses the Solo 60-second framing", window.document.querySelector(".home-hero-v2 .eyebrow")?.textContent.replace(/\s+/g, " ").trim() === "SOLO · 60 SECONDS");
 assert("desktop hero uses the two-line challenge title", window.document.querySelector("#startTitle")?.innerHTML === "How many can you<br><span>get right?</span>");
@@ -73,7 +74,7 @@ assert("primary action names the round length", window.document.querySelector("#
 assert("keyboard control hints are removed from the hero", !window.document.querySelector(".home-controls-hint"));
 assert("category browser present", Boolean(window.document.querySelector(".home-category-browser")));
 assert("fallback select preserves authoritative category input", Boolean(categorySelect));
-assert("category cards generated from select options", window.document.querySelectorAll(".home-category-card").length === 8);
+assert("category cards generated from select options", window.document.querySelectorAll(".home-category-card").length === categorySelect.options.length);
 assert("mobile category control is wired to the card grid", window.document.querySelector("#mobileCategoryToggle")?.getAttribute("aria-controls") === "categoryCardGrid");
 assert("home screen activates redesign body state", window.document.body.classList.contains("home-redesign-active"));
 assert("overall summary omits category XP bar", window.document.querySelector("#homeCategoryProgress").hidden);
@@ -111,6 +112,11 @@ assert("new category uses its shield implementation", window.document.querySelec
 
 assert("topic hero uses the category name and icon", window.document.querySelector("#startTitle").textContent === "Marvel Cinematic Universe Rush" && Boolean(window.document.querySelector("#startTitle svg")));
 assert("topic replay matches the selected topic on Home", window.document.querySelector("#startButton span").textContent === "Play Marvel Cinematic Universe · 60 seconds");
+window.document.querySelector('[data-category-id="star_wars"]').click();
+assert("Star Wars uses the gold sabres and selects the new category", categorySelect.value === "star_wars" &&
+  window.document.querySelector("#startTitle").textContent === "Star Wars Rush" &&
+  window.document.querySelector("#startTitle svg path")?.getAttribute("d")?.startsWith("m9 35") &&
+  window.document.querySelector("#startScreen").style.getPropertyValue("--topic-accent") === "#FFE25C");
 window.document.querySelector('[data-category-id="mixed"]').click();
 assert("mixed restores the original heading and start action", !window.document.querySelector("#startTitle svg") && window.document.querySelector("#startTitle").textContent.includes("get right?") && window.document.querySelector("#startButton span").textContent === "Start 60-second round");
 

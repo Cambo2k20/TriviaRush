@@ -1,3 +1,4 @@
+import { prepareStarWars, testStarWars } from "./star-wars-category-test.mjs";
 import { testMythologyBatch, testMythologyDraw } from "./mythology-batch-test.mjs";
 import { prepareQuestionRefresh, testQuestionRefresh } from "./geography-expansion-test.mjs";
 import { bankTarget, categoryTargets } from "./question-bank-targets.mjs";
@@ -61,7 +62,7 @@ const counts = await db.query(`
 `);
 const row = counts.rows[0];
 
-assert(row.categories === 14, "Local baseline must seed 14 active categories.");
+assert(row.categories === categoryTargets.size, "Local baseline must seed all active categories.");
 assert(row.questions === bankTarget, `Local baseline must seed ${bankTarget} active questions.`);
 assert(row.game_modes === 4, "Local baseline must seed four active game modes.");
 assert(row.global_levels === 50, "Local baseline must seed 50 global levels.");
@@ -79,7 +80,7 @@ const legacyKeys = await db.query(`
 assert(legacyKeys.rows[0].count === 400, "Local seed must preserve all 400 legacy keys.");
 
 const categoryRpc = await db.query("select * from public.get_question_categories()");
-assert(categoryRpc.rows.length === 14, "Category RPC must return all 14 categories after reset.");
+assert(categoryRpc.rows.length === categoryTargets.size, "Category RPC must return all active categories after reset.");
 assert(
   categoryRpc.rows.every((category) => category.icon_key && category.color),
   "Category RPC metadata must include icon and color values."
@@ -89,7 +90,8 @@ for (const categoryId of [
   "game_of_thrones",
   "mythology",
   "harry_potter",
-  "marvel_cinematic_universe"
+  "marvel_cinematic_universe",
+  "star_wars"
 ]) {
   await db.query(
     "select * from public.get_leaderboard_v2('all'::text, $1::text, 5)",
@@ -150,7 +152,7 @@ await db.close();
 
 const fresh = await createTestDatabase();
 try {
-  let reviewed;
+  let reviewed, starWars;
   for (const filename of readdirSync(directory).filter(name => name.endsWith(".sql")).sort()) {
     // PGlite has no background workers. test:solo-cron applies this migration on native PostgreSQL.
     if (filename === "20261128202202_finalise_overdue_solo_runs.sql") continue;
@@ -167,6 +169,8 @@ try {
       await testSeriesUpgrade(fresh,sql);
     } else if (filename.endsWith("_refresh_questions_and_expand_geography.sql")) {
       await testQuestionRefresh(fresh, sql, reviewed);
+    } else if (filename.endsWith("_add_star_wars_category.sql")) {
+      await testStarWars(fresh, sql, starWars);
     } else if (filename.endsWith("_phase_7a_review_integrity.sql")) {
       await testReviewUpgrade(fresh, sql);
     } else if (filename.endsWith("_player_privacy.sql")) {
@@ -175,6 +179,7 @@ try {
       await fresh.exec(sql);
       if (filename.endsWith("_remote_schema_baseline.sql")) {
         await fresh.exec(readFileSync(SEED, "utf8"));
+        starWars = await prepareStarWars(fresh);
         reviewed = await prepareQuestionRefresh(fresh);
       }
     }

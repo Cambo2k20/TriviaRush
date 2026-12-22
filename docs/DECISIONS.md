@@ -115,7 +115,7 @@ Calculate lifetime duel statistics and pages on the server for the same signed-i
 
 **Approved for gameplay · [Leda voice host](solo-voice-playtest.md)**
 
-After the ten-card playtest, the owner approved the 1,500-card recording run and public distribution of 4,898 audio clips in [#81](https://github.com/Cambo2k20/TriviaRush/pull/81). Reuse identical phrases at the tested speed and pitch. Keep the existing per-device opt-in and let each player interrupt narration independently.
+After the ten-card playtest, the owner approved the 1,500-card recording run and public distribution of 4,898 audio clips in [#81](https://github.com/Cambo2k20/TriviaRush/pull/81). The [Star Wars expansion](https://github.com/Cambo2k20/TriviaRush/pull/82) adds 356 approved recordings and reuses eight existing ones. Reuse identical phrases at the tested speed and pitch. Keep the existing per-device opt-in and let each player interrupt narration independently.
 
 Generate privately with a persistent spending record. Only request the visible card in display order. Never ship a catalogue, grading data, credentials or generation tools in the live client. If a clip fails, use browser speech for the full card where supported. Preserve the server clock.
 

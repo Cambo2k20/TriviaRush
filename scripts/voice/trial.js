@@ -4,7 +4,8 @@
 (() => {
   const get = id => document.getElementById(id);
   const user = { id: "preview", is_anonymous: true };
-  const sessionKey = "triviaRushVoiceRun";
+  const set = Number(document.body.dataset.set);
+  const sessionKey = set ? "triviaRushStarWars" + set : "triviaRushVoiceRun";
   const guest = {
     auth: {
       onAuthStateChange: () => ({ data: {} }),
@@ -56,8 +57,12 @@
   get("startButton").firstElementChild.textContent = "Start playtest";
   get("startButton").insertAdjacentHTML("afterend", '<p class="trial-note">Practice only · No XP or leaderboard changes</p>');
   get("startButton").insertAdjacentHTML("beforebegin", '<p class="trial-audio" id="packStatus"></p>');
-  get("packStatus").textContent = missing === 40 ? "Browser voice only · Leda recordings unavailable" :
+  get("packStatus").textContent = missing === Number(document.body.dataset.clips) ? "Browser voice only · Leda recordings unavailable" :
     missing ? "Some recordings are missing. The browser will read those cards." : "Leda · All ten questions ready";
+  if (set) {
+    get("startTitle").innerHTML = "Star <span>Wars</span>";
+    document.querySelector(".trial-copy").textContent = "Set " + set + " of 10 · Ten questions from easy to hard.";
+  }
   get("questionNumber").insertAdjacentText("afterend", " / 10");
   get("questionNumber").parentElement.setAttribute("aria-label", "Question");
   get("questionText").insertAdjacentHTML("beforebegin", `

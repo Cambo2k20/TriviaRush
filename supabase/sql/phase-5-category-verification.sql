@@ -17,7 +17,8 @@ with expected(category_id, label, sort_order, icon_key, color, easy, medium, har
     ('game_of_thrones', 'Game of Thrones', 110, 'dragon', '#9B1C1C', 35, 45, 20, 100),
     ('mythology', 'Mythology', 120, 'thunderbolt', '#C9A227', 45, 55, 25, 125),
     ('harry_potter', 'Harry Potter', 130, 'wand', '#4B2E83', 35, 45, 20, 100),
-    ('marvel_cinematic_universe', 'Marvel Cinematic Universe', 140, 'shield', '#ED1D24', 35, 45, 20, 100)
+    ('marvel_cinematic_universe', 'Marvel Cinematic Universe', 140, 'shield', '#ED1D24', 35, 45, 20, 100),
+    ('star_wars', 'Star Wars', 150, 'sabres', '#FFE25C', 35, 45, 20, 100)
 ), actual as (
   select
     qc.id as category_id,
@@ -54,8 +55,8 @@ left join actual using (category_id)
 order by expected.sort_order;
 
 select
-  count(*) filter (where is_active) = 14 as active_category_count_matches,
-  (select count(*) from public.trivia_questions where is_active) = 1500 as active_question_count_matches
+  count(*) filter (where is_active) = 15 as active_category_count_matches,
+  (select count(*) from public.trivia_questions where is_active) = 1600 as active_question_count_matches
 from public.question_categories;
 
 select correct_index, count(*) as questions

@@ -18,6 +18,7 @@
     dragon: `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M12 39c2-10 7-16 15-19-2-5 0-10 5-14l1 8 7-2-4 7c5 4 6 10 3 17-4-5-8-7-13-6-5 1-9 4-14 9Z"/><path d="M19 25c-5-1-9-4-12-9 7 0 12 2 15 6M31 21h.01"/></svg>`,
     thunderbolt: `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M28 4 10 27h13l-3 17 18-25H26l2-15Z"/></svg>`,
     wand: `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="m8 40 25-25M30 8l2 4 4 2-4 2-2 4-2-4-4-2 4-2 2-4ZM40 24l1 3 3 1-3 1-1 3-1-3-3-1 3-1 1-3Z"/><path d="m11 35 3 3"/></svg>`,
+    sabres: `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="m9 35 4 4 5-5-4-4-5 5Zm21-1 5 5 4-4-5-5-4 4ZM8 40l-2 2m34-2 2 2M12 28l8 8m8 0 8-8"/><path d="M16 30 38 8a2.1 2.1 0 0 1 3 3L19 33M21 19 10 8a2.1 2.1 0 0 0-3 3l11 11m9 3 5 5-3 3-5-5M24 4v6m-3-3h6"/></svg>`,
     shield: `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5 39 11v11c0 10-6 17-15 21C15 39 9 32 9 22V11l15-6Z"/><path d="m24 13 3 7h8l-6 5 2 8-7-4-7 4 2-8-6-5h8l3-7Z"/></svg>`
   };
 

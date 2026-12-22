@@ -2,7 +2,7 @@ import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { extname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { directory, plan } from "./pack.mjs";
+import { directory, plan, starWarsPacks } from "./pack.mjs";
 import { pending } from "./generate.mjs";
 import { createTrial } from "./round.mjs";
 
@@ -10,8 +10,10 @@ const root = fileURLToPath(new URL("../../", import.meta.url));
 const types = { ".css": "text/css", ".js": "text/javascript", ".woff2": "font/woff2",
   ".mp3": "audio/mpeg", ".png": "image/png" };
 
-export async function startPreview({ port = 8791, folder = directory, host = "127.0.0.1" } = {}) {
-  const trial = createTrial();
+export async function startPreview({ port = 8791, folder = directory, host = "127.0.0.1", set = 0 } = {}) {
+  if (!Number.isInteger(set) || set < 0 || set > 10) throw new Error("Choose Star Wars set 1–10");
+  const deck = set ? starWarsPacks()[set - 1] : undefined;
+  const trial = createTrial(Date.now, deck);
   const source = await readFile(join(root, "index.html"), "utf8");
   // Exercise the actual Solo client with a local guest. Never load the production config or SDKs.
   const page = source.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "")
@@ -34,8 +36,9 @@ export async function startPreview({ port = 8791, folder = directory, host = "12
     assets.set(path, join(root, path));
   }
   for (const name of ["trial.js", "trial.css"]) assets.set("/" + name, join(root, "scripts/voice", name));
-  for (const { file } of plan()) assets.set("/clips/" + file, join(folder, file));
-  const missing = await pending(folder);
+  const clips = plan(deck);
+  for (const { file } of clips) assets.set("/clips/" + file, join(folder, file));
+  const missing = await pending(folder, clips);
   const server = createServer(async (req, res) => {
     res.setHeader("Content-Security-Policy", "default-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'");
     res.setHeader("Cache-Control", "no-store");
@@ -56,7 +59,7 @@ export async function startPreview({ port = 8791, folder = directory, host = "12
       if (req.method !== "GET") return res.writeHead(405).end();
       if (path === "/") {
         return res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" })
-          .end(page.replace("<body>", '<body data-missing="' + missing.length + '">'));
+          .end(page.replace("<body>", '<body data-set="' + set + '" data-clips="' + clips.length + '" data-missing="' + missing.length + '">'));
       }
       const file = assets.get(path);
       if (!file) return res.writeHead(404).end();
@@ -72,6 +75,9 @@ export async function startPreview({ port = 8791, folder = directory, host = "12
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const { url, missing } = await startPreview({ port: Number(process.env.PORT || 8791) });
-  console.log("Solo voice preview", url, missing ? missing + " clips missing. Browser fallback enabled." : "All Leda clips ready.");
+  const arg = process.argv.slice(2).find(v => v.startsWith("--star-wars="));
+  const set = arg ? Number(arg.split("=")[1]) : 0;
+  const { url, missing } = await startPreview({ port: Number(process.env.PORT || 8791), set });
+  console.log(set ? "Star Wars practice set " + set : "Solo voice preview", url,
+    missing ? missing + " clips missing. Browser fallback enabled." : "All Leda clips ready.");
 }

@@ -11,7 +11,8 @@ const NEW_CATEGORY_IDS = [
   "game_of_thrones",
   "mythology",
   "harry_potter",
-  "marvel_cinematic_universe"
+  "marvel_cinematic_universe",
+  "star_wars"
 ];
 
 function assert(condition, message) {
@@ -249,8 +250,8 @@ const phaseFiveCategoryResult = await db.query(
   "select * from public.get_question_categories() order by sort_order"
 );
 assert(
-  phaseFiveCategoryResult.rows.length === 14,
-  "Category RPC must return all 14 categories."
+  phaseFiveCategoryResult.rows.length === categoryTargets.size,
+  "Category RPC must return all active categories."
 );
 assert(
   phaseFiveCategoryResult.rows.every((row) => Number(row.question_count) === categoryTargets.get(row.category_id)),
@@ -265,7 +266,7 @@ assert(
 assert(
   NEW_CATEGORY_IDS
     .every((categoryId) => phaseFiveCategoryResult.rows.some((row) => row.category_id === categoryId)),
-  "The four preserved live categories must be present in the generated seed."
+  "The franchise categories and Mythology must be present in the generated seed."
 );
 
 const friendRequestResult = await db.query(
@@ -339,7 +340,7 @@ const mixedCoverage = await db.query(
   "select public.start_solo_game('rush_60', 'mixed') as payload"
 );
 const mixedRun = mixedCoverage.rows[0].payload;
-assert(mixedRun.question, "Mixed solo mode must issue a question from the 14-category bank.");
+assert(mixedRun.question, "Mixed solo mode must issue a question from the full bank.");
 await db.query("update public.game_runs set status = 'cancelled' where id = $1", [mixedRun.run_id]);
 
 await db.query("select set_config('request.jwt.claim.sub', $1, false)", [PLAYER_ID]);

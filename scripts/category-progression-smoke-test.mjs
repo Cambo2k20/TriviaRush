@@ -272,11 +272,11 @@ const myProgress = await db.query(
   "select public.get_my_category_progression() as payload"
 );
 assert(
-  myProgress.rows[0].payload.categories.length === 14,
-  "Progression RPC must return all 14 manifest categories."
+  myProgress.rows[0].payload.categories.length === manifest.categories.filter(c => c.status === "active").length,
+  "Progression RPC must return all active manifest categories."
 );
 assert(
-  ["game_of_thrones", "mythology", "harry_potter", "marvel_cinematic_universe"].every(
+  ["game_of_thrones", "mythology", "harry_potter", "marvel_cinematic_universe", "star_wars"].every(
     (categoryId) => myProgress.rows[0].payload.categories.some(
       (category) => category.category_id === categoryId && category.level === 1
     )
