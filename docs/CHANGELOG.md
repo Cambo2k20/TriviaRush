@@ -11,9 +11,11 @@ Selected changes merged into `main`, newest first. Dates follow repository histo
 - Category picks continue across races. Party Rush and The Climb support unanimous rematches and show Party Rush session standings in the current room.
 - Leda can read the question alone. Sound offers two faster speeds and replay of the active card. Existing mutes, the standard speed, deadlines and scoring carry over.
 - The [party migration](../supabase/migrations/20261222132704_phase_7b_party_rematches.sql) precedes the updated frontend. [#85](https://github.com/Cambo2k20/TriviaRush/pull/85)
+- The Sound menu stays available if a browser loads an older page or voice script during an update. [#87](https://github.com/Cambo2k20/TriviaRush/pull/87)
 
 ### Match audio and Star Wars
 
+- Replaced the optional Solo lounge loop with [Lobby Time by Kevin MacLeod](../audio/CREDITS.md). The full track loads on demand, pauses for matches and resumes on return. Match music, Leda and saved levels stay unchanged.
 - Replaced the busy match tracks with two quieter, longer loops and shortened seven everyday cues. Music returns gradually after Leda finishes and stays level through the last seconds. Countdown ticks skip spoken choices. Saved volumes and mutes carry over. [#84](https://github.com/Cambo2k20/TriviaRush/pull/84)
 - Added 100 [Star Wars questions](QUESTION_STANDARDS.md#star-wars-playtest) and 356 new Leda recordings. The category picker fits all 15 topics and All categories in a four-by-four grid on desktop. Existing results and question IDs stay intact. [#82](https://github.com/Cambo2k20/TriviaRush/pull/82)
 - Added two original match tracks and twelve sound effects. Each player can balance music, feedback and Leda independently on their device. The menu lounge remains optional. [#83](https://github.com/Cambo2k20/TriviaRush/pull/83)

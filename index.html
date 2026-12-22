@@ -10,7 +10,7 @@
   <link rel="apple-touch-icon" href="icons/trivia-rush-192.png">
   <link rel="preload" href="vendor/fonts/baloo-2-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="vendor/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=13">
+  <link rel="stylesheet" href="styles.css?v=14">
   <link rel="stylesheet" href="progression-ui.css?v=1">
   <link rel="stylesheet" href="category-progression-ui.css?v=1">
   <link rel="stylesheet" href="home-redesign.css?v=7">
@@ -31,7 +31,7 @@
 </head>
 <body>
   <audio id="soloMusic" preload="none" loop>
-    <source src="audio/solo-lounge.mp3" type="audio/mpeg">
+    <source src="audio/solo-lounge.mp3?v=2" type="audio/mpeg">
   </audio>
   <div class="background-orb orb-one" aria-hidden="true"></div>
   <div class="background-orb orb-two" aria-hidden="true"></div>
@@ -1178,6 +1178,7 @@
       <li>A miss or pass breaks your streak. The green tick shows the right answer.</li>
     </ul>
     <p>Some Science and History questions are adapted from <a href="https://the-trivia-api.com/">The Trivia API</a> under <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>.</p>
+    <p>Lounge music · <a href="https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1600054" target="_blank" rel="noopener noreferrer">Lobby Time</a> by Kevin MacLeod (incompetech.com), licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>. Re-encoded at a lower volume for Trivia Rush.</p>
   </dialog>
   <dialog id="soundDialog" aria-labelledby="mixTitle" aria-describedby="mixHint">
     <form method="dialog">
@@ -1245,7 +1246,7 @@
   <script src="category-progression-ui.js?v=8"></script>
   <script src="vendor/discord-embedded-app-sdk.js"></script>
   <script src="server-membership.js?v=1"></script>
-  <script src="match-audio.js?v=2"></script>
+  <script src="match-audio.js?v=3"></script>
   <script src="sound-controls.js?v=3"></script>
   <script src="voice-player.js?v=3"></script>
   <script src="leda-host.js?v=3"></script>

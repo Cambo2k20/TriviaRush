@@ -899,6 +899,11 @@ dialog ol {
   line-height: 1.7;
 }
 
+#howToDialog a {
+  color: var(--cyan);
+  text-underline-offset: .15em;
+}
+
 .dialog-close {
   position: absolute;
   top: 14px;
