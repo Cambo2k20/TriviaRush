@@ -40,7 +40,7 @@ The [private collection](GAME_DESIGN.md#rivalries-and-awards) compares only play
 
 ## Implemented · British English voice
 
-[Leda](solo-voice-playtest.md) needs 6,304 distinct recordings for the 1,880 questions and their choices. The ten preview readings take 59.7 seconds before feedback. Preserve early interruption and the 60-second Solo timer. Follow up with desktop and mobile Discord sessions to check voice balance during calls, mute, reconnects, poor connections and fallback.
+[Leda](solo-voice-playtest.md) uses 6,304 distinct recordings for the 1,880 questions and their choices. The ten preview readings take 59.7 seconds before feedback. Preserve early interruption and the 60-second Solo timer. Follow up with desktop and mobile Discord sessions to check voice balance during calls, mute, reconnects, poor connections and fallback.
 
 ## Match audio follow-up
 
