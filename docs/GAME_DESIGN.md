@@ -114,9 +114,9 @@ A hit earns 100 plus up to 20 speed points. The first 500 ms earn the full bonus
 
 ## Match audio
 
-Party Rush uses a quick instrumental with a lift in the last four seconds of an unanswered question and a soft tick for the final three. Solo, both duel formats and the daily challenge share that theme. The Climb has its own score that opens up after steps four and eight. Each shared lifeline has a distinct cue when the server confirms it.
+Party Rush, Solo, duels and the daily challenge share a soft instrumental pulse. The music stays level as time runs out. In Party Rush, an unanswered question gets a light tick for each of the last three seconds unless the host is speaking. Skipped ticks never play late. The Climb changes tone slightly after steps four and eight without raising the volume. Each shared lifeline has a distinct cue when the server confirms it.
 
-Answer locks sound neutral. Correct answers, misses, streaks, checkpoints and wins use the result already available to that player. A repeated party update never replays a result. Music and effects ease back while Leda speaks. Sound settings work during play and leave the clock running.
+Answer locks sound neutral. Correct answers, misses, streaks, checkpoints and wins use the result already available to that player. A repeated party update never replays a result. Music and effects ease back while Leda speaks. The music returns gradually so the pause after the final choice stays quiet. Sound settings work during play and leave the clock running.
 
 ## Solo and duels
 

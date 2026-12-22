@@ -6,7 +6,8 @@ Selected changes merged into `main`, newest first. Dates follow repository histo
 
 ## 22 December 2026
 
-- Added two original match tracks and twelve sound effects. The Climb builds tension at each checkpoint and Party Rush picks up in the last four seconds. Each player can balance music, feedback and Leda independently on their device. The menu lounge remains optional.
+- Replaced the busy match tracks with two quieter, longer loops and shortened seven everyday cues. Music returns gradually after Leda finishes and stays level through the last seconds. The final ticks skip spoken choices. Saved volumes and mutes carry over.
+- Added two original match tracks and twelve sound effects. Each player can balance music, feedback and Leda independently on their device. The menu lounge remains optional. [#83](https://github.com/Cambo2k20/TriviaRush/pull/83)
 
 ## 19 December 2026
 

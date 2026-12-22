@@ -124,3 +124,9 @@ Generate privately with a persistent spending record. Only request the visible c
 Use two original looping tracks and twelve short MP3 cues. Fetch each file on demand and share one Web Audio context with Leda. Lower the mix during narration and silence it during Solo microphone input so friends can still talk and answer. Keep narration opt-in, honour previous mutes and store independent levels on the device.
 
 Only a confirmed game state may play an outcome or lifeline cue. A local tap can acknowledge a selection. Audio must never delay a submission, reveal an answer early or change a timer. A blocked player or failed download leaves the visual game intact. No new speech generation or external music service is needed.
+
+## D17 · Keep the thinking time quiet
+
+Players found the first mix distracting. Keep speech and short result sounds easy to distinguish. Use a restrained pulse, lower it promptly for narration and bring it back gradually. Remove the last-second volume boost and skip urgent ticks during speech. In The Climb, change the tone at checkpoints while keeping gain steady.
+
+Adjust the mix in [match-audio.js](../match-audio.js) so both new and returning players hear the change with their own saved levels. Keep the optional lounge and Leda levels unchanged. When replacing MP3s, update the version in the request URL and the script reference to refresh cached copies.

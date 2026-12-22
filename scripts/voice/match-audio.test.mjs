@@ -9,7 +9,7 @@ function make({ settings = {}, read, blocked } = {}) {
   const events = {}, starts = [], requests = [], gains = [];
   const param = () => ({
     value: 0,
-    setTargetAtTime(value) { this.value = value; },
+    setTargetAtTime(value, at, seconds) { this.value = value; this.seconds = seconds; },
     cancelScheduledValues() {},
     setValueAtTime(value) { this.value = value; }
   });
@@ -38,7 +38,8 @@ function make({ settings = {}, read, blocked } = {}) {
     async fetch(url) {
       requests.push(url);
       if (read) await read(url);
-      return { ok: true, async arrayBuffer() { return url.split("/").pop().slice(0,-4); } };
+      const file = new URL(url, "https://example.test").pathname.split("/").pop();
+      return { ok: true, async arrayBuffer() { return file.slice(0, -4); } };
     }
   });
   const audio = window.TriviaRushAudio;
@@ -57,9 +58,11 @@ test("one loop per scene, device volume, Leda ducking, microphone and visibility
   assert.deepEqual(active(), ["party-rush"]);
   const base = gains[0].value;
   audio.speaking(true);
-  assert.ok(gains[0].value < base * .4);
+  assert.ok(gains[0].value <= base * .5);
+  assert.ok(gains[0].seconds <= .015, "lower the music before the first syllable");
   audio.speaking(false);
   assert.equal(gains[0].value, base);
+  assert.ok(gains[0].seconds >= .5, "avoid a jump in the thinking gap");
   audio.microphone(true);
   assert.equal(gains[0].value, 0);
   audio.cue("lock");
@@ -83,6 +86,59 @@ test("one loop per scene, device volume, Leda ducking, microphone and visibility
   assert.deepEqual(active(), ["the-climb"]);
   audio.screen();
   assert.deepEqual(active(), []);
+});
+
+test("the clock never lifts the track or interrupts Leda, even on a repeated poll", async () => {
+  const { audio, gains, starts, requests, cues } = make();
+  const q = { phase: "question", step: 41, number: 2 };
+  audio.party(null, q, { playing: true });
+  await flush();
+  const bed = gains[0], fx = gains[1], filter = starts.find(s => s.loop).target;
+  const level = bed.value, cutoff = filter.frequency.value;
+  assert.ok(level >= .09 && level <= .11, "quiet default without narration");
+  assert.ok(fx.value > level && fx.value <= .40);
+  assert.ok(requests.every(url => url.endsWith(".mp3?v=2")), "replace cached first-release sounds");
+  audio.partyClock(q, 4);
+  assert.equal(bed.value, level);
+  assert.equal(filter.frequency.value, cutoff);
+  audio.setChannel("voice", true);
+  audio.speaking(true);
+  audio.partyClock(q, 3);
+  assert.ok(bed.value <= .053 && fx.value <= .14);
+  assert.equal(gains[2].value, 1);
+  audio.speaking(false);
+  audio.partyClock(q, 3);
+  await flush();
+  assert.deepEqual(cues(), ["question"], "never replay a suppressed tick");
+  audio.partyClock(q, 2);
+  audio.partyClock(q, 2);
+  audio.partyClock({ ...q, mine: 0 }, 1);
+  await flush();
+  assert.deepEqual(cues(), ["question", "countdown"]);
+  assert.equal(bed.value, level);
+  assert.equal(filter.frequency.value, cutoff);
+});
+
+test("custom levels, muted channels and the optional lounge survive the mix change", async () => {
+  const settings = { triviaRushHost: "true", triviaRushSound: "false", triviaRushMusic: "true",
+    "triviaRushVolume.music": "35", "triviaRushVolume.effects": "62", "triviaRushVolume.voice": "77" };
+  const before = { ...settings };
+  const { audio, gains, requests } = make({ settings });
+  audio.toggleLounge();
+  await flush();
+  assert.equal(gains[0].value, .35 * .72);
+  assert.equal(requests[0], "/audio/solo-lounge.mp3");
+  for (const scene of ["solo", "duel", "daily", "party"]) {
+    audio.enter(scene, "party-rush");
+    await flush();
+    assert.equal(gains[0].value, .35 * .4);
+    assert.equal(gains[1].value, 0);
+    assert.equal(gains[2].value, .77);
+    audio.speaking(true);
+    assert.equal(gains[0].value, .35 * .4 * .5);
+    audio.speaking(false);
+  }
+  assert.deepEqual(settings, before);
 });
 
 test("two and four players hear one clock per second, no result before reveal or on repeated polls", async () => {
@@ -117,7 +173,7 @@ test("two and four players hear one clock per second, no result before reveal or
 });
 
 test("Climb uses confirmed lifelines, checkpoint and summit cues exactly once", async () => {
-  const { audio, cues, active, starts } = make();
+  const { audio, cues, active, starts, gains } = make();
   let data = { phase: "question", step: 1, number: 4, climb: { used: [], checkpoints: [4,8] } };
   const me = { playing: true };
   audio.party(null, data, me);
@@ -135,11 +191,17 @@ test("Climb uses confirmed lifelines, checkpoint and summit cues exactly once", 
   }
   await advance({ phase: "reveal", climb: { ...data.climb, result: "hit" } });
   const early = starts.find(s => s.loop).target.frequency.value;
+  const volume = gains[0].value;
+  await advance({ phase: "question", number: 5 });
+  const middle = starts.find(s => s.loop).target.frequency.value;
+  assert.ok(middle > early);
+  assert.equal(gains[0].value, volume);
   await advance({ phase: "question", number: 12 });
-  assert.ok(starts.find(s => s.loop).target.frequency.value > early);
+  assert.ok(starts.find(s => s.loop).target.frequency.value > middle);
+  assert.equal(gains[0].value, volume);
   await advance({ phase: "reveal", climb: { ...data.climb, result: "summit" } });
   await advance({ phase: "final" });
-  assert.deepEqual(cues(), ["question","fifty-fifty","second-chance","swap","checkpoint","question","round-win"]);
+  assert.deepEqual(cues(), ["question","fifty-fifty","second-chance","swap","checkpoint","question","question","round-win"]);
   assert.deepEqual(active(), []);
 });
 

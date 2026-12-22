@@ -23,7 +23,7 @@
   const effects = new Set();
   let ctx, music, filter, sounds, voice;
   let scene, song, source, pending;
-  let generation = 0, intensity = 0;
+  let generation = 0, climbStage = 0;
   let talking = false, listening = false, hidden = document.hidden, lounge = false;
   let retryAfter = 0;
   let lastTick = null;
@@ -35,11 +35,14 @@
 
   function mix() {
     if (!ctx) return;
-    const duck = talking ? .35 : 1;
-    const trim = song === "lounge" ? .72 : .87 + .25 * intensity;
-    glide(music.gain, listening ? 0 : gain("music") * duck * trim, talking || listening ? .024 : .115);
-    glide(filter.frequency, song === "the-climb" ? 1750 + 13200 * intensity : 8200 + 7800 * intensity, .21);
-    glide(sounds.gain, listening ? 0 : gain("effects") * (talking ? .55 : 1));
+    // Calibrate the tracks here so existing device settings keep their relative levels.
+    // Make room for the first syllable and ease back slowly through the thinking gap.
+    const loungeTrack = song === "lounge";
+    const bed = gain("music") * (loungeTrack ? .72 : .4);
+    glide(music.gain, listening ? 0 : bed * (talking ? .5 : 1),
+      talking || listening ? .012 : loungeTrack ? .115 : .55);
+    glide(filter.frequency, song === "the-climb" ? 950 + 550 * climbStage : 8200, .35);
+    glide(sounds.gain, listening ? 0 : gain("effects") * .72 * (talking ? .35 : 1));
     glide(voice.gain, gain("voice"));
   }
 
@@ -79,7 +82,7 @@
 
   function buffer(name) {
     if (!clips.has(name)) {
-      const url = name === "lounge" ? "/audio/solo-lounge.mp3" : "/audio/match/" + name + ".mp3";
+      const url = name === "lounge" ? "/audio/solo-lounge.mp3" : "/audio/match/" + name + ".mp3?v=2";
       const request = fetch(url, { cache: "force-cache", credentials: "omit" })
         .then(response => {
           if (!response.ok) throw new Error("Audio unavailable");
@@ -140,9 +143,9 @@
     node.start();
   }
 
-  function pressure(amount) {
-    if (intensity === amount) return;
-    intensity = amount;
+  function setClimbStage(stage) {
+    if (climbStage === stage) return;
+    climbStage = stage;
     mix();
   }
 
@@ -151,7 +154,7 @@
       silenceEffects();
       scene = mode;
       lastTick = null;
-      pressure(0);
+      setClimbStage(0);
     }
     if (track !== song) {
       silenceMusic();
@@ -175,6 +178,7 @@
     if (seconds < 1 || seconds > 3) return;
     if (lastTick?.key === key && seconds >= lastTick.seconds) return;
     lastTick = { key, seconds };
+    if (urgent && talking) return;
     cue("countdown", urgent ? .42 : .78);
   }
 
@@ -186,8 +190,7 @@
     const { phase, climb, number } = data;
     const playing = ["ready", "question", "reveal"].includes(phase);
     enter("party", playing ? (climb ? "the-climb" : "party-rush") : "");
-    if (climb) pressure(number > 8 ? 1 : number > 4 ? .56 : .14);
-    else if (phase !== "question" || previous?.step !== data.step || data.mine != null) pressure(0);
+    if (climb && playing) setClimbStage(number > 8 ? 2 : number > 4 ? 1 : 0);
     if (previous?.step === data.step) return;
     if (phase === "question") {
       if (climb && previous?.phase === "question" && previous.number === number) {
@@ -214,7 +217,6 @@
   function partyClock(data, seconds) {
     if (data.phase === "ready") countdown(data.step, seconds);
     if (!data.climb && data.phase === "question" && data.mine == null) {
-      pressure(seconds <= 4 && seconds > 0 ? 1 : 0);
       countdown(data.step, seconds, true);
     }
   }
