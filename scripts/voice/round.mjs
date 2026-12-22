@@ -20,7 +20,7 @@ export function createTrial(now = Date.now, cards = demo) {
         position: run.stats.questions_answered + 1,
         category_id: card.category.id, category_label: card.category.label, difficulty: card.difficulty,
         question: card.question, answers,
-        recordings: card.category.voice === "browser" ? [] : [card.question, ...answers].map(text => recording(text).file)
+        recordings: [card.question, ...answers].map(text => recording(text).file)
       };
     }
     return run.question;

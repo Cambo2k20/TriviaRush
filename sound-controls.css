@@ -1,0 +1,109 @@
+/* The mixer is also available over the two Discord dialogs. */
+.mix-icon, .mix-name svg {
+  width: 20px;
+  height: 20px;
+  display: block;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#soundToggle .mix-icon { margin: auto; }
+button.mix-open, #partyDialog .party-head button.mix-open, #duelGameScreen .game-actions button.mix-open {
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+  width: 44px;
+  flex: 0 0 44px;
+  min-height: 40px;
+  vertical-align: middle;
+  color: #d7e1ff;
+  border: 1px solid #97b5f24d;
+  background: #a4bcff12;
+  border-radius: var(--radius-md, 14px);
+}
+#dailyServerDialog .mix-open { margin: 8px 0 0 5px; vertical-align: top; }
+#soundDialog {
+  box-sizing: border-box;
+  width: min(420px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 0;
+  margin: auto;
+  border-radius: 24px;
+  color: var(--text);
+  border: 1px solid #acc7ff3b;
+  background: linear-gradient(150deg, #1b2a53 0%, #121c3d 55%, #161e45 100%);
+  box-shadow: 0 20px 72px #02051499;
+}
+#soundDialog form { padding: clamp(16px, 4vw, 24px); }
+#soundDialog header, .mix-name, .mix-bar, .mix-name label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+#mixTitle { margin: 0; font: 800 2rem/1.1 "Baloo 2", sans-serif; }
+#soundDialog .mix-close {
+  min-height: 40px;
+  width: 40px;
+  background: #aabbff12;
+  border: 1px solid var(--outline);
+  color: var(--text);
+  border-radius: 50%;
+  font-size: 1.5rem;
+  padding: 0;
+}
+.mix-row { padding-top: 14px; margin-top: 14px; border-top: 1px solid #b1caff21; }
+.mix-name label { gap: 9px; font-size: .97rem; font-weight: 750; }
+.mix-name svg { color: var(--cyan); width: 18px; height: 18px; }
+.mix-name output { font-size: .86rem; font-variant-numeric: tabular-nums; color: var(--muted); }
+.mix-bar { margin-top: 4px; }
+#soundDialog input[type="range"] {
+  --fill: 0%;
+  min-width: 0;
+  flex: 1;
+  height: 40px;
+  border: 0;
+  border-radius: 8px;
+  margin: 0;
+  padding: 0;
+  appearance: none;
+  background: linear-gradient(to right, var(--cyan) var(--fill), #435379 var(--fill)) center / 100% 6px no-repeat;
+  cursor: pointer;
+}
+#soundDialog input::-webkit-slider-thumb {
+  appearance: none; background: white; width: 18px; height: 18px; border-radius: 50%;
+  box-shadow: 0 2px 7px #0006;
+}
+#soundDialog input::-moz-range-thumb { background: white; width: 18px; height: 18px; border-radius: 50%; border: 0; }
+.mix-bar button {
+  min-width: 58px;
+  min-height: 38px;
+  padding: 4px;
+  font: 700 .84rem Inter, sans-serif;
+  color: #c9d3ed;
+  background: #aabbff12;
+  border: 1px solid #97b5f24d;
+  border-radius: 12px;
+}
+.mix-bar button[aria-pressed="true"] { color: var(--cyan); border-color: #47e6d788; background: #47e6d714; }
+#mixHint { margin: 14px 0; font-size: .83rem; line-height: 1.45; color: var(--muted); }
+#soundDialog .primary-button { min-height: 46px; width: 100%; justify-content: center; }
+#soundDialog :focus-visible, button.mix-open:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+@media (max-height: 530px) {
+  #soundDialog form { padding: 12px 18px; }
+  #soundDialog .mix-row { margin-top: 6px; padding-top: 6px; }
+  #soundDialog .mix-bar { margin: 0; }
+  #mixHint { margin: 6px 0; }
+}
+@media (max-height: 395px) and (min-width: 510px) {
+  #soundDialog { width: min(520px, calc(100vw - 24px)); }
+  #soundDialog .mix-row { display: grid; grid-template-columns: 46% 1fr; gap: 16px; }
+}
+@media (max-width: 560px) {
+  #partyDialog .party-brand { font-size: 0; gap: 0; }
+  #duelGameScreen .game-actions #leaveDuelButton { flex: 1.4; }
+}

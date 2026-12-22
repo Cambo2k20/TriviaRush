@@ -287,6 +287,6 @@
     {"id":"mythology","label":"Mythology","sort_order":120,"icon_key":"thunderbolt","color":"#C9A227","status":"active","target":{"easy":45,"medium":55,"hard":25}},
     {"id":"harry_potter","label":"Harry Potter","sort_order":130,"icon_key":"wand","color":"#4B2E83","status":"active","target":{"easy":35,"medium":45,"hard":20}},
     {"id":"marvel_cinematic_universe","label":"Marvel Cinematic Universe","sort_order":140,"icon_key":"shield","color":"#ED1D24","status":"active","target":{"easy":35,"medium":45,"hard":20}},
-    {"id":"star_wars","label":"Star Wars","sort_order":150,"icon_key":"sabres","color":"#FFE25C","status":"active","voice":"browser","target":{"easy":35,"medium":45,"hard":20}}
+    {"id":"star_wars","label":"Star Wars","sort_order":150,"icon_key":"sabres","color":"#FFE25C","status":"active","target":{"easy":35,"medium":45,"hard":20}}
   ]
 }

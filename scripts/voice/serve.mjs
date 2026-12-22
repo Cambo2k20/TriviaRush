@@ -12,7 +12,8 @@ const types = { ".css": "text/css", ".js": "text/javascript", ".woff2": "font/wo
 
 export async function startPreview({ port = 8791, folder = directory, host = "127.0.0.1", set = 0 } = {}) {
   if (!Number.isInteger(set) || set < 0 || set > 10) throw new Error("Choose Star Wars set 1–10");
-  const trial = createTrial(Date.now, set ? starWarsPacks()[set - 1] : undefined);
+  const deck = set ? starWarsPacks()[set - 1] : undefined;
+  const trial = createTrial(Date.now, deck);
   const source = await readFile(join(root, "index.html"), "utf8");
   // Exercise the actual Solo client with a local guest. Never load the production config or SDKs.
   const page = source.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "")
@@ -20,6 +21,7 @@ export async function startPreview({ port = 8791, folder = directory, host = "12
     .replace("<title>Trivia Rush</title>", "<title>Trivia Rush · Solo voice playtest</title>")
     .replace("</head>", '<link rel="stylesheet" href="/trial.css"></head>')
     .replace("</body>", '<script src="/voice-answers.js"></script><script src="/player.js"></script>' +
+      '<script src="/match-audio.js"></script><script src="/sound-controls.js"></script>' +
       '<script src="/trial.js"></script><script src="/app.js"></script></body>');
   const assets = new Map();
   for (const name of ["app.js", "voice-answers.js", "audio/solo-lounge.mp3", "icons/trivia-rush-192.png",
@@ -28,9 +30,15 @@ export async function startPreview({ port = 8791, folder = directory, host = "12
     assets.set("/" + name, join(root, name));
   }
   assets.set("/player.js", join(root, "voice-player.js"));
+  for (const name of ["match-audio.js", "sound-controls.js"]) assets.set("/" + name, join(root, name));
+  for (const cue of ["party-rush", "countdown", "question", "lock", "miss", "correct", "streak", "round-win"]) {
+    const path = "/audio/match/" + cue + ".mp3";
+    assets.set(path, join(root, path));
+  }
   for (const name of ["trial.js", "trial.css"]) assets.set("/" + name, join(root, "scripts/voice", name));
-  for (const { file } of set ? [] : plan()) assets.set("/clips/" + file, join(folder, file));
-  const missing = set ? [] : await pending(folder);
+  const clips = plan(deck);
+  for (const { file } of clips) assets.set("/clips/" + file, join(folder, file));
+  const missing = await pending(folder, clips);
   const server = createServer(async (req, res) => {
     res.setHeader("Content-Security-Policy", "default-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'");
     res.setHeader("Cache-Control", "no-store");
@@ -51,7 +59,7 @@ export async function startPreview({ port = 8791, folder = directory, host = "12
       if (req.method !== "GET") return res.writeHead(405).end();
       if (path === "/") {
         return res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" })
-          .end(page.replace("<body>", '<body data-set="' + set + '" data-missing="' + missing.length + '">'));
+          .end(page.replace("<body>", '<body data-set="' + set + '" data-clips="' + clips.length + '" data-missing="' + missing.length + '">'));
       }
       const file = assets.get(path);
       if (!file) return res.writeHead(404).end();
@@ -70,6 +78,6 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const arg = process.argv.slice(2).find(v => v.startsWith("--star-wars="));
   const set = arg ? Number(arg.split("=")[1]) : 0;
   const { url, missing } = await startPreview({ port: Number(process.env.PORT || 8791), set });
-  if (set) console.log("Star Wars practice set", set, url, "Device voice");
-  else console.log("Solo voice preview", url, missing ? missing + " clips missing. Browser fallback enabled." : "All Leda clips ready.");
+  console.log(set ? "Star Wars practice set " + set : "Solo voice preview", url,
+    missing ? missing + " clips missing. Browser fallback enabled." : "All Leda clips ready.");
 }

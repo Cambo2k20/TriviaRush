@@ -21,6 +21,7 @@
 
     function clear(keepVoice = false) {
       if (!keepVoice) window.TriviaRushVoice?.stop("daily");
+      if (!keepVoice && dialog.open) window.TriviaRushAudio?.enter("daily");
       window.clearTimeout(rollover);
       window.clearTimeout(clock);
       get("Timer").hidden = get("Trail").hidden = get("Reveal").hidden = true;
@@ -49,6 +50,7 @@
       busy = false;
       clear();
       if (dialog.open) dialog.close();
+      window.TriviaRushAudio?.screen();
     }
 
     function showAction(kind, label) {
@@ -174,6 +176,7 @@
       const previous = view;
       clear(data.status === "playing");
       view = data;
+      window.TriviaRushAudio?.daily(previous, data);
       get("Date").dateTime = data.day;
       get("Date").textContent = dayFormat.format(new Date(data.day + "T12:00:00Z"));
       const remaining = Date.parse(data.resets_at) - Date.parse(data.server_now);
@@ -206,7 +209,7 @@
         });
         if (previous?.question?.position !== q.position) get("Prompt").focus();
         if (get("Timer").hidden || get("Timer").textContent !== "0s") {
-          window.TriviaRushVoice?.show("daily", [data.day, q.position], q.prompt, q.options, q.category);
+          window.TriviaRushVoice?.show("daily", [data.day, q.position], q.prompt, q.options);
         }
         return;
       }
@@ -242,7 +245,10 @@
 
     async function load(kind, choice) {
       if (!dialog.open || busy) return;
-      if (kind === "answer") window.TriviaRushVoice?.stop("daily");
+      if (kind === "answer") {
+        window.TriviaRushVoice?.stop("daily");
+        window.TriviaRushAudio?.cue("lock", .75);
+      }
       const { sdk, user } = getContext();
       if (!sdk?.guildId || !user?.id || user.is_anonymous) {
         clear();
@@ -314,6 +320,7 @@
     document.addEventListener("click", event => {
       if (!event.target.closest("[data-open-daily]") || dialog.open) return;
       dialog.showModal();
+      window.TriviaRushAudio?.enter("daily");
       void load("view");
     });
     action.addEventListener("click", () => void load(action.dataset.action));

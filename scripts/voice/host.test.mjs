@@ -72,24 +72,22 @@ test("visible text only, shuffled choices, opt-in mid-turn and no repeat from pa
   assert.ok(sources.every(s => s.stopped));
 });
 
-test("Star Wars uses device speech in display order without missing MP3 requests", async () => {
+test("Star Wars reads the visible prompt and choices with Leda in each mode", async () => {
   const card = cards.find(c => c.id === "star_wars-001");
   for (const mode of ["solo", "duel", "party", "daily"]) {
-    const { host, speech, requests } = fixture();
+    const { host, speech, requests, sources } = fixture();
     const choices = [...card.choices].reverse();
-    const show = () => host.show(mode, 1, card.question, choices, card.category);
+    const show = () => host.show(mode, 1, card.question, choices);
     show();
-    assert.equal(speech.length, 0);
-    host.setEnabled(true);
-    show();
-    assert.deepEqual(speech, [[card.question, ...choices].join(". ")]);
-    host.show(mode, 1, card.question, choices.slice(1), card.category);
-    assert.deepEqual(speech.slice(1), [null, [card.question, ...choices.slice(1)].join(". ")]);
     assert.equal(requests.length, 0);
-    host.show(mode, 2, first.question, first.choices, first.category);
-    await until(() => requests.length === 4);
-    assert.equal(speech.at(-1), null);
+    host.setEnabled(true);
+    await until(() => sources.length === 4);
+    show();
+    assert.deepEqual(sources.map(s => s.buffer.data), [card.question, ...choices].map(file));
+    assert.equal(requests.length, 4);
+    assert.equal(speech.length, 0);
     host.stop();
+    assert.ok(sources.every(s => s.stopped));
   }
 });
 

@@ -140,11 +140,6 @@
       elements.mobileCategoryToggleLabel.textContent = selectedLabel;
     }
 
-    const voiceLabel = elements.homeHostToggle?.firstElementChild;
-    if (voiceLabel) {
-      const device = window.TriviaRushVoice?.usesDeviceVoice?.(selectedLabel);
-      voiceLabel.textContent = device ? "Device voice" : "Leda voice host";
-    }
     syncCategoryHeading(selectedId, selectedLabel);
     syncMobileCategoryToggle(selectedOption);
 

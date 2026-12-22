@@ -4,9 +4,9 @@
 
 A good card has one answer the group can defend after the reveal. A player should have time to read it, consider three plausible choices and tap within a 15-second round.
 
-## Local question bank
+## Question bank
 
-The [manifest](../data/questions.json) defines active categories, targets, sources and protected keys. [Category files](../data/categories/) contain the cards. These are the branch targets. The [Star Wars set](../data/categories/star_wars.json) is awaiting playtest approval. The published bank has 1,500 cards across 14 categories.
+The [manifest](../data/questions.json) defines active categories, targets, sources and protected keys. [Category files](../data/categories/) contain the cards. The [Star Wars set](../data/categories/star_wars.json) brings the bank to 1,600 cards across 15 categories. The [upgrade](../supabase/migrations/20261222061018_add_star_wars_category.sql) preserves existing cards and refuses conflicting keys.
 
 | Categories | Cards each | Easy each | Medium each | Hard each |
 | --- | ---: | ---: | ---: | ---: |
@@ -61,7 +61,7 @@ For the detailed report, run `node scripts/audit-question-bank.mjs --output ques
 
 For [recorded narration](solo-voice-playtest.md#full-recording-bank), changing a single prompt or choice only affects that phrase. Keep the text identical to the reviewed card, check which recordings are missing and reuse unchanged clips. Keep the source answer order out of the listening index. The index never determines the correct answer.
 
-Before promoting changed text, run the offline recording inventory. Include approved replacements in the [playback assets](solo-voice-playtest.md#in-the-game). The distribution check compares every recorded category with its expected files. The Star Wars trial uses device speech. The full inventory includes those phrases for a future approved recording run. Never run paid synthesis as part of a test or build.
+Before promoting changed text, run the offline recording inventory. Include approved replacements in the [playback assets](solo-voice-playtest.md#in-the-game). The distribution check compares the filenames against the active bank. Never run paid synthesis as part of a test or build.
 
 ## Editorial review queue
 

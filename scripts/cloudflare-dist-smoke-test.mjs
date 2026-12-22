@@ -126,13 +126,13 @@ async function main() {
   assert(!files.some(file => /^(artifacts|clips|scripts\/voice)\/|^(trial\.(js|css)|player\.js)$/.test(file)),
     "Keep the private voice preview outside the live build");
   const audio = files.filter(file => file.startsWith("audio/leda/")).sort();
-  const recorded = bank({ recordedOnly: true });
-  const recordedIds = new Set(recorded.map(card => card.id));
-  const pending = bank().filter(card => !recordedIds.has(card.id));
-  assert(pending.length === 100 && pending.every(card => card.category === "Star Wars"),
-    "Only the reviewed Star Wars pack may use device speech");
-  const expected = plan(recorded).map(({ file }) => "audio/leda/" + file).sort();
-  assert(JSON.stringify(audio) === JSON.stringify(expected), "Leda must cover every recorded category without shipping a catalogue");
+  const match = ["party-rush", "the-climb", "countdown", "question", "lock", "correct", "miss", "streak",
+    "captain-lock", "fifty-fifty", "second-chance", "swap", "checkpoint", "round-win"];
+  const expectedMatch = match.map(key => "audio/match/" + key + ".mp3").sort();
+  assert(JSON.stringify(files.filter(file => file.startsWith("audio/match/")).sort()) === JSON.stringify(expectedMatch),
+    "The match audio folder must contain exactly two tracks and twelve effects");
+  const expected = plan(bank()).map(({ file }) => "audio/leda/" + file).sort();
+  assert(JSON.stringify(audio) === JSON.stringify(expected), "Leda must cover the active bank without shipping a catalogue");
 
   assert(
     JSON.stringify([...files].sort()) === JSON.stringify([...builtFiles].sort()),
@@ -160,6 +160,9 @@ async function main() {
     "social-auth-guard.css",
     "voice-answers.js",
     "voice-player.js",
+    "match-audio.js",
+    "sound-controls.js",
+    "sound-controls.css",
     "leda-host.js",
     "runtime-config.js",
     "styles.css",

@@ -25,7 +25,7 @@ Use the existing CSS variables. The party dialog has its own palette scoped to `
 
 ## Interaction states
 
-**Leda** uses a pressed button with an outlined dot when off and a filled mint dot when on. A glow indicates playback and gold identifies a fallback. The home switch and game buttons reflect the same preference. The Star Wars playtest labels the switch **Device voice** and shows **Voice** on the card. Keep microphone input and music distinct.
+**Leda** uses a pressed button with an outlined dot when off and a filled mint dot when on. A glow indicates playback and gold identifies a fallback. The home switch and game buttons reflect the same preference. Keep microphone input and music distinct.
 
 | Surface | What the player should see |
 | --- | --- |
@@ -41,6 +41,8 @@ Use the existing CSS variables. The party dialog has its own palette scoped to `
 | Failure | State what happened and give a safe next action. A failed save needs a way to check server state. A forfeit needs an explicit warning and a safe way to stay. |
 
 Keep keyboard focus visible. Use native buttons and dialogs, announce meaningful changes through a status region and respect reduced motion. Do not move the player's focus on each poll. Never rely on colour alone.
+
+**Sound** opens from the speaker icon at home and during play. Give Music, Sound effects and Leda voice separate labelled sliders with a percentage and a pressed on/off button. Zero mutes the channel. Switching it back on restores its last non-zero level. Use the same compact dialog in the party and daily overlays, with a visible keyboard focus ring and a reminder that time keeps running.
 
 ## Layout ownership
 

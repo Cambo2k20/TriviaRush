@@ -57,12 +57,11 @@
   get("startButton").firstElementChild.textContent = "Start playtest";
   get("startButton").insertAdjacentHTML("afterend", '<p class="trial-note">Practice only · No XP or leaderboard changes</p>');
   get("startButton").insertAdjacentHTML("beforebegin", '<p class="trial-audio" id="packStatus"></p>');
-  get("packStatus").textContent = missing === 40 ? "Browser voice only · Leda recordings unavailable" :
+  get("packStatus").textContent = missing === Number(document.body.dataset.clips) ? "Browser voice only · Leda recordings unavailable" :
     missing ? "Some recordings are missing. The browser will read those cards." : "Leda · All ten questions ready";
   if (set) {
     get("startTitle").innerHTML = "Star <span>Wars</span>";
     document.querySelector(".trial-copy").textContent = "Set " + set + " of 10 · Ten questions from easy to hard.";
-    get("packStatus").textContent = "Device voice · Tap Voice to switch narration on or off.";
   }
   get("questionNumber").insertAdjacentText("afterend", " / 10");
   get("questionNumber").parentElement.setAttribute("aria-label", "Question");
@@ -76,20 +75,21 @@
     idle: "Voice ready", loading: "Loading voice…", playing: "Leda is reading", ready: "Leda · Finished",
     fallback: "speechSynthesis" in window ? "Browser voice" : "Audio unavailable"
   };
-  let context;
-  try {
-    const Audio = window.AudioContext || window.webkitAudioContext;
-    if (Audio) context = new Audio();
-  } catch { /* The device voice can still be used. */ }
+  const bus = window.TriviaRushAudio?.voiceBus();
+  const context = bus?.audio;
 
   const player = createSoloVoicePlayer({
     audio: context,
+    destination: bus?.destination,
     async load(url, signal) {
       const response = await fetch(url, { signal });
       if (!response.ok) throw new Error("Clip unavailable");
       return response.arrayBuffer();
     },
-    status: state => { get("voiceStatus").textContent = labels[state]; }
+    status: state => {
+      window.TriviaRushAudio?.speaking(state === "playing");
+      get("voiceStatus").textContent = labels[state];
+    }
   });
   window.TriviaRushSoloHost = player;
   for (const button of [get("startButton"), get("playAgainButton"), get("repeatQuestion"), host]) {

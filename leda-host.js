@@ -17,18 +17,14 @@
   let enabled = false;
   let current = null;
   let generation = 0;
-  let audio, player, utterance;
+  let audio, destination, player, utterance;
   const buttons = document.querySelectorAll("[data-voice-host]");
 
-  const usesDeviceVoice = category => category === "Star Wars";
-
   function status(state) {
-    const device = usesDeviceVoice(current?.category);
+    window.TriviaRushAudio?.speaking(state === "playing" || (state === "fallback" && !!utterance));
     const label = state === "fallback" ? (utterance ? "Browser voice" : "Voice unavailable")
-      : device ? "Device voice" : state === "playing" ? "Leda is reading" : "Leda voice host";
+      : state === "playing" ? "Leda is reading" : "Leda voice host";
     for (const button of buttons) {
-      button.textContent = device ? "Voice" : "Leda";
-      button.setAttribute("aria-label", device ? "Device voice" : "Leda voice host");
       button.dataset.voiceState = state;
       button.title = label + (enabled ? " · Turn off" : " · Turn on");
       button.setAttribute("aria-pressed", String(enabled));
@@ -39,6 +35,10 @@
     if (!enabled) return;
     try {
       const Audio = window.AudioContext || window.webkitAudioContext;
+      if (!audio && window.TriviaRushAudio) {
+        const bus = window.TriviaRushAudio.voiceBus();
+        if (bus) ({ audio, destination } = bus);
+      }
       if (!audio && Audio) audio = new Audio();
       if (audio && audio.state !== "running") audio.resume().catch(() => {});
     } catch { /* Browser speech remains available if Web Audio is blocked. */ }
@@ -66,6 +66,13 @@
       utterance = new window.SpeechSynthesisUtterance(lines.join(". "));
       utterance.lang = "en-GB";
       utterance.rate = 1.08;
+      utterance.volume = (window.TriviaRushAudio?.level.voice ?? 100) / 100;
+      const line = utterance;
+      line.onend = line.onerror = () => {
+        if (line !== utterance) return;
+        utterance = null;
+        status("ready");
+      };
       window.speechSynthesis.speak(utterance);
     } catch { utterance = null; }
   }
@@ -80,18 +87,12 @@
     if (!enabled || !current || document.hidden) return;
     const ticket = generation;
     const { lines } = current;
-    // Use the device voice immediately for this pack until its recordings are ready.
-    if (usesDeviceVoice(current.category)) {
-      fallback(lines);
-      status("fallback");
-      return;
-    }
     unlock();
     try {
       if (!audio) throw new Error("No audio device");
       const recordings = await Promise.all(lines.map(filename));
       if (ticket !== generation || document.hidden) return;
-      player ??= createSoloVoicePlayer({ audio, load, status, prefix: "/audio/leda/" });
+      player ??= createSoloVoicePlayer({ audio, destination, load, status, prefix: "/audio/leda/" });
       await player.play({ recordings }, () => fallback(lines));
     } catch {
       if (ticket !== generation || document.hidden) return;
@@ -102,12 +103,12 @@
 
   // A party can poll the same turn every second. Re-read only if the visible
   // card or choices change, including a swap or an eliminated option.
-  function show(mode, turn, prompt, options, category) {
+  function show(mode, turn, prompt, options) {
     const lines = [prompt, ...options];
-    const key = JSON.stringify([mode, turn, lines, category]);
+    const key = JSON.stringify([mode, turn, lines]);
     if (current?.key === key) return;
-    current = { key, lines, mode, category };
     silence();
+    current = { key, lines, mode };
     void read();
   }
 
@@ -129,5 +130,5 @@
   document.addEventListener("keydown", unlock, true);
   document.addEventListener("visibilitychange", () => { if (document.hidden) silence(); });
   window.addEventListener("pagehide", silence);
-  window.TriviaRushVoice = { show, stop, setEnabled, usesDeviceVoice };
+  window.TriviaRushVoice = { show, stop, setEnabled };
 })();

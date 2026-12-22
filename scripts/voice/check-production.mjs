@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { startLocalServer } from "../serve-local.mjs";
 import { createTrial } from "./round.mjs";
 import { readFileSync } from "node:fs";
-import { recording } from "./pack.mjs";
+import { recording, starWarsPacks } from "./pack.mjs";
 
 // Use the release build, a simulated guest and the actual MP3s. No real accounts.
 export async function checkProduction(browser) {
@@ -11,7 +11,7 @@ export async function checkProduction(browser) {
   const { server, url } = await startLocalServer({ port: 0 });
   const page = await browser.newPage({ viewport: { width: 1024, height: 576 } });
   try {
-    const trial = createTrial(), clips = [], errors = [];
+    const trial = createTrial(Date.now, starWarsPacks()[0]), clips = [], errors = [], audio = [];
     const { categories } = JSON.parse(readFileSync(new URL("../../data/questions.json", import.meta.url)));
     const topics = categories.filter(c => c.status === "active").map(c => ({
       category_id: c.id, label: c.label, icon_key: c.icon_key, color: c.color, sort_order: c.sort_order,
@@ -19,6 +19,10 @@ export async function checkProduction(browser) {
     }));
     page.setDefaultTimeout(8000);
     page.on("pageerror", error => errors.push(error.message));
+    page.on("response", response => {
+      const path = new URL(response.url()).pathname;
+      if (response.ok() && path.startsWith("/audio/match/")) audio.push(path);
+    });
     await page.exposeFunction("testRpc", (method, params) => {
       if (!["get_question_categories", "get_game_recovery", "start_solo_game",
         "get_current_solo_question", "submit_solo_answer"].includes(method)) return { data: [] };
@@ -28,6 +32,14 @@ export async function checkProduction(browser) {
       return { data };
     });
     await page.addInitScript(() => {
+      // Keep the real decoder and destination. Count only successfully started loops.
+      window.startedLoops = [];
+      const start = AudioBufferSourceNode.prototype.start;
+      AudioBufferSourceNode.prototype.start = function (...args) {
+        const result = start.apply(this, args);
+        if (this.loop) window.startedLoops.push(this.buffer.duration);
+        return result;
+      };
       const user = { id: "guest", is_anonymous: true };
       window.supabase = { createClient: () => ({
         auth: {
@@ -45,7 +57,7 @@ export async function checkProduction(browser) {
       const req = route.request(), path = new URL(req.url());
       if (path.origin !== url) return route.abort();
       if (req.resourceType() === "script" &&
-          !/^\/(runtime-config|voice-player|leda-host|voice-answers|app|home-redesign|unified-shell|mode-navigation|discord-layout)\.js$/.test(path.pathname)) {
+          !/^\/(runtime-config|match-audio|sound-controls|voice-player|leda-host|voice-answers|app|home-redesign|unified-shell|mode-navigation|discord-layout)\.js$/.test(path.pathname)) {
         return route.fulfill({ contentType: "application/javascript", body: "" });
       }
       if (path.pathname.startsWith("/audio/leda/")) clips.push(path.pathname);
@@ -68,12 +80,13 @@ export async function checkProduction(browser) {
       await starWars.click();
       assert.equal(await page.locator("#categorySelect").inputValue(), "star_wars");
       assert.equal(await page.locator("#startTitle").textContent(), "Star Wars Rush");
-      assert.equal(await page.locator("#homeHostToggle span").first().textContent(), "Device voice");
+      assert.equal(await page.locator("#homeHostToggle span").first().textContent(), "Leda voice host");
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       if (width < 760) await page.click("#mobileCategoryToggle");
       await page.locator('[data-category-id="mixed"].home-category-card').click();
     }
     await page.setViewportSize({ width: 1024, height: 576 });
+    await starWars.click();
     assert.equal(await page.getAttribute("#homeHostToggle", "aria-pressed"), "false");
     await page.click("#homeHostToggle");
     assert.equal(clips.length, 0);
@@ -83,6 +96,7 @@ export async function checkProduction(browser) {
     const lines = [await page.locator("#questionText").textContent(),
       ...await page.locator("#answerGrid button span:last-child").allTextContents()];
     assert.equal(lines.length, 4);
+    assert.equal(lines[0], starWarsPacks()[0][0].question);
     assert.deepEqual(clips.sort(), lines.map(text => "/audio/leda/" + recording(text).file).sort());
     for (const [width, height] of [[1280, 800], [1024, 576], [390, 844], [320, 640]]) {
       await page.setViewportSize({ width, height });
@@ -96,16 +110,49 @@ export async function checkProduction(browser) {
     await button.click();
     assert.equal(await button.getAttribute("aria-pressed"), "false");
     assert.equal(await button.getAttribute("data-voice-state"), "idle");
+    await page.waitForFunction(() => window.startedLoops.length === 1);
+    assert.ok(audio.includes("/audio/match/party-rush.mp3"));
+    assert.ok(audio.includes("/audio/match/question.mp3"));
+    assert.ok(!audio.includes("/audio/match/the-climb.mp3"), "Solo should not download The Climb");
+    const sound = page.locator("#gameScreen [data-audio-settings]");
+    await sound.click();
+    const dialog = page.locator("#soundDialog[open]");
+    await dialog.waitFor();
+    for (const [width, height] of [[320, 640], [640, 360], [1024, 576]]) {
+      await page.setViewportSize({ width, height });
+      assert.ok(await dialog.evaluate(el => {
+        const r = el.getBoundingClientRect();
+        return el.scrollWidth <= el.clientWidth && r.left >= 0 && r.right <= innerWidth &&
+          [...el.querySelectorAll("input")].every(input => input.getBoundingClientRect().width >= 80);
+      }), "Sound controls fit at " + width);
+    }
+    const toggle = dialog.locator("[data-channel=music] button");
+    await toggle.click();
+    assert.equal(await dialog.locator("#musicVolume").inputValue(), "0");
+    await toggle.click();
+    await page.waitForFunction(() => window.startedLoops.length === 2);
+    assert.equal(await dialog.locator("#musicVolume").inputValue(), "26");
+    const effects = dialog.locator("#effectsVolume");
+    await effects.press("Home");
+    assert.equal(await effects.getAttribute("aria-valuetext"), "Muted");
+    await effects.press("ArrowRight");
+    assert.equal(await effects.inputValue(), "1");
+    await dialog.locator("button[value=done]").click();
+    await dialog.waitFor({ state: "hidden" });
     await page.keyboard.press("p");
     await page.waitForFunction(() => document.querySelector("#questionNumber").textContent === "2");
     assert.equal(clips.length, 4);
-    await button.click();
+    await sound.click();
+    await dialog.locator("[data-channel=voice] button").click();
+    await dialog.locator("button[value=done]").click();
+    assert.equal(await button.getAttribute("aria-pressed"), "true");
     await page.waitForSelector('#gameScreen [data-voice-state="playing"]');
     assert.equal(clips.length, 8);
     await page.locator("#answerGrid button").first().click();
     assert.equal(await button.getAttribute("data-voice-state"), "idle");
     assert.deepEqual(errors, []);
-    console.log("Leda passed real MP3 decode and playback, shuffled order, mute, pass, answer and four sizes in Chrome.");
+    assert.equal(await page.evaluate(() => window.startedLoops.length), 2);
+    console.log("Chrome passed real match music and Leda playback, responsive sound controls, mute, pass and answer.");
   } finally {
     await page.close();
     server.close();

@@ -6,9 +6,8 @@ export const directory = fileURLToPath(new URL("../../artifacts/solo-voice/", im
 const load = name => JSON.parse(readFileSync(new URL("../../data/" + name + ".json", import.meta.url)));
 const { categories } = load("questions");
 
-// Inventory and synthesis include every card. Playback bundles contain the recorded categories.
-export function bank({ recordedOnly = false } = {}) {
-  const active = categories.filter(c => c.status === "active" && (!recordedOnly || c.voice !== "browser"));
+export function bank() {
+  const active = categories.filter(c => c.status === "active");
   return active.flatMap(category =>
     load("categories/" + category.id).map(([id, , question, ...row]) => {
       const choices = row.slice(0, 3);
