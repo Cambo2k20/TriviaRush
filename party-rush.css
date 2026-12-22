@@ -190,6 +190,32 @@ button.party-entry { background: #252550; border-color: #5e5b9f; }
 .pr-facts small { color: #e1e7fc; font-size: .88rem; }
 .pr-actions { display: flex; align-items: stretch; gap: 10px; }
 .pr-actions :first-child { flex: 1; }
+.pr-rematch { flex-wrap: wrap; }
+#partyDialog .pr-rematch button { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
+#partyDialog .pr-rematch .pr-opted { border-color: var(--pr-mint); color: var(--pr-mint); }
+.pr-rematch .pr-ready { flex: none; font-size: .79rem; padding: 4px 8px; border-radius: 9px; background: #0a10321c; }
+.pr-rematch-hint { color: var(--pr-dim); margin-top: -6px; font-size: .82rem; }
+.pr-session { font-size: .88rem; border: 1px solid #50648f; border-radius: 14px; background: #0d1a37a3; }
+.pr-session summary { padding: 10px 14px; cursor: pointer; font-weight: 750; color: var(--pr-mint); }
+.pr-session table { width: 100%; border-collapse: collapse; font-size: .86rem; }
+.pr-session :is(th,td) { border-top: 1px solid var(--pr-line); text-align: right; padding: 8px; }
+.pr-session th:first-child { text-align: left; padding-left: 14px; overflow-wrap: anywhere; }
+.pr-session :is(th,td):last-child { padding-right: 14px; }
+.pr-session thead { font-size: .78rem; color: var(--pr-dim); }
+.pr-session .self { color: var(--pr-gold); background: #ffdd570b; }
+.pr-session .self small { margin-left: .4em; font-weight: 550; }
+.pr-session > small { display: block; padding: 8px 14px 12px; color: var(--pr-dim); }
+.pr-more { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.pr-more .pr-session { flex: 1 1 auto; }
+.pr-more details[open] { flex-basis: 100%; }
+#partyDialog:has(.pr-more details[open]) #partyInvite { margin-top: 0; }
+@media (max-width: 500px) {
+  .pr-session table, .pr-session thead { font-size: .72rem; }
+  .pr-session :is(th,td) { padding: 7px 3px; }
+  .pr-session th:first-child { padding-left: 7px; }
+  .pr-session :is(th,td):last-child { padding-right: 7px; }
+  #partyDialog .pr-rematch button { width: 100%; flex-basis: 100%; }
+}
 .pr-hint { display: grid; align-items: center; font-size: .94rem; overflow-wrap: anywhere; }
 .pr-rules { color: #d4dafa; font-size: .88rem; }
 .pr-rules summary { cursor: pointer; padding-block: 5px; }
@@ -306,6 +332,7 @@ button.party-entry { background: #252550; border-color: #5e5b9f; }
   #partyDialog[data-phase="lobby"] .pr-facts b { font-size: 1.28rem; }
   #partyDialog[data-phase="lobby"] .pr-facts small { font-size: .78rem; }
   #partyDialog[data-phase="lobby"] .pc-entry { padding: 6px 12px; }
+  #partyDialog[data-phase="lobby"] .pr-session summary { padding-block: 6px; }
   #partyDialog[data-phase="lobby"] .ps-invite { padding: 4px 10px; font-size: .84rem; }
   #partyDialog[data-phase="lobby"] .ps-invite button { min-height: 34px; padding: 6px 12px; }
   #partyDialog[data-phase="lobby"] #partyStandings header { margin-bottom: 9px; }

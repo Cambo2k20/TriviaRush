@@ -19,8 +19,17 @@
   let generation = 0;
   let audio, destination, player, utterance;
   const buttons = document.querySelectorAll("[data-voice-host]");
+  const replayButton = document.getElementById?.("replayLeda");
+  const rates = [1, 1.1, 1.2];
+  let content = "all", rate = 1;
+  try {
+    const saved = JSON.parse(localStorage.getItem("triviaRushNarration"));
+    if (saved?.content === "question") content = saved.content;
+    if (rates.includes(saved?.rate)) rate = saved.rate;
+  } catch { /* Defaults work without device storage. */ }
 
   function status(state) {
+    if (replayButton) replayButton.hidden = !enabled || !current || document.hidden;
     window.TriviaRushAudio?.speaking(state === "playing" || (state === "fallback" && !!utterance));
     const label = state === "fallback" ? (utterance ? "Browser voice" : "Voice unavailable")
       : state === "playing" ? "Leda is reading" : "Leda voice host";
@@ -65,7 +74,7 @@
     try {
       utterance = new window.SpeechSynthesisUtterance(lines.join(". "));
       utterance.lang = "en-GB";
-      utterance.rate = 1.08;
+      utterance.rate = 1.08 * rate;
       utterance.volume = (window.TriviaRushAudio?.level.voice ?? 100) / 100;
       const line = utterance;
       line.onend = line.onerror = () => {
@@ -86,14 +95,14 @@
   async function read() {
     if (!enabled || !current || document.hidden) return;
     const ticket = generation;
-    const { lines } = current;
+    const lines = content === "question" ? current.lines.slice(0,1) : current.lines;
     unlock();
     try {
       if (!audio) throw new Error("No audio device");
       const recordings = await Promise.all(lines.map(filename));
       if (ticket !== generation || document.hidden) return;
       player ??= createSoloVoicePlayer({ audio, destination, load, status, prefix: "/audio/leda/" });
-      await player.play({ recordings }, () => fallback(lines));
+      await player.play({ recordings }, () => fallback(lines), rate);
     } catch {
       if (ticket !== generation || document.hidden) return;
       fallback(lines);
@@ -107,9 +116,27 @@
     const lines = [prompt, ...options];
     const key = JSON.stringify([mode, turn, lines]);
     if (current?.key === key) return;
+    const samePrompt = current?.mode === mode && current.turn === turn && current.lines[0] === prompt;
+    current = { key, lines, mode, turn };
+    if (content === "question" && samePrompt) return;
     silence();
-    current = { key, lines, mode };
     void read();
+  }
+
+  function replay() {
+    if (!enabled || !current || document.hidden) return;
+    silence();
+    void read();
+  }
+
+  function configure(nextContent, nextRate) {
+    if (!["all","question"].includes(nextContent) || !rates.includes(nextRate)) return;
+    if (nextContent === content && nextRate === rate) return;
+    content = nextContent;
+    rate = nextRate;
+    try { localStorage.setItem("triviaRushNarration", JSON.stringify({content,rate})); }
+    catch { /* Keep using the new settings for this session. */ }
+    replay();
   }
 
   function setEnabled(value) {
@@ -128,7 +155,10 @@
   // Resume audio inside a real user gesture, before countdowns or server calls.
   document.addEventListener("click", unlock, true);
   document.addEventListener("keydown", unlock, true);
-  document.addEventListener("visibilitychange", () => { if (document.hidden) silence(); });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) silence();
+    else if (replayButton) replayButton.hidden = !enabled || !current;
+  });
   window.addEventListener("pagehide", silence);
-  window.TriviaRushVoice = { show, stop, setEnabled };
+  window.TriviaRushVoice = { show, stop, setEnabled, replay, configure, settings: () => ({content,rate}) };
 })();

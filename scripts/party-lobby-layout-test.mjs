@@ -34,15 +34,23 @@ try {
       ...p, playing:true, rank:i+1, you:i===0, rounds_won:2-i, hits:6-i, score:1075+15*i,
       best:4, stats:{best:4,quick:1550+100*i}, awards:{}
     }));
-    let final=false;
+    let final=false, again=false;
+    const session = players.slice(0,4).map((p,i)=>({
+      seat:p.seat, wins:3-i, games:6, best:7-i, accuracy:83-i*8
+    }));
     const game = window.createPartyRush({
       getContext: () => ({user:{id:"fixture"},sdk}),
       request: async ({p_action}) => {
         if (p_action==="v2:start") final=true;
+        if (p_action==="v2:again") again=true;
+        if (p_action==="v2:withdraw") again=false;
+        if (p_action==="v2:back") final=false;
         if (p_action==="v2:view") players[3].level=20;
         const phase=final?"final":"lobby";
         return {data:{phase,step:phase,host:1,me:1,mode:"rush",number:final?9:0,best_of_three:true,
           players:final?results:players, votes:[3,1],vote:0,invite:{name:"River",seconds:60},
+          next_picker:3,session:final?session.slice(0,2):session,
+          rematch:final?{mine:again,ready:again?1:0,total:2}:null,
           server_now:new Date().toISOString()}};
       },
       competition: async () => ({data:{me:{},last_win:{names:["Maya"],score:1260}}}),
@@ -52,6 +60,7 @@ try {
   });
   const start = page.locator("[data-party=start]");
   await start.waitFor();
+  await page.getByText(/Casey picks the first category/).waitFor();
   await page.evaluate(() => document.fonts.ready);
   const checkVisible = async selector => {
     const visible = await page.locator(selector).evaluate(node => {
@@ -101,6 +110,27 @@ try {
   await page.locator(".pr-award").first().waitFor();
   assert.match(await page.locator(".pr-award").first().innerText(),/1,075 pts/);
   assert.match(await page.locator("#partyStage").innerText(),/2–1.*fewer correct answers/);
+  await checkVisible("[data-party=again]");
+  const standings=page.locator(".pr-session");
+  await standings.locator("summary").click();
+  assert.equal(await standings.locator("tbody tr").count(),2);
+  assert.match(await standings.locator(".self").innerText(),/Alex.*You.*83%/s);
+  await page.locator("[data-party=again]").click();
+  const withdraw=page.locator("[data-party=withdraw]");
+  assert.match(await withdraw.innerText(),/1 \/ 2 ready/);
+  assert.equal(await standings.evaluate(el=>el.open),true);
+  await withdraw.click();
+  assert.match(await page.locator("[data-party=again]").innerText(),/0 \/ 2 ready/);
+  for (const [width,height] of [[390,844],[320,640],[800,600],[1024,576]]) {
+    await page.setViewportSize({width,height});
+    assert.ok(await page.locator("#partyDialog").evaluate(d=>d.scrollWidth<=d.clientWidth),
+      "Session standings overflow at "+width);
+    await checkVisible("[data-party=again]");
+  }
+  await page.locator("[data-party=back]").click();
+  await start.waitFor();
+  await standings.locator("summary").click();
+  assert.equal(await standings.locator("tbody tr").count(),4);
   assert.deepEqual(errors,[]);
   console.log("PASS 6-player lobby, invitation, responsive controls, menu focus, placements, award and history in Chrome");
 } finally {

@@ -27,9 +27,13 @@ Open Trivia Rush in a Discord server to join the party for that Activity instanc
 
 **Vote for a game** by selecting Party Rush or The Climb. Each player gets one vote and can change it until the host starts. The game with the most votes wins. The host breaks ties with their vote. Without a deciding vote the default is Party Rush. Both games support 2–16 players and spectators.
 
-**Party Rush** supports 2–16 players. Choose **Sit out** to watch. Late arrivals watch until the next game. The first ready player to join picks first. Picks rotate in lobby order each round, skipping disconnected players. Choose one of three categories within 12 seconds or the server picks for you. Each round has one easy, one medium and one hard question in that order. Everyone sees the same choices and has 15 seconds per question. Answers lock on the first tap and appear together when all connected players answer or time runs out. Choosing Leave removes a player from the count immediately. A lost connection shows as Reconnecting after 16 seconds. Returning players keep their seats and scores.
+**Party Rush** supports 2–16 players. Choose **Sit out** to watch. Late arrivals watch until the next game. Pick order carries across matches in the same room. Players without a turn go first in join order, then whoever picked least recently. Each round skips disconnected players. Choose one of three categories within 12 seconds or the server picks for you. Each round has one easy, one medium and one hard question in that order. Everyone sees the same choices and has 15 seconds per question. Answers lock on the first tap and appear together when all connected players answer or time runs out. Choosing Leave removes a player from the count immediately. A lost connection shows as Reconnecting after 16 seconds. Returning players keep their seats and scores.
 
 A correct answer earns 100 points plus up to 100 for speed. The fastest correct answer earns another 25 and every third consecutive correct answer earns 50. The sole leader in points for a round wins it. A tied round awards no win. Win two rounds to finish early. After three rounds, the most round wins take the match. Total points break a tie and equal totals share the place. The host can return everyone to the lobby or wait for the automatic return after 30 seconds. Scores belong to this party game and do not award XP or affect existing leaderboards.
+
+**Play again** on either result screen starts a fresh game of the same mode as soon as all connected competitors agree. At least two are required. Anyone can withdraw their own vote while waiting. Spectators can join at the next lobby. Open **Session standings** in the lobby or results to see wins, games, accuracy and best streak for Party Rush in this room.
+
+In **Sound**, turn Leda on, choose **Question only** or **Question and answers**, and set 1×, 1.1× or 1.2×. **Replay question** repeats the current reading while the timer continues.
 
 Use **Add friend** or **Challenge** beside a player in the lobby. Accept or decline requests there. For a duel, choose Live or Take turns, set the time and category, then confirm to leave the lobby. A live invitation appears for the recipient. Only accepted friends can see your Online, In a game or Offline status.
 
@@ -133,6 +137,7 @@ Apply only missing migrations from `supabase/migrations/` in timestamp order. Th
 15. `*_refresh_questions_and_expand_geography.sql` replaces five overlapping questions, saves older cards and adds 25 Geography questions.
 16. `*_phase_7a_review_integrity.sql` restores four archived Duel cards, flags conflicting choices in reviews and preserves older cards on future edits. Grades, points and XP stay unchanged.
 17. `*_add_star_wars_category.sql` adds the Star Wars category and 100 approved cards. It refuses conflicting categories and card edits. No Edge Function changes.
+18. `20261222132704_phase_7b_party_rematches.sql` adds the room pick queue, session standings and rematch votes. Apply before serving the updated party and sound controls. The existing party RPC and Edge Functions keep their signatures.
 
 Publish the frontend after the database changes. Relaunch open Discord Activities to load the new lobby. Use `supabase/seed.sql` only when setting up a fresh local database.
 

@@ -4,6 +4,8 @@
 
 Turn on **Leda voice host** on the home screen or tap **Leda** in a game. The preference is local to this device and starts off for new players. Each player controls their own narration. Listen to the question and its choices in the order shown, or answer straight away. No timer waits for audio. Microphone answers and music have separate controls.
 
+In **Sound**, choose **Question only** to skip choices, or **Question and answers** for the original reading. Select 1×, 1.1× or 1.2×. **Replay question** is available during a reading or after it finishes while you can still answer. Closing the card or submitting an answer cancels the replay. Settings persist locally. The separate ten-card developer preview retains its own controls.
+
 The [host](../leda-host.js) computes filenames from displayed text and requests only the current MP3s. The [player](../voice-player.js) decodes them together. A missing or slow clip switches the whole card to browser speech where available. The small indicator turns gold for fallback. No browser request goes to Google Cloud Text-to-Speech.
 
 [Build inputs](../scripts/voice/assets.mjs) contain only filename hashes and MP3 bytes, split into 64 compressed groups. The Cloudflare build extracts 5,254 individual recordings for 1,600 cards under `/audio/leda/`. Rebuild the groups with `node scripts/voice/assets.mjs` from a complete approved pack in `artifacts/solo-voice/`. Run `npm run test:voice` and `npm run test:cloudflare` to check coverage. Keep the ZIP, catalogue, listening page and billing records private.

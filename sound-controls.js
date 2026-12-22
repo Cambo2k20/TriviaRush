@@ -9,8 +9,27 @@
     output: row.querySelector("output"), toggle: row.querySelector("button")
   }));
   const loungeButtons = document.querySelectorAll("[data-solo-music]");
+  const options = dialog.querySelector("#ledaOptions");
+  const content = dialog.querySelector("#ledaContent");
+  const speed = dialog.querySelector("#ledaSpeed");
+
+  for (const select of [content,speed]) {
+    select.addEventListener("change", () => {
+      window.TriviaRushVoice?.configure(content.value,Number(speed.value));
+    });
+  }
+  dialog.querySelector("#replayLeda").addEventListener("click", () => {
+    dialog.close();
+    window.TriviaRushVoice?.replay();
+  });
 
   function render() {
+    const narration = window.TriviaRushVoice?.settings();
+    options.hidden = !narration;
+    if (narration) {
+      content.value = narration.content;
+      speed.value = String(narration.rate);
+    }
     for (const { channel, toggle, input, output } of rows) {
       const on = audio.enabled[channel], value = on ? audio.level[channel] : 0;
       input.value = value;

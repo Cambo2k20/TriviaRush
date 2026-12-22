@@ -91,7 +91,7 @@ Compare recorded finishes even after a departure. Ties are draws, including a ze
 
 **Accepted · [#76](https://github.com/Cambo2k20/TriviaRush/pull/76)**
 
-Freeze ready players in join order at the start. Rotate the pick after every three questions, skipping offline players. A sole round leader wins one round. Stop at two wins or three rounds. Round wins outrank total points in the final standings, Champion award and private comparisons. Save the actual question count for accuracy. Older games retain their original results.
+Freeze the ready roster at the start. D18 updates how the first picker is chosen. Rotate the pick after every three questions, skipping offline players. A sole round leader wins one round. Stop at two wins or three rounds. Round wins outrank total points in the final standings, Champion award and private comparisons. Save the actual question count for accuracy. Older games retain their original results.
 
 ## D12 · Keep lobby actions and friend status private
 
@@ -130,3 +130,15 @@ Only a confirmed game state may play an outcome or lifeline cue. A local tap can
 Players found the first mix distracting. Keep speech and short result sounds easy to distinguish. Use a restrained pulse, lower it promptly for narration and bring it back gradually. Remove the last-second volume boost and skip urgent ticks during speech. In The Climb, change the tone at checkpoints while keeping gain steady.
 
 Adjust the mix in [match-audio.js](../match-audio.js) so both new and returning players hear the change with their own saved levels. Keep the optional lounge and Leda levels unchanged. When replacing MP3s, update the version in the request URL and the script reference to refresh cached copies.
+
+## D18 · Carry category turns across races
+
+Use the time of the last successful category deal on each seat. The next race starts with unserved players in join order and then the earliest previous pick. Host selection and Climb captain order are independent. A timeout consumes the turn so one player cannot repeatedly hold up the room.
+
+## D19 · Rematch by consent and keep standings local to the room
+
+Use the existing room lock, membership checks and final step for every vote. A new connection clears the previous device's request. A fresh deal requires at least two connected competitors with current membership and unanimous consent. The host can return to the lobby instead. Compute session totals from completed Rush results in the same room and return only current roster seats. No additional history, XP or permanent ranking is needed.
+
+## D20 · Let listeners choose a shorter reading
+
+Keep full readings at the original speed by default. Question-only narration requests just the prompt. Faster playback and replay use existing recordings or local browser speech. The sound dialog never pauses a clock.

@@ -2,7 +2,7 @@
 
 [Project overview](PROJECT_OVERVIEW.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md)
 
-**Updated 18 December 2026.** The B and N labels refer to the independent reviews. The second review covered [#69](https://github.com/Cambo2k20/TriviaRush/pull/69). The evidence below comes from the repository. Live Discord checks are listed separately.
+**Updated 22 December 2026.** The B and N labels refer to the independent reviews. The second review covered [#69](https://github.com/Cambo2k20/TriviaRush/pull/69). The evidence below comes from the repository. Live Discord checks are listed separately.
 
 ## Current limitations
 
@@ -30,6 +30,8 @@ Check Leda in a real voice channel on mobile and desktop. Enable narration for o
 
 | Check | Expected result |
 | --- | --- |
+| Finish a 2–0 race with four people and play again | Third and fourth players pick next. Withdraw and vote again, check a late spectator stays out, then compare the standings on both devices. |
+| Try Leda at 1.2× and replay a prompt | A question-only reading omits the choices. Answering stops replay. The countdown and another player's settings stay unchanged. |
 | Stay in a party across an hour and continue into another game | Renewal runs in the background. A failure leaves the current question clock intact. If consent is needed, the player can choose Verify. |
 | Use two players with different sharing settings | Shared avatars load where available. Private players retain their game identity. A failed image falls back to initials. |
 | Show the nickname prompt at 1024 × 576 (N11) | Title, input, hint and actions remain distinct. Confirm this with a rendered view. |

@@ -25,6 +25,7 @@
 | Leda and match audio | Hear the question and choices, adjust the music and mute individual channels | [#81](https://github.com/Cambo2k20/TriviaRush/pull/81) and [#83](https://github.com/Cambo2k20/TriviaRush/pull/83) |
 | Star Wars | Choose a fifteenth category with 100 questions and optional narration for each prompt and choice | [#82](https://github.com/Cambo2k20/TriviaRush/pull/82) · [Practice sets](QUESTION_STANDARDS.md#star-wars-playtest) |
 | Quieter match audio | Hear softer cues and steady music as the timer runs down, with no countdown ticks over Leda’s choices | [#84](https://github.com/Cambo2k20/TriviaRush/pull/84) |
+| Phase 7B · Rematches and narration | Carry category picks across races, replay either party mode by consent, see session standings and choose Leda’s reading, speed and replay | [#85](https://github.com/Cambo2k20/TriviaRush/pull/85) · [Rematch tests](../scripts/party-rematch-test.mjs) |
 
 Phase numbers have been reused. The second independent assessment called its social proposals “Phase 4”. The historical `phase-5-*` guides cover earlier progression and challenge work. Use the milestone **name** and linked change when comparing plans.
 

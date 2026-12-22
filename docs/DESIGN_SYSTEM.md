@@ -38,11 +38,12 @@ Use the existing CSS variables. The party dialog has its own palette scoped to `
 | Party history | Preserve the expanded game while browsing **Rivalries** and **Awards**. Label recent results with W, D and L. Give each award a name, a rule and a tally or a **Locked** label. |
 | Duel history | Keep lifetime totals in view above the filtered list. Retain loaded matches on a failed page and offer a retry. Hide the paging control after the last match. |
 | Results | Lead with the outcome. Let participants copy a spoiler-free party summary. Offer selectable text if the clipboard is unavailable. Keep XP, personal-best feedback and review within reach in eligible modes. |
+| Party rematch | Keep **Play again** and the ready count together. Offer **Cancel rematch** while waiting. Preserve a host's **Back to lobby** action. Keep the session table collapsed until opened and preserve it across polls. |
 | Failure | State what happened and give a safe next action. A failed save needs a way to check server state. A forfeit needs an explicit warning and a safe way to stay. |
 
 Keep keyboard focus visible. Use native buttons and dialogs, announce meaningful changes through a status region and respect reduced motion. Do not move the player's focus on each poll. Never rely on colour alone.
 
-**Sound** opens from the speaker icon at home and during play. Give Music, Sound effects and Leda voice separate labelled sliders with a percentage and a pressed on/off button. Zero mutes the channel. Switching it back on restores its last non-zero level. Use the same compact dialog in the party and daily overlays, with a visible keyboard focus ring and a reminder that time keeps running.
+**Sound** opens from the speaker icon at home and during play. Give Music, Sound effects and Leda voice separate labelled sliders with a percentage and a pressed on/off button. Zero mutes the channel. Switching it back on restores its last non-zero level. Use the same compact dialog in the party and daily overlays, with a visible keyboard focus ring and a reminder that time keeps running. Put the reading and speed selectors together under Leda's volume. Show **Replay question** only with a current card and narration enabled.
 
 ## Layout ownership
 
