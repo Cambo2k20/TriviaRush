@@ -83,6 +83,7 @@ export async function checkProduction(browser) {
     await page.waitForFunction(() => window.startedLoops.length === 1);
     assert.ok(audio.includes("/audio/match/party-rush.mp3"));
     assert.ok(audio.includes("/audio/match/question.mp3"));
+    assert.ok(!audio.includes("/audio/match/the-climb.mp3"), "Solo should not download The Climb");
     const sound = page.locator("#gameScreen [data-audio-settings]");
     await sound.click();
     const dialog = page.locator("#soundDialog[open]");
@@ -111,7 +112,10 @@ export async function checkProduction(browser) {
     await page.keyboard.press("p");
     await page.waitForFunction(() => document.querySelector("#questionNumber").textContent === "2");
     assert.equal(clips.length, 4);
-    await button.click();
+    await sound.click();
+    await dialog.locator("[data-channel=voice] button").click();
+    await dialog.locator("button[value=done]").click();
+    assert.equal(await button.getAttribute("aria-pressed"), "true");
     await page.waitForSelector('#gameScreen [data-voice-state="playing"]');
     assert.equal(clips.length, 8);
     await page.locator("#answerGrid button").first().click();

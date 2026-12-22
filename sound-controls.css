@@ -91,7 +91,7 @@ button.mix-open, #partyDialog .party-head button.mix-open, #duelGameScreen .game
 }
 .mix-bar button[aria-pressed="true"] { color: var(--cyan); border-color: #47e6d788; background: #47e6d714; }
 #mixHint { margin: 14px 0; font-size: .83rem; line-height: 1.45; color: var(--muted); }
-#soundDialog .primary-button { min-height: 46px; width: 100%; }
+#soundDialog .primary-button { min-height: 46px; width: 100%; justify-content: center; }
 #soundDialog :focus-visible, button.mix-open:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
 @media (max-height: 530px) {
   #soundDialog form { padding: 12px 18px; }

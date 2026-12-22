@@ -239,6 +239,8 @@
       if (!on) { silenceMusic(); lounge = false; screen(); }
     }
     if (channel === "effects") {
+      // The old effects toggle seeds music only until either preference changes.
+      if (get("triviaRushMusic") === null) save("triviaRushMusic", enabled.music);
       save("triviaRushSound", on);
       if (!on) silenceEffects();
     }

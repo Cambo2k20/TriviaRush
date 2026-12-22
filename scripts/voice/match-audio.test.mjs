@@ -185,6 +185,18 @@ test("mute survives reload and late downloads are discarded after mute, scene or
   }
 });
 
+test("changing effects alone preserves the music setting across reloads, including a legacy mute", () => {
+  for (const legacyMuted of [false, true]) {
+    const settings = legacyMuted ? { triviaRushSound: "false" } : {};
+    const { audio } = make({ settings });
+    assert.equal(audio.enabled.music, !legacyMuted);
+    audio.setChannel("effects", legacyMuted);
+    const restored = make({ settings }).audio;
+    assert.equal(restored.enabled.effects, legacyMuted);
+    assert.equal(restored.enabled.music, !legacyMuted);
+  }
+});
+
 test("legacy mute preferences, blocked audio and unavailable files keep gameplay silent", async () => {
   for (const opts of [{ settings: { triviaRushSound: "false" } }, { blocked:true }, { read: async () => { throw Error("offline"); } }]) {
     const { audio, starts } = make(opts);
