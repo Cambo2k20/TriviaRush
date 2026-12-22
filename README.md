@@ -1,6 +1,6 @@
 # Trivia Rush
 
-Trivia Rush is a browser-based trivia game with 14 controlled question categories, solo rush games, live duels, turn-based challenges, leaderboards and opt-in notifications.
+Trivia Rush is a browser-based trivia game with 15 controlled question categories, solo rush games, live duels, turn-based challenges, leaderboards and opt-in notifications.
 
 ## Project guides
 
@@ -12,7 +12,7 @@ Start with the [project overview](docs/PROJECT_OVERVIEW.md) for the game, code m
 
 ## Current state
 
-- 1,500 sourced questions across 14 categories. Geography, History, Mythology and Science each have 125 cards. The other categories each have 100.
+- 1,600 sourced questions across 15 categories in the local seed, including the Star Wars playtest. Geography, History, Mythology and Science each have 125 cards. The other categories each have 100.
 - Server-owned question order, clocks, answer validation, streaks and scoring.
 - Solo, live 1v1 and asynchronous turn-based play. New rounds favour unseen questions, then older ones. Live duels deal the deck at join so both players’ histories count.
 - Answer choices shuffle once per round and stay fixed through retries and reconnects. Both players in a duel see the same options.
@@ -132,6 +132,7 @@ Apply only missing migrations from `supabase/migrations/` in timestamp order. Th
 14. `*_add_mythology_batch_01.sql` adds 25 Mythology questions.
 15. `*_refresh_questions_and_expand_geography.sql` replaces five overlapping questions, saves older cards and adds 25 Geography questions.
 16. `*_phase_7a_review_integrity.sql` restores four archived Duel cards, flags conflicting choices in reviews and preserves older cards on future edits. Grades, points and XP stay unchanged.
+17. `*_add_star_wars_category.sql` adds the Star Wars category and 100 cards after playtest approval. It refuses conflicting categories and card edits. No Edge Function changes.
 
 Publish the frontend after the database changes. Relaunch open Discord Activities to load the new lobby. Use `supabase/seed.sql` only when setting up a fresh local database.
 

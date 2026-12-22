@@ -206,7 +206,7 @@
         });
         if (previous?.question?.position !== q.position) get("Prompt").focus();
         if (get("Timer").hidden || get("Timer").textContent !== "0s") {
-          window.TriviaRushVoice?.show("daily", [data.day, q.position], q.prompt, q.options);
+          window.TriviaRushVoice?.show("daily", [data.day, q.position], q.prompt, q.options, q.category);
         }
         return;
       }

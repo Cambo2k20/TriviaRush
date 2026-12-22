@@ -72,6 +72,27 @@ test("visible text only, shuffled choices, opt-in mid-turn and no repeat from pa
   assert.ok(sources.every(s => s.stopped));
 });
 
+test("Star Wars uses device speech in display order without missing MP3 requests", async () => {
+  const card = cards.find(c => c.id === "star_wars-001");
+  for (const mode of ["solo", "duel", "party", "daily"]) {
+    const { host, speech, requests } = fixture();
+    const choices = [...card.choices].reverse();
+    const show = () => host.show(mode, 1, card.question, choices, card.category);
+    show();
+    assert.equal(speech.length, 0);
+    host.setEnabled(true);
+    show();
+    assert.deepEqual(speech, [[card.question, ...choices].join(". ")]);
+    host.show(mode, 1, card.question, choices.slice(1), card.category);
+    assert.deepEqual(speech.slice(1), [null, [card.question, ...choices.slice(1)].join(". ")]);
+    assert.equal(requests.length, 0);
+    host.show(mode, 2, first.question, first.choices, first.category);
+    await until(() => requests.length === 4);
+    assert.equal(speech.at(-1), null);
+    host.stop();
+  }
+});
+
 test("late responses after answer, account reset, hide or mute cannot revive a turn", async () => {
   for (const mode of ["solo", "duel", "daily", "party"]) {
     let release;

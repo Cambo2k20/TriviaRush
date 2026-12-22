@@ -57,6 +57,7 @@ Use Node.js 22 to match [CI](../.github/workflows/verify.yml). Run commands from
 | Check Edge Functions with stubbed network calls | `npm run test:edge` |
 | Check the six-player party lobby and results in Chrome | `npm run test:lobby` |
 | Try the private ten-card Solo host with no live accounts | [Voice playtest](solo-voice-playtest.md) · `npm run voice:playtest` |
+| Try the Star Wars category in isolated ten-card sets | [Question standards](QUESTION_STANDARDS.md#star-wars-playtest) · `npm run voice:playtest -- --star-wars=1` |
 | Check cached Leda recordings and remaining characters offline | [Full recording bank](solo-voice-playtest.md#full-recording-bank) · `npm run voice:bank` |
 
 For interactive testing, follow [local Supabase development](local-supabase-development.md) and use `npm run dev:local`. A generic file server can load production configuration. Keep database resets and the [sanitised seed](../supabase/seed.sql) local.

@@ -8,6 +8,12 @@ The [host](../leda-host.js) computes filenames from displayed text and requests 
 
 [Build inputs](../scripts/voice/assets.mjs) contain only filename hashes and MP3 bytes, split into 64 compressed groups. The Cloudflare build extracts 4,898 individual recordings for the first 1,500 cards under `/audio/leda/`. Rebuild the groups with `node scripts/voice/assets.mjs` from a complete approved pack in `artifacts/solo-voice/`. Run `npm run test:voice` and `npm run test:cloudflare` to check coverage. Keep the ZIP, catalogue, listening page and billing records private.
 
+### Star Wars practice sets
+
+Use `npm run voice:playtest -- --star-wars=1` and substitute 1–10 for the set number. Each set runs ten [Star Wars questions](QUESTION_STANDARDS.md#star-wars-playtest) through the same private Solo server. The server sends one visible question, with shuffled choices, and reveals the answer after submission. It skips MP3 requests and uses the browser voice when enabled and supported.
+
+The offline inventory includes all new phrases. The playback pack covers the 1,500 recorded cards. To switch Star Wars to Leda after recording approval, remove its browser voice setting and the device-only check in [the host](../leda-host.js), repack the recordings, and update the coverage and playback tests together. The original spending approval covered the original snapshot.
+
 ## Solo voice playtest
 
 This is an isolated test of ten existing cards. The first is the Scottish kelpie card. The questions stay in the same sequence so that two runs are easy to compare. Each run shuffles the choices. Use **2 minutes** to hear every option, then **60 seconds** to try the usual Solo pace.

@@ -6,8 +6,10 @@ export const directory = fileURLToPath(new URL("../../artifacts/solo-voice/", im
 const load = name => JSON.parse(readFileSync(new URL("../../data/" + name + ".json", import.meta.url)));
 const { categories } = load("questions");
 
-export function bank() {
-  return categories.filter(c => c.status === "active").flatMap(category =>
+// Inventory and synthesis include every card. Playback bundles contain the recorded categories.
+export function bank({ recordedOnly = false } = {}) {
+  const active = categories.filter(c => c.status === "active" && (!recordedOnly || c.voice !== "browser"));
+  return active.flatMap(category =>
     load("categories/" + category.id).map(([id, , question, ...row]) => {
       const choices = row.slice(0, 3);
       if (choices.length !== 3 || new Set(choices).size !== 3 ||
@@ -32,6 +34,17 @@ export const cards = ids.map(id => {
   const [, difficulty, question, correct, other, last] = row;
   return { id, category, difficulty, question, correct, choices: [correct, other, last] };
 });
+
+// Interleave the tiers across ten sets. Each card appears once, with two hard finishes.
+export function starWarsPacks() {
+  const category = categories.find(c => c.id === "star_wars");
+  const packs = Array.from({ length: 10 }, () => []);
+  const rows = load("categories/star_wars");
+  rows.slice(0, 100).forEach(([id, difficulty, question, correct, other, last], i) => {
+    packs[i % packs.length].push({ id, category, difficulty, question, correct, choices: [correct, other, last] });
+  });
+  return packs;
+}
 
 export function recording(text) {
   const request = {

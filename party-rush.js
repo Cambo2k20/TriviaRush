@@ -507,7 +507,7 @@
       if (data.phase === "question" && data.mine == null && (!data.deadline || s.end > performance.now())) {
         const { prompt, options } = data.question;
         const visible = options.filter((_, i) => !data.climb?.removed.includes(i));
-        window.TriviaRushVoice?.show("party", data.number, prompt, visible);
+        window.TriviaRushVoice?.show("party", data.number, prompt, visible, data.category);
       } else {
         window.TriviaRushVoice?.stop("party");
       }

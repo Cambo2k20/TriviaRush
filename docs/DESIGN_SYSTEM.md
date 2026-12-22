@@ -25,7 +25,7 @@ Use the existing CSS variables. The party dialog has its own palette scoped to `
 
 ## Interaction states
 
-**Leda** uses a pressed button with an outlined dot when off and a filled mint dot when on. A glow indicates playback and gold identifies a fallback. The home switch and game buttons reflect the same preference. Keep microphone input and music distinct.
+**Leda** uses a pressed button with an outlined dot when off and a filled mint dot when on. A glow indicates playback and gold identifies a fallback. The home switch and game buttons reflect the same preference. The Star Wars playtest labels the switch **Device voice** and shows **Voice** on the card. Keep microphone input and music distinct.
 
 | Surface | What the player should see |
 | --- | --- |
@@ -54,7 +54,7 @@ Keep keyboard focus visible. Use native buttons and dialogs, announce meaningful
 | Party and Daily | [party-rush.css](../party-rush.css), [party-competition.css](../party-competition.css), [party-collection.css](../party-collection.css), [daily-server.css](../daily-server.css) |
 | Discord layout and final overrides | [discord-layout.js](../discord-layout.js), [discord-responsive.css](../discord-responsive.css) |
 
-At 980 px and wider, Home uses three columns for 15 category choices. At 760 px and wider, the ranking list and footer share one scroll area. The party dialog compacts at 820 px wide or 680 px high and stacks the roster below the stage at 710 px wide or less. Respect safe-area insets. Picture-in-picture asks the player to expand while existing timers continue.
+At 980 px and wider, Home uses four columns for 16 choices including All categories. Stack the icon above the label. On phones, keep the two-column picker, level and progress bar. Star Wars uses gold crossed sabres. At 760 px and wider, the ranking list and footer share one scroll area. The party dialog compacts at 820 px wide or 680 px high and stacks the roster below the stage at 710 px wide or less. Respect safe-area insets. Picture-in-picture asks the player to expand while existing timers continue.
 
 ## Visual regression checks
 

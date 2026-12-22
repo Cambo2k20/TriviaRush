@@ -1,0 +1,902 @@
+[
+  [
+    "star_wars-001",
+    "easy",
+    "On which desert planet did Luke grow up under twin suns?",
+    "Tatooine",
+    "Jakku",
+    "Geonosis",
+    "sw_tatooine"
+  ],
+  [
+    "star_wars-002",
+    "easy",
+    "Which ship does Han Solo captain in A New Hope?",
+    "Millennium Falcon",
+    "Razor Crest",
+    "Invisible Hand",
+    "sw_han_solo"
+  ],
+  [
+    "star_wars-003",
+    "easy",
+    "Which droid does Leia trust with the stolen plans in A New Hope?",
+    "R2-D2",
+    "C-3PO",
+    "BB-8",
+    "sw_r2_d2"
+  ],
+  [
+    "star_wars-004",
+    "easy",
+    "What species is Han Solo's co-pilot Chewbacca?",
+    "Wookiee",
+    "Gungan",
+    "Trandoshan",
+    "sw_chewbacca"
+  ],
+  [
+    "star_wars-005",
+    "easy",
+    "Who is Luke Skywalker's twin sister?",
+    "Leia Organa",
+    "Padmé Amidala",
+    "Jyn Erso",
+    "sw_leia_organa"
+  ],
+  [
+    "star_wars-006",
+    "easy",
+    "Which Imperial battle station can destroy a planet in A New Hope?",
+    "Death Star",
+    "Star Forge",
+    "Starkiller Base",
+    "sw_death_star"
+  ],
+  [
+    "star_wars-007",
+    "easy",
+    "Which Jedi Master trains Luke in a swamp in The Empire Strikes Back?",
+    "Yoda",
+    "Obi-Wan",
+    "Qui-Gon",
+    "sw_luke_skywalker"
+  ],
+  [
+    "star_wars-008",
+    "easy",
+    "On which icy planet do the Rebels defend Echo Base?",
+    "Hoth",
+    "Bespin",
+    "Endor",
+    "sw_hoth"
+  ],
+  [
+    "star_wars-009",
+    "easy",
+    "Which fighter does Luke fly on his trench run in A New Hope?",
+    "X-wing",
+    "Y-wing",
+    "A-wing",
+    "sw_x_wing_starfighter"
+  ],
+  [
+    "star_wars-010",
+    "easy",
+    "What is Han frozen in at Cloud City?",
+    "Carbonite",
+    "Durasteel",
+    "Beskar",
+    "sw_han_solo"
+  ],
+  [
+    "star_wars-011",
+    "easy",
+    "Which small, furry allies help the Rebels on the forest moon of Endor?",
+    "Ewoks",
+    "Jawas",
+    "Ugnaughts",
+    "sw_ewok"
+  ],
+  [
+    "star_wars-012",
+    "easy",
+    "What disguise do Luke and Han wear to rescue Leia in A New Hope?",
+    "Stormtrooper armour",
+    "Pilot flight suits",
+    "Officer uniforms",
+    "sw_chewbacca"
+  ],
+  [
+    "star_wars-013",
+    "easy",
+    "What colour is Mace Windu's lightsaber blade?",
+    "Purple",
+    "Green",
+    "Blue",
+    "sw_mace_windu"
+  ],
+  [
+    "star_wars-014",
+    "easy",
+    "Who fights with a double-bladed red lightsaber in The Phantom Menace?",
+    "Darth Maul",
+    "Count Dooku",
+    "Darth Sidious",
+    "sw_darth_maul"
+  ],
+  [
+    "star_wars-015",
+    "easy",
+    "What species is Jar Jar Binks?",
+    "Gungan",
+    "Twi'lek",
+    "Rodian",
+    "sw_jar_jar_binks"
+  ],
+  [
+    "star_wars-016",
+    "easy",
+    "Which planet elects Padmé Amidala as its queen?",
+    "Naboo",
+    "Alderaan",
+    "Coruscant",
+    "sw_padme_amidala"
+  ],
+  [
+    "star_wars-017",
+    "easy",
+    "What contest does young Anakin win to gain his freedom?",
+    "A Podrace",
+    "A swoop race",
+    "A sabacc match",
+    "sw_anakin_skywalker"
+  ],
+  [
+    "star_wars-018",
+    "easy",
+    "Which general duels Obi-Wan with four lightsabers at once?",
+    "Grievous",
+    "Veers",
+    "Pryde",
+    "sw_general_grievous"
+  ],
+  [
+    "star_wars-019",
+    "easy",
+    "Which order commands the clone troopers to turn on the Jedi?",
+    "Order 66",
+    "Order 67",
+    "Order 65",
+    "sw_clone_troopers"
+  ],
+  [
+    "star_wars-020",
+    "easy",
+    "What Sith name does Palpatine use?",
+    "Darth Sidious",
+    "Darth Tyranus",
+    "Darth Plagueis",
+    "sw_darth_sidious"
+  ],
+  [
+    "star_wars-021",
+    "easy",
+    "What does Rey do for a living at the start of The Force Awakens?",
+    "Scavenger",
+    "Farmhand",
+    "Courier",
+    "sw_rey"
+  ],
+  [
+    "star_wars-022",
+    "easy",
+    "Which droid rolls away with a clue to Luke's location in The Force Awakens?",
+    "BB-8",
+    "R2-D2",
+    "D-O",
+    "sw_bb_8"
+  ],
+  [
+    "star_wars-023",
+    "easy",
+    "What was Finn's job in the First Order before he defected?",
+    "Stormtrooper",
+    "TIE pilot",
+    "Fleet officer",
+    "sw_finn"
+  ],
+  [
+    "star_wars-024",
+    "easy",
+    "What was Kylo Ren's given name before he turned to the dark side?",
+    "Ben",
+    "Jacen",
+    "Anakin",
+    "sw_kylo_ren"
+  ],
+  [
+    "star_wars-025",
+    "easy",
+    "Which small creatures roost on Luke's island in The Last Jedi?",
+    "Porgs",
+    "Mynocks",
+    "Convorees",
+    "sw_porg"
+  ],
+  [
+    "star_wars-026",
+    "easy",
+    "What is Din Djarin's trade at the start of The Mandalorian?",
+    "Bounty hunter",
+    "Spice smuggler",
+    "Scrap dealer",
+    "sw_the_mandalorian"
+  ],
+  [
+    "star_wars-027",
+    "easy",
+    "What is the name of the little green foundling in The Mandalorian?",
+    "Grogu",
+    "Yaddle",
+    "Yoda",
+    "sw_grogu"
+  ],
+  [
+    "star_wars-028",
+    "easy",
+    "Which weapon do Jedi traditionally use to deflect blaster bolts?",
+    "Lightsaber",
+    "Vibroblade",
+    "Electrostaff",
+    "sw_lightsaber"
+  ],
+  [
+    "star_wars-029",
+    "easy",
+    "Who played Princess Leia in the original trilogy?",
+    "Carrie Fisher",
+    "Natalie Portman",
+    "Daisy Ridley",
+    "sw_fisher"
+  ],
+  [
+    "star_wars-030",
+    "easy",
+    "Who provided Darth Vader's speaking voice in the original trilogy?",
+    "James Earl Jones",
+    "David Prowse",
+    "Christopher Lee",
+    "sw_jones"
+  ],
+  [
+    "star_wars-031",
+    "easy",
+    "Who returned as Obi-Wan in the live-action series named after him?",
+    "Ewan McGregor",
+    "Liam Neeson",
+    "Hayden Christensen",
+    "sw_kenobi"
+  ],
+  [
+    "star_wars-032",
+    "easy",
+    "Who won the Oscar for composing the score of the 1977 Star Wars film?",
+    "John Williams",
+    "Jerry Goldsmith",
+    "John Barry",
+    "sw_oscars78"
+  ],
+  [
+    "star_wars-033",
+    "easy",
+    "In which year did the original Star Wars film reach US cinemas?",
+    "1977",
+    "1975",
+    "1980",
+    "sw_film_iv"
+  ],
+  [
+    "star_wars-034",
+    "easy",
+    "Which droid specialises in etiquette and translation?",
+    "C-3PO",
+    "K-2SO",
+    "BB-8",
+    "sw_c_3po"
+  ],
+  [
+    "star_wars-035",
+    "easy",
+    "Who was Anakin Skywalker's Padawan in The Clone Wars?",
+    "Ahsoka Tano",
+    "Barriss Offee",
+    "Aayla Secura",
+    "sw_ahsoka_tano"
+  ],
+  [
+    "star_wars-036",
+    "medium",
+    "Which bounty hunter confronts Han at a table in the Mos Eisley cantina?",
+    "Greedo",
+    "Bossk",
+    "Dengar",
+    "sw_han_solo"
+  ],
+  [
+    "star_wars-037",
+    "medium",
+    "Which officer orders the destruction of Alderaan in A New Hope?",
+    "Tarkin",
+    "Piett",
+    "Krennic",
+    "sw_grand_moff_tarkin"
+  ],
+  [
+    "star_wars-038",
+    "medium",
+    "Who sells refurbished droids from enormous sandcrawlers?",
+    "Jawas",
+    "Tusken Raiders",
+    "Ugnaughts",
+    "sw_jawa"
+  ],
+  [
+    "star_wars-039",
+    "medium",
+    "What does Luke fire into the exhaust port in A New Hope?",
+    "Proton torpedoes",
+    "Concussion missiles",
+    "Seismic charges",
+    "sw_death_star"
+  ],
+  [
+    "star_wars-040",
+    "medium",
+    "What creature does Han cut open to keep Luke warm on the ice planet?",
+    "Tauntaun",
+    "Wampa",
+    "Bantha",
+    "sw_han_solo"
+  ],
+  [
+    "star_wars-041",
+    "medium",
+    "Which predator drags Luke into an ice cave in The Empire Strikes Back?",
+    "Wampa",
+    "Rancor",
+    "Acklay",
+    "sw_wampa"
+  ],
+  [
+    "star_wars-042",
+    "medium",
+    "Who runs Cloud City when the Falcon arrives in The Empire Strikes Back?",
+    "Lando Calrissian",
+    "Wedge Antilles",
+    "Biggs Darklighter",
+    "sw_lando_calrissian"
+  ],
+  [
+    "star_wars-043",
+    "medium",
+    "Which weapon is Chewbacca famous for using?",
+    "Bowcaster",
+    "Pulse rifle",
+    "Electrostaff",
+    "sw_chewbacca"
+  ],
+  [
+    "star_wars-044",
+    "medium",
+    "Who collects the frozen Han Solo at Cloud City for delivery to Jabba?",
+    "Boba Fett",
+    "IG-88",
+    "Cad Bane",
+    "sw_boba_fett"
+  ],
+  [
+    "star_wars-045",
+    "medium",
+    "Which creature waits beneath the trapdoor in Jabba's throne room?",
+    "Rancor",
+    "Sarlacc",
+    "Krayt dragon",
+    "sw_rancor"
+  ],
+  [
+    "star_wars-046",
+    "medium",
+    "Which Rebel commander spots the trap at Endor and warns the fleet?",
+    "Admiral Ackbar",
+    "General Dodonna",
+    "Admiral Raddus",
+    "sw_admiral_ackbar"
+  ],
+  [
+    "star_wars-047",
+    "medium",
+    "Where does Luke hide his new lightsaber before rescuing Han from Jabba?",
+    "In R2-D2's dome",
+    "In a false boot heel",
+    "In a cargo crate",
+    "sw_luke_skywalkers_lightsaber"
+  ],
+  [
+    "star_wars-048",
+    "medium",
+    "What does Leia use to defeat Jabba on his sail barge?",
+    "Her chain",
+    "A tow cable",
+    "A leather belt",
+    "sw_jabba_the_hutt"
+  ],
+  [
+    "star_wars-049",
+    "medium",
+    "Whose apprentice is Obi-Wan at the start of The Phantom Menace?",
+    "Qui-Gon Jinn",
+    "Plo Koon",
+    "Ki-Adi-Mundi",
+    "sw_obi_wan_kenobi"
+  ],
+  [
+    "star_wars-050",
+    "medium",
+    "Which organisation blockades Naboo in The Phantom Menace?",
+    "Trade Federation",
+    "Techno Union",
+    "Banking Clan",
+    "sw_trade_federation"
+  ],
+  [
+    "star_wars-051",
+    "medium",
+    "Which junk dealer loses a bet with Qui-Gon over Anakin's freedom?",
+    "Watto",
+    "Sebulba",
+    "Unkar Plutt",
+    "sw_watto"
+  ],
+  [
+    "star_wars-052",
+    "medium",
+    "Who built C-3PO as a child?",
+    "Anakin Skywalker",
+    "Luke Skywalker",
+    "Ezra Bridger",
+    "sw_c_3po"
+  ],
+  [
+    "star_wars-053",
+    "medium",
+    "Whose DNA provides the template for the Republic's clone army?",
+    "Jango Fett",
+    "Boba Fett",
+    "Cad Bane",
+    "sw_jango_fett"
+  ],
+  [
+    "star_wars-054",
+    "medium",
+    "Which planet is missing from the Jedi Archives when Obi-Wan seeks the cloners?",
+    "Kamino",
+    "Kashyyyk",
+    "Mustafar",
+    "sw_kamino"
+  ],
+  [
+    "star_wars-055",
+    "medium",
+    "Where does the opening battle of the Clone Wars take place?",
+    "Geonosis",
+    "Felucia",
+    "Utapau",
+    "sw_geonosis"
+  ],
+  [
+    "star_wars-056",
+    "medium",
+    "Which Sith name does Count Dooku adopt?",
+    "Darth Tyranus",
+    "Darth Bane",
+    "Darth Maul",
+    "sw_count_dooku"
+  ],
+  [
+    "star_wars-057",
+    "medium",
+    "On which volcanic planet do Anakin and Obi-Wan duel in Revenge of the Sith?",
+    "Mustafar",
+    "Sullust",
+    "Dathomir",
+    "sw_mustafar"
+  ],
+  [
+    "star_wars-058",
+    "medium",
+    "Which forested planet is the Wookiee homeworld?",
+    "Kashyyyk",
+    "Dagobah",
+    "Felucia",
+    "sw_kashyyyk"
+  ],
+  [
+    "star_wars-059",
+    "medium",
+    "What weapon does Rey use to fend off Unkar Plutt's thugs on Jakku?",
+    "Quarterstaff",
+    "Stun baton",
+    "Vibroblade",
+    "sw_reys_quarterstaff"
+  ],
+  [
+    "star_wars-060",
+    "medium",
+    "Who gives Finn his new name during their escape from the First Order?",
+    "Poe Dameron",
+    "Han Solo",
+    "Maz Kanata",
+    "sw_finn"
+  ],
+  [
+    "star_wars-061",
+    "medium",
+    "Which captain wears chromium armour in The Force Awakens?",
+    "Phasma",
+    "Canady",
+    "Peavey",
+    "sw_captain_phasma"
+  ],
+  [
+    "star_wars-062",
+    "medium",
+    "Whose castle does Rey visit on Takodana in The Force Awakens?",
+    "Maz Kanata",
+    "Zorii Bliss",
+    "Mon Mothma",
+    "sw_maz_kanata"
+  ],
+  [
+    "star_wars-063",
+    "medium",
+    "What does Starkiller Base drain to power its weapon?",
+    "A star",
+    "A gas giant",
+    "A black hole",
+    "sw_starkiller_base"
+  ],
+  [
+    "star_wars-064",
+    "medium",
+    "What is the white crust on the surface of Crait in The Last Jedi?",
+    "Salt",
+    "Snow",
+    "Ash",
+    "sw_crait"
+  ],
+  [
+    "star_wars-065",
+    "medium",
+    "Who jumps a Resistance cruiser through the enemy flagship in The Last Jedi?",
+    "Amilyn Holdo",
+    "Rose Tico",
+    "Leia Organa",
+    "sw_vice_admiral_holdo"
+  ],
+  [
+    "star_wars-066",
+    "medium",
+    "Which hidden world do the Sith wayfinders lead to in The Rise of Skywalker?",
+    "Exegol",
+    "Malachor",
+    "Moraband",
+    "sw_sith_wayfinder"
+  ],
+  [
+    "star_wars-067",
+    "medium",
+    "Where do the Rebels steal the plans at the end of Rogue One?",
+    "Scarif",
+    "Eadu",
+    "Jedha",
+    "sw_cassian_andor"
+  ],
+  [
+    "star_wars-068",
+    "medium",
+    "Which scientist secretly builds a weakness into the Empire's planet-killer?",
+    "Galen Erso",
+    "Orson Krennic",
+    "Doctor Pershing",
+    "sw_galen_erso"
+  ],
+  [
+    "star_wars-069",
+    "medium",
+    "In Rogue One, what kind of Imperial droid was K-2SO built to be?",
+    "Security droid",
+    "Protocol droid",
+    "Medical droid",
+    "sw_k_2so_kay_tuesso"
+  ],
+  [
+    "star_wars-070",
+    "medium",
+    "Which game does Han beat Lando at to win his ship?",
+    "Sabacc",
+    "Pazaak",
+    "Dejarik",
+    "sw_sabacc"
+  ],
+  [
+    "star_wars-071",
+    "medium",
+    "What is the Mandalorian's ship called in season one?",
+    "Razor Crest",
+    "The Ghost",
+    "The Marauder",
+    "sw_razor_crest"
+  ],
+  [
+    "star_wars-072",
+    "medium",
+    "Which metal is prized for making Mandalorian armour?",
+    "Beskar",
+    "Cortosis",
+    "Durasteel",
+    "sw_beskar"
+  ],
+  [
+    "star_wars-073",
+    "medium",
+    "What colour is the blade inside the Darksaber's white outline?",
+    "Black",
+    "Blue",
+    "Violet",
+    "sw_darksaber"
+  ],
+  [
+    "star_wars-074",
+    "medium",
+    "Which Imperial Moff hunts the Child in The Mandalorian?",
+    "Gideon",
+    "Tarkin",
+    "Jerjerrod",
+    "sw_moff_gideon"
+  ],
+  [
+    "star_wars-075",
+    "medium",
+    "Which prison world does Cassian escape from in season one of Andor?",
+    "Narkina 5",
+    "Wobani",
+    "Niamos",
+    "sw_cassian_andor"
+  ],
+  [
+    "star_wars-076",
+    "medium",
+    "Who captains the Ghost in Star Wars Rebels?",
+    "Hera Syndulla",
+    "Sabine Wren",
+    "Ahsoka Tano",
+    "sw_ghost"
+  ],
+  [
+    "star_wars-077",
+    "medium",
+    "Which member of the Rebels crew is a Mandalorian graffiti artist?",
+    "Sabine Wren",
+    "Ezra Bridger",
+    "Kanan Jarrus",
+    "sw_sabine_wren"
+  ],
+  [
+    "star_wars-078",
+    "medium",
+    "What is the Bad Batch's official unit designation?",
+    "Clone Force 99",
+    "Domino Squad",
+    "Delta Squad",
+    "sw_hunter"
+  ],
+  [
+    "star_wars-079",
+    "medium",
+    "Who directed The Empire Strikes Back?",
+    "Irvin Kershner",
+    "Richard Marquand",
+    "George Lucas",
+    "sw_empire"
+  ],
+  [
+    "star_wars-080",
+    "medium",
+    "Who directed Rogue One?",
+    "Gareth Edwards",
+    "Rian Johnson",
+    "Ron Howard",
+    "sw_rogue"
+  ],
+  [
+    "star_wars-081",
+    "hard",
+    "Which creature grabs Luke in the rubbish compactor in A New Hope?",
+    "Dianoga",
+    "Mynock",
+    "Rathtar",
+    "sw_dianoga"
+  ],
+  [
+    "star_wars-082",
+    "hard",
+    "Which resource do the miners of Cloud City extract?",
+    "Tibanna gas",
+    "Kyber crystals",
+    "Raw coaxium",
+    "sw_cloud_city"
+  ],
+  [
+    "star_wars-083",
+    "hard",
+    "Who leads Red Squadron during the attack on the second Death Star?",
+    "Wedge Antilles",
+    "Garven Dreis",
+    "Arvel Crynyd",
+    "sw_wedge_antilles"
+  ],
+  [
+    "star_wars-084",
+    "hard",
+    "Which Ewok befriends Leia after the speeder bike chase?",
+    "Wicket",
+    "Logray",
+    "Paploo",
+    "sw_wicket_w_warrick"
+  ],
+  [
+    "star_wars-085",
+    "hard",
+    "Who commands the Imperial walkers attacking the Rebel shield generators?",
+    "Veers",
+    "Piett",
+    "Ozzel",
+    "sw_general_veers"
+  ],
+  [
+    "star_wars-086",
+    "hard",
+    "Who tells Obi-Wan where the assassin's poisoned dart came from?",
+    "Dexter Jettster",
+    "Jocasta Nu",
+    "Lama Su",
+    "sw_dexter_jettster"
+  ],
+  [
+    "star_wars-087",
+    "hard",
+    "Who succeeds Captain Panaka as head of Padmé's security detail?",
+    "Captain Typho",
+    "Captain Antilles",
+    "Captain Tarpals",
+    "sw_captain_typho"
+  ],
+  [
+    "star_wars-088",
+    "hard",
+    "Which tiny droidsmith works with the Spice Runners of Kijimi?",
+    "Babu Frik",
+    "Peli Motto",
+    "Kuiil",
+    "sw_babu_frik"
+  ],
+  [
+    "star_wars-089",
+    "hard",
+    "Which casino city features in The Last Jedi?",
+    "Canto Bight",
+    "Cloud City",
+    "Mos Espa",
+    "sw_canto_bight"
+  ],
+  [
+    "star_wars-090",
+    "hard",
+    "What was Finn's stormtrooper designation?",
+    "FN-2187",
+    "FN-2199",
+    "FN-2003",
+    "sw_finn"
+  ],
+  [
+    "star_wars-091",
+    "hard",
+    "Which volatile hyperfuel is mined on Kessel in Solo?",
+    "Coaxium",
+    "Rhydonium",
+    "Tibanna",
+    "sw_coaxium"
+  ],
+  [
+    "star_wars-092",
+    "hard",
+    "Who leads the masked Cloud-Riders in Solo?",
+    "Enfys Nest",
+    "Dryden Vos",
+    "Tobias Beckett",
+    "sw_enfys_nest"
+  ],
+  [
+    "star_wars-093",
+    "hard",
+    "What is Luthen Rael's cover occupation on Coruscant in Andor?",
+    "Antiques dealer",
+    "Shipping agent",
+    "Art restorer",
+    "sw_luthen_rael"
+  ],
+  [
+    "star_wars-094",
+    "hard",
+    "Which ageing salvage droid lives with the Andor family on Ferrix?",
+    "B2EMO",
+    "T3-M4",
+    "CB-23",
+    "sw_b2emo"
+  ],
+  [
+    "star_wars-095",
+    "hard",
+    "Which world does Greef Karga govern as magistrate?",
+    "Nevarro",
+    "Arvala-7",
+    "Sorgan",
+    "sw_greef_karga"
+  ],
+  [
+    "star_wars-096",
+    "hard",
+    "Who is Bo-Katan Kryze's sister?",
+    "Satine",
+    "Ursa",
+    "Koska",
+    "sw_bo_katan_kryze"
+  ],
+  [
+    "star_wars-097",
+    "hard",
+    "What name did Kanan Jarrus use as a Jedi Padawan?",
+    "Caleb Dume",
+    "Cal Kestis",
+    "Quinlan Vos",
+    "sw_kanan_jarrus"
+  ],
+  [
+    "star_wars-098",
+    "hard",
+    "Which Kaminoan scientist did Omega assist before joining the Bad Batch?",
+    "Nala Se",
+    "Lama Su",
+    "Taun We",
+    "sw_omega"
+  ],
+  [
+    "star_wars-099",
+    "hard",
+    "Which Jedi brought a very young Ahsoka to the Jedi Order?",
+    "Plo Koon",
+    "Kit Fisto",
+    "Saesee Tiin",
+    "sw_plo_koon"
+  ],
+  [
+    "star_wars-100",
+    "hard",
+    "Which pirate took Dooku, Anakin and Obi-Wan prisoner during the Clone Wars?",
+    "Hondo Ohnaka",
+    "Talon Karrde",
+    "Cikatro Vizago",
+    "sw_hondo_ohnaka"
+  ]
+]

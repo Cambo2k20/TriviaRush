@@ -28,6 +28,7 @@ const SENSITIVITY_TERMS = [
 const OVERLAP_RULES = [
   { category: "game_of_thrones", pattern: /game of thrones|westeros|targaryen|stark|lannister/i },
   { category: "harry_potter", pattern: /harry potter|hogwarts|dumbledore|voldemort/i },
+  { category: "star_wars", pattern: /\b(?:star wars|skywalker|darth vader|jedi|death star)\b/i },
   { category: "marvel_cinematic_universe", pattern: /marvel cinematic|iron man|tony stark|avengers|thanos/i },
   { category: "mythology", pattern: /mythology|mythological|zeus|odin|\bra\b|\bthor\b/i }
 ];

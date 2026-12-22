@@ -4,17 +4,25 @@
 
 A good card has one answer the group can defend after the reveal. A player should have time to read it, consider three plausible choices and tap within a 15-second round.
 
-## Current bank
+## Local question bank
 
-The [manifest](../data/questions.json) defines active categories, targets, sources and protected keys. [Category files](../data/categories/) contain the cards. These counts include the [Geography expansion](../data/categories/geography.json) on 18 December 2026.
+The [manifest](../data/questions.json) defines active categories, targets, sources and protected keys. [Category files](../data/categories/) contain the cards. These are the branch targets. The [Star Wars set](../data/categories/star_wars.json) is awaiting playtest approval. The published bank has 1,500 cards across 14 categories.
 
 | Categories | Cards each | Easy each | Medium each | Hard each |
 | --- | ---: | ---: | ---: | ---: |
 | Science, History, Geography | 125 | 50 | 50 | 25 |
 | Entertainment, Sport, Technology, Gaming, Food & Drink, Nature & Animals, Art & Literature | 100 | 40 | 40 | 20 |
 | Mythology | 125 | 45 | 55 | 25 |
-| Game of Thrones, Harry Potter, Marvel Cinematic Universe | 100 | 35 | 45 | 20 |
-| **Total across 14 categories** | **1,500** | **580** | **620** | **300** |
+| Game of Thrones, Harry Potter, Marvel Cinematic Universe, Star Wars | 100 | 35 | 45 | 20 |
+| **Total across 15 categories** | **1,600** | **615** | **665** | **320** |
+
+### Star Wars playtest
+
+Run `npm run voice:playtest -- --star-wars=1` for the first ten cards. Choose sets 1–10. The [preview](solo-voice-playtest.md) spreads the easy and medium cards across sets and ends each with two hard ones. Answer positions shuffle on every run. Each set has a separate recovery slot.
+
+The 100 original prompts cover the films and series, including animation, with 90 source entries from the Star Wars Databank, official film and cast pages, Lucasfilm and the Academy. Each correct answer text occurs once within the category. The two Entertainment cards about the saga's creator and Luke's father test separate facts. Keep both IDs in Entertainment.
+
+The audit flags “First Order” on 023 and 060. This is the faction's name. The sensitivity matches on 006, 032, 033, 035, 040, 046, 055, 076, 083 and 100 refer to fictional events, names and titles. The reviewed set has no broad-source warnings.
 
 ## Write and verify a batch
 
@@ -53,7 +61,7 @@ For the detailed report, run `node scripts/audit-question-bank.mjs --output ques
 
 For [recorded narration](solo-voice-playtest.md#full-recording-bank), changing a single prompt or choice only affects that phrase. Keep the text identical to the reviewed card, check which recordings are missing and reuse unchanged clips. Keep the source answer order out of the listening index. The index never determines the correct answer.
 
-Before promoting changed text, run the offline recording inventory. Include approved replacements in the [playback assets](solo-voice-playtest.md#in-the-game). The distribution check compares the filenames against the active bank. Never run paid synthesis as part of a test or build.
+Before promoting changed text, run the offline recording inventory. Include approved replacements in the [playback assets](solo-voice-playtest.md#in-the-game). The distribution check compares every recorded category with its expected files. The Star Wars trial uses device speech. The full inventory includes those phrases for a future approved recording run. Never run paid synthesis as part of a test or build.
 
 ## Editorial review queue
 

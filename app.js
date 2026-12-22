@@ -18,6 +18,7 @@
     dragon: "🐉",
     thunderbolt: "⚡",
     wand: "🪄",
+    sabres: "⚔️",
     shield: "🛡️"
   });
   function isDiscordActivity() {
@@ -2841,7 +2842,7 @@
       elements.answerGrid.appendChild(button);
     });
     if (window.TriviaRushVoice) {
-      window.TriviaRushVoice.show("solo", question.position, question.question, question.answers);
+      window.TriviaRushVoice.show("solo", question.position, question.question, question.answers, question.categoryLabel);
     } else if (state.hostEnabled) speakQuestion();
   }
 
@@ -5292,7 +5293,7 @@
       button.addEventListener("click", () => submitDuelAnswer(index));
       elements.duelAnswerGrid.appendChild(button);
     });
-    window.TriviaRushVoice?.show("duel", question.position, question.question, question.answers);
+    window.TriviaRushVoice?.show("duel", question.position, question.question, question.answers, question.categoryLabel);
   }
 
   async function submitDuelAnswer(selectedIndex) {

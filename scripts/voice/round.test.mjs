@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { cards, recording } from "./pack.mjs";
+import { cards, recording, starWarsPacks } from "./pack.mjs";
 import { createTrial } from "./round.mjs";
 import { startPreview } from "./serve.mjs";
 
@@ -38,6 +38,34 @@ test("ten cached questions, shuffled audio, no early answers, recoverable and id
   assert.equal(next().status, "completed");
   assert.equal(rpc("finish_solo_game", id).correct_answers, 9);
   assert.equal(rpc("get_game_recovery", id).solo, null);
+});
+
+test("ten Star Wars playtests cover 100 cards once, with shuffled choices and no early answers", () => {
+  const seen = new Set();
+  for (const deck of starWarsPacks()) {
+    let time = 1000;
+    const rpc = createTrial(() => time, deck);
+    assert.equal(deck.length, 10);
+    assert.equal(deck.filter(c => c.difficulty === "hard").length, 2);
+    assert.equal(rpc("get_question_categories").length, 1);
+    const { run_id } = rpc("start_solo_game");
+    const id = { p_run_id: run_id };
+    for (const card of deck) {
+      const { question } = rpc("get_current_solo_question", id);
+      assert.equal(question.question, card.question);
+      assert.equal(question.category_label, "Star Wars");
+      assert.ok(!Object.keys(question).some(k => /correct|key|source/.test(k)));
+      assert.deepEqual(question.recordings, []);
+      assert.deepEqual([...question.answers].sort(), [...card.choices].sort());
+      const answer = rpc("submit_solo_answer", { ...id, p_request_id: card.id,
+        p_position: question.position, p_selected_index: question.answers.indexOf(card.correct) });
+      assert.equal(answer.is_correct, true);
+      seen.add(question.question);
+      time += 2500;
+    }
+    assert.equal(rpc("finish_solo_game", id).correct_answers, 10);
+  }
+  assert.equal(seen.size, 100);
 });
 
 test("the 60 second option expires independently even if a tab sleeps", () => {

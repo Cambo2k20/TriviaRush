@@ -2,7 +2,7 @@
 
 [Project overview](PROJECT_OVERVIEW.md) · [Known issues](KNOWN_ISSUES.md) · [Release history](CHANGELOG.md)
 
-**Last reviewed 18 December 2026.** The latest content release brings the bank to 1,500 questions. Phase 7A covers historical review accuracy, lobby layout and release checks. Further ideas below are proposals.
+**Last reviewed 22 December 2026.** The latest content release brings the bank to 1,500 questions. Phase 7A covers historical review accuracy, lobby layout and release checks. Further ideas below are proposals.
 
 ## Delivered
 
@@ -36,6 +36,10 @@ The [private collection](GAME_DESIGN.md#rivalries-and-awards) compares only play
 ## Implemented · British English voice
 
 [Leda](solo-voice-playtest.md) covers all 1,500 cards across the game. The ten preview readings take 59.7 seconds before feedback. Preserve early interruption and the 60-second Solo timer. Follow up with desktop and mobile Discord sessions to check voice balance during calls, mute, reconnects, poor connections and fallback.
+
+## In playtest · Star Wars
+
+[100 new cards](QUESTION_STANDARDS.md#star-wars-playtest) form a fifteenth category. The branch includes the category picker, local seed and a [scoped upgrade](../supabase/migrations/20261222061018_add_star_wars_category.sql). Playtest the sets before publishing. Voice-enabled players use device speech on these cards where available. A separate Leda recording run would require approval. Keep the existing 1,500 narrated cards unchanged.
 
 ## Other candidates
 

@@ -1,10 +1,10 @@
 import { randomInt, randomUUID } from "node:crypto";
-import { cards, recording } from "./pack.mjs";
+import { cards as demo, recording } from "./pack.mjs";
 
 const iso = ms => new Date(ms).toISOString();
 
 // A private in-memory substitute for the four Solo RPCs. No player accounts or writes.
-export function createTrial(now = Date.now) {
+export function createTrial(now = Date.now, cards = demo) {
   const runs = new Map();
 
   function deal(run, time) {
@@ -20,7 +20,7 @@ export function createTrial(now = Date.now) {
         position: run.stats.questions_answered + 1,
         category_id: card.category.id, category_label: card.category.label, difficulty: card.difficulty,
         question: card.question, answers,
-        recordings: [card.question, ...answers].map(text => recording(text).file)
+        recordings: card.category.voice === "browser" ? [] : [card.question, ...answers].map(text => recording(text).file)
       };
     }
     return run.question;
@@ -31,7 +31,8 @@ export function createTrial(now = Date.now) {
     const server_now = iso(time);
     for (const [id, run] of runs) if (time > run.end + 60000) runs.delete(id);
     if (method === "get_question_categories") {
-      return cards.map(({ category: c }) => ({
+      const categories = new Map(cards.map(({ category }) => [category.id, category]));
+      return [...categories.values()].map(c => ({
         category_id: c.id, label: c.label, icon_key: c.icon_key, color: c.color,
         question_count: Object.values(c.target).reduce((a, b) => a + b, 0)
       }));
@@ -51,7 +52,7 @@ export function createTrial(now = Date.now) {
     const run = runs.get(params.p_run_id);
     const done = !run || time >= run.end || run.stats.questions_answered === cards.length;
     if (method === "get_game_recovery") {
-      return { server_now, solo: done ? null : { ...run.stats, run_id: params.p_run_id, category_id: "mixed",
+      return { server_now, solo: done ? null : { ...run.stats, run_id: params.p_run_id, category_id: cards === demo ? "mixed" : cards[0].category.id,
         duration_seconds: run.duration, ends_at: iso(run.end) } };
     }
     if (!run) return { status: "expired", server_now };

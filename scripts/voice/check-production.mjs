@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { startLocalServer } from "../serve-local.mjs";
 import { createTrial } from "./round.mjs";
+import { readFileSync } from "node:fs";
 import { recording } from "./pack.mjs";
 
 // Use the release build, a simulated guest and the actual MP3s. No real accounts.
@@ -11,11 +12,17 @@ export async function checkProduction(browser) {
   const page = await browser.newPage({ viewport: { width: 1024, height: 576 } });
   try {
     const trial = createTrial(), clips = [], errors = [];
+    const { categories } = JSON.parse(readFileSync(new URL("../../data/questions.json", import.meta.url)));
+    const topics = categories.filter(c => c.status === "active").map(c => ({
+      category_id: c.id, label: c.label, icon_key: c.icon_key, color: c.color, sort_order: c.sort_order,
+      question_count: Object.values(c.target).reduce((sum, count) => sum + count, 0)
+    }));
     page.setDefaultTimeout(8000);
     page.on("pageerror", error => errors.push(error.message));
     await page.exposeFunction("testRpc", (method, params) => {
       if (!["get_question_categories", "get_game_recovery", "start_solo_game",
         "get_current_solo_question", "submit_solo_answer"].includes(method)) return { data: [] };
+      if (method === "get_question_categories") return { data: topics };
       const data = trial(method, { ...params, duration: 60 });
       if (data.question) delete data.question.recordings;
       return { data };
@@ -38,7 +45,7 @@ export async function checkProduction(browser) {
       const req = route.request(), path = new URL(req.url());
       if (path.origin !== url) return route.abort();
       if (req.resourceType() === "script" &&
-          !/^\/(runtime-config|voice-player|leda-host|voice-answers|app|home-redesign|discord-layout)\.js$/.test(path.pathname)) {
+          !/^\/(runtime-config|voice-player|leda-host|voice-answers|app|home-redesign|unified-shell|mode-navigation|discord-layout)\.js$/.test(path.pathname)) {
         return route.fulfill({ contentType: "application/javascript", body: "" });
       }
       if (path.pathname.startsWith("/audio/leda/")) clips.push(path.pathname);
@@ -46,6 +53,27 @@ export async function checkProduction(browser) {
     });
     await page.goto(url);
     await page.waitForSelector("#startButton:enabled");
+    const starWars = page.locator('[data-category-id="star_wars"].home-category-card');
+    await page.evaluate(() => document.fonts.ready);
+    assert.equal(await page.locator(".home-category-card").count(), topics.length + 1);
+    for (const [width, height] of [[1280, 800], [1024, 576], [390, 844], [320, 640]]) {
+      await page.setViewportSize({ width, height });
+      if (width < 760) await page.click("#mobileCategoryToggle");
+      await starWars.waitFor({ state: "visible" });
+      if (width >= 980) {
+        assert.ok(await page.locator("#categoryCardGrid").evaluate(el =>
+          el.scrollHeight <= el.clientHeight + 1 && el.scrollWidth <= el.clientWidth + 1),
+          "The full category grid must fit at " + width);
+      }
+      await starWars.click();
+      assert.equal(await page.locator("#categorySelect").inputValue(), "star_wars");
+      assert.equal(await page.locator("#startTitle").textContent(), "Star Wars Rush");
+      assert.equal(await page.locator("#homeHostToggle span").first().textContent(), "Device voice");
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      if (width < 760) await page.click("#mobileCategoryToggle");
+      await page.locator('[data-category-id="mixed"].home-category-card').click();
+    }
+    await page.setViewportSize({ width: 1024, height: 576 });
     assert.equal(await page.getAttribute("#homeHostToggle", "aria-pressed"), "false");
     await page.click("#homeHostToggle");
     assert.equal(clips.length, 0);

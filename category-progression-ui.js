@@ -28,6 +28,7 @@
     dragon: "♞",
     thunderbolt: "ϟ",
     wand: "✧",
+    sabres: "⚔",
     shield: "⬟"
   });
 

@@ -20,10 +20,15 @@
   let audio, player, utterance;
   const buttons = document.querySelectorAll("[data-voice-host]");
 
+  const usesDeviceVoice = category => category === "Star Wars";
+
   function status(state) {
+    const device = usesDeviceVoice(current?.category);
     const label = state === "fallback" ? (utterance ? "Browser voice" : "Voice unavailable")
-      : state === "playing" ? "Leda is reading" : "Leda voice host";
+      : device ? "Device voice" : state === "playing" ? "Leda is reading" : "Leda voice host";
     for (const button of buttons) {
+      button.textContent = device ? "Voice" : "Leda";
+      button.setAttribute("aria-label", device ? "Device voice" : "Leda voice host");
       button.dataset.voiceState = state;
       button.title = label + (enabled ? " · Turn off" : " · Turn on");
       button.setAttribute("aria-pressed", String(enabled));
@@ -75,6 +80,12 @@
     if (!enabled || !current || document.hidden) return;
     const ticket = generation;
     const { lines } = current;
+    // Use the device voice immediately for this pack until its recordings are ready.
+    if (usesDeviceVoice(current.category)) {
+      fallback(lines);
+      status("fallback");
+      return;
+    }
     unlock();
     try {
       if (!audio) throw new Error("No audio device");
@@ -91,12 +102,12 @@
 
   // A party can poll the same turn every second. Re-read only if the visible
   // card or choices change, including a swap or an eliminated option.
-  function show(mode, turn, prompt, options) {
+  function show(mode, turn, prompt, options, category) {
     const lines = [prompt, ...options];
-    const key = JSON.stringify([mode, turn, lines]);
+    const key = JSON.stringify([mode, turn, lines, category]);
     if (current?.key === key) return;
+    current = { key, lines, mode, category };
     silence();
-    current = { key, lines, mode };
     void read();
   }
 
@@ -118,5 +129,5 @@
   document.addEventListener("keydown", unlock, true);
   document.addEventListener("visibilitychange", () => { if (document.hidden) silence(); });
   window.addEventListener("pagehide", silence);
-  window.TriviaRushVoice = { show, stop, setEnabled };
+  window.TriviaRushVoice = { show, stop, setEnabled, usesDeviceVoice };
 })();

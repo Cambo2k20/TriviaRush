@@ -19,7 +19,7 @@ function check(file, audio, block) {
   }
 }
 
-export async function pack(folder = directory, dest = root, deck = bank()) {
+export async function pack(folder = directory, dest = root, deck = bank({ recordedOnly: true })) {
   const chunks = new Map(groups.map(key => [key, []]));
   for (const { file } of plan(deck)) chunks.get(group(file)).push(file);
   await mkdir(dest, { recursive: true });
