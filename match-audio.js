@@ -235,7 +235,7 @@
       else result(climb.result === "hit");
     } else if (phase === "standings" && me.won_round) cue("round-win");
     else if (phase === "final") {
-      if (climb ? climb.result === "bank" : me.rank === 1) cue("round-win");
+      if (climb ? climb.result === "bank" : data.solo ? data.solo_stats?.rush?.record : me.rank === 1) cue("round-win");
     }
   }
 

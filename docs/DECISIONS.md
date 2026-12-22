@@ -2,7 +2,7 @@
 
 [Project overview](PROJECT_OVERVIEW.md) · [Current rules](GAME_DESIGN.md) · [Proposals](ROADMAP.md)
 
-These decisions describe the project through 18 December 2026. When a choice changes, mark the earlier entry as superseded, link the replacement and explain its effect on existing players.
+These decisions describe the project through 22 December 2026. When a choice changes, mark the earlier entry as superseded, link the replacement and explain its effect on existing players.
 
 ## D01 · Start in the shared Activity lobby
 
@@ -139,8 +139,14 @@ Use the time of the last successful category deal on each seat. The next race st
 
 ## D19 · Rematch by consent and keep standings local to the room
 
-Use the existing room lock, membership checks and final step for every vote. A new connection clears the previous device's request. A fresh deal requires at least two connected competitors with current membership and unanimous consent. The host can return to the lobby instead. Compute session totals from completed Rush results in the same room and return only current roster seats. No additional history, XP or permanent ranking is needed.
+Use the existing room lock, membership checks and final step for every vote. A new connection clears the previous device's request. A multiplayer rematch requires at least two connected competitors with current membership and unanimous consent. The host can return to the lobby instead. Compute session totals from completed Rush results in the same room and return only current roster seats. No additional history, XP or permanent ranking is needed.
 
 ## D20 · Let listeners choose a shorter reading
 
 Keep full readings at the original speed by default. Question-only narration requests just the prompt. Faster playback and replay use existing recordings or local browser speech. The sound dialog never pauses a clock.
+
+## D21 · Single-player Discord runs
+
+One verified host can play either mode. A solo start expects exactly one ready seat. A group start expects at least two. Freeze that choice under the room lock so a disconnect or a late join cannot change which stats receive a result. A solo rematch keeps spectators out and the host can return to the lobby to bring them in.
+
+Use all nine Party Rush questions for comparable high scores. Remove fastest-player bonuses and round wins. Keep the full Climb ladder. Record a summary per player, server and mode at the last reveal or bank. This keeps attempts separate from multiplayer results and avoids retaining a list of solo answers. Unlinking Discord removes these summaries.

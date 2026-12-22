@@ -8,7 +8,7 @@
   })[game.outcome];
   const names = (all,total=all.length) => all.slice(0,3).join(", ")+(total>3?" +"+(total-3):"");
 
-  window.createPartyCompetition = function ({el,button,seconds}) {
+  window.createPartyCompetition = function ({el,button,seconds,soloStats}) {
     function trophy() {
       const svg = document.createElementNS("http://www.w3.org/2000/svg","svg");
       svg.setAttribute("viewBox","0 0 24 24");
@@ -111,10 +111,11 @@
         metric("Best Climb",c?points(c.points):"—",c?finish(c)+" · "+c.cleared+"/12 cleared":"Unclaimed","coop"));
       body.append(grid,el("p","","Best round covers three questions. Highest score covers an entire match. Quick Draw tracks the fastest correct answer. The Climb uses the team’s final prize, then questions cleared."));
     }
-    function personal(body,{me}) {
-      body.append(heading("Your party stats","Only you"));
+    function personal(body,{me,solo_stats}) {
+      if (solo_stats && soloStats) body.append(soloStats(solo_stats,!me.games && !me.climbs));
+      body.append(heading("Your multiplayer stats","Only you"));
       if (!me.games && !me.climbs) {
-        body.append(empty("Your first game awaits","Play Party Rush or The Climb to start your stats in this server."));
+        body.append(empty("No multiplayer games yet","Play Party Rush or The Climb with friends to start your multiplayer stats."));
         return;
       }
       const grid=el("div","pc-grid");

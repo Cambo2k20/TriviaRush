@@ -6,6 +6,7 @@ import { testCompetition } from "./party-competition-test.mjs";
 import { testPartyCollection } from "./party-collection-test.mjs";
 import { testSeriesAndSocial } from "./party-series-social-test.mjs";
 import { testRematches } from "./party-rematch-test.mjs";
+import { testPartySolo } from "./party-solo-test.mjs";
 
 export async function testPartyRush(db) {
   const guild = "123456789012345678";
@@ -239,4 +240,5 @@ export async function testPartyRush(db) {
   await testPartyCollection({db,query,one,as,people,grant,guild});
   await testSeriesAndSocial({db,query,one,people});
   await testRematches({people,rpc,one,query,as,grant,guild});
+  await testPartySolo({people,rpc,one,query,as,grant,guild});
 }

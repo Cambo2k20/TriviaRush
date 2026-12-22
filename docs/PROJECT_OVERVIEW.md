@@ -1,6 +1,6 @@
 # Trivia Rush project overview
 
-Trivia Rush is a quiz game for friends in a Discord voice call. Open the same Activity, meet in the lobby and vote for a race or a co-operative game. The browser version also supports Solo and duels.
+Trivia Rush is a quiz game for friends in a Discord voice call. Play alone for a personal best in either lobby mode. With friends, open the same Activity, meet in the lobby and vote for a race or a co-operative game. The browser version also supports Solo and duels.
 
 Design first for **2–4 friends**, check a group of six, and protect the existing 16-player limit. A successful evening means a player can join, understand their next action and play another game without organising a new room.
 
@@ -31,6 +31,7 @@ See [the changelog](CHANGELOG.md) for release history and [the roadmap](ROADMAP.
 | --- | --- | --- |
 | Lobby, category picks and results | [party-rush.js](../party-rush.js) | [Best of three](../supabase/migrations/20261218111741_party_series_and_social.sql), [difficulty, scoring and ranking](../supabase/migrations/20261218115122_phase_6_balance_and_polish.sql) |
 | Rematches and session standings | [Party results](../party-rush.js), [The Climb](../the-climb.js) | [Phase 7B routing and pick queue](../supabase/migrations/20261222132704_phase_7b_party_rematches.sql), [rematch tests](../scripts/party-rematch-test.mjs) |
+| Single-player Discord runs | [Lobby and results](../party-rush.js), [My stats](../party-competition.js) | [Private solo summaries](../supabase/migrations/20261222165543_discord_single_player.sql), [single-player tests](../scripts/party-solo-test.mjs) |
 | Roster actions and friend presence | [party-social.js](../party-social.js), [app.js](../app.js) | [Party and social functions](../supabase/migrations/20261218111741_party_series_and_social.sql), [series and social tests](../scripts/party-series-social-test.mjs) |
 | Private party history | [party-history.js](../party-history.js) | [Completion trigger and access checks](../supabase/migrations/20261218095611_party_history.sql), [history tests](../scripts/party-history-test.mjs) |
 | Rivalries and awards | [party-history.js](../party-history.js) | [Private comparisons and totals](../supabase/migrations/20261218104313_party_collection.sql), [collection tests](../scripts/party-collection-test.mjs) |
