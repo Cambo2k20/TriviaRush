@@ -12,7 +12,7 @@ Start with the [project overview](docs/PROJECT_OVERVIEW.md) for the game, code m
 
 ## Current state
 
-- 1,600 sourced questions across 15 categories, including Star Wars. Leda reads every question and choice on request. Geography, History, Mythology and Science each have 125 cards. The other categories each have 100.
+- 1,880 sourced questions across 15 categories, each with 40 hard questions. Geography, History, Mythology and Science have 140 cards each. The other categories have 120 each. Players can turn on narration for the question and choices.
 - Server-owned question order, clocks, answer validation, streaks and scoring.
 - Solo, live 1v1 and asynchronous turn-based play. New rounds favour unseen questions, then older ones. Live duels deal the deck at join so both players’ histories count.
 - Answer choices shuffle once per round and stay fixed through retries and reconnects. Both players in a duel see the same options.
@@ -147,8 +147,9 @@ Apply only missing migrations from `supabase/migrations/` in timestamp order. Th
 19. `20261222171503_discord_single_player.sql` enables single-player Discord starts and saves per-server solo stats. Apply before the new lobby scripts. No Edge Function changes are required.
 20. `20261222182616_party_rush_pacing.sql` sets Party Rush reveals to one second, round standings to three seconds and The Climb reveals to two seconds.
 21. `20261222200325_party_question_repeats.sql` improves question rotation across games on the same server. Existing decks, scores and question history stay intact.
+22. `20261222205920_expand_hard_questions.sql` adds 280 hard cards. Serving the matching Leda audio first makes narration available as soon as these cards are dealt. The migration checks for conflicting keys and keeps existing cards, game history and scores intact.
 
-Publish the frontend after the database changes. Relaunch open Discord Activities to load the new lobby. Use `supabase/seed.sql` only when setting up a fresh local database.
+For lobby updates, publish the frontend after the database changes. Relaunch open Discord Activities to load the new lobby. Use `supabase/seed.sql` only when setting up a fresh local database.
 
 The historical rollout guides are available here.
 

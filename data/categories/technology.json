@@ -898,5 +898,185 @@
     "Vint Cerf",
     "Alan Turing",
     "cern_web"
+  ],
+  [
+    "technology-101",
+    "hard",
+    "Which container format does a WebP image use?",
+    "RIFF",
+    "Ogg",
+    "Matroska",
+    "technology_exp_101"
+  ],
+  [
+    "technology-102",
+    "hard",
+    "Which Unicode character links multiple emoji so they can appear as a single symbol?",
+    "Zero width joiner",
+    "Zero width space",
+    "Word joiner",
+    "technology_exp_102"
+  ],
+  [
+    "technology-103",
+    "hard",
+    "Which Git command uses binary search to find the commit that introduced a bug?",
+    "git bisect",
+    "git blame",
+    "git reflog",
+    "technology_exp_103"
+  ],
+  [
+    "technology-104",
+    "hard",
+    "Who led MIT’s Instrumentation Laboratory software engineering division during Apollo?",
+    "Margaret Hamilton",
+    "Frances Allen",
+    "Grace Hopper",
+    "technology_exp_104"
+  ],
+  [
+    "technology-105",
+    "hard",
+    "Who built the original wooden prototype of Douglas Engelbart’s computer mouse?",
+    "Bill English",
+    "Alan Kay",
+    "Ivan Sutherland",
+    "technology_exp_105"
+  ],
+  [
+    "technology-106",
+    "hard",
+    "Who created the TeX typesetting system?",
+    "Donald Knuth",
+    "Leslie Lamport",
+    "John McCarthy",
+    "technology_exp_106"
+  ],
+  [
+    "technology-107",
+    "hard",
+    "What was the original name of the search engine that became Google?",
+    "BackRub",
+    "AltaVista",
+    "WebCrawler",
+    "technology_exp_107"
+  ],
+  [
+    "technology-108",
+    "hard",
+    "Which programming language did Guido van Rossum design Python to succeed?",
+    "ABC",
+    "BCPL",
+    "Simula",
+    "technology_exp_108"
+  ],
+  [
+    "technology-109",
+    "hard",
+    "Which company made the computer that hosted the original web server at CERN?",
+    "NeXT",
+    "Sun Microsystems",
+    "Silicon Graphics",
+    "technology_exp_109"
+  ],
+  [
+    "technology-110",
+    "hard",
+    "Which data structure holds waiting vertices in a standard breadth-first graph search?",
+    "Queue",
+    "Stack",
+    "Priority heap",
+    "technology_exp_110"
+  ],
+  [
+    "technology-111",
+    "hard",
+    "Which page replacement policy can exhibit Belady’s anomaly when more frames are added?",
+    "First in, first out",
+    "Least recently used",
+    "Optimal replacement",
+    "technology_exp_111"
+  ],
+  [
+    "technology-112",
+    "hard",
+    "Which programming language is paired with the Open Telecom Platform in Ericsson products?",
+    "Erlang",
+    "Ada",
+    "Smalltalk",
+    "technology_exp_112"
+  ],
+  [
+    "technology-113",
+    "hard",
+    "Which sorting algorithm did Tony Hoare develop?",
+    "Quicksort",
+    "Heapsort",
+    "Merge sort",
+    "technology_exp_113"
+  ],
+  [
+    "technology-114",
+    "hard",
+    "Who developed the A-0 system for the UNIVAC computer?",
+    "Grace Hopper",
+    "Jean Bartik",
+    "Mary Keller",
+    "technology_exp_114"
+  ],
+  [
+    "technology-115",
+    "hard",
+    "Which browser engine began as a branch of KDE’s KHTML and KJS libraries?",
+    "WebKit",
+    "Gecko",
+    "Trident",
+    "technology_exp_115"
+  ],
+  [
+    "technology-116",
+    "hard",
+    "Which mathematical transform does baseline JPEG use on blocks of image data?",
+    "Discrete cosine transform",
+    "Discrete wavelet transform",
+    "Hough transform",
+    "technology_exp_116"
+  ],
+  [
+    "technology-117",
+    "hard",
+    "In a Linux file system, what holds the owner ID and permissions for a regular file?",
+    "Inode",
+    "Superblock",
+    "Directory entry",
+    "technology_exp_117"
+  ],
+  [
+    "technology-118",
+    "hard",
+    "Which experimental computer did Xerox design in 1973 for researchers at PARC?",
+    "Alto",
+    "Star",
+    "Lisa",
+    "technology_exp_118"
+  ],
+  [
+    "technology-119",
+    "hard",
+    "What does the second S in SCSI stand for?",
+    "System",
+    "Storage",
+    "Serial",
+    "technology_exp_119"
+  ],
+  [
+    "technology-120",
+    "hard",
+    "Vorbis is an audio codec. Which Xiph format serves as its usual container?",
+    "Ogg",
+    "FLAC",
+    "Speex",
+    "technology_exp_120"
   ]
 ]

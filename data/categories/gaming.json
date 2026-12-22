@@ -898,5 +898,185 @@
     "Toru Iwatani",
     "Henk Rogers",
     "strong_museum"
+  ],
+  [
+    "gaming-101",
+    "hard",
+    "Which planet do seven E.M.M.I. robots investigate in Metroid Dread?",
+    "ZDR",
+    "SR388",
+    "Zebes",
+    "gaming_exp_101"
+  ],
+  [
+    "gaming-102",
+    "hard",
+    "What is the name of Selene’s crashed ship in Returnal?",
+    "Helios",
+    "Hyperion",
+    "Icarus",
+    "gaming_exp_102"
+  ],
+  [
+    "gaming-103",
+    "hard",
+    "Who composed the soundtrack for Supergiant’s game Bastion?",
+    "Darren Korb",
+    "Austin Wintory",
+    "Danny Baranowsky",
+    "gaming_exp_103"
+  ],
+  [
+    "gaming-104",
+    "hard",
+    "Which haunted land does Hornet explore in Hollow Knight: Silksong?",
+    "Pharloom",
+    "Hallownest",
+    "Deepnest",
+    "gaming_exp_104"
+  ],
+  [
+    "gaming-105",
+    "hard",
+    "In Final Fantasy XIV: Heavensward, which character goes by the name Iceheart?",
+    "Ysayle",
+    "Y’shtola",
+    "Lucia",
+    "gaming_exp_105"
+  ],
+  [
+    "gaming-106",
+    "hard",
+    "Who is the Lombax resistance fighter from another dimension in Ratchet & Clank: Rift Apart?",
+    "Rivet",
+    "Talwyn",
+    "Angela",
+    "gaming_exp_106"
+  ],
+  [
+    "gaming-107",
+    "hard",
+    "In Horizon Zero Dawn, whose genetic clone is Aloy?",
+    "Elisabet Sobeck",
+    "Anita Sandoval",
+    "Tilda van der Meer",
+    "gaming_exp_107"
+  ],
+  [
+    "gaming-108",
+    "hard",
+    "Which Bloodborne boss awaits the hunter in the Astral Clocktower?",
+    "Lady Maria",
+    "Vicar Amelia",
+    "Ebrietas",
+    "gaming_exp_108"
+  ],
+  [
+    "gaming-109",
+    "hard",
+    "In Elden Ring’s Shadow of the Erdtree, whose footsteps does the player follow into the Land of Shadow?",
+    "Miquella",
+    "Malenia",
+    "Godwyn",
+    "gaming_exp_109"
+  ],
+  [
+    "gaming-110",
+    "hard",
+    "In Hades II, what are the names of the Sister Blades?",
+    "Lim and Oros",
+    "Varatha and Stygius",
+    "Coronacht and Aegis",
+    "gaming_exp_110"
+  ],
+  [
+    "gaming-111",
+    "hard",
+    "What is the name of the city where Supergiant’s Transistor takes place?",
+    "Cloudbank",
+    "Caelondia",
+    "Pyrewood",
+    "gaming_exp_111"
+  ],
+  [
+    "gaming-112",
+    "hard",
+    "In The Legend of Zelda: Majora’s Mask, which land is threatened by a falling moon?",
+    "Termina",
+    "Lorule",
+    "Holodrum",
+    "gaming_exp_112"
+  ],
+  [
+    "gaming-113",
+    "hard",
+    "What are the large birds ridden by the people of Skyloft in Skyward Sword called?",
+    "Loftwings",
+    "Kargaroks",
+    "Peahats",
+    "gaming_exp_113"
+  ],
+  [
+    "gaming-114",
+    "hard",
+    "In Final Fantasy X, which summoner does Tidus accompany on a pilgrimage to defeat Sin?",
+    "Yuna",
+    "Lulu",
+    "Rikku",
+    "gaming_exp_114"
+  ],
+  [
+    "gaming-115",
+    "hard",
+    "Which Final Fantasy VI party member takes Maria’s place in the opera?",
+    "Celes",
+    "Terra",
+    "Relm",
+    "gaming_exp_115"
+  ],
+  [
+    "gaming-116",
+    "hard",
+    "Which FIA agent does Idris Elba play in Cyberpunk 2077: Phantom Liberty?",
+    "Solomon Reed",
+    "Kurt Hansen",
+    "Dexter DeShawn",
+    "gaming_exp_116"
+  ],
+  [
+    "gaming-117",
+    "hard",
+    "Which vampire lord does Astarion confront at the climax of his personal quest in Baldur’s Gate 3?",
+    "Cazador",
+    "Strahd",
+    "Bodhi",
+    "gaming_exp_117"
+  ],
+  [
+    "gaming-118",
+    "hard",
+    "Who provided the voice of Wheatley in Portal 2?",
+    "Stephen Merchant",
+    "Ricky Gervais",
+    "Simon Pegg",
+    "gaming_exp_118"
+  ],
+  [
+    "gaming-119",
+    "hard",
+    "Which co-creator of the original Monkey Island series returned for Return to Monkey Island?",
+    "Ron Gilbert",
+    "Brian Moriarty",
+    "Roberta Williams",
+    "gaming_exp_119"
+  ],
+  [
+    "gaming-120",
+    "hard",
+    "In Overwatch, which order of omnic monks did Zenyatta belong to?",
+    "Shambali",
+    "Hashimoto",
+    "Vishkar",
+    "gaming_exp_120"
   ]
 ]

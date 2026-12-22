@@ -1123,5 +1123,140 @@
     "A weaver's loom",
     "A blacksmith's forge",
     "mythology_125"
+  ],
+  [
+    "mythology-126",
+    "hard",
+    "Which hound was fated to catch any prey, even when sent after the uncatchable Teumessian fox?",
+    "Laelaps",
+    "Orthrus",
+    "Argos",
+    "mythology_exp_126"
+  ],
+  [
+    "mythology-127",
+    "hard",
+    "In Norse myth, whose blood did two dwarves mix with honey to make the Mead of Poetry?",
+    "Kvasir",
+    "Mimir",
+    "Bragi",
+    "mythology_exp_127"
+  ],
+  [
+    "mythology-128",
+    "hard",
+    "Which Egyptian protector of women in childbirth was depicted as a small figure with a lion’s mane?",
+    "Bes",
+    "Khnum",
+    "Ptah",
+    "mythology_exp_128"
+  ],
+  [
+    "mythology-129",
+    "hard",
+    "Which Egyptian protector of women in childbirth is shown as a small figure with a lion’s mane?",
+    "Susanoo",
+    "Tsukuyomi",
+    "Izanagi",
+    "mythology_exp_129"
+  ],
+  [
+    "mythology-130",
+    "hard",
+    "In the Sumerian story of Inanna’s descent, which sister rules the underworld?",
+    "Ereshkigal",
+    "Ninhursag",
+    "Nisaba",
+    "mythology_exp_130"
+  ],
+  [
+    "mythology-131",
+    "hard",
+    "Which immortal horse carried the Greek king Adrastus to safety after the attack on Thebes?",
+    "Arion",
+    "Balius",
+    "Xanthus",
+    "mythology_exp_131"
+  ],
+  [
+    "mythology-132",
+    "hard",
+    "Which bronze giant guarded Crete by circling the island three times a day?",
+    "Talos",
+    "Antaeus",
+    "Geryon",
+    "mythology_exp_132"
+  ],
+  [
+    "mythology-133",
+    "hard",
+    "Which sisters shared a single eye and a single tooth in the story of Perseus?",
+    "Graeae",
+    "Gorgons",
+    "Hesperides",
+    "mythology_exp_133"
+  ],
+  [
+    "mythology-134",
+    "hard",
+    "Which ring belonging to Odin produced eight more rings every ninth night?",
+    "Draupnir",
+    "Andvaranaut",
+    "Svíagris",
+    "mythology_exp_134"
+  ],
+  [
+    "mythology-135",
+    "hard",
+    "Which primeval cow licked Buri, ancestor of the Norse gods, free from the ice?",
+    "Audhumla",
+    "Heidrun",
+    "Eikthyrnir",
+    "mythology_exp_135"
+  ],
+  [
+    "mythology-136",
+    "hard",
+    "Which Egyptian goddess kept records of the pharaohs’ official names?",
+    "Seshat",
+    "Neith",
+    "Nekhbet",
+    "mythology_exp_136"
+  ],
+  [
+    "mythology-137",
+    "hard",
+    "In Mesopotamian myth, which warrior god recovered the Tablet of Destinies from Anzu?",
+    "Ninurta",
+    "Nergal",
+    "Shamash",
+    "mythology_exp_137"
+  ],
+  [
+    "mythology-138",
+    "hard",
+    "In Japanese myth, who danced outside the cave to lure the sun goddess out?",
+    "Ame-no-Uzume",
+    "Konohanasakuya",
+    "Izanami",
+    "mythology_exp_138"
+  ],
+  [
+    "mythology-139",
+    "hard",
+    "Which guardian of the Cedar Forest did Gilgamesh and Enkidu confront?",
+    "Humbaba",
+    "Pazuzu",
+    "Namtar",
+    "mythology_exp_139"
+  ],
+  [
+    "mythology-140",
+    "hard",
+    "In Slavic mythology, which god wields the power of thunder and lightning?",
+    "Perun",
+    "Veles",
+    "Svarog",
+    "mythology_exp_140"
   ]
 ]

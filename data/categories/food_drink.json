@@ -898,5 +898,185 @@
     "The coolness of mint",
     "The bitterness of coffee",
     "usda_fooddata"
+  ],
+  [
+    "food_drink-101",
+    "hard",
+    "Which bread-making method scalds flour by pouring boiling water directly over it?",
+    "Yudane",
+    "Poolish",
+    "Biga",
+    "food_drink_exp_101"
+  ],
+  [
+    "food_drink-102",
+    "hard",
+    "Which blue cheese must ripen in caves beneath the cliffs of Mount Combalou?",
+    "Roquefort",
+    "Gorgonzola",
+    "Stilton",
+    "food_drink_exp_102"
+  ],
+  [
+    "food_drink-103",
+    "hard",
+    "Which Levantine spice blend often includes sumac, sesame seeds and wild thyme or oregano?",
+    "Za’atar",
+    "Dukkah",
+    "Baharat",
+    "food_drink_exp_103"
+  ],
+  [
+    "food_drink-104",
+    "hard",
+    "Which classic cocktail combines equal parts gin, green Chartreuse, maraschino liqueur and lime juice?",
+    "Last Word",
+    "Aviation",
+    "Clover Club",
+    "food_drink_exp_104"
+  ],
+  [
+    "food_drink-105",
+    "hard",
+    "Which ring of choux pastry was created to commemorate a French cycling race?",
+    "Paris-Brest",
+    "Saint-Honoré",
+    "Croquembouche",
+    "food_drink_exp_105"
+  ],
+  [
+    "food_drink-106",
+    "hard",
+    "Which Japanese food is made by fermenting whole soybeans with a strain of Bacillus subtilis?",
+    "Natto",
+    "Tempeh",
+    "Miso",
+    "food_drink_exp_106"
+  ],
+  [
+    "food_drink-107",
+    "hard",
+    "Which Korean fermented paste combines red chilli powder with ingredients such as glutinous rice?",
+    "Gochujang",
+    "Doenjang",
+    "Ganjang",
+    "food_drink_exp_107"
+  ],
+  [
+    "food_drink-108",
+    "hard",
+    "In Persian cooking, what is the golden crust formed at the bottom of a pot of rice called?",
+    "Tahdig",
+    "Tahchin",
+    "Torshi",
+    "food_drink_exp_108"
+  ],
+  [
+    "food_drink-109",
+    "hard",
+    "What is the Sardinian delicacy made from salted, dried grey mullet roe called?",
+    "Bottarga",
+    "Baccalà",
+    "Bresaola",
+    "food_drink_exp_109"
+  ],
+  [
+    "food_drink-110",
+    "hard",
+    "Which Italian cured meat used in carbonara comes from the pig’s cheek or jowl?",
+    "Guanciale",
+    "Pancetta",
+    "Speck",
+    "food_drink_exp_110"
+  ],
+  [
+    "food_drink-111",
+    "hard",
+    "Which cocktail combines bourbon or rye whiskey with Campari and sweet red vermouth?",
+    "Boulevardier",
+    "Manhattan",
+    "Americano",
+    "food_drink_exp_111"
+  ],
+  [
+    "food_drink-112",
+    "hard",
+    "What is the folding stage that gives French macaron batter its flowing texture called?",
+    "Macaronage",
+    "Sablage",
+    "Crémage",
+    "food_drink_exp_112"
+  ],
+  [
+    "food_drink-113",
+    "hard",
+    "Which roasted root is traditionally blended with coffee in New Orleans?",
+    "Chicory",
+    "Burdock",
+    "Dandelion",
+    "food_drink_exp_113"
+  ],
+  [
+    "food_drink-114",
+    "hard",
+    "What is the parsley, garlic and lemon zest garnish served with Milanese ossobuco called?",
+    "Gremolata",
+    "Soffritto",
+    "Bagna cauda",
+    "food_drink_exp_114"
+  ],
+  [
+    "food_drink-115",
+    "hard",
+    "Which pasta from Puglia has an Italian name meaning little ears?",
+    "Orecchiette",
+    "Conchiglie",
+    "Cavatelli",
+    "food_drink_exp_115"
+  ],
+  [
+    "food_drink-116",
+    "hard",
+    "Which flour forms the base of the savoury pancake socca?",
+    "Chickpea flour",
+    "Buckwheat flour",
+    "Chestnut flour",
+    "food_drink_exp_116"
+  ],
+  [
+    "food_drink-117",
+    "hard",
+    "Which derivative of hollandaise is flavoured with tarragon and traditionally served with steak?",
+    "Béarnaise",
+    "Mousseline",
+    "Maltaise",
+    "food_drink_exp_117"
+  ],
+  [
+    "food_drink-118",
+    "hard",
+    "Which Greek island is renowned for producing the aromatic resin mastiha?",
+    "Chios",
+    "Naxos",
+    "Corfu",
+    "food_drink_exp_118"
+  ],
+  [
+    "food_drink-119",
+    "hard",
+    "Which Japanese ramen broth gets its rich, cloudy appearance from simmering pork bones?",
+    "Tonkotsu",
+    "Shoyu",
+    "Shio",
+    "food_drink_exp_119"
+  ],
+  [
+    "food_drink-120",
+    "hard",
+    "Which spice comes from the fruit of the tree Illicium verum?",
+    "Star anise",
+    "Allspice",
+    "Black cardamom",
+    "food_drink_exp_120"
   ]
 ]

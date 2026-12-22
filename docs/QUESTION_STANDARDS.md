@@ -6,15 +6,19 @@ A good card has one answer the group can defend after the reveal. A player shoul
 
 ## Question bank
 
-The [manifest](../data/questions.json) defines active categories, targets, sources and protected keys. [Category files](../data/categories/) contain the cards. The [Star Wars set](../data/categories/star_wars.json) brings the bank to 1,600 cards across 15 categories. The [upgrade](../supabase/migrations/20261222112525_add_star_wars_category.sql) preserves existing cards and refuses conflicting keys.
+The [manifest](../data/questions.json) defines active categories, targets, sources and protected keys. [Category files](../data/categories/) contain the cards. The [hard question expansion](../supabase/migrations/20261222205920_expand_hard_questions.sql) adds 280 questions across all 15 categories. It preserves the earlier 1,600 cards and refuses conflicting keys.
 
 | Categories | Cards each | Easy each | Medium each | Hard each |
 | --- | ---: | ---: | ---: | ---: |
-| Science, History, Geography | 125 | 50 | 50 | 25 |
-| Entertainment, Sport, Technology, Gaming, Food & Drink, Nature & Animals, Art & Literature | 100 | 40 | 40 | 20 |
-| Mythology | 125 | 45 | 55 | 25 |
-| Game of Thrones, Harry Potter, Marvel Cinematic Universe, Star Wars | 100 | 35 | 45 | 20 |
-| **Total across 15 categories** | **1,600** | **615** | **665** | **320** |
+| Science, History, Geography | 140 | 50 | 50 | 40 |
+| Entertainment, Sport, Technology, Gaming, Food & Drink, Nature & Animals, Art & Literature | 120 | 40 | 40 | 40 |
+| Mythology | 140 | 45 | 55 | 40 |
+| Game of Thrones, Harry Potter, Marvel Cinematic Universe, Star Wars | 120 | 35 | 45 | 40 |
+| **Total across 15 categories** | **1,880** | **615** | **665** | **600** |
+
+The expansion keeps the easy and medium pools unchanged. Party Rush uses one hard card in each three-question round. The Climb uses four hard steps and reserves a fifth card for a swap. The [database test](../scripts/hard-questions-test.mjs) checks both modes on a server that has seen all the earlier hard questions.
+
+The content audit flags “most valuable player” in `sport-118` and “breadth-first” in `technology-110`. These are the award criterion and algorithm name. The sensitivity matches refer to named historical events, races, scientific terms, mythological figures and fictional conflicts.
 
 ### Star Wars playtest
 
@@ -43,7 +47,7 @@ This existing record in [science.json](../data/categories/science.json) shows th
 
 The fields are **stable ID**, **difficulty**, **prompt**, **correct answer**, **first distractor**, **second distractor** and **source key**. Author the correct answer first. The [builder](../scripts/build-question-seed-core.mjs) distributes stored answer positions across the bank. The game shuffles choices when dealing cards.
 
-- Use the category ID, a hyphen and at least three digits for a new card. Check unused IDs first. Science already contains `science-126` despite having 125 cards.
+- Use the category ID, a hyphen and at least three digits for a new card. Check unused IDs first. Science has 140 cards and already uses `science-141`.
 - Keep published IDs stable. The legacy ranges `got_`, `myth_`, `hp_` and `mcu_` cover 001–100. The audit hashes the original underscore IDs in each category. Append new cards with hyphenated IDs such as `mythology-101` and leave the existing 400 IDs, ranges and hashes intact. The compiler checks every new ID, prompt, source and difficulty against the manifest.
 - Update the category's `target` counts with the batch. Use `added_on` on a new batch source to preserve the order of earlier cards. The builder sorts by addition date, defaulting to the manifest date. When two batches share a date, set `batch_order` on the later sources to the next integer after the earlier batch (default 0). For a revised card, keep its original addition date and order and set `verified_at` on the new source. This keeps existing answer positions stable.
 

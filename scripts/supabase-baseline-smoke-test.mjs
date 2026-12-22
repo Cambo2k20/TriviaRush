@@ -1,3 +1,4 @@
+import { prepareHardQuestions, testHardQuestions } from "./hard-questions-test.mjs";
 import { prepareStarWars, testStarWars } from "./star-wars-category-test.mjs";
 import { testMythologyBatch, testMythologyDraw } from "./mythology-batch-test.mjs";
 import { prepareQuestionRefresh, testQuestionRefresh } from "./geography-expansion-test.mjs";
@@ -152,7 +153,7 @@ await db.close();
 
 const fresh = await createTestDatabase();
 try {
-  let reviewed, starWars;
+  let reviewed, starWars, hardQuestions;
   for (const filename of readdirSync(directory).filter(name => name.endsWith(".sql")).sort()) {
     // PGlite has no background workers. test:solo-cron applies this migration on native PostgreSQL.
     if (filename === "20261128202202_finalise_overdue_solo_runs.sql") continue;
@@ -171,6 +172,8 @@ try {
       await testQuestionRefresh(fresh, sql, reviewed);
     } else if (filename.endsWith("_add_star_wars_category.sql")) {
       await testStarWars(fresh, sql, starWars);
+    } else if (filename.endsWith("_expand_hard_questions.sql")) {
+      await testHardQuestions(fresh, sql, hardQuestions);
     } else if (filename.endsWith("_phase_7a_review_integrity.sql")) {
       await testReviewUpgrade(fresh, sql);
     } else if (filename.endsWith("_player_privacy.sql")) {
@@ -179,6 +182,7 @@ try {
       await fresh.exec(sql);
       if (filename.endsWith("_remote_schema_baseline.sql")) {
         await fresh.exec(readFileSync(SEED, "utf8"));
+        hardQuestions = await prepareHardQuestions(fresh);
         starWars = await prepareStarWars(fresh);
         reviewed = await prepareQuestionRefresh(fresh);
       }

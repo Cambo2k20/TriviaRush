@@ -898,5 +898,185 @@
     "Readiness to mate",
     "Ability to change sex",
     "nhm_nature"
+  ],
+  [
+    "nature_animals-101",
+    "hard",
+    "Which lemur uses its elongated middle finger to tap wood and extract grubs?",
+    "Aye-aye",
+    "Indri",
+    "Sifaka",
+    "nature_animals_exp_101"
+  ],
+  [
+    "nature_animals-102",
+    "hard",
+    "Which marine animal uses a branching organ called a respiratory tree to absorb oxygen?",
+    "Sea cucumber",
+    "Sea urchin",
+    "Sea anemone",
+    "nature_animals_exp_102"
+  ],
+  [
+    "nature_animals-103",
+    "hard",
+    "What is the fatty attachment on some seeds that attracts ants to carry them away?",
+    "Elaiosome",
+    "Cotyledon",
+    "Hilum",
+    "nature_animals_exp_103"
+  ],
+  [
+    "nature_animals-104",
+    "hard",
+    "Which deep-sea fish can rotate its tubular eyes inside a transparent shield on its head?",
+    "Barreleye",
+    "Viperfish",
+    "Fangtooth",
+    "nature_animals_exp_104"
+  ],
+  [
+    "nature_animals-105",
+    "hard",
+    "The giant flower Rafflesia arnoldii grows on vines from which plant family?",
+    "Grape family",
+    "Pea family",
+    "Gourd family",
+    "nature_animals_exp_105"
+  ],
+  [
+    "nature_animals-106",
+    "hard",
+    "What is the camouflage method of emitting light below the body to match the light above?",
+    "Counterillumination",
+    "Countershading",
+    "Disruptive colouration",
+    "nature_animals_exp_106"
+  ],
+  [
+    "nature_animals-107",
+    "hard",
+    "What term describes lodgepole pine cones that stay sealed until intense heat releases their seeds?",
+    "Serotinous",
+    "Deciduous",
+    "Viviparous",
+    "nature_animals_exp_107"
+  ],
+  [
+    "nature_animals-108",
+    "hard",
+    "Which Asian mammal is famous for a scent resembling buttered popcorn?",
+    "Binturong",
+    "Pangolin",
+    "Slow loris",
+    "nature_animals_exp_108"
+  ],
+  [
+    "nature_animals-109",
+    "hard",
+    "Which muscular organ grinds food in birds, sometimes with the help of swallowed grit?",
+    "Gizzard",
+    "Crop",
+    "Proventriculus",
+    "nature_animals_exp_109"
+  ],
+  [
+    "nature_animals-110",
+    "hard",
+    "Which Australian bird decorates its courtship structure with a collection of blue objects?",
+    "Satin bowerbird",
+    "Superb lyrebird",
+    "Paradise riflebird",
+    "nature_animals_exp_110"
+  ],
+  [
+    "nature_animals-111",
+    "hard",
+    "What is the movable bony covering that protects a fish’s gills called?",
+    "Operculum",
+    "Nictitating membrane",
+    "Lateral line",
+    "nature_animals_exp_111"
+  ],
+  [
+    "nature_animals-112",
+    "hard",
+    "What are the upright breathing roots that project from the mud around black mangroves called?",
+    "Pneumatophores",
+    "Buttress roots",
+    "Prop roots",
+    "nature_animals_exp_112"
+  ],
+  [
+    "nature_animals-113",
+    "hard",
+    "Which whale is famous for working in groups to trap schools of fish in nets of bubbles?",
+    "Humpback whale",
+    "Bowhead whale",
+    "Sperm whale",
+    "nature_animals_exp_113"
+  ],
+  [
+    "nature_animals-114",
+    "hard",
+    "Which seabird breeds at the colony on Taiaroa Head near Dunedin, New Zealand?",
+    "Northern royal albatross",
+    "Wandering albatross",
+    "Grey-headed albatross",
+    "nature_animals_exp_114"
+  ],
+  [
+    "nature_animals-115",
+    "hard",
+    "Which long-tailed predator native to Madagascar hunts lemurs in the treetops?",
+    "Fossa",
+    "Genet",
+    "Tayra",
+    "nature_animals_exp_115"
+  ],
+  [
+    "nature_animals-116",
+    "hard",
+    "What gives a beaver’s incisors their orange colour?",
+    "Iron-rich enamel",
+    "Carotene deposits",
+    "Tannins from bark",
+    "nature_animals_exp_116"
+  ],
+  [
+    "nature_animals-117",
+    "hard",
+    "Which desert plant grows just two permanent leaves throughout its long life?",
+    "Welwitschia",
+    "Lithops",
+    "Aloe vera",
+    "nature_animals_exp_117"
+  ],
+  [
+    "nature_animals-118",
+    "hard",
+    "What form of mimicry occurs when two unpalatable butterfly species share warning colours?",
+    "Müllerian mimicry",
+    "Batesian mimicry",
+    "Aggressive mimicry",
+    "nature_animals_exp_118"
+  ],
+  [
+    "nature_animals-119",
+    "hard",
+    "Which plant bears its tiny flowers inside a hollow structure called a syconium?",
+    "Fig",
+    "Mulberry",
+    "Pomegranate",
+    "nature_animals_exp_119"
+  ],
+  [
+    "nature_animals-120",
+    "hard",
+    "Which pigment-containing structures allow a squid to change its skin colour rapidly?",
+    "Chromatophores",
+    "Photophores",
+    "Statocysts",
+    "nature_animals_exp_120"
   ]
 ]

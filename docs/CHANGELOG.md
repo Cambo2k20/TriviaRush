@@ -6,6 +6,11 @@ Selected changes merged into `main`, newest first. Dates follow repository histo
 
 ## 22 December 2026
 
+### 40 hard questions in every category
+
+- Added 280 hard questions, bringing the bank to 1,880 questions across 15 categories. Party Rush and The Climb can draw the new questions using the existing server history. [Database migration](../supabase/migrations/20261222205920_expand_hard_questions.sql)
+- Added 1,050 [Leda recordings](solo-voice-playtest.md) for the new questions and choices. Existing recordings are reused wherever the wording matches.
+
 ### Question rotation across games
 
 - Party Rush gives the three most recently played categories a break. The Climb draws from a wider range of categories. Both games space out similar prompts and avoid questions reserved by other active rooms.

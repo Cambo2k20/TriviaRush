@@ -1123,5 +1123,140 @@
     "Drumlin",
     "Moraine",
     "geography_125"
+  ],
+  [
+    "geography-126",
+    "hard",
+    "Which African lake is home to the group of rock-dwelling cichlids called mbuna?",
+    "Lake Malawi",
+    "Lake Victoria",
+    "Lake Turkana",
+    "geography_exp_126"
+  ],
+  [
+    "geography-127",
+    "hard",
+    "The jagged limestone pinnacles of Tsingy de Bemaraha are on which island?",
+    "Madagascar",
+    "Réunion",
+    "Mauritius",
+    "geography_exp_127"
+  ],
+  [
+    "geography-128",
+    "hard",
+    "Which river forms much of the border between Namibia and South Africa?",
+    "Orange River",
+    "Limpopo River",
+    "Okavango River",
+    "geography_exp_128"
+  ],
+  [
+    "geography-129",
+    "hard",
+    "Which sea has vast tidal flats along the coasts of the Netherlands, Germany and Denmark?",
+    "Wadden Sea",
+    "Baltic Sea",
+    "Celtic Sea",
+    "geography_exp_129"
+  ],
+  [
+    "geography-130",
+    "hard",
+    "Which strait lies off the northern tip of the Musandam Peninsula?",
+    "Strait of Hormuz",
+    "Strait of Tiran",
+    "Bab el-Mandeb",
+    "geography_exp_130"
+  ],
+  [
+    "geography-131",
+    "hard",
+    "Which country’s Atlantic coast includes Banc d’Arguin National Park?",
+    "Mauritania",
+    "Senegal",
+    "Morocco",
+    "geography_exp_131"
+  ],
+  [
+    "geography-132",
+    "hard",
+    "The vast wind-carved ridges of the Lut Desert lie in which country?",
+    "Iran",
+    "Turkmenistan",
+    "Afghanistan",
+    "geography_exp_132"
+  ],
+  [
+    "geography-133",
+    "hard",
+    "What is the name of the mangrove forest in the Ganges, Brahmaputra and Meghna delta?",
+    "Sundarbans",
+    "Pichavaram",
+    "Bhitarkanika",
+    "geography_exp_133"
+  ],
+  [
+    "geography-134",
+    "hard",
+    "Which city is overlooked by the Potala Palace on Red Mountain?",
+    "Lhasa",
+    "Thimphu",
+    "Kathmandu",
+    "geography_exp_134"
+  ],
+  [
+    "geography-135",
+    "hard",
+    "Which gulf contains the islands of Ha Long Bay and the Cat Ba Archipelago?",
+    "Gulf of Tonkin",
+    "Gulf of Thailand",
+    "Gulf of Martaban",
+    "geography_exp_135"
+  ],
+  [
+    "geography-136",
+    "hard",
+    "Which sea surrounds the Tubbataha Reefs in the Philippines?",
+    "Sulu Sea",
+    "Celebes Sea",
+    "Banda Sea",
+    "geography_exp_136"
+  ],
+  [
+    "geography-137",
+    "hard",
+    "Which river runs through the terraced vineyards of Portugal’s port wine region?",
+    "Douro",
+    "Tagus",
+    "Guadiana",
+    "geography_exp_137"
+  ],
+  [
+    "geography-138",
+    "hard",
+    "The Koobi Fora fossil sites lie beside which lake in Kenya?",
+    "Lake Turkana",
+    "Lake Naivasha",
+    "Lake Nakuru",
+    "geography_exp_138"
+  ],
+  [
+    "geography-139",
+    "hard",
+    "The remote coral atoll of Aldabra is part of which island nation?",
+    "Seychelles",
+    "Maldives",
+    "Comoros",
+    "geography_exp_139"
+  ],
+  [
+    "geography-140",
+    "hard",
+    "Which river’s annual flood causes Cambodia’s Tonle Sap River to reverse direction?",
+    "Mekong",
+    "Irrawaddy",
+    "Salween",
+    "geography_exp_140"
   ]
 ]

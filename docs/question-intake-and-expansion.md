@@ -1,9 +1,7 @@
 # Trivia Rush Question Intake and Expansion Policy
 
 **Applies from:** Phase 5  
-**Current bank** · [1,500 questions across 14 active categories](QUESTION_STANDARDS.md#current-bank)
-**Approved taxonomy:** ten general categories and four category-specific banks
-under repository and source review
+**Current bank** · [1,880 questions across 15 active categories](QUESTION_STANDARDS.md#question-bank)
 
 ## 1. Objective
 
@@ -66,7 +64,7 @@ difficulty targets and correct-answer position balance.
 ## 4. Intake workflow
 
 1. **Capture a fact idea.** Record only a short topic note and candidate URL.
-2. **Choose the controlled category.** Use the [category contract](category-taxonomy-audit.md#controlled-categories) to select one of the 14 active categories.
+2. **Choose the controlled category.** Select an active category from the [manifest](../data/questions.json).
 3. **Find an authoritative source.** Prefer official institutions, primary
    documentation, museums, libraries, governing bodies and original records.
 4. **Check stability.** Reject or date-bound facts likely to change.
@@ -127,11 +125,7 @@ Avoid as the stored verification source:
 - still answerable from a clear, authoritative fact;
 - not hard merely because wording is obscure or misleading.
 
-Each completed category batch keeps the established target:
-
-- 40% Easy;
-- 40% Medium;
-- 20% Hard.
+Use the [current category targets](QUESTION_STANDARDS.md#question-bank). All 15 categories now have 40 hard questions each. The easy and medium targets vary by category.
 
 ## 7. Writing rules
 
@@ -185,9 +179,9 @@ Do not add two questions that merely reverse the same relationship, for
 example asking both “Who created X?” and “What did Y create?” in the same
 bank unless they test materially different knowledge.
 
-## 10. Current taxonomy and expansion
+## 10. Original Phase 5 taxonomy
 
-Freeze these stable database IDs before progression backfill:
+The original 14 category IDs remain stable for progression backfill.
 
 | ID | Label | Phase 5 target |
 | --- | --- | ---: |
@@ -207,14 +201,8 @@ Freeze these stable database IDs before progression backfill:
 | `marvel_cinematic_universe` | Marvel Cinematic Universe | 100 |
 | **Total** |  | **1,400** |
 
-These are the original Phase 5 targets. Geography, History, Science and Mythology have each added 25 cards since then. Keep the 400 original underscore IDs frozen and use the [manifest](../data/questions.json) for current counts.
+Star Wars joined as the fifteenth category. Keep the 400 original underscore IDs frozen and use the [manifest](../data/questions.json) for the current targets by category and difficulty. The hard question expansion adds 15 cards to each of the four larger categories and 20 to each of the other eleven.
 
-The manifest's default distribution is 40 Easy, 40 Medium and 20 Hard. A
-category-specific target is allowed only when recorded in the manifest and
-explained in the taxonomy contract. Verification derives both totals and
-difficulty counts from that manifest.
-
-All 14 manifest entries describe currently active production categories.
 Subsequent batches should move each category toward 300–500
 active questions, informed by real play and report data.
 

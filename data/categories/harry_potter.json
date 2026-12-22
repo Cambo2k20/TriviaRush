@@ -898,5 +898,185 @@
     "Ilvermorny",
     "Beauxbatons",
     "wizarding_world"
+  ],
+  [
+    "harry_potter-101",
+    "hard",
+    "Which goblin escorts Harry to his family vault when he visits Gringotts with Hagrid?",
+    "Griphook",
+    "Bogrod",
+    "Gornuk",
+    "harry_potter_exp_101"
+  ],
+  [
+    "harry_potter-102",
+    "hard",
+    "In Half-Blood Prince, what does Harry give Ron to counteract the poisoned mead?",
+    "A bezoar",
+    "A lacewing fly",
+    "A shrivelfig",
+    "harry_potter_exp_102"
+  ],
+  [
+    "harry_potter-103",
+    "hard",
+    "Who heads Durmstrang when its students arrive at Hogwarts for the Triwizard Tournament?",
+    "Igor Karkaroff",
+    "Antonin Dolohov",
+    "Gregorovitch",
+    "harry_potter_exp_103"
+  ],
+  [
+    "harry_potter-104",
+    "hard",
+    "What are the secretive researchers in the Department of Mysteries called?",
+    "Unspeakables",
+    "Obliviators",
+    "Aurors",
+    "harry_potter_exp_104"
+  ],
+  [
+    "harry_potter-105",
+    "hard",
+    "Who goes to the Yule Ball with Ron Weasley in Goblet of Fire?",
+    "Padma Patil",
+    "Parvati Patil",
+    "Lavender Brown",
+    "harry_potter_exp_105"
+  ],
+  [
+    "harry_potter-106",
+    "hard",
+    "What is Madame Maxime’s given name in Harry Potter?",
+    "Olympe",
+    "Apolline",
+    "Delphine",
+    "harry_potter_exp_106"
+  ],
+  [
+    "harry_potter-107",
+    "hard",
+    "Who lends Fleur a goblin-made tiara for her wedding to Bill Weasley?",
+    "Great-Aunt Muriel",
+    "Molly Weasley",
+    "Apolline Delacour",
+    "harry_potter_exp_107"
+  ],
+  [
+    "harry_potter-108",
+    "hard",
+    "What form does Rita Skeeter take as an unregistered Animagus?",
+    "Beetle",
+    "Dragonfly",
+    "Moth",
+    "harry_potter_exp_108"
+  ],
+  [
+    "harry_potter-109",
+    "hard",
+    "Which centaur takes over Divination lessons after Umbridge sacks Professor Trelawney?",
+    "Firenze",
+    "Bane",
+    "Ronan",
+    "harry_potter_exp_109"
+  ],
+  [
+    "harry_potter-110",
+    "hard",
+    "Which wandmaker made Viktor Krum’s wand?",
+    "Gregorovitch",
+    "Ollivander",
+    "Shikoba Wolfe",
+    "harry_potter_exp_110"
+  ],
+  [
+    "harry_potter-111",
+    "hard",
+    "Whose portrait conceals the passage from the Hog’s Head to the Room of Requirement?",
+    "Ariana Dumbledore",
+    "Kendra Dumbledore",
+    "Bathilda Bagshot",
+    "harry_potter_exp_111"
+  ],
+  [
+    "harry_potter-112",
+    "hard",
+    "What was the name of Lavender Brown’s pet rabbit?",
+    "Binky",
+    "Trevor",
+    "Errol",
+    "harry_potter_exp_112"
+  ],
+  [
+    "harry_potter-113",
+    "hard",
+    "Which house-elf does Barty Crouch Senior dismiss after the Quidditch World Cup?",
+    "Winky",
+    "Hokey",
+    "Kreacher",
+    "harry_potter_exp_113"
+  ],
+  [
+    "harry_potter-114",
+    "hard",
+    "In the novels, which student in Harry’s year is called up for Sorting before anyone else?",
+    "Hannah Abbott",
+    "Susan Bones",
+    "Terry Boot",
+    "harry_potter_exp_114"
+  ],
+  [
+    "harry_potter-115",
+    "hard",
+    "To which country did Helena Ravenclaw flee after taking her mother’s diadem?",
+    "Albania",
+    "Bulgaria",
+    "Romania",
+    "harry_potter_exp_115"
+  ],
+  [
+    "harry_potter-116",
+    "hard",
+    "What name does Ginny give her Pygmy Puff?",
+    "Arnold",
+    "Alfred",
+    "Archie",
+    "harry_potter_exp_116"
+  ],
+  [
+    "harry_potter-117",
+    "hard",
+    "What was the name of Voldemort’s mother?",
+    "Merope Gaunt",
+    "Melania Black",
+    "Morwenna Phelps",
+    "harry_potter_exp_117"
+  ],
+  [
+    "harry_potter-118",
+    "hard",
+    "Which sister of Narcissa Malfoy married the Muggle-born wizard Ted Tonks?",
+    "Andromeda",
+    "Bellatrix",
+    "Druella",
+    "harry_potter_exp_118"
+  ],
+  [
+    "harry_potter-119",
+    "hard",
+    "What was the full name of Severus Snape’s mother before she married?",
+    "Eileen Prince",
+    "Irma Pince",
+    "Eileen Rosier",
+    "harry_potter_exp_119"
+  ],
+  [
+    "harry_potter-120",
+    "hard",
+    "Who took Slytherin’s locket from Grimmauld Place before Umbridge acquired it?",
+    "Mundungus Fletcher",
+    "Regulus Black",
+    "Borgin",
+    "harry_potter_exp_120"
   ]
 ]
