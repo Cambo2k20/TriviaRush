@@ -22,7 +22,9 @@
 | Mythology expansion | Play 25 more Mythology questions across three difficulty levels | [#77](https://github.com/Cambo2k20/TriviaRush/pull/77) |
 | Geography expansion and question refresh | Play 25 more Geography cards and five new questions in place of repeated facts | [#79](https://github.com/Cambo2k20/TriviaRush/pull/79) |
 | Phase 7A · Reliability and polish | See clear historical reviews, use compact lobby actions and understand results when the points leader loses | [#80](https://github.com/Cambo2k20/TriviaRush/pull/80) |
+| Leda and match audio | Hear the question and choices, adjust the music and mute individual channels | [#81](https://github.com/Cambo2k20/TriviaRush/pull/81) and [#83](https://github.com/Cambo2k20/TriviaRush/pull/83) |
 | Star Wars | Choose a fifteenth category with 100 questions and optional narration for each prompt and choice | [#82](https://github.com/Cambo2k20/TriviaRush/pull/82) · [Practice sets](QUESTION_STANDARDS.md#star-wars-playtest) |
+| Quieter match audio | Hear softer cues and steady music as the timer runs down, with no countdown ticks over Leda’s choices | [#84](https://github.com/Cambo2k20/TriviaRush/pull/84) |
 
 Phase numbers have been reused. The second independent assessment called its social proposals “Phase 4”. The historical `phase-5-*` guides cover earlier progression and challenge work. Use the milestone **name** and linked change when comparing plans.
 
@@ -38,9 +40,9 @@ The [private collection](GAME_DESIGN.md#rivalries-and-awards) compares only play
 
 [Leda](solo-voice-playtest.md) uses 5,254 recordings to cover all 1,600 cards across the game. The ten preview readings take 59.7 seconds before feedback. Preserve early interruption and the 60-second Solo timer. Follow up with desktop and mobile Discord sessions to check voice balance during calls, mute, reconnects, poor connections and fallback.
 
-## Implemented · Match audio
+## Match audio follow-up
 
-Two original tracks, twelve feedback cues and separate device levels are in the client. Test the default music and effects levels alongside Leda and friends in a real Discord call before adding further tracks. See [Discord checks](KNOWN_ISSUES.md#verify-in-discord).
+The original tracks distracted players during questions. Test the quieter arrangement alongside Leda and friends in a real Discord call. Listen for the transition into thinking time and the final ticks before considering further music. See [Discord checks](KNOWN_ISSUES.md#verify-in-discord).
 
 ## Other candidates
 

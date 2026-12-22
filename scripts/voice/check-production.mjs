@@ -20,8 +20,8 @@ export async function checkProduction(browser) {
     page.setDefaultTimeout(8000);
     page.on("pageerror", error => errors.push(error.message));
     page.on("response", response => {
-      const path = new URL(response.url()).pathname;
-      if (response.ok() && path.startsWith("/audio/match/")) audio.push(path);
+      const { pathname, search } = new URL(response.url());
+      if (response.ok() && pathname.startsWith("/audio/match/")) audio.push(pathname + search);
     });
     await page.exposeFunction("testRpc", (method, params) => {
       if (!["get_question_categories", "get_game_recovery", "start_solo_game",
@@ -111,9 +111,11 @@ export async function checkProduction(browser) {
     assert.equal(await button.getAttribute("aria-pressed"), "false");
     assert.equal(await button.getAttribute("data-voice-state"), "idle");
     await page.waitForFunction(() => window.startedLoops.length === 1);
-    assert.ok(audio.includes("/audio/match/party-rush.mp3"));
-    assert.ok(audio.includes("/audio/match/question.mp3"));
-    assert.ok(!audio.includes("/audio/match/the-climb.mp3"), "Solo should not download The Climb");
+    assert.ok(audio.includes("/audio/match/party-rush.mp3?v=2"));
+    assert.ok(audio.includes("/audio/match/question.mp3?v=2"));
+    assert.ok(!audio.some(path => path.includes("the-climb.mp3")), "Solo should not download The Climb");
+    assert.ok(Math.abs(await page.evaluate(() => window.startedLoops[0]) - 30) < .1,
+      "Chrome should decode the new 30-second track");
     const sound = page.locator("#gameScreen [data-audio-settings]");
     await sound.click();
     const dialog = page.locator("#soundDialog[open]");
