@@ -146,7 +146,7 @@ Apply only missing migrations from `supabase/migrations/` in timestamp order. Th
 18. `20261222132704_phase_7b_party_rematches.sql` adds the room pick queue, session standings and rematch votes. Apply before serving the updated party and sound controls. The existing party RPC and Edge Functions keep their signatures.
 19. `20261222171503_discord_single_player.sql` enables single-player Discord starts and saves per-server solo stats. Apply before the new lobby scripts. No Edge Function changes are required.
 20. `20261222182616_party_rush_pacing.sql` sets Party Rush reveals to one second, round standings to three seconds and The Climb reveals to two seconds.
-21. `20261222194925_party_question_repeats.sql` improves question rotation across games on the same server. Existing decks, scores and question history stay intact.
+21. `20261222200325_party_question_repeats.sql` improves question rotation across games on the same server. Existing decks, scores and question history stay intact.
 
 Publish the frontend after the database changes. Relaunch open Discord Activities to load the new lobby. Use `supabase/seed.sql` only when setting up a fresh local database.
 

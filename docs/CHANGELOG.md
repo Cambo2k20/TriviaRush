@@ -6,6 +6,11 @@ Selected changes merged into `main`, newest first. Dates follow repository histo
 
 ## 22 December 2026
 
+### Question rotation across games
+
+- Party Rush gives the three most recently played categories a break. The Climb draws from a wider range of categories. Both games space out similar prompts and avoid questions reserved by other active rooms.
+- Solo and multiplayer games use the same existing history in each server. No new player history is collected. [#90](https://github.com/Cambo2k20/TriviaRush/pull/90) · [Database migration](../supabase/migrations/20261222200325_party_question_repeats.sql)
+
 ### Faster Discord games
 
 - Party Rush shows the correct answer for one second and the standings for three seconds between rounds.
