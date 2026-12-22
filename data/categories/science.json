@@ -1123,5 +1123,140 @@
     "Bone",
     "Coral",
     "trivia_api_622a1c377cc59eab6f950465"
+  ],
+  [
+    "science-127",
+    "hard",
+    "What is the name of the gap between Saturn’s A and B rings?",
+    "Cassini Division",
+    "Encke Gap",
+    "Keeler Gap",
+    "science_exp_127"
+  ],
+  [
+    "science-128",
+    "hard",
+    "Which element did Mendeleev predict under the name eka-aluminium?",
+    "Gallium",
+    "Germanium",
+    "Scandium",
+    "science_exp_128"
+  ],
+  [
+    "science-129",
+    "hard",
+    "Which two layers of Earth meet at the Mohorovičić discontinuity?",
+    "Crust and mantle",
+    "Mantle and outer core",
+    "Outer and inner core",
+    "science_exp_129"
+  ],
+  [
+    "science-130",
+    "hard",
+    "Which particle carries the strong force between quarks?",
+    "Gluon",
+    "Photon",
+    "W boson",
+    "science_exp_130"
+  ],
+  [
+    "science-131",
+    "hard",
+    "Which SI unit measures catalytic activity?",
+    "Katal",
+    "Becquerel",
+    "Sievert",
+    "science_exp_131"
+  ],
+  [
+    "science-132",
+    "hard",
+    "Which moon has a large impact crater called Stickney?",
+    "Phobos",
+    "Deimos",
+    "Mimas",
+    "science_exp_132"
+  ],
+  [
+    "science-133",
+    "hard",
+    "What mineral forms the roughly 4.4-billion-year-old grains found in Australia’s Jack Hills?",
+    "Zircon",
+    "Quartz",
+    "Garnet",
+    "science_exp_133"
+  ],
+  [
+    "science-134",
+    "hard",
+    "Which trace element gives a ruby its red colour?",
+    "Chromium",
+    "Cobalt",
+    "Manganese",
+    "science_exp_134"
+  ],
+  [
+    "science-135",
+    "hard",
+    "In the Calvin cycle, which enzyme attaches carbon dioxide to RuBP?",
+    "RuBisCO",
+    "ATP synthase",
+    "Carbonic anhydrase",
+    "science_exp_135"
+  ],
+  [
+    "science-136",
+    "hard",
+    "Which motor protein normally carries cargo towards the plus end of a microtubule?",
+    "Conventional kinesin",
+    "Cytoplasmic dynein",
+    "Skeletal myosin",
+    "science_exp_136"
+  ],
+  [
+    "science-137",
+    "hard",
+    "Which mineral gives the sand at Hawaii’s Papakōlea Beach its green colour?",
+    "Olivine",
+    "Malachite",
+    "Jadeite",
+    "science_exp_137"
+  ],
+  [
+    "science-138",
+    "hard",
+    "Which nebula is the remnant of the “guest star” recorded by Chinese astronomers in 1054?",
+    "Crab Nebula",
+    "Ring Nebula",
+    "Helix Nebula",
+    "science_exp_138"
+  ],
+  [
+    "science-139",
+    "hard",
+    "Which X-ray observatory did the shuttle Columbia carry into orbit on mission STS-93?",
+    "Chandra",
+    "XMM-Newton",
+    "NuSTAR",
+    "science_exp_139"
+  ],
+  [
+    "science-140",
+    "hard",
+    "Which SI unit is equivalent to one coulomb per volt?",
+    "Farad",
+    "Henry",
+    "Siemens",
+    "science_exp_140"
+  ],
+  [
+    "science-141",
+    "hard",
+    "What is the name of the boundary between the troposphere and the stratosphere?",
+    "Tropopause",
+    "Stratopause",
+    "Mesopause",
+    "science_exp_141"
   ]
 ]

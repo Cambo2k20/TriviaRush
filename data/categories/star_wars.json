@@ -898,5 +898,185 @@
     "Talon Karrde",
     "Cikatro Vizago",
     "sw_hondo_ohnaka"
+  ],
+  [
+    "star_wars-101",
+    "hard",
+    "What is the official designation of Chopper, the astromech aboard the Ghost?",
+    "C1-10P",
+    "R5-D4",
+    "R3-S6",
+    "star_wars_exp_101"
+  ],
+  [
+    "star_wars-102",
+    "hard",
+    "In Rogue One, what alias is Jyn Erso using while imprisoned on Wobani?",
+    "Liana Hallik",
+    "Tala Durith",
+    "Cinta Kaz",
+    "star_wars_exp_102"
+  ],
+  [
+    "star_wars-103",
+    "hard",
+    "Who is Lando Calrissian’s co-pilot during the Battle of Endor?",
+    "Nien Nunb",
+    "Ten Numb",
+    "Airen Cracken",
+    "star_wars_exp_103"
+  ],
+  [
+    "star_wars-104",
+    "hard",
+    "In Rogue One, which class of shuttle does Director Krennic use?",
+    "Delta-class",
+    "Lambda-class",
+    "Sentinel-class",
+    "star_wars_exp_104"
+  ],
+  [
+    "star_wars-105",
+    "hard",
+    "Which handmaiden acts as Queen Amidala’s decoy in The Phantom Menace?",
+    "Sabé",
+    "Dormé",
+    "Cordé",
+    "star_wars_exp_105"
+  ],
+  [
+    "star_wars-106",
+    "hard",
+    "What are the space whales that can jump through hyperspace called?",
+    "Purrgil",
+    "Mynocks",
+    "Exogorths",
+    "star_wars_exp_106"
+  ],
+  [
+    "star_wars-107",
+    "hard",
+    "On which mysterious world do Anakin, Obi-Wan and Ahsoka meet the Father, Son and Daughter?",
+    "Mortis",
+    "Moraband",
+    "Malachor",
+    "star_wars_exp_107"
+  ],
+  [
+    "star_wars-108",
+    "hard",
+    "In Rebels, what code name does Agent Kallus use when passing intelligence to the rebels?",
+    "Fulcrum",
+    "Spectre",
+    "Phoenix",
+    "star_wars_exp_108"
+  ],
+  [
+    "star_wars-109",
+    "hard",
+    "Which Outer Rim planet is the homeworld of the Twi’leks?",
+    "Ryloth",
+    "Rodia",
+    "Raxus",
+    "star_wars_exp_109"
+  ],
+  [
+    "star_wars-110",
+    "hard",
+    "Which planet is home to Mother Talzin and her clan of Nightsisters?",
+    "Dathomir",
+    "Dantooine",
+    "Dagobah",
+    "star_wars_exp_110"
+  ],
+  [
+    "star_wars-111",
+    "hard",
+    "Which sniper’s identity does Obi-Wan take during an undercover mission in The Clone Wars?",
+    "Rako Hardeen",
+    "Cad Bane",
+    "Moralo Eval",
+    "star_wars_exp_111"
+  ],
+  [
+    "star_wars-112",
+    "hard",
+    "Which childhood friend from Tatooine reunites with Luke before the attack on the Death Star?",
+    "Biggs Darklighter",
+    "Wedge Antilles",
+    "Jek Porkins",
+    "star_wars_exp_112"
+  ],
+  [
+    "star_wars-113",
+    "hard",
+    "Which Republic admiral often serves alongside Anakin Skywalker in The Clone Wars?",
+    "Wullf Yularen",
+    "Wilhuff Tarkin",
+    "Firmus Piett",
+    "star_wars_exp_113"
+  ],
+  [
+    "star_wars-114",
+    "hard",
+    "Which corporation employs Syril Karn as a deputy inspector at the start of Andor?",
+    "Preox-Morlana",
+    "TaggeCo",
+    "Kuat Drive Yards",
+    "star_wars_exp_114"
+  ],
+  [
+    "star_wars-115",
+    "hard",
+    "Who manages factory floor 5-2-D at the prison where Cassian Andor is held?",
+    "Kino Loy",
+    "Ruescott Melshi",
+    "Raga",
+    "star_wars_exp_115"
+  ],
+  [
+    "star_wars-116",
+    "hard",
+    "Which planet is the podracer Sebulba from?",
+    "Malastare",
+    "Muunilinst",
+    "Corellia",
+    "star_wars_exp_116"
+  ],
+  [
+    "star_wars-117",
+    "hard",
+    "Which attendant announces Director Krennic’s arrival to Darth Vader on Mustafar?",
+    "Vaneé",
+    "Pestage",
+    "Mas Amedda",
+    "star_wars_exp_117"
+  ],
+  [
+    "star_wars-118",
+    "hard",
+    "Which bounty hunter does Leia impersonate to bring Chewbacca into Jabba’s palace?",
+    "Boushh",
+    "Dengar",
+    "Zuckuss",
+    "star_wars_exp_118"
+  ],
+  [
+    "star_wars-119",
+    "hard",
+    "What species is the blue musician Max Rebo?",
+    "Ortolan",
+    "Bith",
+    "Rodian",
+    "star_wars_exp_119"
+  ],
+  [
+    "star_wars-120",
+    "hard",
+    "Which Neimoidian serves as Nute Gunray’s lieutenant during the invasion of Naboo?",
+    "Rune Haako",
+    "Lott Dod",
+    "Wat Tambor",
+    "star_wars_exp_120"
   ]
 ]

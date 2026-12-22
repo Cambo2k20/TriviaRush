@@ -898,5 +898,185 @@
     "Brian De Palma",
     "John Carpenter",
     "bfi"
+  ],
+  [
+    "entertainment-130",
+    "hard",
+    "Who won the directing Oscar for Cabaret at the 1973 ceremony?",
+    "Bob Fosse",
+    "John Boorman",
+    "Jan Troell",
+    "entertainment_exp_130"
+  ],
+  [
+    "entertainment-131",
+    "hard",
+    "Which artist beat Madonna and Shania Twain to Album of the Year at the 1999 Grammys?",
+    "Lauryn Hill",
+    "Erykah Badu",
+    "Fiona Apple",
+    "entertainment_exp_131"
+  ],
+  [
+    "entertainment-132",
+    "hard",
+    "Which director won the 1984 Palme d’Or for Paris, Texas?",
+    "Wim Wenders",
+    "Werner Herzog",
+    "Volker Schlöndorff",
+    "entertainment_exp_132"
+  ],
+  [
+    "entertainment-133",
+    "hard",
+    "Which character sings Nessun dorma in Puccini’s Turandot?",
+    "Calaf",
+    "Timur",
+    "Pang",
+    "entertainment_exp_133"
+  ],
+  [
+    "entertainment-134",
+    "hard",
+    "In Doctor Who, which professor built the original K9?",
+    "Marius",
+    "Chronotis",
+    "Yana",
+    "entertainment_exp_134"
+  ],
+  [
+    "entertainment-135",
+    "hard",
+    "Who won the Oscar for the original score of The Hateful Eight?",
+    "Ennio Morricone",
+    "Thomas Newman",
+    "Jóhann Jóhannsson",
+    "entertainment_exp_135"
+  ],
+  [
+    "entertainment-136",
+    "hard",
+    "Who directed Studio Ghibli’s The Tale of the Princess Kaguya?",
+    "Isao Takahata",
+    "Hayao Miyazaki",
+    "Hiroyuki Morita",
+    "entertainment_exp_136"
+  ],
+  [
+    "entertainment-137",
+    "hard",
+    "Who shared the adapted screenplay Oscar for Moonlight with Barry Jenkins?",
+    "Tarell Alvin McCraney",
+    "James Laxton",
+    "Colson Whitehead",
+    "entertainment_exp_137"
+  ],
+  [
+    "entertainment-138",
+    "hard",
+    "In Mozart’s The Magic Flute, what is the name of the bird-catcher who accompanies Tamino?",
+    "Papageno",
+    "Sarastro",
+    "Monostatos",
+    "entertainment_exp_138"
+  ],
+  [
+    "entertainment-139",
+    "hard",
+    "Which singer joined Diana Ross and Mary Wilson in the classic Supremes line-up?",
+    "Florence Ballard",
+    "Martha Reeves",
+    "Gladys Horton",
+    "entertainment_exp_139"
+  ],
+  [
+    "entertainment-140",
+    "hard",
+    "Which Beach Boy masterminded the recording of Pet Sounds?",
+    "Brian Wilson",
+    "Carl Wilson",
+    "Dennis Wilson",
+    "entertainment_exp_140"
+  ],
+  [
+    "entertainment-141",
+    "hard",
+    "Which group’s debut album Dummy won the Mercury Prize?",
+    "Portishead",
+    "Massive Attack",
+    "Morcheeba",
+    "entertainment_exp_141"
+  ],
+  [
+    "entertainment-142",
+    "hard",
+    "Who composed the music for HBO’s Succession?",
+    "Nicholas Britell",
+    "Ramin Djawadi",
+    "Max Richter",
+    "entertainment_exp_142"
+  ],
+  [
+    "entertainment-143",
+    "hard",
+    "Which Severance employee is played by John Turturro?",
+    "Irving",
+    "Dylan",
+    "Burt",
+    "entertainment_exp_143"
+  ],
+  [
+    "entertainment-144",
+    "hard",
+    "What is the name of the title character’s daughter in Verdi’s Rigoletto?",
+    "Gilda",
+    "Violetta",
+    "Azucena",
+    "entertainment_exp_144"
+  ],
+  [
+    "entertainment-145",
+    "hard",
+    "In The Dark Crystal, what kind of creatures are Jen and Kira?",
+    "Gelflings",
+    "Mystics",
+    "Podlings",
+    "entertainment_exp_145"
+  ],
+  [
+    "entertainment-146",
+    "hard",
+    "Who shared the original screenplay Oscar for Citizen Kane with Orson Welles?",
+    "Herman J. Mankiewicz",
+    "Ben Hecht",
+    "Preston Sturges",
+    "entertainment_exp_146"
+  ],
+  [
+    "entertainment-147",
+    "hard",
+    "Which composer collaborated with David Lynch on the original Twin Peaks soundtrack?",
+    "Angelo Badalamenti",
+    "Cliff Martinez",
+    "Carter Burwell",
+    "entertainment_exp_147"
+  ],
+  [
+    "entertainment-148",
+    "hard",
+    "Who composed the string score for the original film Psycho?",
+    "Bernard Herrmann",
+    "Franz Waxman",
+    "Dimitri Tiomkin",
+    "entertainment_exp_148"
+  ],
+  [
+    "entertainment-149",
+    "hard",
+    "Which character does Orson Welles play in The Third Man?",
+    "Harry Lime",
+    "Holly Martins",
+    "Major Calloway",
+    "entertainment_exp_149"
   ]
 ]

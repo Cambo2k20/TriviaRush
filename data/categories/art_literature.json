@@ -898,5 +898,185 @@
     "W. B. Yeats",
     "Ezra Pound",
     "british_library"
+  ],
+  [
+    "art_literature-101",
+    "hard",
+    "Which printmaking technique uses grains of resin and acid to create areas of tone?",
+    "Aquatint",
+    "Mezzotint",
+    "Drypoint",
+    "art_literature_exp_101"
+  ],
+  [
+    "art_literature-102",
+    "hard",
+    "Which verse form has five tercets followed by a quatrain, with two alternating refrains?",
+    "Villanelle",
+    "Sestina",
+    "Pantoum",
+    "art_literature_exp_102"
+  ],
+  [
+    "art_literature-103",
+    "hard",
+    "Which novel shared the 1992 Booker Prize with The English Patient?",
+    "Sacred Hunger",
+    "Possession",
+    "The Famished Road",
+    "art_literature_exp_103"
+  ],
+  [
+    "art_literature-104",
+    "hard",
+    "Who painted the 1967 work American People Series #20: Die?",
+    "Faith Ringgold",
+    "Alma Thomas",
+    "Betye Saar",
+    "art_literature_exp_104"
+  ],
+  [
+    "art_literature-105",
+    "hard",
+    "In Calvino’s Invisible Cities, which ruler listens to Marco Polo describe his travels?",
+    "Kublai Khan",
+    "Genghis Khan",
+    "Ögedei Khan",
+    "art_literature_exp_105"
+  ],
+  [
+    "art_literature-106",
+    "hard",
+    "A sprig of which plant features on the reverse of Leonardo’s portrait of Ginevra de’ Benci?",
+    "Juniper",
+    "Rosemary",
+    "Myrtle",
+    "art_literature_exp_106"
+  ],
+  [
+    "art_literature-107",
+    "hard",
+    "Which photographer documented the creation of Guernica as the painting progressed?",
+    "Dora Maar",
+    "Lee Miller",
+    "Gerda Taro",
+    "art_literature_exp_107"
+  ],
+  [
+    "art_literature-108",
+    "hard",
+    "In the London version of Caravaggio’s Supper at Emmaus, what teeters on the table’s edge?",
+    "A basket of fruit",
+    "A jug of wine",
+    "A plate of fish",
+    "art_literature_exp_108"
+  ],
+  [
+    "art_literature-109",
+    "hard",
+    "What hangs on the back wall between the two figures in The Arnolfini Portrait?",
+    "A convex mirror",
+    "A framed map",
+    "A small tapestry",
+    "art_literature_exp_109"
+  ],
+  [
+    "art_literature-110",
+    "hard",
+    "Which young Spanish princess stands at the centre of Las Meninas?",
+    "Infanta Margarita",
+    "Infanta María Teresa",
+    "Infanta Isabel Clara",
+    "art_literature_exp_110"
+  ],
+  [
+    "art_literature-111",
+    "hard",
+    "Which imported blue pigment features prominently in the print The Great Wave off Kanagawa?",
+    "Prussian blue",
+    "Cobalt blue",
+    "Cerulean blue",
+    "art_literature_exp_111"
+  ],
+  [
+    "art_literature-112",
+    "hard",
+    "Who translated Yoko Ogawa’s novel The Memory Police into English?",
+    "Stephen Snyder",
+    "Philip Gabriel",
+    "Jay Rubin",
+    "art_literature_exp_112"
+  ],
+  [
+    "art_literature-113",
+    "hard",
+    "In The Remains of the Day, what is the name of the butler who narrates the novel?",
+    "Stevens",
+    "Benn",
+    "Farraday",
+    "art_literature_exp_113"
+  ],
+  [
+    "art_literature-114",
+    "hard",
+    "Which fictional town is home to the Buendía family in One Hundred Years of Solitude?",
+    "Macondo",
+    "Comala",
+    "Santa María",
+    "art_literature_exp_114"
+  ],
+  [
+    "art_literature-115",
+    "hard",
+    "Under what pen name did Sylvia Plath originally publish The Bell Jar?",
+    "Victoria Lucas",
+    "Vernon Lee",
+    "Isak Dinesen",
+    "art_literature_exp_115"
+  ],
+  [
+    "art_literature-116",
+    "hard",
+    "Which poetic form repeats six end words in a set pattern before a three-line envoi?",
+    "Sestina",
+    "Rondeau",
+    "Terza rima",
+    "art_literature_exp_116"
+  ],
+  [
+    "art_literature-117",
+    "hard",
+    "Which writer inspired the title character of Virginia Woolf’s Orlando?",
+    "Vita Sackville-West",
+    "Katherine Mansfield",
+    "Dorothy Richardson",
+    "art_literature_exp_117"
+  ],
+  [
+    "art_literature-118",
+    "hard",
+    "Which sculptor created the 1948 work City Square, with its thin figures crossing a plaza?",
+    "Alberto Giacometti",
+    "Henry Moore",
+    "Constantin Brâncuși",
+    "art_literature_exp_118"
+  ],
+  [
+    "art_literature-119",
+    "hard",
+    "Under which pen name was Jane Eyre originally published?",
+    "Currer Bell",
+    "Ellis Bell",
+    "Acton Bell",
+    "art_literature_exp_119"
+  ],
+  [
+    "art_literature-120",
+    "hard",
+    "In Twelfth Night, who is tricked into wearing yellow stockings with crossed garters?",
+    "Malvolio",
+    "Sir Toby Belch",
+    "Feste",
+    "art_literature_exp_120"
   ]
 ]

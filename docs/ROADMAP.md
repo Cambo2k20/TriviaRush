@@ -2,7 +2,7 @@
 
 [Project overview](PROJECT_OVERVIEW.md) · [Known issues](KNOWN_ISSUES.md) · [Release history](CHANGELOG.md)
 
-**Last reviewed 22 December 2026.** The Star Wars expansion brings the bank to 1,600 questions across 15 categories. Phase 7A covers historical review accuracy, lobby layout and release checks. Further ideas below are proposals.
+**Last reviewed 22 December 2026.** The [question bank](QUESTION_STANDARDS.md#question-bank) contains 1,880 cards across 15 categories, including 40 hard questions per category. Phase 7A covers historical review accuracy, lobby layout and release checks. Further ideas below are proposals.
 
 ## Delivered
 
@@ -40,7 +40,7 @@ The [private collection](GAME_DESIGN.md#rivalries-and-awards) compares only play
 
 ## Implemented · British English voice
 
-[Leda](solo-voice-playtest.md) uses 5,254 recordings to cover all 1,600 cards across the game. The ten preview readings take 59.7 seconds before feedback. Preserve early interruption and the 60-second Solo timer. Follow up with desktop and mobile Discord sessions to check voice balance during calls, mute, reconnects, poor connections and fallback.
+[Leda](solo-voice-playtest.md) needs 6,304 distinct recordings for the 1,880 questions and their choices. The ten preview readings take 59.7 seconds before feedback. Preserve early interruption and the 60-second Solo timer. Follow up with desktop and mobile Discord sessions to check voice balance during calls, mute, reconnects, poor connections and fallback.
 
 ## Match audio follow-up
 

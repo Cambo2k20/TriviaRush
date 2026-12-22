@@ -898,5 +898,185 @@
     "Green",
     "White",
     "olympics"
+  ],
+  [
+    "sport-101",
+    "hard",
+    "In curling, what do you call a draw shot that stops right against another stone?",
+    "Freeze",
+    "Raise",
+    "Peel",
+    "sport_exp_101"
+  ],
+  [
+    "sport-102",
+    "hard",
+    "Who finished second to Jenson Button at the 2009 Australian Grand Prix?",
+    "Rubens Barrichello",
+    "Jarno Trulli",
+    "Mark Webber",
+    "sport_exp_102"
+  ],
+  [
+    "sport-103",
+    "hard",
+    "Who scored England’s second goal in the 1966 World Cup final?",
+    "Martin Peters",
+    "Geoff Hurst",
+    "Bobby Charlton",
+    "sport_exp_103"
+  ],
+  [
+    "sport-104",
+    "hard",
+    "In which Olympic track cycling event do riders follow a motorised pacer before sprinting?",
+    "Keirin",
+    "Omnium",
+    "Madison",
+    "sport_exp_104"
+  ],
+  [
+    "sport-105",
+    "hard",
+    "Who won the 1960 Olympic marathon in Rome running barefoot?",
+    "Abebe Bikila",
+    "Mamo Wolde",
+    "Alain Mimoun",
+    "sport_exp_105"
+  ],
+  [
+    "sport-106",
+    "hard",
+    "Who won the men’s 5,000 metres, 10,000 metres and marathon at the Helsinki Olympics?",
+    "Emil Zátopek",
+    "Paavo Nurmi",
+    "Alain Mimoun",
+    "sport_exp_106"
+  ],
+  [
+    "sport-107",
+    "hard",
+    "How many water jumps does each runner clear in a standard 3,000-metre steeplechase?",
+    "Seven",
+    "Five",
+    "Eight",
+    "sport_exp_107"
+  ],
+  [
+    "sport-108",
+    "hard",
+    "Which driver was awarded the 1970 Formula One world championship posthumously?",
+    "Jochen Rindt",
+    "Jim Clark",
+    "Jo Siffert",
+    "sport_exp_108"
+  ],
+  [
+    "sport-109",
+    "hard",
+    "Who beat Juan Manuel Fangio to victory at the 1955 British Grand Prix?",
+    "Stirling Moss",
+    "Tony Brooks",
+    "Mike Hawthorn",
+    "sport_exp_109"
+  ],
+  [
+    "sport-110",
+    "hard",
+    "Which Italian striker scored six goals wearing number 19 at the 1990 World Cup?",
+    "Salvatore Schillaci",
+    "Roberto Baggio",
+    "Gianluca Vialli",
+    "sport_exp_110"
+  ],
+  [
+    "sport-111",
+    "hard",
+    "Who faced MaliVai Washington in the 1996 Wimbledon men’s singles final?",
+    "Richard Krajicek",
+    "Michael Stich",
+    "Goran Ivanišević",
+    "sport_exp_111"
+  ],
+  [
+    "sport-112",
+    "hard",
+    "Who won the Olympic singles title in Seoul to complete a tennis Golden Slam in 1988?",
+    "Steffi Graf",
+    "Gabriela Sabatini",
+    "Monica Seles",
+    "sport_exp_112"
+  ],
+  [
+    "sport-113",
+    "hard",
+    "Which England captain received the little terracotta Ashes urn in Australia in 1882?",
+    "Ivo Bligh",
+    "W. G. Grace",
+    "Lord Harris",
+    "sport_exp_113"
+  ],
+  [
+    "sport-114",
+    "hard",
+    "Who was named player of the match in the 1983 men’s Cricket World Cup final?",
+    "Mohinder Amarnath",
+    "Kapil Dev",
+    "Kris Srikkanth",
+    "sport_exp_114"
+  ],
+  [
+    "sport-115",
+    "hard",
+    "Who scored four tries against England in the 1995 Rugby World Cup semi-final?",
+    "Jonah Lomu",
+    "Jeff Wilson",
+    "Zinzan Brooke",
+    "sport_exp_115"
+  ],
+  [
+    "sport-116",
+    "hard",
+    "Which team built the FW14B that Nigel Mansell drove to the 1992 Formula One title?",
+    "Williams",
+    "McLaren",
+    "Benetton",
+    "sport_exp_116"
+  ],
+  [
+    "sport-117",
+    "hard",
+    "In Olympic recurve archery, what is the diameter of the full target face at 70 metres?",
+    "122 cm",
+    "80 cm",
+    "100 cm",
+    "sport_exp_117"
+  ],
+  [
+    "sport-118",
+    "hard",
+    "Which NHL trophy goes to the most valuable player of the Stanley Cup playoffs?",
+    "Conn Smythe Trophy",
+    "Hart Memorial Trophy",
+    "Art Ross Trophy",
+    "sport_exp_118"
+  ],
+  [
+    "sport-119",
+    "hard",
+    "In kendo, what is the bamboo sword used for sparring called?",
+    "Shinai",
+    "Bokken",
+    "Iaitō",
+    "sport_exp_119"
+  ],
+  [
+    "sport-120",
+    "hard",
+    "In a standard individual biathlon race, how much time is added for each missed target?",
+    "60 seconds",
+    "30 seconds",
+    "45 seconds",
+    "sport_exp_120"
   ]
 ]
