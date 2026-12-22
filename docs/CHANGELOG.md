@@ -11,6 +11,7 @@ Selected changes merged into `main`, newest first. Dates follow repository histo
 - Category picks continue across races. Party Rush and The Climb support unanimous rematches and show Party Rush session standings in the current room.
 - Leda can read the question alone. Sound offers two faster speeds and replay of the active card. Existing mutes, the standard speed, deadlines and scoring carry over.
 - The [party migration](../supabase/migrations/20261222132704_phase_7b_party_rematches.sql) precedes the updated frontend. [#85](https://github.com/Cambo2k20/TriviaRush/pull/85)
+- The Sound menu stays available if a browser loads an older page or voice script during an update. [#87](https://github.com/Cambo2k20/TriviaRush/pull/87)
 
 ### Match audio and Star Wars
 
