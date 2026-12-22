@@ -45,6 +45,7 @@ export async function testPartyRush(db) {
   await assert.rejects(as(a,"select * from trivia_private.party_rooms"),{code:"42501"});
   await assert.rejects(as(a,"select * from trivia_private.party_seen"),{code:"42501"});
   await assert.rejects(as(a,"select trivia_private.party_deck(gen_random_uuid(),null)"),{code:"42501"});
+  await assert.rejects(as(a,"select * from trivia_private.party_category_order('1',now())"),{code:"42501"});
   const seenCount = async () => (await one(
     "select count(*)::int as n from trivia_private.party_seen where guild_id=$1",[guild])).n;
   await db.exec("set role anon");
@@ -231,11 +232,20 @@ export async function testPartyRush(db) {
   assert.equal(ids.length,3);
   await db.exec("begin");
   try {
+    // Isolate the recycling fixture from previous unfinished games.
+    await query("update trivia_private.party_rooms set phase='lobby',cards=null where guild_id=$1",[guild]);
     await query(`insert into trivia_private.party_seen select $1,id,now() from public.trivia_questions
       where is_active and category_id=$2 and id<>all($3::bigint[]) on conflict do nothing`,[guild,category,ids]);
     const draw = async id => (await one("select trivia_private.party_deck($1,$2) as deck",[id,category])).deck.map(q=>q.id);
     const other = (await one("select id from trivia_private.party_rooms where instance_id='other-instance'")).id;
     assert.deepEqual(new Set(await draw(other)),new Set(ids));
+    // The next room must not take a deal that is about to be shown. It
+    // becomes available again if the first group leaves before the countdown.
+    await query(`update trivia_private.party_rooms set phase='ready',touched=clock_timestamp(),
+      cards=trivia_private.party_deck(id,$2) where id=$1`,[currentRoom,category]);
+    assert.ok((await draw(other)).every(id=>!ids.includes(id)),"Avoid a neighbouring room's deal");
+    await query("update trivia_private.party_rooms set phase='lobby',cards=null where id=$1",[currentRoom]);
+    assert.deepEqual(new Set(await draw(other)),new Set(ids),"Undisplayed questions are still fresh");
     await query("update trivia_private.party_rooms set guild_id='112233' where id=$1",[currentRoom]);
     await query("insert into trivia_private.party_seen select '112233',unnest($1::bigint[]),now()",[ids]);
     assert.ok((await draw(currentRoom)).every(id=>!ids.includes(id)));
@@ -243,6 +253,7 @@ export async function testPartyRush(db) {
     assert.deepEqual(new Set(await draw(other)),new Set(ids),"Recycle the oldest after exhaustion");
   } finally { await db.exec("rollback"); }
   console.log("PASS Connected answers, explicit leave, reconnects, bounded membership, server-specific coverage and recycling");
+  await testPartyRotation(db,one,query);
   await testClimb({query,one,people,rpc,seenCount,assertClock});
   await testPartyHistory({db,query,one,as,people,grant,guild});
   await testCompetition({db,query,one,as,people,grant,guild});
@@ -250,4 +261,34 @@ export async function testPartyRush(db) {
   await testSeriesAndSocial({db,query,one,people});
   await testRematches({people,rpc,one,query,as,grant,guild});
   await testPartySolo({people,rpc,one,query,as,grant,guild,assertClock});
+}
+
+async function testPartyRotation(db,one,query) {
+  const guild="923456789012345678";
+  await db.exec("begin");
+  try {
+    const {id}=await one("insert into trivia_private.party_rooms(guild_id,instance_id) values ($1,'rotation') returning id",[guild]);
+    const {deck}=await one("select trivia_private.climb_deck($1) as deck",[id]);
+    assert.equal(deck.length,15);
+    assert.equal(new Set(deck.slice(0,12).map(q=>q.category)).size,12,"Spread a fresh ladder across categories");
+    assert.equal(new Set(deck.map(q=>q.id)).size,15,"All three swaps are different cards");
+
+    // Two unseen alternatives per tier. Defer a second house sigil and
+    // a second Joffrey poisoning question, then allow them before any rerun.
+    const hold=["got_022","got_042"], fresh=["got_002","got_046"];
+    const mark=keys=>query(`insert into trivia_private.party_seen
+      select $1,id,clock_timestamp() from public.trivia_questions where question_key=any($2)
+      on conflict (guild_id,question_id) do update set seen_at=excluded.seen_at`,[guild,keys]);
+    await query(`insert into trivia_private.party_seen
+      select $1,id,now()-interval '1 day' from public.trivia_questions
+      where category_id='game_of_thrones' and question_key<>all($2)`,[guild,[...hold,...fresh]]);
+    await mark(["got_019","got_041"]);
+    const firstTwo=async()=> (await query(`select q.question_key
+      from jsonb_array_elements(trivia_private.party_deck($1,'game_of_thrones')) with ordinality d(card,n)
+      join public.trivia_questions q on q.id=(card->>'id')::bigint where n<=2 order by n`,[id])).rows.map(x=>x.question_key);
+    assert.deepEqual(await firstTwo(),fresh);
+    await mark(fresh);
+    assert.deepEqual(await firstTwo(),hold);
+  } finally { await db.exec("rollback"); }
+  console.log("PASS Fresh Climb categories, related question spacing and last unseen cards");
 }

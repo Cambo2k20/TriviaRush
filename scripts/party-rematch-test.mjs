@@ -23,6 +23,7 @@ export async function testRematches({people,rpc,one,query,as,grant,guild}) {
   assert.equal(lobby.next_picker,seats[0]);
   let state=await act(a,"start",lobby,0);
   const arrival=await join(late);
+  const shown=new Set();
   const round=async (picker,winner,auto=false)=>{
     assert.equal(state.phase,"pick");
     assert.equal(state.picker,seats[team.indexOf(picker)]);
@@ -30,6 +31,7 @@ export async function testRematches({people,rpc,one,query,as,grant,guild}) {
     for(let n=0;n<3;n++){
       const question=await tick();
       assert.equal(question.phase,"question");
+      shown.add(question.question.prompt);
       const {answer}=await one("select cards->((qno-1)%3)->>'answer' answer from trivia_private.party_rooms where instance_id=$1",[room]);
       const correct=question.question.options.indexOf(answer);
       assert.ok(correct>=0);
@@ -85,6 +87,7 @@ export async function testRematches({people,rpc,one,query,as,grant,guild}) {
   await act(a,"mode",fresh,1);
   state=await act(a,"start",fresh,1);
   assert.equal(state.picker,seats[0]);
+  shown.add(state.question.prompt);
   await tick(); // No suggestions. The team runs out of time.
   state=await tick();
   assert.equal(state.phase,"final");
@@ -95,6 +98,8 @@ export async function testRematches({people,rpc,one,query,as,grant,guild}) {
   assert.equal(state.phase,"question");
   assert.equal(state.mode,"climb");
   assert.equal(state.number,1);
+  shown.add(state.question.prompt);
+  assert.equal(shown.size,17,"Two Rush matches and two Climb starts must draw different questions");
   assert.deepEqual(state.climb.used,[]);
   assert.equal(state.players.filter(p=>p.playing).length,3);
   await tick();

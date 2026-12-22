@@ -55,6 +55,10 @@ The private `party_seen` table records the latest showing per guild and question
 
 This record contains no player names, scores or answers. The separate history design in D08 governs completed results.
 
+Two games can choose the same question before either room reaches it. Serialise deals within a server and avoid decks held by other active rooms. Keep reservations temporary by reading existing room state. Separate servers keep independent histories. No new player tracking is needed.
+
+Use a softer preference for similar questions so every card stays playable. Defer a card if it shares a correct answer or at least three English word stems with one of the six most recent prompts in the category. Exact question freshness takes priority. See [question rotation](GAME_DESIGN.md#question-rotation).
+
 ## D07 · Keep published games reproducible
 
 **Accepted · [#66](https://github.com/Cambo2k20/TriviaRush/pull/66)**

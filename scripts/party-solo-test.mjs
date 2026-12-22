@@ -16,6 +16,12 @@ export async function testPartySolo({people,rpc,one,query,as,grant,guild,assertC
     return card.options.indexOf(card.answer);
   };
   const seat=d=>d.players.find(x=>x.seat===d.me);
+  const shown=new Set();
+  const checkFresh=d=>{
+    assert.equal(d.phase,"question");
+    assert.ok(!shown.has(d.question.prompt),"A later solo game repeated a previously shown question");
+    shown.add(d.question.prompt);
+  };
   const games=async()=> (await one("select count(*)::int n from trivia_private.party_games where guild_id=$1",[guild])).n;
   const before=await games();
   await grant(a);
@@ -32,16 +38,19 @@ export async function testPartySolo({people,rpc,one,query,as,grant,guild,assertC
   let state=await act(a,"solo",lobby,0);
   assert.equal(state.phase,"pick");
   assert.equal(state.solo,true);
+  let previousTopics=new Set();
   const race=async(perfect)=>{
     const topics=new Set();
     for(let round=0;round<3;round++){
       assert.equal(state.picker,state.me);
       assert.equal(state.number,round*3+1);
+      assert.ok(state.categories.every(c=>!previousTopics.has(c.label)),
+        "Keep the last game's categories out of the rematch when there are alternatives");
       state=await act(a,"pick",state,0);
       topics.add(state.category);
       for(let i=1;i<=3;i++){
         const q=await tick();
-        assert.equal(q.phase,"question");
+        checkFresh(q);
         assert.equal(q.question.answer,null);
         assert.equal(q.solo,true);
         if(round===0 && i===1){
@@ -67,6 +76,7 @@ export async function testPartySolo({people,rpc,one,query,as,grant,guild,assertC
       }
     }
     assert.equal(topics.size,3);
+    previousTopics=topics;
     assert.equal(state.phase,"final");
     assert.equal(state.number,9);
     assert.deepEqual(state.session,[]);
@@ -98,6 +108,7 @@ export async function testPartySolo({people,rpc,one,query,as,grant,guild,assertC
   state=await act(a,"fifty",state);
   assert.equal(state.climb.removed.length,1);
   for(let n=1;n<=12;n++){
+    checkFresh(state);
     assert.equal(state.number,n);
     assert.equal(state.picker,state.me);
     const correct=await answer();
@@ -116,10 +127,12 @@ export async function testPartySolo({people,rpc,one,query,as,grant,guild,assertC
   assert.equal(state.number,1);
   assert.deepEqual(state.climb.used,[]);
   assert.equal(state.climb.points,0);
+  checkFresh(state);
   const correct=await answer();
   await act(a,"suggest",state,correct);
   await act(a,"lock",state,correct);
   state=await tick();
+  checkFresh(state);
   state=await act(a,"bank",state);
   assert.equal(state.climb.points,10);
   assert.deepEqual(state.solo_stats.climb,{games:2,best:100000,average:50005,cleared:12,record:false,summits:1,banked:1});
