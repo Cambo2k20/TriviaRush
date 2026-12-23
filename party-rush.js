@@ -633,7 +633,7 @@
       }
       drawStage(s);
       drawRoster(s);
-      window.TriviaRushAudio?.party(previous, data, player(data, data.me));
+      window.TriviaRushAudio?.party(previous, data, player(data, data.me), s.end);
       if (data.phase === "question" && data.mine == null && (!data.deadline || s.end > performance.now())) {
         const { prompt, options } = data.question;
         const visible = options.filter((_, i) => !data.climb?.removed.includes(i));
@@ -664,7 +664,10 @@
     async function send(s, kind, choice, interactive=false) {
       if (!live(s) || s.pending) return;
       if (["answer","suggest","lock","swap","bank"].includes(kind)) window.TriviaRushVoice?.stop("party");
-      if (kind === "answer" || kind === "lock") window.TriviaRushAudio?.cue(kind === "lock" ? "captain-lock" : "lock");
+      if (kind === "answer" || kind === "lock") {
+        window.TriviaRushAudio?.partyLock?.();
+        window.TriviaRushAudio?.cue(kind === "lock" ? "captain-lock" : "lock");
+      }
       clearTimeout(s.poll);
       let start = performance.now();
       const serial = ++s.serial;

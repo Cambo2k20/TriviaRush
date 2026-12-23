@@ -20,12 +20,14 @@
     voice: get("triviaRushHost") === "true"
   };
   const clips = new Map();
+  // Decoded 45-second stereo tracks are large. Keep only the current and next timers.
+  const timers = new Map();
   const effects = new Set();
   const loungePlayer = document.querySelector("#soloMusic");
   let loungeSource;
   let ctx, music, filter, sounds, voice;
-  let scene, song, source, pending;
-  let generation = 0, climbStage = 0;
+  let scene, song, source, pending, timer, envelope, fanfare;
+  let generation = 0;
   let talking = false, listening = false, hidden = document.hidden;
   let lounge = get("triviaRushLounge") !== "false";
   const loungeOn = () => lounge && enabled.music;
@@ -38,15 +40,15 @@
     param.setTargetAtTime(value, ctx.currentTime, seconds);
   }
 
-  function mix() {
+  function mix(starting = false) {
     if (!ctx) return;
     // Calibrate the tracks here so existing device settings keep their relative levels.
     // Make room for the first syllable and ease back slowly through the thinking gap.
     const loungeTrack = song === "lounge";
     const bed = gain("music") * (loungeTrack ? .72 : .4);
-    glide(music.gain, listening ? 0 : bed * (talking ? .5 : 1),
-      talking || listening ? .012 : loungeTrack ? .115 : .55);
-    glide(filter.frequency, song === "the-climb" ? 950 + 550 * climbStage : 8200, .35);
+    glide(music.gain, listening ? 0 : bed * (fanfare ? .12 : talking ? .5 : 1),
+      talking || listening ? .012 : loungeTrack ? .115 : starting && timer ? .055 : .55);
+    glide(filter.frequency, timer ? 11000 : 8200, .35);
     glide(sounds.gain, listening ? 0 : gain("effects") * .72 * (talking ? .35 : 1));
     glide(voice.gain, gain("voice"));
   }
@@ -92,8 +94,9 @@
     unlock();
   }
 
-  function buffer(name) {
-    if (!clips.has(name)) {
+  function buffer(name, cache = clips) {
+    if (!cache.has(name)) {
+      if (cache === timers && cache.size >= 2) cache.delete(cache.keys().next().value);
       const url = "/audio/match/" + name + ".mp3?v=2";
       const request = fetch(url, { cache: "force-cache", credentials: "omit" })
         .then(response => {
@@ -101,34 +104,44 @@
           return response.arrayBuffer();
         })
         .then(bytes => ctx.decodeAudioData(bytes))
-        .catch(() => { clips.delete(name); return null; });
-      clips.set(name, request);
+        .catch(() => {
+          if (cache.get(name) === request) cache.delete(name);
+          return null;
+        });
+      cache.set(name, request);
     }
-    return clips.get(name);
+    return cache.get(name);
   }
 
   function silenceEffects() {
     generation++;
     for (const node of effects) node.stop();
     effects.clear();
+    if (fanfare) { fanfare = null; mix(); }
   }
 
   function silenceMusic() {
     pending = null;
     retryAfter = 0;
     if (loungePlayer && !loungePlayer.paused) loungePlayer.pause();
-    if (source) source.stop();
+    if (envelope) {
+      // Ease off a running timer on a tap without cutting across a waveform.
+      glide(envelope.gain, 0, .005);
+      source.stop(ctx.currentTime + .025);
+      envelope = null;
+    } else if (source) source.stop();
     source = null;
   }
 
   function fadeIn() {
     music.gain.cancelScheduledValues(ctx.currentTime);
     music.gain.setValueAtTime(0, ctx.currentTime);
-    mix();
+    mix(true);
   }
 
   async function sync() {
-    if (!ctx || hidden || !enabled.music || !song || source || pending ||
+    if (!ctx || hidden || !enabled.music || !song || source || pending || timer?.locked ||
+        (timer && timer.end <= performance.now()) ||
         ctx.state !== "running" || performance.now() < retryAfter) return;
     if (song === "lounge") {
       // Stream the full song through the same mixer without caching minutes of decoded audio.
@@ -153,18 +166,31 @@
       return;
     }
     const token = pending = {};
-    const sound = await buffer(song);
+    const sound = await buffer(song, timer ? timers : clips);
     if (token !== pending) return;
     pending = null;
     if (!sound) { retryAfter = performance.now() + 10000; return; }
     if (ctx.state !== "running") return;
+    // Re-read the shared deadline *after* fetching/decoding, including on unmute or return.
+    const remaining = timer && Math.min(timer.length, (timer.end - performance.now()) / 1000);
+    if (timer && (timer.locked || remaining <= 0)) return;
     const node = ctx.createBufferSource();
     node.buffer = sound;
-    node.loop = true;
-    node.connect(filter);
     source = node;
     fadeIn();
-    node.start();
+    if (timer) {
+      // A Second Chance retry naturally starts 15 seconds into a 45-second piece.
+      const offset = Math.max(0, timer.length - remaining);
+      const trim = envelope = ctx.createGain();
+      node.connect(trim);
+      trim.connect(filter);
+      node.onended = () => trim.disconnect();
+      node.start(0, offset, remaining);
+    } else {
+      node.loop = true;
+      node.connect(filter);
+      node.start();
+    }
   }
 
   async function cue(name, volume = 1) {
@@ -178,25 +204,25 @@
     node.connect(trim);
     trim.connect(sounds);
     effects.add(node);
-    node.onended = () => { effects.delete(node); trim.disconnect(); };
+    if (name === "show-victory") { fanfare = node; mix(); }
+    node.onended = () => {
+      effects.delete(node);
+      trim.disconnect();
+      if (fanfare === node) { fanfare = null; mix(); }
+    };
     node.start();
   }
 
-  function setClimbStage(stage) {
-    if (climbStage === stage) return;
-    climbStage = stage;
-    mix();
-  }
-
-  function enter(mode, track = "lounge") {
-    if (mode !== scene || track !== song) {
+  function enter(mode, track = "lounge", clock = null) {
+    const changed = track !== song || clock?.key !== timer?.key;
+    if (mode !== scene || changed) {
       silenceEffects();
       scene = mode;
       lastTick = null;
-      setClimbStage(0);
     }
-    if (track !== song) {
-      silenceMusic();
+    if (changed || (clock?.locked && !timer?.locked)) silenceMusic();
+    timer = clock;
+    if (changed) {
       song = track;
       mix();
     }
@@ -224,11 +250,44 @@
     if (typeof hit === "boolean") cue(!hit ? "miss" : streak > 0 && streak % 3 === 0 ? "streak" : "correct");
   }
 
-  function party(previous, data, me) {
+  function questionTrack(climb, number) {
+    if (!climb) return "rush-" + (1 + (number - 1) % 4);
+    if (number === 12) return "climb-summit";
+    return "climb-" + Math.ceil(number / 4);
+  }
+
+  function partyLock() {
+    if (!timer || timer.locked) return;
+    timer.locked = true;
+    silenceEffects();
+    silenceMusic();
+  }
+
+  function party(previous, data, me, end) {
     const { phase, climb, number } = data;
-    const playing = ["ready", "question", "reveal"].includes(phase);
-    enter("party", playing ? (climb ? "the-climb" : "party-rush") : "lounge");
-    if (climb && playing) setClimbStage(number > 8 ? 2 : number > 4 ? 1 : 0);
+    if (phase === "pick" || phase === "question") {
+      const pick = phase === "pick";
+      const length = pick ? 12 : climb ? 45 : 15;
+      // Older party clients omit the latency-adjusted end time.
+      if (!Number.isFinite(end)) {
+        const left = Date.parse(data.deadline) - Date.parse(data.server_now);
+        end = performance.now() + (Number.isFinite(left) ? left : length * 1000);
+      }
+      // Lifelines can change the step without changing the timer. Suggestions aren't locks.
+      enter("party", pick ? "category-pick" : questionTrack(climb, number), {
+        key: data.deadline ?? data.step, length, end, locked: !pick && !climb && data.mine != null
+      });
+    } else if (phase === "ready" || phase === "reveal") {
+      enter("party", null);
+      const next = phase === "ready" ? number : number + 1;
+      if (ctx && !hidden && enabled.music &&
+          (phase === "ready" || (climb ? climb.result === "hit" : number % 3 !== 0))) {
+        buffer(questionTrack(climb, next), timers);
+      }
+    } else {
+      if (phase === "lobby" && previous?.phase === "final") silenceEffects();
+      enter("party");
+    }
     if (previous?.step === data.step) return;
     if (phase === "question") {
       if (climb && previous?.phase === "question" && previous.number === number) {
@@ -243,18 +302,21 @@
     if (!previous || !me?.playing) return;
     if (phase === "reveal" && previous.phase === "question") {
       if (!climb) result(me.points > 0, me.streak);
-      else if (climb.result === "summit") cue("round-win");
+      else if (climb.result === "summit") result(true);
       else if (climb.result === "hit" && climb.checkpoints.includes(number)) cue("checkpoint");
       else result(climb.result === "hit");
     } else if (phase === "standings" && me.won_round) cue("round-win");
     else if (phase === "final") {
-      if (climb ? climb.result === "bank" : data.solo ? data.solo_stats?.rush?.record : me.rank === 1) cue("round-win");
+      const won = climb ? ["bank", "summit"].includes(climb.result)
+        : data.solo ? data.solo_stats?.rush?.record : me.rank === 1;
+      if (won) cue("show-victory");
     }
   }
 
   function partyClock(data, seconds) {
+    if (seconds <= 0) partyLock();
     if (data.phase === "ready") countdown(data.step, seconds);
-    if (!data.climb && data.phase === "question" && data.mine == null) {
+    if (!data.climb && data.phase === "question" && data.mine == null && !timer?.locked) {
       countdown(data.step, seconds, true);
     }
   }
@@ -304,7 +366,7 @@
   window.addEventListener("pageshow", () => suspend(document.hidden));
 
   window.TriviaRushAudio = {
-    screen, enter, cue, result, party, partyClock, daily, countdown, setChannel, level, enabled,
+    screen, enter, cue, result, party, partyClock, partyLock, daily, countdown, setChannel, level, enabled,
     voiceBus() { return context() ? { audio: ctx, destination: voice } : null; },
     speaking(value) { talking = value; mix(); },
     microphone(value) { listening = value; if (value) silenceEffects(); mix(); },

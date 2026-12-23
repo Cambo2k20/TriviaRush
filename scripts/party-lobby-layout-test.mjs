@@ -43,6 +43,18 @@ try {
     const game = window.createPartyRush({
       getContext: () => ({user:{id:"fixture"},sdk}),
       request: async ({p_action,p_pick}) => {
+        if (window.musicQuestion) {
+          const q = window.musicQuestion;
+          const climb = q.mode === "climb";
+          q.deadline ??= new Date(Date.now() + (climb ? 38000 : 8000)).toISOString();
+          if (["v2:answer","v2:suggest"].includes(p_action)) q.mine = p_pick;
+          if (p_action === "v2:lock") window.musicQuestion = null;
+          else return {data:{...q, phase:"question", step:q.mode, host:1, me:1, picker:1, number:1,
+            players:results, category:"Geography", best_of_three:true, server_now:new Date().toISOString(),
+            question:{prompt:"Which river flows through Rome?",options:["Tiber","Po","Arno"],difficulty:"easy"},
+            climb:climb ? {suggestions:{},removed:[],used:[],checkpoints:[4,8],points:0,safe:0,target:10,
+              ladder:[10,20,50,100,250,500,1000,2000,5000,10000,50000,100000]} : null}};
+        }
         if (single) {
           if (p_action==="v2:mode") mode=p_pick;
           if (p_action==="v2:solo") final=true;
@@ -185,7 +197,43 @@ try {
   await page.getByRole("button",{name:"My stats"}).click();
   await page.locator(".pc-body .pr-solo-stats[open]").waitFor();
   assert.match(await stats.innerText(),/1,075 pts.*2,000 pts/s);
+  await page.keyboard.press("Escape");
+  await start.waitFor();
+  // Drive real playback through party polling. Both fixtures join seven seconds late.
+  await page.evaluate(() => {
+    window.playedTimers = [];
+    const start = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = function(...args) {
+      if (this.buffer.duration > 10) {
+        const row = { length:this.buffer.duration, loop:this.loop, offset:args[1], remaining:args[2] };
+        this.addEventListener("ended", () => { row.ended = true; });
+        window.playedTimers.push(row);
+      }
+      return start.apply(this, args);
+    };
+    window.musicQuestion = {mode:"rush"};
+    window.updateRoster({participants:[]});
+  });
+  await page.waitForFunction(() => window.playedTimers.length === 1);
+  assert.ok(await page.locator("#soloMusic").evaluate(e => e.paused));
+  await page.locator("[data-party=answer]").first().click();
+  await page.waitForFunction(() => window.playedTimers[0].ended && window.musicQuestion.mine === 0);
+  await page.evaluate(() => { window.musicQuestion = {mode:"climb"}; });
+  await page.waitForFunction(() => window.playedTimers.length === 2);
+  await page.locator("[data-party=suggest]").first().click();
+  await page.locator("[data-party=lock]:enabled").waitFor();
+  assert.equal(await page.evaluate(() => window.playedTimers[1].ended), undefined);
+  await page.locator("[data-party=lock]").click();
+  await page.waitForFunction(() => window.playedTimers[1].ended && !document.querySelector("#soloMusic").paused);
+  const timers = await page.evaluate(() => window.playedTimers);
+  assert.equal(timers.length, 2);
+  for (const [i,timer] of timers.entries()) {
+    assert.ok(Math.abs(timer.length - [15,45][i]) < .1);
+    assert.ok(!timer.loop && timer.offset >= 7 && timer.offset < 12);
+    assert.ok(Math.abs(timer.offset + timer.remaining - timer.length) < .1);
+  }
   assert.deepEqual(errors,[]);
+  console.log("PASS Party Rush and Climb MP3 deadlines, suggestions, early locks and Lounge return in Chrome");
   console.log("PASS 6-player lobby, invitations, mobile layout, placements, history, solo starts and private stats in Chrome");
 } finally {
   await browser?.close();
