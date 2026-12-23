@@ -6,6 +6,11 @@ Selected changes merged into `main`, newest first. Dates follow repository histo
 
 ## 23 December 2026
 
+### Game show music
+
+- Party Rush now plays a category theme and rotates four 15-second question tracks. The Climb changes music at steps 5, 9 and 12. A new fanfare celebrates a win, a solo Rush record, a bank or the summit.
+- The music follows the server clock, including late joins, swaps and Second Chance retries. Locking an answer stops the music on that device. Lounge resumes for results and the lobby.
+
 ### Trivia Rush Studio
 
 - Added a local [question browser](QUESTION_STANDARDS.md#trivia-rush-studio) with refresh from GitHub, category totals, private flags and notes, Leda playback and filtered Excel, CSV and offline HTML exports.

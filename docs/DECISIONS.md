@@ -125,9 +125,9 @@ Generate privately with a persistent spending record. Only request the visible c
 
 ## D16 · Mix match audio on each player's device
 
-Use two original looping tracks and twelve short MP3 cues. Fetch each file on demand and share one Web Audio context with Leda. Lower the mix during narration and silence it during Solo microphone input so friends can still talk and answer. Keep narration opt-in, honour previous mutes and store independent levels on the device.
+Fetch music and cues on demand and share one Web Audio context with Leda. Lower the mix during narration and silence it during Solo microphone input so friends can still talk and answer. Keep narration opt-in, honour previous mutes and store independent levels on the device.
 
-Serve the [credited lounge recording](../audio/CREDITS.md) from the game itself. Stream it through one media element connected to the Music channel only after the player opts in. This keeps a three-minute track out of the decoded match audio cache on mobile.
+Serve the [credited lounge recording](../audio/CREDITS.md) from the game itself. Stream it through one media element connected to the Music channel unless muted. This keeps a three-minute track out of the decoded match audio cache on mobile.
 
 Only a confirmed game state may play an outcome or lifeline cue. A local tap can acknowledge a selection. Audio must never delay a submission, reveal an answer early or change a timer. A blocked player or failed download leaves the visual game intact. No new speech generation or external music service is needed.
 
@@ -160,3 +160,7 @@ Use all nine Party Rush questions for comparable high scores. Remove fastest-pla
 Build [Studio](QUESTION_STANDARDS.md#trivia-rush-studio) from the existing question files. Keep one source of truth by reading complete revisions from GitHub and retaining the last working copy offline. Store reviews by card ID in the user's browser. Changes to live questions still require the usual review and release process.
 
 Only the tool's source belongs in version control. Keep generated answer sheets, the dashboard and review notes out of the Activity. The existing source bank remains visible in the public repository. A future move to private storage would require a separate decision about access and refresh.
+
+## D23 · Match the music to the party clock
+
+Each Discord question plays a timed instrumental. Use the same deadline as the visible clock to choose the playback position after decoding. Keep at most two timer tracks in the decoded cache. The server can change the step for a lifeline without resetting the deadline. Restart only on a new timer, and keep result sounds separate so early answers, misses and retries always get the appropriate cue.

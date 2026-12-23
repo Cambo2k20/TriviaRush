@@ -6,7 +6,8 @@ import { JSDOM } from "jsdom";
 
 const source = readFileSync(new URL("../../match-audio.js", import.meta.url), "utf8");
 const flush = () => new Promise(resolve => setImmediate(resolve));
-function make({ settings = {}, read, blocked, play, gesture = true, hidden = false } = {}) {
+function make({ settings = {}, read, blocked, play, gesture = true, hidden = false,
+  now = () => performance.now() } = {}) {
   const events = {}, starts = [], requests = [], gains = [];
   const param = () => ({
     value: 0,
@@ -35,7 +36,10 @@ function make({ settings = {}, read, blocked, play, gesture = true, hidden = fal
       return player.source = node();
     }
     createBufferSource() {
-      return { ...node(), start() { starts.push(this); }, stop() { this.stopped = true; } };
+      return { ...node(), start(when, offset, duration) {
+        Object.assign(this, { offset, duration });
+        starts.push(this);
+      }, stop() { this.stopped = true; } };
     }
     async decodeAudioData(bytes) { return bytes; }
   }
@@ -44,7 +48,7 @@ function make({ settings = {}, read, blocked, play, gesture = true, hidden = fal
       s === "#soloMusic" ? lounge : null };
   const window = { AudioContext: Context, addEventListener: document.addEventListener };
   runInNewContext(source, {
-    window, document, performance,
+    window, document, performance: { now },
     localStorage: { getItem: key => settings[key] ?? null, setItem: (key, value) => { settings[key] = value; } },
     async fetch(url) {
       requests.push(url);
@@ -56,8 +60,9 @@ function make({ settings = {}, read, blocked, play, gesture = true, hidden = fal
   const audio = window.TriviaRushAudio;
   if (gesture) events.click();
   return { audio, settings, starts, requests, gains, events, document, lounge,
-    cues: () => starts.filter(s => !s.loop).map(s => s.buffer),
-    active: () => starts.filter(s => s.loop && !s.stopped).map(s => s.buffer) };
+    cues: () => starts.filter(s => !s.loop && s.offset == null).map(s => s.buffer),
+    tracks: () => starts.filter(s => s.offset != null),
+    active: () => starts.filter(s => (s.loop || s.offset != null) && !s.stopped).map(s => s.buffer) };
 }
 
 test("Sound still opens and mutes music with older HTML or an older Leda host", () => {
@@ -129,7 +134,7 @@ test("the clock never lifts the track or interrupts Leda, even on a repeated pol
   const q = { phase: "question", step: 41, number: 2 };
   audio.party(null, q, { playing: true });
   await flush();
-  const bed = gains[0], fx = gains[1], filter = starts.find(s => s.loop).target;
+  const bed = gains[0], fx = gains[1], filter = starts.find(s => s.offset != null).target.target;
   const level = bed.value, cutoff = filter.frequency.value;
   assert.ok(level >= .09 && level <= .11, "quiet default without narration");
   assert.ok(fx.value > level && fx.value <= .40);
@@ -203,7 +208,7 @@ test("startup, sign-in, menus, Discord polling and results share one Lounge stre
   audio.party(lobby, climb);
   await flush();
   assert.equal(lounge.paused, true);
-  assert.deepEqual(active(), ["the-climb"]);
+  assert.deepEqual(active(), ["climb-1"]);
   audio.party(climb, { phase: "final", step: 3, climb: {} });
   assert.deepEqual(active(), []);
   assert.equal(lounge.paused, false);
@@ -292,7 +297,7 @@ test("a solo race celebrates only a personal best", async () => {
   assert.deepEqual(cues(), []);
   audio.party({ step: 12 }, finish(true), me);
   await flush();
-  assert.deepEqual(cues(), ["round-win"]);
+  assert.deepEqual(cues(), ["show-victory"]);
 });
 
 test("two and four players hear one clock per second, no result before reveal or on repeated polls", async () => {
@@ -303,17 +308,21 @@ test("two and four players hear one clock per second, no result before reveal or
     const me = players[0];
     audio.party(null, q, me);
     audio.party(q, { ...q }, me);
-    for (const n of [5,4,3,3,2,3,2,1,1,0]) audio.partyClock(q,n);
+    for (const n of [5,4,3,3,2,3,2,1,1,0]) {
+      audio.partyClock(q,n);
+      await flush(); // Allow each tick to play before the deadline cancels pending audio.
+    }
     await flush();
     assert.deepEqual(cues(), ["question", "countdown", "countdown", "countdown"]);
     const locked = { ...q, mine: 1 };
     audio.party(q, locked, me);
+    assert.deepEqual(active(), [], "locking leaves the reveal quiet");
     const reveal = { ...locked, phase: "reveal", step: 26 };
     audio.party(locked, reveal, { ...me, points: 156, streak: 3 });
     audio.party(reveal, reveal, me);
     await flush();
     assert.equal(cues().at(-1), "streak");
-    assert.deepEqual(active(), ["party-rush"]);
+    assert.deepEqual(active(), []);
     audio.party(reveal, { phase: "standings", step: 27 }, { ...me, won_round: true });
     await flush();
     assert.deepEqual(active(), []);
@@ -327,12 +336,12 @@ test("two and four players hear one clock per second, no result before reveal or
 });
 
 test("Climb uses confirmed lifelines, checkpoint and summit cues exactly once", async () => {
-  const { audio, cues, active, starts, gains } = make();
-  let data = { phase: "question", step: 1, number: 4, climb: { used: [], checkpoints: [4,8] } };
+  const { audio, cues, active, tracks, gains } = make();
+  let data = { phase: "question", step: 1, number: 4, deadline: "first", climb: { used: [], checkpoints: [4,8] } };
   const me = { playing: true };
   audio.party(null, data, me);
   await flush();
-  assert.deepEqual(active(), ["the-climb"]);
+  assert.deepEqual(active(), ["climb-1"]);
   const advance = async patch => {
     const next = { ...data, step: data.step+1, ...patch };
     audio.party(data, next, me);
@@ -340,23 +349,180 @@ test("Climb uses confirmed lifelines, checkpoint and summit cues exactly once", 
     data = next;
     await flush();
   };
-  for (const spent of ["fifty", "chance", "swap"]) {
+  for (const spent of ["fifty", "chance"]) {
     await advance({ climb: { ...data.climb, used: [...data.climb.used, spent] } });
   }
+  assert.equal(tracks().length, 1, "arming lifelines leaves the clock alone");
+  await advance({ deadline: "fresh", climb: { ...data.climb, used: [...data.climb.used, "swap"] } });
+  assert.equal(tracks().length, 2);
+  assert.deepEqual(active(), ["climb-1"]);
   await advance({ phase: "reveal", climb: { ...data.climb, result: "hit" } });
-  const early = starts.find(s => s.loop).target.frequency.value;
+  assert.deepEqual(active(), []);
   const volume = gains[0].value;
   await advance({ phase: "question", number: 5 });
-  const middle = starts.find(s => s.loop).target.frequency.value;
-  assert.ok(middle > early);
+  assert.deepEqual(active(), ["climb-2"]);
   assert.equal(gains[0].value, volume);
+  await advance({ phase: "question", number: 9 });
+  assert.deepEqual(active(), ["climb-3"]);
   await advance({ phase: "question", number: 12 });
-  assert.ok(starts.find(s => s.loop).target.frequency.value > middle);
+  assert.deepEqual(active(), ["climb-summit"]);
   assert.equal(gains[0].value, volume);
   await advance({ phase: "reveal", climb: { ...data.climb, result: "summit" } });
   await advance({ phase: "final" });
-  assert.deepEqual(cues(), ["question","fifty-fifty","second-chance","swap","checkpoint","question","question","round-win"]);
+  assert.deepEqual(cues(), ["question","fifty-fifty","second-chance","swap","checkpoint","question","question",
+    "question","correct","show-victory"]);
   assert.deepEqual(active(), []);
+});
+
+test("category music, ready countdown, four Rush timers and quiet reveals follow a nine-question run", async () => {
+  const { audio, tracks, active, lounge, requests, cues } = make({ now: () => 0 });
+  let previous;
+  const move = async (phase, number) => {
+    const data = { phase, number, step: phase + number };
+    audio.party(previous, data, {playing:true, points:100});
+    audio.party(data, data, {playing:true, points:100});
+    previous = data;
+    await flush();
+  };
+  for (let n = 1; n <= 9; n++) {
+    if (n % 3 === 1) {
+      await move("pick", n);
+      assert.deepEqual(active(), ["category-pick"]);
+      assert.equal(tracks().at(-1).duration, 12);
+      await move("ready", n);
+      assert.deepEqual(active(), []);
+      assert.ok(requests.some(path => path.endsWith("rush-" + ((n-1)%4+1) + ".mp3?v=2")));
+    }
+    await move("question", n);
+    assert.deepEqual(active(), ["rush-" + ((n-1)%4+1)]);
+    assert.equal(tracks().at(-1).duration, 15);
+    assert.ok(!tracks().at(-1).loop);
+    await move("reveal", n);
+    assert.deepEqual(active(), []);
+    assert.ok(lounge.paused);
+  }
+  assert.equal(tracks().length, 12);
+  assert.equal(cues().filter(name => name === "correct").length, 9);
+  assert.ok(!requests.some(path => path.includes("climb")));
+});
+
+test("late decode, mute, tab return and a rejected lock all seek to the same server deadline", async () => {
+  let now = 0, resolve;
+  const wait = new Promise(done => { resolve = done; });
+  const { audio, events, tracks, active, cues } = make({
+    now: () => now, read: url => url.includes("rush-") ? wait : undefined
+  });
+  const q = { phase: "question", number: 1, step: "q" };
+  audio.party(null, q, {}, 14000);
+  now = 2000;
+  resolve();
+  await flush();
+  const position = (offset, duration) => {
+    assert.deepEqual(active(), ["rush-1"]);
+    assert.deepEqual([tracks().at(-1).offset, tracks().at(-1).duration], [offset, duration]);
+  };
+  position(3, 12);
+  audio.setChannel("music", false);
+  now = 3500;
+  audio.setChannel("music", true);
+  await flush();
+  position(4.5, 10.5);
+  events.pagehide();
+  now = 9000;
+  events.pageshow();
+  await flush();
+  position(10, 5);
+  audio.partyLock();
+  audio.partyClock(q, 3);
+  events.click();
+  await flush();
+  assert.deepEqual(active(), []);
+  assert.ok(!cues().includes("countdown"));
+  now = 11500;
+  audio.party(q, q, {}, 14000);
+  await flush();
+  position(12.5, 2.5);
+  now = 14000;
+  audio.partyClock(q, 0);
+  audio.party(q, q, {}, 14000);
+  await flush();
+  assert.deepEqual(active(), []);
+  assert.equal(tracks().length, 4);
+});
+
+test("a delayed timer never starts after a lock, reveal or expired deadline", async () => {
+  for (const action of ["lock", "reveal", "timeout", "already answered"]) {
+    let resolve, now = 0;
+    const wait = new Promise(done => { resolve = done; });
+    const { audio, tracks } = make({ now: () => now, read: () => wait });
+    const q = { phase: "question", number: 2, step: "q", mine: action === "already answered" ? 0 : null };
+    audio.party(null, q, {}, 2000);
+    if (action === "lock") audio.partyLock();
+    if (action === "reveal") audio.party(q, { ...q, phase: "reveal", step: "r" });
+    if (action === "timeout") now = 2300;
+    resolve();
+    await flush();
+    assert.deepEqual(tracks(), [], action);
+  }
+});
+
+test("countdown audio still loading at the deadline stays silent", async () => {
+  let resolve;
+  const wait = new Promise(done => { resolve = done; });
+  const { audio, cues, active } = make({read: url => url.includes("countdown") ? wait : undefined});
+  const q = { phase:"question", number:3, step:"delayed" };
+  audio.party(null, q);
+  await flush();
+  audio.partyClock(q, 1);
+  audio.partyClock(q, 0);
+  resolve();
+  await flush();
+  assert.deepEqual(cues(), ["question"]);
+  assert.deepEqual(active(), []);
+});
+
+test("Climb suggestions keep playing, a missed Second Chance seeks into the last 30 seconds", async () => {
+  const { audio, active, tracks, cues, requests } = make({now: () => 0});
+  const start = { phase: "question", number: 11, step: 1, deadline: "a", climb:{ used:["chance"] } };
+  const suggested = { ...start, mine: 0 };
+  audio.party(null, start, {}, 45000);
+  await flush();
+  audio.party(start, suggested, {}, 42000);
+  await flush();
+  assert.equal(tracks().length, 1);
+  assert.deepEqual(active(), ["climb-3"]);
+  audio.partyLock();
+  const retry = { ...start, step: 2, deadline: "b", climb: { ...start.climb, missed:0 } };
+  audio.party(suggested, retry, {}, 30000);
+  audio.party(retry, retry, {}, 29950);
+  await flush();
+  assert.deepEqual(active(), ["climb-3"]);
+  assert.deepEqual(cues(), ["question", "miss"]);
+  assert.equal(tracks().length, 2);
+  assert.ok(Math.abs(tracks()[1].offset - 15.05) < .001);
+  assert.equal(tracks()[1].duration, 29.95);
+  assert.equal(requests.filter(url => url.includes("climb-3")).length, 1);
+});
+
+test("the fanfare leaves space in Lounge only for confirmed winners with effects on", async () => {
+  for (const enabled of [true, false]) {
+    const { audio, starts, gains, cues } = make({settings:{triviaRushSound:String(enabled), triviaRushMusic:"true"}});
+    const final = { phase:"final", step:"done", climb:{result:"bank"} };
+    const level = gains[0].value, me = {playing:true};
+    audio.party(null, final, me);
+    audio.party({step:"q"}, final, {playing:false});
+    await flush();
+    assert.deepEqual(cues(), []);
+    audio.party({step:"q"}, final, me);
+    audio.party(final, final, me);
+    await flush();
+    assert.deepEqual(cues(), enabled ? ["show-victory"] : []);
+    if (enabled) {
+      assert.ok(gains[0].value < level / 4);
+      starts.at(-1).onended();
+    }
+    assert.equal(gains[0].value, level);
+  }
 });
 
 test("daily reveal and timed duels share the race track without repeating results", async () => {

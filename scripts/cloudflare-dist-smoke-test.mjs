@@ -129,11 +129,13 @@ async function main() {
   assert(!files.some(file => /^(artifacts|clips|scripts\/voice)\/|^(trial\.(js|css)|player\.js)$/.test(file)),
     "Keep the private voice preview outside the live build");
   const audio = files.filter(file => file.startsWith("audio/leda/")).sort();
-  const match = ["party-rush", "the-climb", "countdown", "question", "lock", "correct", "miss", "streak",
+  const match = ["party-rush", "the-climb", "category-pick", "rush-1", "rush-2", "rush-3", "rush-4",
+    "climb-1", "climb-2", "climb-3", "climb-summit", "show-victory",
+    "countdown", "question", "lock", "correct", "miss", "streak",
     "captain-lock", "fifty-fifty", "second-chance", "swap", "checkpoint", "round-win"];
   const expectedMatch = match.map(key => "audio/match/" + key + ".mp3").sort();
   assert(JSON.stringify(files.filter(file => file.startsWith("audio/match/")).sort()) === JSON.stringify(expectedMatch),
-    "The match audio folder must contain exactly two tracks and twelve effects");
+    "The match audio folder must contain exactly the approved music and effects");
   const expected = plan(bank()).map(({ file }) => "audio/leda/" + file).sort();
   assert(JSON.stringify(audio) === JSON.stringify(expected), "Leda must cover the active bank without shipping a catalogue");
 

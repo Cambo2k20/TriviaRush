@@ -137,7 +137,11 @@ A hit earns 100 plus up to 20 speed points. The first 500 ms earn the full bonus
 
 Use **Lounge** on Home or Solo results, the music note in the Discord header, or **Lounge music** in Sound. Turning off Lounge keeps the match soundtrack. The **Music** slider controls both tracks. Music and Lounge preferences are saved on this device.
 
-Party Rush, Solo, duels and the daily challenge share a soft instrumental pulse. The music stays level as time runs out. In Party Rush, an unanswered question gets a light tick for each of the last three seconds unless the host is speaking. Skipped ticks never play late. The Climb changes tone slightly after steps four and eight without raising the volume. Each shared lifeline has a distinct cue when the server confirms it.
+Party Rush plays a 12-second theme during category selection. The ready countdown leads into four rotating 15-second tracks. An unanswered question gets a light tick for each of the last three seconds unless the host is speaking. Locking in stops the timer music on your device. Other players can keep thinking until the server shows the answer.
+
+The Climb uses a light theme for steps 1–4, a suspense theme for 5–8, a more intense theme for 9–11 and a separate summit track for step 12. Suggesting an answer, using 50/50 or arming Second Chance keeps the current track running. A swap restarts the 45-second track. A Second Chance retry plays its last 30 seconds. The captain's lock stops music locally, then the team hears the result when the server confirms it.
+
+Both modes follow the time left on the shared clock, even after reconnecting or unmuting. A win, solo Party Rush record, bank or summit plays a fanfare on the Effects channel with Lounge lowered briefly. Solo outside the lobby, duels and the daily challenge retain their original music.
 
 Answer locks sound neutral. Correct answers, misses, streaks, checkpoints and wins use the result already available to that player. A repeated party update never replays a result. Music and effects ease back while Leda speaks. The music returns gradually so the pause after the final choice stays quiet. Sound settings work during play and leave the clock running.
 
