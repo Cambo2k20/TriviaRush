@@ -2358,13 +2358,13 @@ body.trivia-shell-ready #startScreen .home-category-browser {
   }
 }
 
-/* Four rows keep All categories and all fifteen topics together on desktop.
+/* All categories sits above the four rows of topics on desktop.
    Retain scrolling for unusually small embeds and larger text settings. */
 @media (min-width: 980px) {
   #startScreen .home-category-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    grid-auto-rows: minmax(68px, 1fr);
-    gap: clamp(6px, 1.2dvh, 12px);
+    grid-auto-rows: minmax(60px, 1fr);
+    gap: clamp(4px, .95dvh, 9px);
     padding: 0;
   }
   #startScreen .home-category-card {
@@ -2384,6 +2384,20 @@ body.trivia-shell-ready #startScreen .home-category-browser {
     line-height: 1.18;
     overflow-wrap: anywhere;
     text-wrap: balance;
+  }
+  #startScreen .home-category-grid:has(> :nth-child(17):last-child) {
+    grid-template-rows: minmax(40px, .58fr) repeat(4, minmax(60px, 1fr));
+  }
+  #startScreen .home-category-grid:has(> :nth-child(17):last-child) > [data-category-id="mixed"] {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+  }
+  #startScreen [data-category-id="mixed"] .home-category-icon,
+  #startScreen [data-category-id="mixed"] .home-category-icon svg {
+    width: 25px;
+    height: 25px;
   }
 }
 

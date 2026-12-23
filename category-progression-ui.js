@@ -29,6 +29,7 @@
     thunderbolt: "ϟ",
     wand: "✧",
     sabres: "⚔",
+    retro_tv: "📺",
     shield: "⬟"
   });
 

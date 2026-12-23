@@ -12,7 +12,8 @@ const NEW_CATEGORY_IDS = [
   "mythology",
   "harry_potter",
   "marvel_cinematic_universe",
-  "star_wars"
+  "star_wars",
+  "family_guy"
 ];
 
 function assert(condition, message) {

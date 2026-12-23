@@ -1,5 +1,6 @@
 import { prepareHardQuestions, testHardQuestions } from "./hard-questions-test.mjs";
 import { prepareStarWars, testStarWars } from "./star-wars-category-test.mjs";
+import { categoryUpgrade } from "./category-upgrade-test.mjs";
 import { testMythologyBatch, testMythologyDraw } from "./mythology-batch-test.mjs";
 import { prepareQuestionRefresh, testQuestionRefresh } from "./geography-expansion-test.mjs";
 import { bankTarget, categoryTargets } from "./question-bank-targets.mjs";
@@ -92,7 +93,8 @@ for (const categoryId of [
   "mythology",
   "harry_potter",
   "marvel_cinematic_universe",
-  "star_wars"
+  "star_wars",
+  "family_guy"
 ]) {
   await db.query(
     "select * from public.get_leaderboard_v2('all'::text, $1::text, 5)",
@@ -151,9 +153,31 @@ await assertCoverage(guest, 1, mythologyTarget - 1);
 
 await db.close();
 
+// Force mixed draws to use the new cards in this test database only.
+async function checkFamilyDecks(db) {
+  await db.exec("begin");
+  try {
+    await db.exec("update public.question_categories set is_active=false where id <> 'family_guy'");
+    const { rows: [packs] } = await db.query(`
+      select trivia_private.daily_question_pack('923456789012345679', current_date) as daily,
+             trivia_private.climb_deck(gen_random_uuid()) as climb`);
+    for (const [mode, size] of [["daily", 5], ["climb", 15]]) {
+      const pack = packs[mode];
+      assert(pack.length === size && new Set(pack.map(c => c.prompt)).size === size,
+        mode + " must deal unique cards, including any spares");
+      assert(pack.every(c => c.category === "Family Guy" && c.options.length === 3 &&
+        c.options.includes(c.answer ?? c.correct_answer)), mode + " must preserve each answer");
+    }
+  } finally {
+    await db.exec("rollback");
+  }
+}
+
 const fresh = await createTestDatabase();
 try {
-  let reviewed, starWars, hardQuestions;
+  const family = categoryUpgrade({ id: "family_guy", label: "Family Guy", sort: 160,
+    icon: "retro_tv", colour: "#54E1BD", tiers: [35, 45, 40] });
+  let reviewed, starWars, hardQuestions, familyGuy;
   for (const filename of readdirSync(directory).filter(name => name.endsWith(".sql")).sort()) {
     // PGlite has no background workers. test:solo-cron applies this migration on native PostgreSQL.
     if (filename === "20261128202202_finalise_overdue_solo_runs.sql") continue;
@@ -172,6 +196,9 @@ try {
       await testQuestionRefresh(fresh, sql, reviewed);
     } else if (filename.endsWith("_add_star_wars_category.sql")) {
       await testStarWars(fresh, sql, starWars);
+    } else if (filename.endsWith("_add_family_guy_category.sql")) {
+      await family.test(fresh, sql, familyGuy);
+      await checkFamilyDecks(fresh);
     } else if (filename.endsWith("_expand_hard_questions.sql")) {
       await testHardQuestions(fresh, sql, hardQuestions);
     } else if (filename.endsWith("_phase_7a_review_integrity.sql")) {
@@ -182,6 +209,7 @@ try {
       await fresh.exec(sql);
       if (filename.endsWith("_remote_schema_baseline.sql")) {
         await fresh.exec(readFileSync(SEED, "utf8"));
+        familyGuy = await family.prepare(fresh);
         hardQuestions = await prepareHardQuestions(fresh);
         starWars = await prepareStarWars(fresh);
         reviewed = await prepareQuestionRefresh(fresh);

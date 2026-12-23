@@ -6,6 +6,11 @@ Selected changes merged into `main`, newest first. Dates follow repository histo
 
 ## 23 December 2026
 
+### Family Guy
+
+- Added [120 Family Guy questions](QUESTION_STANDARDS.md#family-guy), bringing the bank to 2,000 cards across 16 categories. All categories now sits above the four rows of topics on desktop.
+- Added 424 Leda recordings and reused 52 clips. The category and cards are added together without rewriting previously dealt questions.
+
 ### Game show music
 
 - Party Rush now plays a category theme and rotates four 15-second question tracks. The Climb changes music at steps 5, 9 and 12. A new fanfare celebrates a win, a solo Rush record, a bank or the summit.
