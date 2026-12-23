@@ -154,3 +154,9 @@ Keep full readings at the original speed by default. Question-only narration req
 One verified host can play either mode. A solo start expects exactly one ready seat. A group start expects at least two. Freeze that choice under the room lock so a disconnect or a late join cannot change which stats receive a result. A solo rematch keeps spectators out and the host can return to the lobby to bring them in.
 
 Use all nine Party Rush questions for comparable high scores. Remove fastest-player bonuses and round wins. Keep the full Climb ladder. Record a summary per player, server and mode at the last reveal or bank. This keeps attempts separate from multiplayer results and avoids retaining a list of solo answers. Unlinking Discord removes these summaries.
+
+## D22 · Keep question reviews separate from play
+
+Build [Studio](QUESTION_STANDARDS.md#trivia-rush-studio) from the existing question files. Keep one source of truth by reading complete revisions from GitHub and retaining the last working copy offline. Store reviews by card ID in the user's browser. Changes to live questions still require the usual review and release process.
+
+Only the tool's source belongs in version control. Keep generated answer sheets, the dashboard and review notes out of the Activity. The existing source bank remains visible in the public repository. A future move to private storage would require a separate decision about access and refresh.

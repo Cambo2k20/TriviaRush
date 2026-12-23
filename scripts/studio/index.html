@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; font-src data:; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src https://api.github.com https://raw.githubusercontent.com; media-src https://triviarush.cameron-brown00.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Trivia Rush • Studio</title>
+<link rel="icon" href="data:image/png;base64,@@LOGO@@">
+<!-- Embedded font and SheetJS licences
+@@RIGHTS@@
+-->
+<style>@@STYLE@@</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute;width:0;height:0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.3"/><path d="m16 16 5 5"/></symbol>
+<symbol id="i-next" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+<symbol id="i-prev" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="i-random" viewBox="0 0 24 24"><path d="M3 6h3c5 0 7 12 12 12h3m-3-3 3 3-3 3M3 18h3c2 0 3-2 4-3.5m4-5C15 8 16 6 18 6h3m-3-3 3 3-3 3"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12S5.5 5 12 5s10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-hide" viewBox="0 0 24 24"><path d="m3 3 18 18M9 5.6A10 10 0 0 1 12 5c6.5 0 10 7 10 7s-.9 1.9-3 3.8M6 7C3.4 9 2 12 2 12s3.5 7 10 7q2.6 0 4.5-1M9.9 9.9a3 3 0 0 0 4.2 4.2"/></symbol>
+<symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+<symbol id="i-bars" viewBox="0 0 24 24"><path d="M5 19v-4m7 4V9m7 10V4" stroke-width="3"/></symbol>
+<symbol id="i-bank" viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5L2 7Zm0 5 10 5 10-5M2 17l10 5 10-5"/></symbol>
+<symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/></symbol>
+<symbol id="i-tick" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
+<symbol id="i-wrong" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/></symbol>
+<symbol id="i-out" viewBox="0 0 24 24"><path d="M13 4h7v7M20 4 9 15M9 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M7 10V7a5 5 0 1 1 10 0v3m-5 5v3"/></symbol>
+<symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4c5-4 9 4 15 0v10c-6 4-10-4-15 0"/></symbol>
+<symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+<symbol id="i-listen" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8M19 5q7 7 0 14"/></symbol>
+<symbol id="i-stop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor"/></symbol>
+</defs>
+</svg>
+<div class="app">
+<header>
+<div class="signature"><div class="logo"><img src="data:image/png;base64,@@LOGO@@" alt=""><span>Trivia <b>Rush</b></span></div><h1>Studio</h1></div>
+<div class="actions">
+<button class="btn" id="stats" title="Category breakdown" aria-label="Category breakdown"><svg aria-hidden="true"><use href="#i-bars"/></svg><span>Stats</span></button>
+<button class="btn" id="export" title="Export questions" aria-label="Export questions"><svg aria-hidden="true"><use href="#i-download"/></svg><span>Export</span></button>
+<button id="mode" type="button" class="btn" aria-pressed="false" aria-label="Hide answers" title="Hide answers"><svg aria-hidden="true"><use href="#i-hide"/></svg><span>Hide answers</span></button>
+<button id="random" type="button" class="btn gold" aria-label="Random question" title="Pick a random question from the filtered list"><svg aria-hidden="true"><use href="#i-random"/></svg>Random</button></div>
+</header>
+<div class="controls" role="search" aria-label="Filter questions">
+<label class="field"><svg aria-hidden="true"><use href="#i-search"/></svg><input type="search" id="search" aria-label="Search questions, answers or IDs" placeholder="Search questions, answers or IDs" autocomplete="off" spellcheck="false"></label>
+<label class="field"><svg aria-hidden="true"><use href="#i-grid"/></svg><select id="category" aria-label="Category"><option value="">All categories</option></select><svg class="drop" aria-hidden="true"><use href="#i-down"/></svg></label>
+<label class="field"><svg aria-hidden="true"><use href="#i-bars"/></svg><select id="difficulty" aria-label="Difficulty"><option value="">All levels</option><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option></select><svg class="drop" aria-hidden="true"><use href="#i-down"/></svg></label>
+<label class="field"><svg aria-hidden="true"><use href="#i-bank"/></svg><select id="edition" aria-label="Question set"><option value="">Full bank</option><option value="new">Latest batch</option><option value="old">Earlier</option></select><svg class="drop" aria-hidden="true"><use href="#i-down"/></svg></label>
+<label class="field"><svg aria-hidden="true"><use href="#i-flag"/></svg><select id="reviews" aria-label="Review status"><option value="">All reviews</option><option value="flagged">Flagged</option><option value="duplicate">Duplicate</option><option value="incorrect">Wrong answer</option><option value="difficulty">Difficulty issue</option><option value="notes">With notes</option></select><svg class="drop" aria-hidden="true"><use href="#i-down"/></svg></label>
+</div>
+<main class="columns">
+<section class="panel list" aria-label="Question list">
+<div class="row list-top"><div class="counter"><h2>Questions</h2><span id="total" role="status"></span></div><button class="small" id="reset" type="button"><svg aria-hidden="true"><use href="#i-reset"/></svg>Clear filters</button></div>
+<div id="results"></div>
+<div class="row list-end" id="paging"><span id="range"></span><div class="pair"><button class="icon" id="earlier" type="button" aria-label="Previous page"><svg aria-hidden="true"><use href="#i-prev"/></svg></button><select id="jump" aria-label="Jump to page"></select><button class="icon" id="later" type="button" aria-label="Next page"><svg aria-hidden="true"><use href="#i-next"/></svg></button></div></div>
+</section>
+<section class="panel view" id="view" aria-label="Selected question">
+<div id="detail">
+<button id="back" class="mobile" type="button"><svg aria-hidden="true"><use href="#i-prev"/></svg>All results</button>
+<div class="row"><div class="tag"><div id="symbol" class="symbol"></div><div><strong id="subject"></strong><div class="ref"><span class="level" id="level"></span><span class="divider"></span><span id="qid"></span></div></div></div>
+<div class="pair"><button class="icon" type="button" id="prev" title="Previous question" aria-label="Previous question"><svg aria-hidden="true"><use href="#i-prev"/></svg></button><button class="icon" type="button" id="next" title="Next question" aria-label="Next question"><svg aria-hidden="true"><use href="#i-next"/></svg></button></div>
+</div>
+<h2 id="prompt" aria-live="polite"></h2>
+<div id="options"></div>
+<div id="feedback" hidden><span role="status" id="hint"></span><button id="reveal" type="button">Reveal answer</button></div>
+<div class="tools">
+<button class="btn" id="listen" title="Play the question and choices using the existing online recordings"><svg aria-hidden="true"><use href="#i-listen"/></svg><span>Play Leda</span></button>
+<button class="btn" id="review"><svg aria-hidden="true"><use href="#i-flag"/></svg><span>Flag or note</span></button>
+</div>
+<p id="sound" role="status"></p>
+<div class="spacer"></div>
+<div id="source" class="source"><p><span class="sourcelabel">Source</span><a rel="noreferrer noopener" target="_blank" id="reference"></a></p><div class="dates"><span id="added"></span><span id="verified"></span></div></div>
+</div>
+<div id="none" class="empty" hidden><svg aria-hidden="true"><use href="#i-search"/></svg><h2>No questions found</h2><p>Try another word or clear a filter.</p></div>
+</section>
+</main>
+<footer class="row">
+<div class="pair"><span role="status" id="sync"></span><button id="refresh" class="small" aria-label="Refresh from GitHub" title="Refresh from GitHub"><svg aria-hidden="true"><use href="#i-reset"/></svg>Refresh</button></div>
+<span id="summary" class="long"></span>
+</footer>
+<noscript>Open this file in a browser with JavaScript enabled to browse the questions.</noscript>
+</div>
+<dialog id="breakdown" aria-labelledby="statsTitle">
+<div class="row"><h2 id="statsTitle">Category breakdown</h2><button class="icon" aria-label="Close statistics" data-close>×</button></div>
+<p>Choose a category to view its questions.</p>
+<table><thead><tr><th>Category</th><th>Easy</th><th>Medium</th><th>Hard</th><th>Total</th></tr></thead><tbody id="counts"></tbody><tfoot id="totals"></tfoot></table>
+</dialog>
+<dialog id="editor" aria-labelledby="reviewTitle">
+<div class="row"><h2 id="reviewTitle">Review question</h2><button class="icon" aria-label="Close review" data-close>×</button></div>
+<p id="reviewPrompt"></p>
+<div id="issues"></div>
+<label class="caption" for="note">Private note</label>
+<textarea id="note" maxlength="3000" rows="4" placeholder="What needs checking?"></textarea>
+<p id="privacy">Saved in this browser for this file. Export with private reviews to keep a backup.</p>
+<p id="reviewError" role="alert"></p>
+<div class="row"><button class="small" id="clear">Clear review</button><button class="btn gold" id="save">Save review</button></div>
+</dialog>
+<dialog id="download" aria-labelledby="exportTitle">
+<div class="row"><h2 id="exportTitle">Export questions</h2><button class="icon" aria-label="Close export" data-close>×</button></div>
+<p id="exportCount"></p>
+<label class="check"><input id="withNotes" type="checkbox">Include private reviews in Excel and CSV</label>
+<div class="formats"><button class="btn gold" id="xlsx">Excel</button><button class="btn" id="csv">CSV</button><button class="btn" id="html">Offline HTML</button></div>
+<p>All files contain answers. Offline HTML keeps this selection without reviews, updates or audio.</p>
+<p id="exportError" role="alert"></p>
+</dialog>
+<script>@@XLSX@@</script>
+<script type="application/json" id="data">@@DATA@@</script>
+<script>
+"use strict";
+@@CLIENT@@
+</script>
+</body></html>

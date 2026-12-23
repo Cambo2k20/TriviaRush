@@ -107,12 +107,14 @@ See `docs/repository-structure.md` for the organisation rules.
 
 ## Local verification
 
+To review the question bank, run `npm ci` and `npm run studio`, then open `artifacts/studio/TriviaRush-Studio.html` in your browser. See [Trivia Rush Studio](docs/QUESTION_STANDARDS.md#trivia-rush-studio) for GitHub refresh, local reviews, Leda and export options. Keep this file and its exports private because they contain the answers.
+
 ```bash
 npm install
 npm test
 ```
 
-`npm test` checks the bank, the deployment list below, database flows in PGlite, local configuration, the frontend and the Cloudflare build. Pull requests also run the following checks.
+`npm test` checks the bank, Studio in headless Google Chrome, the deployment list below, database flows in PGlite, local configuration, the frontend and the Cloudflare build. Pull requests also run the following checks.
 
 - `npm run test:edge` runs the Discord and privacy tests with Deno and simulated requests.
 - `npm run test:lobby` checks the lobby in headless Google Chrome. It requires Chrome installed locally.

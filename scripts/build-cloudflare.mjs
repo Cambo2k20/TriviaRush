@@ -41,6 +41,7 @@ const FORBIDDEN_SOURCE_ROOTS = new Set([
   ".supabase",
   ".wrangler",
   "artifacts",
+  "data",
   "dist",
   "docs",
   "node_modules",

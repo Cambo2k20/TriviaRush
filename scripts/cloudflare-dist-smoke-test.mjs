@@ -51,6 +51,7 @@ function isForbiddenDistributionPath(relativePath) {
     ".supabase",
     ".wrangler",
     "artifacts",
+    "data",
     "docs",
     "node_modules",
     "scripts",
@@ -123,6 +124,8 @@ async function checkPlayerPolicies() {
 async function main() {
   const builtFiles = await buildCloudflareDist();
   const files = await listDistributionEntries(DIST_DIR);
+  assert(!files.some(file => /(^|\/)TriviaRush-(Studio.*\.html|Questions.*\.(xlsx|csv))$/i.test(file)),
+    "Keep Studio and question exports outside the live build");
   assert(!files.some(file => /^(artifacts|clips|scripts\/voice)\/|^(trial\.(js|css)|player\.js)$/.test(file)),
     "Keep the private voice preview outside the live build");
   const audio = files.filter(file => file.startsWith("audio/leda/")).sort();

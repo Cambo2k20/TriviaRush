@@ -6,7 +6,11 @@ package.json
 package-lock.json
 
 scripts/
+data/
 artifacts/
+TriviaRush-Studio*.html
+TriviaRush-Questions*.xlsx
+TriviaRush-Questions*.csv
 tests/
 docs/
 supabase/
