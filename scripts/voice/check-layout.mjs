@@ -14,7 +14,9 @@ const folder = await mkdtemp(join(tmpdir(), "trivia-voice-ui-"));
 const { server, url } = await startPreview({ port: 0, folder });
 let browser;
 try {
-  browser = await chromium.launch({ channel: "chrome", headless: true });
+  // Test a launch with permission to play before the first gesture.
+  browser = await chromium.launch({ channel: "chrome", headless: true,
+    args: ["--autoplay-policy=no-user-gesture-required"] });
   await checkProduction(browser);
   const page = await browser.newPage();
   page.setDefaultTimeout(7000);

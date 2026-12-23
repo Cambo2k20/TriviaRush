@@ -8,7 +8,7 @@
     channel: row.dataset.channel, input: row.querySelector("input"),
     output: row.querySelector("output"), toggle: row.querySelector("button")
   }));
-  const loungeButtons = document.querySelectorAll("[data-solo-music]");
+  const loungeButtons = document.querySelectorAll("[data-solo-music], [data-lounge]");
   const options = dialog.querySelector("#ledaOptions");
   const content = dialog.querySelector("#ledaContent");
   const speed = dialog.querySelector("#ledaSpeed");
@@ -38,9 +38,14 @@
       toggle.textContent = on ? "On" : "Off";
       toggle.setAttribute("aria-pressed", String(on));
     }
+    const lounge = audio.lounge();
     for (const button of loungeButtons) {
-      button.setAttribute("aria-pressed", String(audio.lounge()));
-      button.textContent = audio.lounge() ? "♫ Lounge on" : "♫ Lounge off";
+      button.setAttribute("aria-pressed", String(lounge));
+      button.title = !audio.enabled.music ? "Turn on Music and Lounge" :
+        lounge ? "Turn off Lounge music" : "Turn on Lounge music";
+      const state = button.querySelector("[data-lounge-state]");
+      if (state) state.textContent = lounge ? "On" : "Off";
+      else button.textContent = lounge ? "♫ Lounge on" : "♫ Lounge off";
     }
   }
 

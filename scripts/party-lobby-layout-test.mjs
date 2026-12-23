@@ -8,7 +8,8 @@ process.env.TRIVIA_RUSH_LOCAL_SUPABASE_KEY = "layout-only";
 const { server, url } = await startLocalServer({ port: 0 });
 let browser;
 try {
-  browser = await chromium.launch({ channel: "chrome", headless: true });
+  browser = await chromium.launch({ channel: "chrome", headless: true,
+    args: ["--autoplay-policy=document-user-activation-required"] });
   const page = await browser.newPage({ viewport: { width: 1024, height: 576 }, locale: "en-GB" });
   page.setDefaultTimeout(5000);
   const errors = [];
@@ -89,12 +90,25 @@ try {
   assert.equal(await page.locator(".ps-toggle").count(),5);
   await checkVisible("#partyDialog [data-voice-host]");
   const sound = "#partyDialog [data-audio-settings]";
+  const lounge = "#partyDialog [data-lounge]";
+  await checkVisible(lounge);
+  assert.equal(await page.getAttribute(lounge, "aria-pressed"), "true");
   await checkVisible(sound);
   await page.locator(sound).click();
   await page.locator("#soundDialog[open]").waitFor();
+  await page.waitForFunction(() => document.querySelector("#soloMusic").currentTime > 0);
+  await page.locator("#soundDialog [data-lounge]").click();
+  assert.ok(await page.locator("#soloMusic").evaluate(el => el.paused));
+  assert.equal(await page.getAttribute(lounge, "aria-pressed"), "false");
+  assert.equal(await page.getAttribute("#startScreen [data-solo-music]", "aria-pressed"), "false");
+  assert.equal(await page.locator("#musicVolume").inputValue(), "26");
   await page.keyboard.press("Escape");
   await page.locator("#soundDialog[open]").waitFor({state:"hidden"});
   assert.ok(await page.locator(sound).evaluate(node => node === document.activeElement));
+  const stoppedAt = await page.locator("#soloMusic").evaluate(el => el.currentTime);
+  await page.locator(lounge).click();
+  await page.waitForFunction(t => document.querySelector("#soloMusic").currentTime > t, stoppedAt);
+  assert.equal(await page.getAttribute("#resultsScreen [data-solo-music]", "aria-pressed"), "true");
   await checkVisible("[data-party=start]");
   const incoming = page.locator(".ps-incoming");
   await incoming.focus();
@@ -109,10 +123,12 @@ try {
   await checkVisible(".ps-controls:not([hidden]) .ps-challenge");
   await page.locator("#partyListTitle").click();
   assert.equal(await page.locator(".ps-controls:visible").count(),0);
-  for (const [width,height] of [[390,844],[800,600],[1280,800],[1024,576]]) {
+  for (const [width,height] of [[320,640],[390,844],[712,600],[800,600],[1280,800],[1024,576]]) {
     await page.setViewportSize({width,height});
     assert.ok(await page.locator("#partyDialog").evaluate(d => d.scrollWidth<=d.clientWidth));
     await checkVisible(sound);
+    await checkVisible(lounge);
+    await checkVisible("#partyLeave");
     await checkVisible("[data-party=start]");
   }
   await page.locator("[data-party=history]").click();

@@ -70,6 +70,21 @@ export async function checkProduction(browser) {
     });
     await page.goto(url);
     await page.waitForSelector("#startButton:enabled");
+    const lounge = page.locator("#soloMusic");
+    const loungeToggle = page.locator("#startScreen [data-solo-music]");
+    const playing = () => page.waitForFunction(() => {
+      const player = document.querySelector("#soloMusic");
+      return !player.paused && player.currentTime > 0;
+    });
+    await playing();
+    assert.equal(await loungeToggle.getAttribute("aria-pressed"), "true");
+    assert.equal(loungeRequests[0], "/audio/solo-lounge.mp3?v=2");
+    await loungeToggle.click();
+    assert.ok(await lounge.evaluate(el => el.paused));
+    loungeRequests.length = 0;
+    await page.reload();
+    await page.waitForSelector("#startButton:enabled");
+    assert.equal(await loungeToggle.getAttribute("aria-pressed"), "false");
     const starWars = page.locator('[data-category-id="star_wars"].home-category-card');
     await page.evaluate(() => document.fonts.ready);
     assert.equal(await page.locator(".home-category-card").count(), topics.length + 1);
@@ -95,10 +110,9 @@ export async function checkProduction(browser) {
     assert.equal(await page.getAttribute("#homeHostToggle", "aria-pressed"), "false");
     await page.click("#homeHostToggle");
     assert.equal(clips.length, 0);
-    assert.deepEqual(loungeRequests, [], "leave Lounge unloaded until a player asks for music");
-    const lounge = page.locator("#soloMusic");
-    await page.click("#startScreen [data-solo-music]");
-    await page.waitForFunction(() => document.querySelector("#soloMusic").currentTime > 0);
+    assert.deepEqual(loungeRequests, [], "a saved Lounge mute survives navigation and reload");
+    await loungeToggle.click();
+    await playing();
     assert.equal(loungeRequests[0], "/audio/solo-lounge.mp3?v=2");
     assert.ok(await lounge.evaluate(el => el.loop && !el.paused && Math.abs(el.duration - 193.2) < .25),
       "play the complete Lobby Time recording on repeat");
@@ -133,6 +147,12 @@ export async function checkProduction(browser) {
     await sound.click();
     const dialog = page.locator("#soundDialog[open]");
     await dialog.waitFor();
+    const loungeSetting = dialog.locator("[data-lounge]");
+    assert.equal(await loungeSetting.getAttribute("aria-pressed"), "true");
+    await loungeSetting.click();
+    assert.equal(await loungeToggle.getAttribute("aria-pressed"), "false");
+    await loungeSetting.click();
+    assert.ok(await lounge.evaluate(el => el.paused), "changing Lounge must not interrupt the match");
     for (const [width, height] of [[320, 640], [640, 360], [1024, 576]]) {
       await page.setViewportSize({ width, height });
       assert.ok(await dialog.evaluate(el => {
