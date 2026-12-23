@@ -4,6 +4,13 @@
 
 Selected changes merged into `main`, newest first. Dates follow repository history. Cloudflare builds, database migrations and Edge Function deployments can finish separately. For the full record, see [commit history](https://github.com/Cambo2k20/TriviaRush/commits/main/).
 
+## 23 December 2026
+
+### Lounge music
+
+- Lounge starts automatically in the Discord lobby and game menus. If the browser requires interaction, the first tap or keypress starts playback. Match music takes over during play, then Lounge resumes.
+- Toggle Lounge from the Discord header, Home, Solo results or Sound. Turning it off leaves game music, effects and narration available. The setting is saved on this device.
+
 ## 22 December 2026
 
 ### 40 hard questions in every category

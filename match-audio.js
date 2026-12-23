@@ -26,7 +26,10 @@
   let ctx, music, filter, sounds, voice;
   let scene, song, source, pending;
   let generation = 0, climbStage = 0;
-  let talking = false, listening = false, hidden = document.hidden, lounge = false;
+  let talking = false, listening = false, hidden = document.hidden;
+  let lounge = get("triviaRushLounge") !== "false";
+  const loungeOn = () => lounge && enabled.music;
+  let needsGesture = false;
   let retryAfter = 0;
   let lastTick = null;
   const gain = channel => enabled[channel] ? level[channel] / 100 : 0;
@@ -82,6 +85,13 @@
     else sync();
   }
 
+  function interact(event) {
+    // A first tap on mute should never start playback on its way to the button.
+    if (event?.target?.closest?.("[data-solo-music], [data-lounge], [data-channel=music] button")) return;
+    needsGesture = false;
+    unlock();
+  }
+
   function buffer(name) {
     if (!clips.has(name)) {
       const url = "/audio/match/" + name + ".mp3?v=2";
@@ -122,7 +132,7 @@
         ctx.state !== "running" || performance.now() < retryAfter) return;
     if (song === "lounge") {
       // Stream the full song through the same mixer without caching minutes of decoded audio.
-      if (!loungePlayer?.paused) return;
+      if (!lounge || needsGesture || !loungePlayer?.paused) return;
       const token = pending = {};
       try {
         if (!loungeSource) {
@@ -131,8 +141,12 @@
         }
         fadeIn();
         await loungePlayer.play();
-      } catch {
-        if (pending === token) retryAfter = performance.now() + 10000;
+      } catch (err) {
+        if (pending === token) {
+          // Autoplay can be blocked even when the Web Audio context is running.
+          if (err.name === "NotAllowedError") needsGesture = true;
+          else retryAfter = performance.now() + 10000;
+        }
       } finally {
         if (pending === token) pending = null;
       }
@@ -174,7 +188,7 @@
     mix();
   }
 
-  function enter(mode, track = "") {
+  function enter(mode, track = "lounge") {
     if (mode !== scene || track !== song) {
       silenceEffects();
       scene = mode;
@@ -194,8 +208,7 @@
     const id = document.querySelector(".screen.active")?.id;
     if (id === "gameScreen" || id === "countdownScreen") enter("solo", "party-rush");
     else if (id === "duelGameScreen") enter("duel", "party-rush");
-    else if (id === "startScreen" || id === "resultsScreen") enter("menu", lounge ? "lounge" : "");
-    else enter("other");
+    else enter("menu");
   }
 
   // Input is the server-derived remaining time. Never alter a timer or generate an answer here.
@@ -214,7 +227,7 @@
   function party(previous, data, me) {
     const { phase, climb, number } = data;
     const playing = ["ready", "question", "reveal"].includes(phase);
-    enter("party", playing ? (climb ? "the-climb" : "party-rush") : "");
+    enter("party", playing ? (climb ? "the-climb" : "party-rush") : "lounge");
     if (climb && playing) setClimbStage(number > 8 ? 2 : number > 4 ? 1 : 0);
     if (previous?.step === data.step) return;
     if (phase === "question") {
@@ -248,7 +261,7 @@
 
   function daily(before, data) {
     const active = data?.status === "playing";
-    enter("daily", active ? "party-rush" : "");
+    enter("daily", active ? "party-rush" : "lounge");
     if (active && (before?.day !== data.day || before?.question?.position !== data.question.position)) {
       cue("question", .65);
     } else if (before?.status === "playing" && before.day === data?.day &&
@@ -263,7 +276,8 @@
     save("triviaRushVolume." + channel, level[channel]);
     if (channel === "music") {
       save("triviaRushMusic", on);
-      if (!on) { silenceMusic(); lounge = false; screen(); }
+      if (!on) silenceMusic();
+      else needsGesture = false;
     }
     if (channel === "effects") {
       // The old effects toggle seeds music only until either preference changes.
@@ -280,11 +294,11 @@
     if (value) {
       silenceMusic();
       silenceEffects();
-    } else sync();
+    } else if (enabled.music && (song !== "lounge" || lounge)) unlock();
   }
 
-  document.addEventListener("click", unlock, true);
-  document.addEventListener("keydown", unlock, true);
+  document.addEventListener("click", interact, true);
+  document.addEventListener("keydown", interact, true);
   document.addEventListener("visibilitychange", () => suspend(document.hidden));
   window.addEventListener("pagehide", () => suspend(true));
   window.addEventListener("pageshow", () => suspend(document.hidden));
@@ -297,17 +311,23 @@
     reset() {
       document.querySelector("#soundDialog[open]")?.close();
       listening = talking = false;
-      silenceEffects();
-      silenceMusic();
-      scene = song = "";
+      // Initial sign-in also resets the player. Keep an already playing Lounge uninterrupted.
+      scene = null;
+      enter("menu");
       mix();
     },
-    lounge() { return lounge; },
+    lounge: loungeOn,
     toggleLounge() {
-      lounge = !lounge;
-      if (lounge && !enabled.music) setChannel("music", true);
-      screen();
-      unlock();
+      lounge = !loungeOn();
+      save("triviaRushLounge", lounge);
+      if (lounge) {
+        needsGesture = false;
+        if (!enabled.music) setChannel("music", true);
+        else unlock();
+      } else if (song === "lounge") silenceMusic();
     }
   };
+
+  screen();
+  if (loungeOn()) unlock();
 })();

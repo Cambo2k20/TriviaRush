@@ -26,7 +26,7 @@
   <link rel="stylesheet" href="party-collection.css?v=1">
   <link rel="stylesheet" href="party-social.css?v=2">
   <link rel="stylesheet" href="leda-host.css?v=1">
-  <link rel="stylesheet" href="sound-controls.css?v=2">
+  <link rel="stylesheet" href="sound-controls.css?v=3">
   <link rel="stylesheet" href="discord-responsive.css?v=16">
 </head>
 <body>
@@ -1092,6 +1092,10 @@
         <div class="party-brand"><img src="icons/trivia-rush-header-logo.png" alt="">TRIVIA <b>RUSH</b></div>
         <span id="partyConnection" role="status">Connecting</span>
         <button type="button" data-voice-host hidden aria-label="Leda voice host" aria-pressed="false">Leda</button>
+        <button type="button" class="mix-lounge" data-lounge aria-label="Lounge music" aria-pressed="false">
+          <svg aria-hidden="true" class="mix-icon" viewBox="0 0 24 24"><path d="M9 17V5l12-2v12M9 17a3.5 2.5 0 1 1-7 0 3.5 2.5 0 1 1 7 0M21 15a3.5 2.5 0 1 1-7 0 3.5 2.5 0 1 1 7 0M9 9l12-2"/><path class="mix-slash" d="M3 3l18 18"/></svg>
+          <span>Lounge <span data-lounge-state>off</span></span>
+        </button>
         <button type="button" class="mix-open" data-audio-settings aria-haspopup="dialog" aria-label="Sound settings" title="Sound settings"><svg aria-hidden="true" class="mix-icon" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 8a6 6 0 0 1 0 8M19 5a10 10 0 0 1 0 14"/></svg></button>
         <button type="button" class="party-subtle" id="partyLeave">Other modes</button>
       </header>
@@ -1196,6 +1200,10 @@
           <button type="button" aria-label="Music" aria-pressed="false">Off</button>
         </div>
       </div>
+      <div class="mix-bar mix-lounge-row">
+        <div>Lounge music<small>Menus, lobby and results</small></div>
+        <button type="button" data-lounge aria-label="Lounge music" aria-pressed="false"><span data-lounge-state>Off</span></button>
+      </div>
       <div class="mix-row" data-channel="effects">
         <div class="mix-name">
           <label for="effectsVolume"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 10v4m4-8v12m5-15v18m5-14v10m4-7v4"/></svg>Sound effects</label>
@@ -1246,8 +1254,8 @@
   <script src="category-progression-ui.js?v=8"></script>
   <script src="vendor/discord-embedded-app-sdk.js"></script>
   <script src="server-membership.js?v=1"></script>
-  <script src="match-audio.js?v=4"></script>
-  <script src="sound-controls.js?v=3"></script>
+  <script src="match-audio.js?v=5"></script>
+  <script src="sound-controls.js?v=4"></script>
   <script src="voice-player.js?v=3"></script>
   <script src="leda-host.js?v=3"></script>
   <script src="daily-server.js?v=5"></script>

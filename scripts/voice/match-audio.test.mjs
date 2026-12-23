@@ -6,7 +6,7 @@ import { JSDOM } from "jsdom";
 
 const source = readFileSync(new URL("../../match-audio.js", import.meta.url), "utf8");
 const flush = () => new Promise(resolve => setImmediate(resolve));
-function make({ settings = {}, read, blocked } = {}) {
+function make({ settings = {}, read, blocked, play, gesture = true, hidden = false } = {}) {
   const events = {}, starts = [], requests = [], gains = [];
   const param = () => ({
     value: 0,
@@ -17,7 +17,7 @@ function make({ settings = {}, read, blocked } = {}) {
   const node = () => ({ connect(target) { this.target = target; }, disconnect() {} });
   const lounge = {
     paused: true, plays: 0, connections: 0,
-    async play() { this.paused = false; this.plays++; },
+    async play() { this.plays++; if (play) await play(); this.paused = false; },
     pause() { this.paused = true; }
   };
   class Context {
@@ -39,7 +39,7 @@ function make({ settings = {}, read, blocked } = {}) {
     }
     async decodeAudioData(bytes) { return bytes; }
   }
-  const document = { hidden: false, addEventListener: (key, fn) => { events[key] = fn; },
+  const document = { hidden, addEventListener: (key, fn) => { events[key] = fn; },
     querySelector: s => s === ".screen.active" ? { id: document.screen ?? "startScreen" } :
       s === "#soloMusic" ? lounge : null };
   const window = { AudioContext: Context, addEventListener: document.addEventListener };
@@ -54,7 +54,7 @@ function make({ settings = {}, read, blocked } = {}) {
     }
   });
   const audio = window.TriviaRushAudio;
-  events.click();
+  if (gesture) events.click();
   return { audio, settings, starts, requests, gains, events, document, lounge,
     cues: () => starts.filter(s => !s.loop).map(s => s.buffer),
     active: () => starts.filter(s => s.loop && !s.stopped).map(s => s.buffer) };
@@ -155,12 +155,11 @@ test("the clock never lifts the track or interrupts Leda, even on a repeated pol
   assert.equal(filter.frequency.value, cutoff);
 });
 
-test("custom levels, muted channels and the optional lounge survive the mix change", async () => {
+test("startup keeps custom levels and muted channels", async () => {
   const settings = { triviaRushHost: "true", triviaRushSound: "false", triviaRushMusic: "true",
     "triviaRushVolume.music": "35", "triviaRushVolume.effects": "62", "triviaRushVolume.voice": "77" };
   const before = { ...settings };
   const { audio, gains, requests, lounge } = make({ settings });
-  audio.toggleLounge();
   await flush();
   assert.equal(gains[0].value, .35 * .72);
   assert.equal(lounge.paused, false);
@@ -180,48 +179,100 @@ test("custom levels, muted channels and the optional lounge survive the mix chan
   assert.deepEqual(settings, before);
 });
 
-test("Lounge is opt-in, pauses outside the menu and reuses one connection on return", async () => {
-  const { audio, lounge, document, events, active } = make();
-  audio.screen();
-  assert.equal(lounge.connections, 0);
-  audio.toggleLounge();
+test("startup, sign-in, menus, Discord polling and results share one Lounge stream", async () => {
+  const { audio, lounge, document, events, active } = make({ gesture: false });
   await flush();
+  assert.equal(lounge.paused, false);
+  audio.reset();
+  document.screen = "socialScreen";
   audio.screen();
+  document.screen = "duelWaitingScreen";
+  audio.screen();
+  audio.enter("party");
+  const lobby = { phase: "lobby", step: 1 };
+  audio.party(null, lobby);
+  audio.party(lobby, lobby);
   events.click();
   assert.equal(lounge.plays, 1);
   events.pagehide();
   assert.equal(lounge.paused, true);
   events.pageshow();
   assert.equal(lounge.paused, false);
-  audio.enter("party");
-  assert.equal(lounge.paused, true);
-  audio.enter("party", "the-climb");
   await flush();
+  const climb = { phase: "question", step: 2, number: 1, climb: {} };
+  audio.party(lobby, climb);
+  await flush();
+  assert.equal(lounge.paused, true);
   assert.deepEqual(active(), ["the-climb"]);
-  document.screen = "resultsScreen";
-  audio.screen();
+  audio.party(climb, { phase: "final", step: 3, climb: {} });
   assert.deepEqual(active(), []);
   assert.equal(lounge.paused, false);
-  audio.toggleLounge();
-  assert.equal(lounge.paused, true);
-  audio.toggleLounge();
-  audio.setChannel("music", false);
-  audio.setChannel("music", true);
-  assert.equal(lounge.paused, true);
-  audio.toggleLounge();
-  audio.reset();
-  assert.equal(lounge.paused, true);
+  document.screen = "resultsScreen";
+  audio.screen();
+  assert.equal(lounge.plays, 3);
   assert.equal(lounge.connections, 1);
 });
 
-test("a late Lounge playback error cannot disrupt the next match", async () => {
-  const { audio, lounge, active } = make();
-  let reject;
-  lounge.play = () => {
-    lounge.paused = false;
-    return new Promise((_, fail) => { reject = fail; });
-  };
+test("Lounge preference survives reload independently of match music and master mute", async () => {
+  const { audio, lounge, settings, active } = make();
   audio.toggleLounge();
+  assert.equal(lounge.paused, true);
+  assert.equal(settings.triviaRushLounge, "false");
+  assert.equal(make({ settings }).lounge.plays, 0);
+  audio.setChannel("music", false);
+  audio.setChannel("music", true);
+  assert.equal(lounge.paused, true);
+  audio.enter("party", "party-rush");
+  await flush();
+  assert.deepEqual(active(), ["party-rush"]);
+  audio.toggleLounge();
+  assert.equal(lounge.paused, true);
+  assert.deepEqual(active(), ["party-rush"]);
+  audio.enter("party");
+  assert.equal(lounge.paused, false);
+  assert.equal(make({ settings }).lounge.paused, false);
+  audio.setChannel("music", false);
+  assert.equal(lounge.paused, true);
+  assert.equal(make({ settings }).lounge.plays, 0);
+  audio.setChannel("music", true);
+  assert.equal(lounge.paused, false);
+  assert.equal(make({ settings: { triviaRushSound: "false" } }).lounge.plays, 0);
+});
+
+test("an autoplay block waits for a click or key instead of retrying on every lobby poll", async () => {
+  for (const gesture of ["click", "keydown"]) {
+    let allowed = false;
+    const { audio, lounge, events } = make({ gesture: false, play: () => {
+      if (!allowed) throw Object.assign(new Error("Gesture required"), { name: "NotAllowedError" });
+    } });
+    await flush();
+    audio.enter("party");
+    audio.party(null, { phase: "lobby", step: 1 });
+    events.pageshow();
+    assert.equal(lounge.plays, 1);
+    assert.equal(lounge.paused, true);
+    allowed = true;
+    events[gesture]();
+    await flush();
+    assert.equal(lounge.plays, 2);
+    assert.equal(lounge.paused, false);
+    assert.equal(lounge.connections, 1);
+  }
+});
+
+test("a background launch waits for visibility and respects a saved mute", () => {
+  for (const on of [true, false]) {
+    const { lounge, document, events } = make({ hidden: true, settings: { triviaRushLounge: String(on) } });
+    assert.equal(lounge.plays, 0);
+    document.hidden = false;
+    events.visibilitychange();
+    assert.equal(lounge.plays, Number(on));
+  }
+});
+
+test("a late Lounge playback error cannot disrupt the next match", async () => {
+  let reject;
+  const { audio, lounge, active } = make({ play: () => new Promise((_, fail) => { reject = fail; }) });
   audio.enter("solo", "party-rush");
   reject(new Error("Interrupted"));
   await flush();

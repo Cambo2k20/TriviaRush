@@ -133,7 +133,9 @@ A hit earns 100 plus up to 20 speed points. The first 500 ms earn the full bonus
 
 ## Match audio
 
-On the Solo home and results screens, **Lounge** plays [Lobby Time by Kevin MacLeod](../audio/CREDITS.md). It starts off, follows the Music slider and pauses when you leave those screens. If you leave Lounge on, it resumes where you left off when you return.
+**Lounge** plays [Lobby Time by Kevin MacLeod](../audio/CREDITS.md) in menus, the Discord lobby and results. It starts automatically unless muted. If the browser blocks autoplay, tap the page or press a key to start the music. The game switches to the match soundtrack during play and resumes Lounge where it left off.
+
+Use **Lounge** on Home or Solo results, the music note in the Discord header, or **Lounge music** in Sound. Turning off Lounge keeps the match soundtrack. The **Music** slider controls both tracks. Music and Lounge preferences are saved on this device.
 
 Party Rush, Solo, duels and the daily challenge share a soft instrumental pulse. The music stays level as time runs out. In Party Rush, an unanswered question gets a light tick for each of the last three seconds unless the host is speaking. Skipped ticks never play late. The Climb changes tone slightly after steps four and eight without raising the volume. Each shared lifeline has a distinct cue when the server confirms it.
 
