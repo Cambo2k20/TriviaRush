@@ -24,12 +24,17 @@ The content audit flags “most valuable player” in `sport-118` and “breadth
 
 The [120 cards](../data/categories/family_guy.json) cover the series, its setting, episodes and production. Each correct answer text occurs once in this category. The three audit matches were reviewed. Card 044 mentions a wardrobe, 062 refers to Star Wars and 080 asks about a fictional character. The [upgrade tests](../scripts/category-upgrade-test.mjs) compare every card with the seed and reject conflicting edits.
 
+### Category Builder
+
+Follow the [creation standards](category-creation.md) and [builder commands](category-builder.md) for new official topics and expansions. Start with `npm run category -- status`. Check each batch of 20 against the existing bank and retain evidence privately. Preview defaults to text. Inventory checks existing Leda assets offline. Paid recording and publishing are separate decisions. The migration generator writes only to a private review directory.
+
 ### Trivia Rush Studio
 
 Run `npm ci` and `npm run studio`, then open `artifacts/studio/TriviaRush-Studio.html` directly in a browser. This file and its exports contain answers. Keep them out of Git, the Activity and shared game folders.
 
 - **Updates**. The file opens with a complete copy of the active bank. On opening or pressing **Refresh**, Studio checks GitHub for the latest `main` commit. It reads the manifest and every active category at that same revision. It keeps the previous bank if any category fails validation or the network is unavailable. The last successful update is cached when the browser permits. Rebuild the file to pick up changes to Studio itself.
 - **Local edits**. Use `npm run studio -- --local` to review a branch without fetching from GitHub. Uncommitted data changes or a checkout without Git also select local mode. Actual corrections still follow the batch, playtest and release process below. Studio has no database access.
+- **Builder**. Create a private draft, set the difficulty mix, edit questions and sources, and export a checkpoint. Import a checked draft to see its validation, preview and recording progress. Browser storage is local to this file. Keep a private export before changing devices. The offline selection excludes Builder.
 - **Browse**. Search prompts, answers, IDs and sources. Filter by category, difficulty, review status or batch. The latest batch uses the newest addition date and the highest batch order on that date. **Stats** shows the whole bank. **Hide answers** lets you try a card before revealing it. **Play Leda** streams existing clips for the selected question and its displayed choices. It needs internet access and never generates speech.
 - **Review**. Flag possible duplicates, incorrect answers or difficulty issues and write notes. Reviews use the stable card ID and stay in browser storage for this file. Moving the file, clearing storage or using a different browser may lose them. To remove a flag or note, choose **Clear review** and **Save review**.
 - **Export**. Excel, CSV and offline HTML contain every matching row across all pages, including answers. Reviews are opt-in for Excel and CSV. CSV prefixes potential formulas with an apostrophe. Excel preserves the original strings. Offline HTML omits reviews, audio and updates.
@@ -37,6 +42,8 @@ Run `npm ci` and `npm run studio`, then open `artifacts/studio/TriviaRush-Studio
 `npm run test:studio` exercises the generated file in Chrome with simulated GitHub responses and real local clips. It runs as part of `npm test`.
 
 ### Star Wars playtest
+
+For all 120 cards including the 20 later hard questions, run `npm run category -- preview star_wars --bank --audio` or choose a set from 1–12 with `npm run voice:playtest -- --category=star_wars --set=12`. The following links cover the original trial only.
 
 Run `npm run voice:playtest -- --star-wars=1` for the first ten cards. Choose sets 1–10. The [preview](solo-voice-playtest.md) spreads the easy and medium cards across sets and ends each with two hard ones. Answer positions shuffle on every run. Each set has a separate recovery slot.
 

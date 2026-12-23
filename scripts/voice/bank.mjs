@@ -9,13 +9,14 @@ import { gcloudToken, pending, synthesise } from "./generate.mjs";
 
 // Chirp 3 HD at USD 30 per million. Reserve UTF-8 bytes, rounding conservatively.
 // The limit covers the entire run including failed calls and all restarts in this folder.
-const limit = 4_000_000;
+const defaultLimit = 4_000_000;
 const charge = clip => Buffer.byteLength(clip.request.input.text) * 30;
 const cost = list => list.reduce((sum, clip) => sum + charge(clip), 0);
 const characters = list => list.reduce((sum, clip) => sum + [...clip.request.input.text].length, 0);
 export const fingerprint = clips => createHash("sha256").update(clips.map(c => c.file).sort().join("\n")).digest("hex");
 
-function ledger(folder, clips) {
+function ledger(folder, clips, limit) {
+  if (!Number.isSafeInteger(limit) || limit < 0 || limit > defaultLimit) throw new Error("Invalid spending limit.");
   const file = join(folder, "attempts.tsv");
   const amounts = new Map(clips.map(c => [c.file, charge(c)]));
   const lines = existsSync(file) ? readFileSync(file, "utf8") : "";
@@ -31,7 +32,7 @@ function ledger(folder, clips) {
   return {
     stats: () => ({ attempts, reservedMicroUSD: spent, maxMicroUSD: limit }),
     check(remaining) {
-      if (spent + remaining > limit) throw new Error("USD 4 limit would be exceeded.");
+      if (spent + remaining > limit) throw new Error("USD " + limit / 1e6 + " limit would be exceeded.");
     },
     reserve(clip, remaining) {
       const amount = charge(clip);
@@ -44,7 +45,7 @@ function ledger(folder, clips) {
 }
 
 export async function recordBank({ folder = directory, clips = plan(bank()), project, confirm,
-  token = gcloudToken, send = fetch, pause = wait, progress = () => {} } = {}) {
+  maxMicroUSD = defaultLimit, token = gcloudToken, send = fetch, pause = wait, progress = () => {} } = {}) {
   const digest = fingerprint(clips);
   const write = confirm !== undefined;
   const lock = join(folder, "recording.lock");
@@ -56,7 +57,7 @@ export async function recordBank({ folder = directory, clips = plan(bank()), pro
     closeSync(openSync(lock, "wx", 0o600));
   }
   try {
-    const account = ledger(folder, clips);
+    const account = ledger(folder, clips, maxMicroUSD);
     const queue = await pending(folder, clips);
     const count = queue.length;
     const summary = () => ({ fingerprint: digest, total: clips.length, missing: queue.length,

@@ -40,6 +40,7 @@
 <header>
 <div class="signature"><div class="logo"><img src="data:image/png;base64,@@LOGO@@" alt=""><span>Trivia <b>Rush</b></span></div><h1>Studio</h1></div>
 <div class="actions">
+<button class="btn" id="builder" aria-label="Category Builder" title="Category Builder"><svg aria-hidden="true"><use href="#i-bank"/></svg><span>Builder</span></button>
 <button class="btn" id="stats" title="Category breakdown" aria-label="Category breakdown"><svg aria-hidden="true"><use href="#i-bars"/></svg><span>Stats</span></button>
 <button class="btn" id="export" title="Export questions" aria-label="Export questions"><svg aria-hidden="true"><use href="#i-download"/></svg><span>Export</span></button>
 <button id="mode" type="button" class="btn" aria-pressed="false" aria-label="Hide answers" title="Hide answers"><svg aria-hidden="true"><use href="#i-hide"/></svg><span>Hide answers</span></button>
@@ -84,6 +85,47 @@
 </footer>
 <noscript>Open this file in a browser with JavaScript enabled to browse the questions.</noscript>
 </div>
+<dialog id="workshop" aria-labelledby="builderTitle">
+<div class="row"><h2 id="builderTitle">Category Builder</h2><button class="icon" aria-label="Close builder" data-close>×</button></div>
+<div class="build-tools"><select id="draftList" aria-label="Active draft"></select>
+<button class="btn" id="newDraft">New</button><button class="btn" id="loadDraft">Import</button>
+<input hidden id="draftFile" type="file" accept=".json"><button class="btn gold" id="saveDraft">Export draft</button></div>
+<div id="draftStart">
+<h3>Plan a category</h3>
+<p>Draft privately, check your sources and take a playtest to your friends. Only you can see these edits.</p>
+<div class="pair-fields"><label>Category name<input id="draftName" placeholder="e.g. Astronomy" maxlength="80"></label>
+<label>Permanent ID<input id="draftId" placeholder="astronomy" maxlength="60"></label></div>
+<div class="tier-fields" id="goals">
+<label>Easy<input type="number" min="0" id="goalEasy" value="35"></label>
+<label>Medium<input type="number" min="0" id="goalMedium" value="45"></label>
+<label>Hard<input type="number" min="0" id="goalHard" value="40"></label>
+</div>
+<button class="btn gold" id="createDraft">Create draft</button>
+</div>
+<div id="draftView" hidden>
+<div id="buildStats"></div>
+<div id="buildState"></div>
+<details id="planning"><summary>Scope, coverage and notes</summary>
+<label>Scope<textarea rows="2" id="draftScope" placeholder="What counts? Include dates, region or continuity."></textarea></label>
+<label>Coverage plan<textarea rows="2" id="draftPlan" placeholder="Subtopics and difficulty split"></textarea></label>
+<label>Review notes<textarea rows="2" id="draftNotes" placeholder="Feedback and next steps"></textarea></label>
+</details>
+<div class="build-tools"><select id="cardList" aria-label="Choose a card"></select>
+<button class="btn" id="newCard">Add card</button></div>
+<div id="editCard" hidden>
+<div class="pair-fields"><label>Difficulty<select id="cardTier"><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option></select></label>
+<label>Subtopic<input id="cardTopic"></label></div>
+<label>Question<textarea rows="2" maxlength="240" id="cardQuestion"></textarea></label>
+<div class="tier-fields"><label>Correct answer<input id="cardAnswer"></label><label>Alternative 1<input id="cardAlt1"></label><label>Alternative 2<input id="cardAlt2"></label></div>
+<details id="sources"><summary>Fact and evidence</summary>
+<label>Tested fact<input id="cardFact"></label><label>Evidence<textarea rows="2" id="cardEvidence"></textarea></label>
+<div class="pair-fields"><label>Source name<input id="sourceName"></label><label>Verified on<input type="date" id="sourceDay"></label></div>
+<label>Source URL<input type="url" id="sourceUrl" placeholder="https://"></label></details>
+<div class="row"><small id="cardCheck"></small><button id="removeCard" class="btn">Remove</button></div></div>
+</div>
+<p id="buildWarning" role="alert"></p>
+<small id="draftStorage">Drafts stay in this browser. Export a private copy to resume elsewhere.</small>
+</dialog>
 <dialog id="breakdown" aria-labelledby="statsTitle">
 <div class="row"><h2 id="statsTitle">Category breakdown</h2><button class="icon" aria-label="Close statistics" data-close>×</button></div>
 <p>Choose a category to view its questions.</p>

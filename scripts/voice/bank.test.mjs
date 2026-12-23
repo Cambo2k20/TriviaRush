@@ -61,3 +61,14 @@ test("reject a mismatched snapshot, corrupt spending record or concurrent writer
   await writeFile(join(cfg.folder, "recording.lock"), "");
   await assert.rejects(recordBank(cfg), /EEXIST/);
 });
+
+test("a category cap checks bytes before auth and still counts failed calls on restart", async t => {
+  const cfg = await setup(t, [recording("A".repeat(100))]);
+  let calls = 0;
+  const send = async () => { calls++; return { ok:false, status:503 }; };
+  const noAuth = () => assert.fail("No auth");
+  await assert.rejects(recordBank({ ...cfg, token:noAuth, maxMicroUSD:2999 }), /limit/);
+  await assert.rejects(recordBank({ ...cfg, send, maxMicroUSD:4000 }), /limit/);
+  await assert.rejects(recordBank({ ...cfg, send, token:noAuth, maxMicroUSD:4000 }), /limit/);
+  assert.equal(calls, 1);
+});

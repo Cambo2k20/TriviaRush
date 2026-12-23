@@ -2,7 +2,7 @@
 
 [Project overview](PROJECT_OVERVIEW.md) · [Current rules](GAME_DESIGN.md) · [Proposals](ROADMAP.md)
 
-These decisions describe the project through 22 December 2026. When a choice changes, mark the earlier entry as superseded, link the replacement and explain its effect on existing players.
+These decisions describe the project through 23 December 2026. When a choice changes, mark the earlier entry as superseded, link the replacement and explain its effect on existing players.
 
 ## D01 · Start in the shared Activity lobby
 
@@ -164,3 +164,7 @@ Only the tool's source belongs in version control. Keep generated answer sheets,
 ## D23 · Match the music to the party clock
 
 Each Discord question plays a timed instrumental. Use the same deadline as the visible clock to choose the playback position after decoding. Keep at most two timer tracks in the decoded cache. The server can change the step for a lifeline without resetting the deadline. Restart only on a new timer, and keep result sounds separate so early answers, misses and retries always get the appropriate cue.
+
+## D24 · Keep category creation reproducible and drafts private
+
+The repository holds the [creator workflow](../.agents/skills/trivia-rush-category-creator/SKILL.md), shared validation, private playtest generator and Studio editor. Keep unfinished cards, evidence, feedback, playtest files, checkpoints and recording ledgers out of version control. The [builder](category-builder.md) prepares additive changes for review. It has no live write path. A complete draft still requires editorial review. Approvals for speech and publication are separate and specific to the batch.

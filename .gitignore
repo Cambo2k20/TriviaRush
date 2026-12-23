@@ -11,3 +11,6 @@ artifacts/studio/
 TriviaRush-Studio*.html
 TriviaRush-Questions*.xlsx
 TriviaRush-Questions*.csv
+artifacts/categories/
+*.trivia-draft.json
+TriviaRush-Category-Studio*.html

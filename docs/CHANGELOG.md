@@ -6,6 +6,11 @@ Selected changes merged into `main`, newest first. Dates follow repository histo
 
 ## 23 December 2026
 
+### Category Builder
+
+- Added the [project workflow](../.agents/skills/trivia-rush-category-creator/SKILL.md), [development commands](category-builder.md) and Studio's private draft editor. Full-category playtests, voice inventories and scoped migration previews now use the same data across categories. Legacy preview links still work.
+- Kept the production question bank, recording bytes, game timers and player data unchanged.
+
 ### Family Guy
 
 - Added [120 Family Guy questions](QUESTION_STANDARDS.md#family-guy), bringing the bank to 2,000 cards across 16 categories. All categories now sits above the four rows of topics on desktop.

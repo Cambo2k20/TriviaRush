@@ -30,3 +30,7 @@ wrangler.json
 wrangler.jsonc
 wrangler.toml
 .assetsignore
+.agents/
+AGENTS.md
+*.trivia-draft.json
+TriviaRush-Category-Studio*.html

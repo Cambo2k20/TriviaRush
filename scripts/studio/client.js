@@ -5,7 +5,7 @@ const template = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
 const payload = JSON.parse(rawPayload);
 const { icons, mode, voice } = payload;
 let revision = payload.revision;
-let qs, cats, added, categories, full;
+let definitions, qs, cats, added, categories, full;
 const colours = { dragon: "#ff8995", wand: "#bd97ff", thunderbolt: "#ffcc56", shield: "#ff7b7b", cpu: "#a7aeff" };
 const safeIcon = (id) => '<svg aria-hidden="true"><use href="#i-' + id + '"/></svg>';
 const normal = (t) =>
@@ -50,6 +50,7 @@ function elem(tag, cls, txt) {
 function setBank(bank) {
   const keep = current()?.[6],
     category = $("category").value;
+  definitions = bank.definitions;
   qs = bank.qs;
   cats = bank.cats;
   added = new Set(bank.newids);
