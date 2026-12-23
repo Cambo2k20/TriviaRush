@@ -38,7 +38,7 @@ const assets = {
   BALOO: await read("vendor/fonts/baloo-2-latin.woff2", "base64"),
   RIGHTS: (
     await Promise.all(
-      ["vendor/fonts/baloo-2-OFL.txt", "vendor/fonts/Inter-OFL.txt", sheet + "LICENSE"].map((p) => read(p)),
+      ["vendor/fonts/Baloo-2-OFL.txt", "vendor/fonts/Inter-OFL.txt", sheet + "LICENSE"].map((p) => read(p)),
     )
   )
     .join("\n")
