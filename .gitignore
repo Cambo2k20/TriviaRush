@@ -7,3 +7,7 @@ dist/
 supabase/.branches/
 supabase/.temp/
 artifacts/solo-voice/
+artifacts/studio/
+TriviaRush-Studio*.html
+TriviaRush-Questions*.xlsx
+TriviaRush-Questions*.csv

@@ -20,6 +20,18 @@ The expansion keeps the easy and medium pools unchanged. Party Rush uses one har
 
 The content audit flags “most valuable player” in `sport-118` and “breadth-first” in `technology-110`. These are the award criterion and algorithm name. The sensitivity matches refer to named historical events, races, scientific terms, mythological figures and fictional conflicts.
 
+### Trivia Rush Studio
+
+Run `npm ci` and `npm run studio`, then open `artifacts/studio/TriviaRush-Studio.html` directly in a browser. This file and its exports contain answers. Keep them out of Git, the Activity and shared game folders.
+
+- **Updates**. The file opens with a complete copy of the active bank. On opening or pressing **Refresh**, Studio checks GitHub for the latest `main` commit. It reads the manifest and every active category at that same revision. It keeps the previous bank if any category fails validation or the network is unavailable. The last successful update is cached when the browser permits. Rebuild the file to pick up changes to Studio itself.
+- **Local edits**. Use `npm run studio -- --local` to review a branch without fetching from GitHub. Uncommitted data changes or a checkout without Git also select local mode. Actual corrections still follow the batch, playtest and release process below. Studio has no database access.
+- **Browse**. Search prompts, answers, IDs and sources. Filter by category, difficulty, review status or batch. The latest batch uses the newest addition date and the highest batch order on that date. **Stats** shows the whole bank. **Hide answers** lets you try a card before revealing it. **Play Leda** streams existing clips for the selected question and its displayed choices. It needs internet access and never generates speech.
+- **Review**. Flag possible duplicates, incorrect answers or difficulty issues and write notes. Reviews use the stable card ID and stay in browser storage for this file. Moving the file, clearing storage or using a different browser may lose them. To remove a flag or note, choose **Clear review** and **Save review**.
+- **Export**. Excel, CSV and offline HTML contain every matching row across all pages, including answers. Reviews are opt-in for Excel and CSV. CSV prefixes potential formulas with an apostrophe. Excel preserves the original strings. Offline HTML omits reviews, audio and updates.
+
+`npm run test:studio` exercises the generated file in Chrome with simulated GitHub responses and real local clips. It runs as part of `npm test`.
+
 ### Star Wars playtest
 
 Run `npm run voice:playtest -- --star-wars=1` for the first ten cards. Choose sets 1–10. The [preview](solo-voice-playtest.md) spreads the easy and medium cards across sets and ends each with two hard ones. Answer positions shuffle on every run. Each set has a separate recovery slot.

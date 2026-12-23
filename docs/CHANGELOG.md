@@ -6,6 +6,11 @@ Selected changes merged into `main`, newest first. Dates follow repository histo
 
 ## 23 December 2026
 
+### Trivia Rush Studio
+
+- Added a local [question browser](QUESTION_STANDARDS.md#trivia-rush-studio) with refresh from GitHub, category totals, private flags and notes, Leda playback and filtered Excel, CSV and offline HTML exports.
+- Included Studio checks in the main suite and explicitly excluded the source bank from Cloudflare assets. Gameplay and player data are unchanged.
+
 ### Lounge music
 
 - Lounge starts automatically in the Discord lobby and game menus. If the browser requires interaction, the first tap or keypress starts playback. Match music takes over during play, then Lounge resumes.
