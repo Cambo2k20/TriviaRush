@@ -29,6 +29,7 @@ const categorySelect = window.document.querySelector("#categorySelect");
   ["mythology", "Mythology", "thunderbolt", "#C9A227"],
   ["harry_potter", "Harry Potter", "wand", "#4B2E83"],
   ["star_wars", "Star Wars", "sabres", "#FFE25C"],
+  ["family_guy", "Family Guy", "retro_tv", "#54E1BD"],
   ["marvel_cinematic_universe", "Marvel Cinematic Universe", "shield", "#ED1D24"]
 ].forEach(([value, label, iconKey, color]) => {
   const option = window.document.createElement("option");
@@ -66,7 +67,7 @@ const assert = (name, condition) => {
 };
 
 assert("redesign stylesheet linked", html.includes('href="home-redesign.css?v=7"'));
-assert("redesign runtime linked", html.includes('src="home-redesign.js?v=8"'));
+assert("redesign runtime linked", html.includes('src="home-redesign.js?v=9"'));
 assert("mockup hero markup present", Boolean(window.document.querySelector(".home-hero-v2")));
 assert("desktop hero uses the Solo 60-second framing", window.document.querySelector(".home-hero-v2 .eyebrow")?.textContent.replace(/\s+/g, " ").trim() === "SOLO · 60 SECONDS");
 assert("desktop hero uses the two-line challenge title", window.document.querySelector("#startTitle")?.innerHTML === "How many can you<br><span>get right?</span>");
@@ -117,6 +118,11 @@ assert("Star Wars uses the gold sabres and selects the new category", categorySe
   window.document.querySelector("#startTitle").textContent === "Star Wars Rush" &&
   window.document.querySelector("#startTitle svg path")?.getAttribute("d")?.startsWith("m9 35") &&
   window.document.querySelector("#startScreen").style.getPropertyValue("--topic-accent") === "#FFE25C");
+window.document.querySelector('[data-category-id="family_guy"]').click();
+assert("Family Guy selects the TV topic and shows its colour", categorySelect.value === "family_guy" &&
+  window.document.querySelector("#startTitle").textContent === "Family Guy Rush" &&
+  window.document.querySelector("#startTitle svg rect") &&
+  window.document.querySelector("#startScreen").style.getPropertyValue("--topic-accent") === "#54E1BD");
 window.document.querySelector('[data-category-id="mixed"]').click();
 assert("mixed restores the original heading and start action", !window.document.querySelector("#startTitle svg") && window.document.querySelector("#startTitle").textContent.includes("get right?") && window.document.querySelector("#startButton span").textContent === "Start 60-second round");
 

@@ -1,7 +1,7 @@
 # Trivia Rush Question Intake and Expansion Policy
 
 **Applies from:** Phase 5  
-**Current bank** · [1,880 questions across 15 active categories](QUESTION_STANDARDS.md#question-bank)
+**Current bank** · [2,000 questions across 16 active categories](QUESTION_STANDARDS.md#question-bank)
 
 ## 1. Objective
 
@@ -125,7 +125,7 @@ Avoid as the stored verification source:
 - still answerable from a clear, authoritative fact;
 - not hard merely because wording is obscure or misleading.
 
-Use the [current category targets](QUESTION_STANDARDS.md#question-bank). All 15 categories now have 40 hard questions each. The easy and medium targets vary by category.
+Use the [current category targets](QUESTION_STANDARDS.md#question-bank). All 16 categories now have 40 hard questions each. The easy and medium targets vary by category.
 
 ## 7. Writing rules
 

@@ -6,19 +6,23 @@ A good card has one answer the group can defend after the reveal. A player shoul
 
 ## Question bank
 
-The [manifest](../data/questions.json) defines active categories, targets, sources and protected keys. [Category files](../data/categories/) contain the cards. The [hard question expansion](../supabase/migrations/20261222205920_expand_hard_questions.sql) adds 280 questions across all 15 categories. It preserves the earlier 1,600 cards and refuses conflicting keys.
+The [manifest](../data/questions.json) defines active categories, targets, sources and protected keys. [Category files](../data/categories/) contain the cards. The [hard question expansion](../supabase/migrations/20261222205920_expand_hard_questions.sql) added 280 questions across the original 15 categories. It preserves the earlier 1,600 cards and refuses conflicting keys.
 
 | Categories | Cards each | Easy each | Medium each | Hard each |
 | --- | ---: | ---: | ---: | ---: |
 | Science, History, Geography | 140 | 50 | 50 | 40 |
 | Entertainment, Sport, Technology, Gaming, Food & Drink, Nature & Animals, Art & Literature | 120 | 40 | 40 | 40 |
 | Mythology | 140 | 45 | 55 | 40 |
-| Game of Thrones, Harry Potter, Marvel Cinematic Universe, Star Wars | 120 | 35 | 45 | 40 |
-| **Total across 15 categories** | **1,880** | **615** | **665** | **600** |
+| Game of Thrones, Harry Potter, Marvel Cinematic Universe, Star Wars, Family Guy | 120 | 35 | 45 | 40 |
+| **Total across 16 categories** | **2,000** | **650** | **710** | **640** |
 
-The expansion keeps the easy and medium pools unchanged. Party Rush uses one hard card in each three-question round. The Climb uses four hard steps and reserves a fifth card for a swap. The [database test](../scripts/hard-questions-test.mjs) checks both modes on a server that has seen all the earlier hard questions.
+The hard question expansion keeps the easy and medium pools unchanged. Party Rush uses one hard card in each three-question round. The Climb uses four hard steps and reserves a fifth card for a swap. The [database test](../scripts/hard-questions-test.mjs) checks both modes on a server that has seen all the earlier hard questions.
 
 The content audit flags “most valuable player” in `sport-118` and “breadth-first” in `technology-110`. These are the award criterion and algorithm name. The sensitivity matches refer to named historical events, races, scientific terms, mythological figures and fictional conflicts.
+
+### Family Guy
+
+The [120 cards](../data/categories/family_guy.json) cover the series, its setting, episodes and production. Each correct answer text occurs once in this category. The three audit matches were reviewed. Card 044 mentions a wardrobe, 062 refers to Star Wars and 080 asks about a fictional character. The [upgrade tests](../scripts/category-upgrade-test.mjs) compare every card with the seed and reject conflicting edits.
 
 ### Trivia Rush Studio
 

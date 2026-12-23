@@ -276,7 +276,7 @@ assert(
   "Progression RPC must return all active manifest categories."
 );
 assert(
-  ["game_of_thrones", "mythology", "harry_potter", "marvel_cinematic_universe", "star_wars"].every(
+  ["game_of_thrones", "mythology", "harry_potter", "marvel_cinematic_universe", "star_wars", "family_guy"].every(
     (categoryId) => myProgress.rows[0].payload.categories.some(
       (category) => category.category_id === categoryId && category.level === 1
     )

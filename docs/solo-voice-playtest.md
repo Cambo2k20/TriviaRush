@@ -8,7 +8,9 @@ In **Sound**, choose **Question only** to skip choices, or **Question and answer
 
 The [host](../leda-host.js) computes filenames from displayed text and requests only the current MP3s. The [player](../voice-player.js) decodes them together. A missing or slow clip switches the whole card to browser speech where available. The small indicator turns gold for fallback. No browser request goes to Google Cloud Text-to-Speech.
 
-[Build inputs](../scripts/voice/assets.mjs) contain only filename hashes and MP3 bytes, split into 64 compressed groups. The Cloudflare build serves 6,304 recordings for 1,880 cards under `/audio/leda/`. The hard question expansion reuses 5,254 existing clips and adds 1,050 new ones covering 28,204 characters. Rebuild the groups with `node scripts/voice/assets.mjs` from a complete approved pack in `artifacts/solo-voice/`. Run `npm run test:voice` and `npm run test:cloudflare` to check coverage. Keep the ZIP, catalogue, listening page and billing records private.
+[Build inputs](../scripts/voice/assets.mjs) contain only filename hashes and MP3 bytes, split into 64 original groups and eight groups for recordings exclusive to Family Guy. Shared lines stay in the original groups. The Cloudflare build serves 6,728 recordings for 2,000 cards under `/audio/leda/`. The hard question expansion reuses 5,254 existing clips and adds 1,050 new ones covering 28,204 characters. Rebuild the groups with `node scripts/voice/assets.mjs` from a complete approved pack in `artifacts/solo-voice/`. Run `npm run test:voice` and `npm run test:cloudflare` to check coverage. Keep the ZIP, catalogue, listening page and billing records private.
+
+Family Guy reuses 52 recordings and adds 424 new ones covering 10,793 characters. All 120 prompts with three choices take between 4.2 and 9.5 seconds at normal speed, including the three playback gaps and excluding network delay.
 
 ### Star Wars practice sets
 

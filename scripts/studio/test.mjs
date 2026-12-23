@@ -5,6 +5,7 @@ import { gunzipSync } from "node:zlib";
 import { chromium } from "playwright-core";
 import * as XLSX from "@e965/xlsx";
 import { recording, bank as voiceBank } from "../voice/pack.mjs";
+import { assetGroup } from "../voice/assets.mjs";
 import { readBank } from "./bank.mjs";
 import "./build.mjs";
 
@@ -67,8 +68,7 @@ try {
       const file = target.split("/").at(-1);
       sounds.push(file);
       if (failAudio) return route.fulfill({ status: 404, body: "" });
-      const group = (parseInt(file.slice(0, 2), 16) % 64).toString(16).padStart(2, "0");
-      const block = await readFile(new URL("../voice/assets/" + group + ".json.gz", import.meta.url));
+      const block = await readFile(new URL("../voice/assets/" + assetGroup(file), import.meta.url));
       const body = Buffer.from(JSON.parse(gunzipSync(block))[file], "base64");
       return route.fulfill({ contentType: "audio/mpeg", body });
     }
@@ -99,6 +99,11 @@ try {
   await click("#reset");
   await click("#stats");
   assert.equal(await page.locator("#counts tr").count(), original.cats.length);
+  await page.locator("#counts button").filter({ hasText: "Family Guy" }).click();
+  await count(120);
+  assert.equal(await txt("#qid"), "family_guy-001");
+  await click("#reset");
+  await click("#stats");
   await page.locator("#counts button").first().click();
   await count(original.qs.filter((q) => q[0] === first[0]).length);
   await page.selectOption("#difficulty", "easy");

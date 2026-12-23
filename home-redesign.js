@@ -19,6 +19,7 @@
     thunderbolt: `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M28 4 10 27h13l-3 17 18-25H26l2-15Z"/></svg>`,
     wand: `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="m8 40 25-25M30 8l2 4 4 2-4 2-2 4-2-4-4-2 4-2 2-4ZM40 24l1 3 3 1-3 1-1 3-1-3-3-1 3-1 1-3Z"/><path d="m11 35 3 3"/></svg>`,
     sabres: `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="m9 35 4 4 5-5-4-4-5 5Zm21-1 5 5 4-4-5-5-4 4ZM8 40l-2 2m34-2 2 2M12 28l8 8m8 0 8-8"/><path d="M16 30 38 8a2.1 2.1 0 0 1 3 3L19 33M21 19 10 8a2.1 2.1 0 0 0-3 3l11 11m9 3 5 5-3 3-5-5M24 4v6m-3-3h6"/></svg>`,
+    retro_tv: `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="m16 5 7.5 8L34 3M13 39l-2 4m23-4 2 4"/><rect x="3.5" y="13" width="41" height="26" rx="5"/><rect x="8" y="17" width="25" height="18" rx="4"/><path d="M17 22.5c.8-3.6 7-3.3 7 .3 0 2.1-3.4 2.3-3.4 4.4m0 3.3v.2"/><circle cx="38.5" cy="21" r="1.6"/><path d="M37 28h3m-3 4h3"/></svg>`,
     shield: `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5 39 11v11c0 10-6 17-15 21C15 39 9 32 9 22V11l15-6Z"/><path d="m24 13 3 7h8l-6 5 2 8-7-4-7 4 2-8-6-5h8l3-7Z"/></svg>`
   };
 
