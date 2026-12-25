@@ -10,28 +10,28 @@
   <link rel="apple-touch-icon" href="icons/trivia-rush-192.png">
   <link rel="preload" href="vendor/fonts/baloo-2-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="vendor/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=14">
+  <link rel="stylesheet" href="styles.css?v=15">
   <link rel="stylesheet" href="progression-ui.css?v=1">
   <link rel="stylesheet" href="category-progression-ui.css?v=2">
   <link rel="stylesheet" href="wallet-ui.css?v=2">
   <link rel="stylesheet" href="mastery-ui.css?v=1">
   <link rel="stylesheet" href="shop.css?v=1">
   <link rel="stylesheet" href="cosmetics.css?v=1">
-  <link rel="stylesheet" href="home-redesign.css?v=7">
+  <link rel="stylesheet" href="home-redesign.css?v=8">
   <link rel="stylesheet" href="social-redesign.css?v=3">
   <link rel="stylesheet" href="unified-shell.css?v=1">
   <link rel="stylesheet" href="mobile-shell-polish.css?v=2">
   <link rel="stylesheet" href="mobile-home-hotfix.css?v=1">
-  <link rel="stylesheet" href="mode-navigation.css?v=7">
+  <link rel="stylesheet" href="mode-navigation.css?v=8">
   <link rel="stylesheet" href="daily-server.css?v=2">
-  <link rel="stylesheet" href="round-feedback.css?v=1">
+  <link rel="stylesheet" href="round-feedback.css?v=2">
   <link rel="stylesheet" href="party-rush.css?v=10">
   <link rel="stylesheet" href="party-competition.css?v=2">
   <link rel="stylesheet" href="party-collection.css?v=1">
   <link rel="stylesheet" href="party-social.css?v=2">
   <link rel="stylesheet" href="leda-host.css?v=1">
   <link rel="stylesheet" href="sound-controls.css?v=3">
-  <link rel="stylesheet" href="discord-responsive.css?v=17">
+  <link rel="stylesheet" href="discord-responsive.css?v=18">
 </head>
 <body>
   <audio id="soloMusic" preload="none" loop>
@@ -48,8 +48,9 @@
       </a>
 
       <div class="header-actions">
-        <button id="homeButton" class="icon-button" type="button" aria-label="Home" title="Home" hidden>
+        <button id="homeButton" class="icon-button" type="button" aria-label="Home" title="Home">
           <span aria-hidden="true">🏠</span>
+          <svg class="dock-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/></svg>
           <span class="header-action-label">Home</span>
         </button>
         <button
@@ -60,6 +61,7 @@
           hidden
         >
           <span aria-hidden="true">🔔</span>
+          <svg class="dock-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 6-3 8h18c0-2-3-1-3-8M10 20a2.3 2.3 0 0 0 4 0"/></svg>
           <span id="notificationBadge" class="notification-badge" hidden>0</span>
         </button>
 
@@ -80,6 +82,7 @@
           aria-label="Open global leaderboard"
         >
           <span aria-hidden="true">🏆</span>
+          <svg class="dock-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M7 3h10v6a5 5 0 0 1-10 0ZM7 5H3v2a5 5 0 0 0 5 5m9-7h4v2a5 5 0 0 1-5 5M12 14v6m-4 1h8"/></svg>
           <span id="leaderboardButtonText" class="header-action-label">Leaderboard</span>
         </button>
 
@@ -90,6 +93,7 @@
           aria-label="Open player account"
         >
           <span aria-hidden="true">👤</span>
+          <svg class="dock-icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="7.5" r="4.5"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1Z"/></svg>
           <span id="accountButtonText" class="header-action-label">Account</span>
         </button>
 
@@ -111,6 +115,9 @@
         >
           <span aria-hidden="true">🎙️</span>
         </button>
+      </div>
+      <div class="mobile-audio">
+        <button type="button" data-voice-host hidden aria-label="Leda voice host" aria-pressed="false">Leda</button>
       </div>
     </header>
 
@@ -1298,11 +1305,11 @@
   <script src="party-competition.js?v=5"></script>
   <script src="party-social.js?v=2"></script>
   <script src="party-rush.js?v=19"></script>
-  <script src="app.js?v=62"></script>
+  <script src="app.js?v=63"></script>
   <script src="social-redesign.js?v=8"></script>
   <script src="home-redesign.js?v=9"></script>
   <script src="unified-shell.js?v=1"></script>
-  <script src="mode-navigation.js?v=4"></script>
-  <script src="discord-layout.js?v=2"></script>
+  <script src="mode-navigation.js?v=5"></script>
+  <script src="discord-layout.js?v=3"></script>
 </body>
 </html>

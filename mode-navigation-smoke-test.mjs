@@ -10,6 +10,7 @@ const dom = new JSDOM(`<!doctype html><html><body>
     <header class="topbar">
       <a class="brand" href="./">Trivia Rush</a>
       <div class="header-actions">
+        <button id="homeButton" type="button"><span>home</span></button>
         <button id="notificationButton" type="button"><span>bell</span><span id="notificationBadge" class="notification-badge">2</span></button>
         <button id="duelButton" class="duel-button" type="button"><span>swords</span><span id="duelButtonText">Play friends</span></button>
         <button id="leaderboardButton" type="button"><span>trophy</span><span class="header-action-label">Leaderboard</span></button>
@@ -18,6 +19,7 @@ const dom = new JSDOM(`<!doctype html><html><body>
         <button id="soundToggle" type="button"><span>sound</span></button>
         <button id="hostToggle" type="button"><span>host</span></button>
       </div>
+      <div class="mobile-audio"></div>
     </header>
     <section id="startScreen" class="screen active">
       <select id="categorySelect"></select>
@@ -25,7 +27,7 @@ const dom = new JSDOM(`<!doctype html><html><body>
     </section>
     <section id="countdownScreen" class="screen"></section>
     <section id="gameScreen" class="screen"></section>
-    <section id="resultsScreen" class="screen"><button id="homeButton">Home</button></section>
+    <section id="resultsScreen" class="screen"></section>
     <section id="socialScreen" class="screen"><select id="duelCategorySelect"></select><button id="closeSocialButton">Back</button></section>
     <section id="duelWaitingScreen" class="screen"></section>
     <section id="duelGameScreen" class="screen"></section>
@@ -62,6 +64,8 @@ document.querySelector("#homeButton").addEventListener("click", () => show("star
 document.querySelector("#duelResultsHomeButton").addEventListener("click", () => show("socialScreen"));
 document.querySelector("#closeLeaderboardButton").addEventListener("click", () => show("startScreen"));
 
+const query = { matches:false, addEventListener(type, handler) { this.resize = handler; } };
+window.matchMedia = () => query;
 window.eval(runtime);
 document.dispatchEvent(new window.Event("DOMContentLoaded"));
 await flush();
@@ -91,9 +95,19 @@ show("gameScreen");
 await flush();
 const gameLockedModeSwitch = soloButton.disabled === true;
 
+show("startScreen");
+await flush();
+const speaker = document.querySelector("#soundToggle");
+query.matches = true;
+query.resize();
+const mobileSound = topbar.querySelector(".mobile-audio #soundToggle") === speaker;
 const mobileUtilities = [...document.querySelectorAll(".header-actions > .mobile-utility-button")];
 const mobileUtilityIds = mobileUtilities.map((button) => button.id);
 const mobileUtilityLabels = mobileUtilities.map((button) => button.dataset.mobileLabel);
+query.matches = false;
+query.resize();
+const desktopRestored = topbar.querySelector(".header-actions #soundToggle") === speaker &&
+  document.querySelectorAll("#soundToggle").length === 1 && !document.querySelector("#homeButton").hasAttribute("aria-current");
 const unifiedCssIndex = index.search(/unified-shell\.css\?v=\d+/);
 const modeCssIndex = index.search(/mode-navigation\.css\?v=\d+/);
 const unifiedJsIndex = index.search(/unified-shell\.js\?v=\d+/);
@@ -115,14 +129,14 @@ const checks = [
   ["mode switching is locked while a game is active", gameLockedModeSwitch],
   ["desktop notification and sound utilities receive visible labels", document.querySelector("#notificationButton .header-action-generated-label")?.textContent === "Notifications" && document.querySelector("#soundToggle .header-action-generated-label")?.textContent === "Sound"],
   ["existing desktop utility labels are not duplicated", document.querySelectorAll("#leaderboardButton .header-action-label").length === 1 && document.querySelectorAll("#accountButton .header-action-label").length === 1],
-  ["mobile footer order is Notifications Rankings Account Sound", JSON.stringify(mobileUtilityIds) === JSON.stringify(["notificationButton", "leaderboardButton", "accountButton", "soundToggle"]) && JSON.stringify(mobileUtilityLabels) === JSON.stringify(["Notifications", "Rankings", "Account", "Sound"])],
+  ["mobile navigation uses the existing utilities", mobileUtilityIds.join() === "homeButton,leaderboardButton,notificationButton,accountButton" && mobileUtilityLabels.join() === "Home,Rankings,Alerts,Account"],
+  ["one speaker moves between header and desktop utilities", mobileSound && desktopRestored],
   ["header height and row positioning use a two-row desktop grid", /min-height:\s*148px/.test(styles) && /grid-template-areas:[\s\S]*?"brand utilities"[\s\S]*?"mode mode"/.test(styles)],
   ["larger desktop mode controls use 54px height and 1rem labels", /\.mode-nav-button,[\s\S]*?min-height:\s*54px;[\s\S]*?font-size:\s*1rem;/.test(styles)],
-  ["mobile Select Mode and controls remain on one row", /max-width:\s*700px[\s\S]*?\.mode-navigation-bar\s*\{[\s\S]*?grid-template-columns:\s*auto minmax\(0, 1fr\)/.test(styles)],
-  ["mobile mode controls remain enlarged", /max-width:\s*700px[\s\S]*?height:\s*50px\s*!important;[\s\S]*?font-size:\s*0\.94rem\s*!important;/.test(styles)],
+  ["mobile navigation has room for touch controls", styles.includes("min-height: 44px") && styles.includes("max-width: 759px")],
   ["global level value inherits the full statistic font", /#startScreen #homeGlobalLevel\s*\{[^}]*font:\s*inherit;[^}]*line-height:\s*inherit/s.test(styles)],
   ["desktop utilities share a 46px control height and consistent gap", /\.header-actions[\s\S]*?gap:\s*8px;/.test(styles) && /header-actions > button:not\(\[hidden\]\)[\s\S]*?height:\s*46px;/.test(styles)],
-  ["mobile utilities form a fixed safe-area footer", styles.includes("position: fixed !important") && styles.includes("env(safe-area-inset-bottom)") && styles.includes("data-mobile-label")],
+  ["mobile utilities take their own safe-area row", styles.includes("grid-template-rows: minmax(0, 1fr) auto") && styles.includes("var(--safe-bottom)") && styles.includes("data-mobile-label")],
   ["legacy Home quick actions are removed from the menu hierarchy", styles.includes("#startScreen > .home-quick-actions") && styles.includes("display: none !important")],
   ["production loads shared navigation assets after the unified shell", unifiedCssIndex >= 0 && modeCssIndex >= 0 && unifiedJsIndex >= 0 && modeJsIndex >= 0 && unifiedCssIndex < modeCssIndex && unifiedJsIndex < modeJsIndex]
 ];
