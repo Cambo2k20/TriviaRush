@@ -239,7 +239,10 @@
           button.append(letter, document.createTextNode(value));
           options.append(button);
         });
-        if (previous?.question?.position !== q.position) get("Prompt").focus();
+        if (previous?.question?.position !== q.position) {
+          dialog.scrollTop = 0;
+          get("Prompt").focus({ preventScroll: true });
+        }
         if (get("Timer").hidden || get("Timer").textContent !== "0s") {
           window.TriviaRushVoice?.show("daily", [data.day, q.position], q.prompt, q.options);
         }

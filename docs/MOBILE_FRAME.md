@@ -1,4 +1,4 @@
-# Mobile frame, party lobby and Solo home · M0 to M3
+# Mobile layout · M0 to M4
 
 The supplied iPhone views showed the game logo behind Discord’s controls, a zero notification count and a roster starting below the party controls. The first two belong to M1. Moving the roster is M2.
 
@@ -49,14 +49,29 @@ The table shows the gap in CSS pixels between the bottom of Start and the top of
 
 At 390 × 704 the entire Daily button must also clear the dock before scrolling. At 320 × 640 it must scroll fully into reach. The test checks the centre and two opposite corners of each button.
 
+## M4 · Play and results
+
+Run `node scripts/mobile-play-test.mjs` or `npm run test:lobby`. Set `MOBILE_PLAY_SHOTS=artifacts/mobile-frame/play` to capture the fictional screens. The [play test](../scripts/mobile-play-test.mjs) runs the actual Party and Daily controllers against local responses. It sets up Solo and duel cards directly in the built page. The [frame test](../scripts/mobile-frame-test.mjs) also starts a Solo round through the app.
+
+Use 48 px above and 34 px below as simulated Discord insets. At 320 × 640, 390 × 704 and 390 × 844, check the prompt, clock and all three answers with the same Geography question. Hit-test the controls before scrolling. With larger text, long answers or a short landscape frame, scroll to the last action and check the timer again.
+
+| Scenario | Expected behaviour |
+| --- | --- |
+| Party Rush | Two immediate choices submit one answer. The next read keeps it locked until the server reveals the answer. |
+| The Climb | Suggestions can change without moving buttons. Only the captain can lock, bank or confirm a lifeline. Cancelling returns focus to the original control. |
+| Results | A pending, missing or zero receipt leaves the vote in place. Keep the ready count, withdrawal and host controls visible. Keep details private when copying. |
+| Solo and duels | Keep save status and retry available. Place the original replay buttons above private details and restore the desktop order when the window grows. |
+
 ## Checks on phones
 
-**Physical device checks are pending.** M0 to M3 have browser coverage with simulated insets. Verify the deployed Activity on iOS and Android using the checks below. Use test accounts and redact identifiers, balances and names.
+**Physical device checks are pending.** M0 to M4 have browser coverage with simulated insets. Verify the deployed Activity on iOS and Android using the checks below. Use test accounts and redact identifiers, balances and names.
 
 | Scenario | Record and verify |
 | --- | --- |
 | Solo home | From Other modes, pick a long topic, start once and resume after a reconnect. Check Daily after playing and finishing. Open Duels from a link, then return to the same party. |
 | Party lobby | Check both votes, four names and Start or the host's name on entry. Open a player's actions, change a vote from another seat, then start a game from the host. Confirm that details close and spectators cannot answer. |
+| Timed play | Race with two players. Repeat with a late spectator and a reconnect. In a four-player Climb, change suggestions, rotate captains, try all three lifelines, then bank. Check Leda plays once per card. |
+| Results | Vote, withdraw, then rematch. Compare the copied result to the private receipt, check who can return the party to the lobby and switch accounts during a slow read. |
 | Portrait, focused | Record usable width and height, reported insets and the bottom of Discord’s controls. Check the game header starts below them, with no double gap. Tap Start before scrolling. |
 | Landscape and back | Repeat the measurements after rotation. Check both side insets, Sound, the roster, Other modes and the last scrollable control. |
 | Keyboard open and closed | Record visual height while the name field is focused. Reach Confirm and Cancel. Dismiss the keyboard and check that the dock returns without a gap. |

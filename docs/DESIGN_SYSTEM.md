@@ -62,6 +62,7 @@ Keep keyboard focus visible. Use native buttons and dialogs, announce meaningful
 | Home and friends | [home-redesign.css](../home-redesign.css), [mobile-solo.css](../mobile-solo.css), [social-redesign.css](../social-redesign.css) |
 | Questions, streak and review | [styles.css](../styles.css), [round-feedback.css](../round-feedback.css) |
 | Party and Daily | [party-rush.css](../party-rush.css), [party-competition.css](../party-competition.css), [party-collection.css](../party-collection.css), [daily-server.css](../daily-server.css) |
+| Mobile play and results | [mobile-play.css](../mobile-play.css), [mode-navigation.js](../mode-navigation.js) |
 | Mobile lobby | [party-lobby.css](../party-lobby.css), [party-rush.js](../party-rush.js), [party-social.js](../party-social.js) |
 | Discord layout and final overrides | [discord-layout.js](../discord-layout.js), [discord-responsive.css](../discord-responsive.css) |
 
@@ -84,6 +85,12 @@ Use one roster and one set of social controls. Keep seats in their original orde
 Below 760 px, show **Solo**, **Party** and **Duels** when a server party is available. Keep the fallback party cards until the shared navigation can open that room. Keep Daily in one place below Start. Omit unavailable server actions on phones. Wider layouts keep **Online** and their existing entry cards.
 
 Show the category, level, personal goal, accuracy and streak above **Start 60-second round**. Allow long category labels to wrap. Keep two columns in the picker and return focus to its toggle after selection or Escape. Show one score for the selected category. Clear it immediately on account or topic changes. Keep the heading neutral while loading or after a failed read. Show **Set your first score** only after a successful read without a record.
+
+### Mobile play and results · M4
+
+Keep the clock visible when a long card scrolls. Wrap the question and all choices. Reserve space for answer keys, player picks and the Climb coin preview. Give answers, lifelines, bank and lock controls at least 44 CSS pixels of height. Show only information relevant to the live decision. The shop and player titles stay outside the timed question.
+
+Show the outcome and next action before private rewards. Keep the score save warning and retry beside the Solo replay action. Preserve the server's rematch count and the host's return control. Use one set of controls in the same visual and keyboard order. See the [mobile checks](MOBILE_FRAME.md#m4--play-and-results).
 
 ## Visual regression checks
 

@@ -52,7 +52,7 @@ Phase numbers have been reused. The second independent assessment called its soc
 ## Next mobile checks
 
 - Verify the [frame, party lobby and Solo home](MOBILE_FRAME.md#checks-on-phones) in Discord on iPhone and Android. Browser checks cover simulated insets and test accounts.
-- **M4 · Play and results** is planned. Keep questions, timers and answers reachable, and check that private rewards leave room for the next action.
+- **[M4 · Play and results](MOBILE_FRAME.md#m4--play-and-results)** has browser coverage. Check long questions, captain controls and the order of rematch and reward details on the two phones before signing off.
 - **M5 · Discord playtest and rollout** covers testing with friends and the remaining release checks.
 
 ## What party history covers
