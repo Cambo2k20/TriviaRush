@@ -1,3 +1,4 @@
+import { testWalletStorage } from "./wallet-storage-test.mjs";
 import { prepareHardQuestions, testHardQuestions } from "./hard-questions-test.mjs";
 import { prepareStarWars, testStarWars } from "./star-wars-category-test.mjs";
 import { categoryUpgrade } from "./category-upgrade-test.mjs";
@@ -216,6 +217,7 @@ try {
       }
     }
   }
+  await testWalletStorage(fresh);
   await testMythologyDraw(fresh);
   await testGuestOnboardingAndSoloRecovery(fresh);
   await testSoloQuestionOrder(fresh);
