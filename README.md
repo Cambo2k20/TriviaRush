@@ -155,9 +155,9 @@ Apply only missing migrations from `supabase/migrations/` in timestamp order. Th
 21. `20261222200325_party_question_repeats.sql` improves question rotation across games on the same server. Existing decks, scores and question history stay intact.
 22. `20261222205920_expand_hard_questions.sql` adds 280 hard cards. Serving the matching Leda audio first makes narration available as soon as these cards are dealt. The migration checks for conflicting keys and keeps existing cards, game history and scores intact.
 23. `20261223051829_add_family_guy_category.sql` adds Family Guy and 120 reviewed questions. Deploy the picker and voice assets first. The migration rejects conflicting category or question data and can be reapplied safely. No Edge Function changes.
-24. `20261225060100_wallet_storage.sql` adds private Rush Coin storage, immutable rules and balance reconciliation. The first ruleset has no payouts. No backfill is needed.
-25. `20261225060200_wallet_settlement.sql` adds private completion records, a scheduled retry and the signed-in wallet read.
-26. `20261225060300_wallet_game_events.sql` pins rules at game start and records new finishes once. Apply both R1b migrations before publishing the Account panel. Game payouts stay at zero. No Edge Function changes are required.
+24. `20261225061534_wallet_storage.sql` adds private Rush Coin storage, immutable rules and balance reconciliation. The first ruleset has no payouts. No backfill is needed.
+25. `20261225061612_wallet_settlement.sql` adds private completion records, a scheduled retry and the signed-in wallet read.
+26. `20261225061622_wallet_game_events.sql` pins rules at game start and records new finishes once. Apply both R1b migrations before publishing the Account panel. Game payouts stay at zero. No Edge Function changes are required.
 
 For lobby updates, publish the frontend after the database changes. Relaunch open Discord Activities to load the new lobby. Use `supabase/seed.sql` only when setting up a fresh local database.
 

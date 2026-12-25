@@ -6,7 +6,7 @@
 
 A permanent profile starts at zero. The database creates its balance row on the first transaction. Linking or unlinking Discord leaves the profile's balance intact. Deleting the profile removes its wallet and private history. No earlier game is replayed.
 
-Only the database owner can post entries. The [storage migration](../supabase/migrations/20261225060100_wallet_storage.sql) denies client table access and keeps the posting function private. Each entry records an opaque source UUID, reason, amount, rule version and server timestamp. Keep Discord identifiers, player names, questions and answers out of these records.
+Only the database owner can post entries. The [storage migration](../supabase/migrations/20261225061534_wallet_storage.sql) denies client table access and keeps the posting function private. Each entry records an opaque source UUID, reason, amount, rule version and server timestamp. Keep Discord identifiers, player names, questions and answers out of these records.
 
 - Rewards use a positive amount and one entry per player, source and reason. A purchase has one negative amount per request. A retry must match the original request.
 - The wallet lock serialises balance changes. An invalid entry rolls the balance change back. A purchase cannot overdraw a wallet.
@@ -26,7 +26,7 @@ Run `npm run test:baseline` for the [storage tests](../scripts/wallet-storage-te
 
 ## R1b · Completion and recovery
 
-Apply the [settlement](../supabase/migrations/20261225060200_wallet_settlement.sql) and [game events](../supabase/migrations/20261225060300_wallet_game_events.sql) migrations in that order before publishing the frontend. The new RPC takes no player ID. A permanent player opening **Account → Rush Coins** gets their own balance, pending flag and up to ten recent transactions. The client clears the view on account changes and discards late replies.
+Apply the [settlement](../supabase/migrations/20261225061612_wallet_settlement.sql) and [game events](../supabase/migrations/20261225061622_wallet_game_events.sql) migrations in that order before publishing the frontend. The new RPC takes no player ID. A permanent player opening **Account → Rush Coins** gets their own balance, pending flag and up to ten recent transactions. The client clears the view on account changes and discards late replies.
 
 | Mode | Rules selected | Completion saved |
 | --- | --- | --- |

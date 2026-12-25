@@ -2,7 +2,7 @@
 
 [Project overview](PROJECT_OVERVIEW.md) · [Known issues](KNOWN_ISSUES.md) · [Release history](CHANGELOG.md)
 
-**Last reviewed 23 December 2026.** The [question bank](QUESTION_STANDARDS.md#question-bank) contains 2,000 cards across 16 categories, including 40 hard questions per category. Phase 7A covers historical review accuracy, lobby layout and release checks. Further ideas below are proposals.
+**Last reviewed 25 December 2026.** The [question bank](QUESTION_STANDARDS.md#question-bank) contains 2,000 cards across 16 categories, including 40 hard questions per category. Phase 7A covers historical review accuracy, lobby layout and release checks. Further ideas below are proposals.
 
 ## Rush Coins, the shop and titles
 
@@ -10,8 +10,8 @@ The rewards roadmap uses R1 to R6 to distinguish it from the earlier numbered re
 
 | Phase | Scope | Status |
 | --- | --- | --- |
-| R1a | [Private wallet, ledger and rules](wallet.md) | In review |
-| R1b | [Completion tracking, retry and private Account view](wallet.md#r1b--completion-and-recovery) | In review |
+| R1a | [Private wallet, ledger and rules](wallet.md) | [Delivered](https://github.com/Cambo2k20/TriviaRush/pull/98) |
+| R1b | [Completion tracking, retry and private Account view](wallet.md#r1b--completion-and-recovery) | [Delivered](https://github.com/Cambo2k20/TriviaRush/pull/99) |
 | R2 | Server payouts, including banking and checkpoints in The Climb | Planned |
 | R3 | Category XP in Discord games and 80 mastery titles | Planned |
 | R4 | Shop and collection with 12 permanent cosmetics | Planned |
