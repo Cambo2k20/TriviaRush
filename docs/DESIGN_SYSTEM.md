@@ -62,15 +62,22 @@ Keep keyboard focus visible. Use native buttons and dialogs, announce meaningful
 | Home and friends | [home-redesign.css](../home-redesign.css), [social-redesign.css](../social-redesign.css) |
 | Questions, streak and review | [styles.css](../styles.css), [round-feedback.css](../round-feedback.css) |
 | Party and Daily | [party-rush.css](../party-rush.css), [party-competition.css](../party-competition.css), [party-collection.css](../party-collection.css), [daily-server.css](../daily-server.css) |
+| Mobile lobby | [party-lobby.css](../party-lobby.css), [party-rush.js](../party-rush.js), [party-social.js](../party-social.js) |
 | Discord layout and final overrides | [discord-layout.js](../discord-layout.js), [discord-responsive.css](../discord-responsive.css) |
 
-At 980 px and wider, Home uses a full-width All categories button above four rows of four topics. Stack each topic icon above its label. Family Guy uses a mint retro television with a question mark. On phones, keep the two-column picker, level and progress bar. Star Wars uses gold crossed sabres. At 760 px and wider, the ranking list and footer share one scroll area. The party dialog compacts at 820 px wide or 680 px high and stacks the roster below the stage at 710 px wide or less. Respect safe-area insets. Picture-in-picture asks the player to expand while existing timers continue.
+At 980 px and wider, Home uses a full-width All categories button above four rows of four topics. Stack each topic icon above its label. Family Guy uses a mint retro television with a question mark. On phones, keep the two-column picker, level and progress bar. Star Wars uses gold crossed sabres. At 760 px and wider, the ranking list and footer share one scroll area. The party dialog compacts at 820 px wide or 680 px high and stacks the in-game standings below the stage at 710 px wide or less. Respect safe-area insets. Picture-in-picture asks the player to expand while existing timers continue.
 
 ### Mobile frame · M0 and M1
 
 Below 760 px, reserve Discord’s reported insets once. Keep the compact header, one-tap **Leda** and **Sound** above the scrolling page. Put **Lounge** inside Sound. Keep the microphone for answering separate. The bottom row contains **Home**, **Rankings**, **Alerts** and **Account**. Use the actual row height, including the bottom inset, and keep 44 × 44 px targets. Hide zero counts, guest alerts and the dock during play. Preserve the wide layout on rotation.
 
 See the [mobile baseline and device checks](MOBILE_FRAME.md) for the three portrait sizes, the short landscape case and the procedure for comparing the latest rewards build.
+
+### Mobile party lobby · M2
+
+At 710 px and below, put the two vote cards, one line of rules, ready count and up to four seats above Start or the waiting message. Place the last winner and score, history, personal stats and full rules below the action. Keep the existing Shop control beside the heading and show Invite when Discord offers it.
+
+Use one roster and one set of social controls. Keep seats in their original order within the preview. Let a player open their row in one tap, or expand the entire party. Preserve the open menu, focus and scroll during vote updates. Return the roster to its normal position for wider windows, detail panels and active play. Leave match standings and answer visibility to their existing renderers.
 
 ## Visual regression checks
 

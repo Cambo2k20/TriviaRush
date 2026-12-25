@@ -180,8 +180,12 @@ try {
       assert.equal(await at(".party-row").count(), count);
       const rows = await at("#partyDialog").evaluate(el => {
         const clip = el.getBoundingClientRect();
-        return [...el.querySelectorAll(".party-row")].filter(row => row.getBoundingClientRect().bottom <= clip.bottom).length;
+        return [...el.querySelectorAll(".party-row")].filter(row => {
+          const rect = row.getBoundingClientRect();
+          return rect.height > 0 && rect.top >= clip.top && rect.bottom <= clip.bottom;
+        }).length;
       });
+      assert.equal(rows, Math.min(count, 4), "Show up to four complete seats before scrolling");
       console.log("PASS lobby", w, h, count, "players,", rows, "full rows before scrolling");
       await snapshot("lobby-" + w + "x" + h + "-" + count);
       await at("#partyInvite").evaluate(el => el.scrollIntoView({ block: "end", behavior: "instant" }));

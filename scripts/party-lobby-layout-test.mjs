@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { chromium } from "playwright-core";
 import { startLocalServer } from "./serve-local.mjs";
+import { checkMobileLobby } from "./mobile-lobby-checks.mjs";
 
 // Render the shipped dialog and styles. No Discord session or remote API.
 process.env.TRIVIA_RUSH_LOCAL_SUPABASE_URL = "http://127.0.0.1:54321";
@@ -294,6 +295,8 @@ try {
   console.log("PASS Party Rush and Climb MP3 deadlines, suggestions, early locks and Lounge return in Chrome");
   console.log("PASS 6-player lobby, invitations, mobile layout, placements, history, solo starts and private stats in Chrome");
   console.log("PASS Equipped titles, coin receipts, private XP, unlocks and 12-category summit breakdown in Chrome");
+  await page.close();
+  await checkMobileLobby(browser, url);
 } finally {
   await browser?.close();
   server.close();
