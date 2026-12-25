@@ -170,3 +170,9 @@ Each Discord question plays a timed instrumental. Use the same deadline as the v
 Use a private wallet per permanent player profile across devices and servers. Scores, rankings, global XP and category XP keep their current meanings. Guests have no wallet. The initial rule version awards nothing and historical games receive no coins. Future cosmetics must leave scoring, timing and lifelines unchanged.
 
 Use the server's transaction history to explain each balance. Repeat requests return the original receipt. Corrections add a linked entry and preserve the earlier one. See [wallet operations](wallet.md).
+
+## D25 · Save one wallet completion per player and game
+
+Pin the current rules when the server starts a run. A run already in progress at rollout stays unversioned and earns nothing. A finish can happen while nobody is watching, so the server records it even if nobody opens the results screen. A reconnect reuses the same run. A rematch gets a new one.
+
+A zero-credit finish is a completion, independent of future reward eligibility. Preserve the original facts if posting fails. Retry in the database and show pending status privately without changing the game result. Only a confirmed credit appears in the balance.

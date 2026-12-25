@@ -1,0 +1,87 @@
+#accountWallet {
+  margin-top: 12px;
+  border-top: 1px solid var(--outline);
+  font-size: .88rem;
+  font-variant-numeric: tabular-nums;
+}
+
+#accountWallet summary,
+#walletBalance:not([hidden]),
+#walletTransactions li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+#accountWallet summary {
+  min-height: 44px;
+  padding-top: 8px;
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+}
+
+#accountWallet summary::-webkit-details-marker { display: none; }
+
+#accountWallet summary:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+}
+
+#accountWallet summary::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  margin: 0 4px 4px;
+  border: solid var(--cyan);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+#accountWallet[open] summary::after {
+  margin-block: 4px 0;
+  transform: rotate(225deg);
+}
+
+#accountWallet summary small {
+  margin-left: auto;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+#walletBalance,
+#walletTransactions li {
+  justify-content: space-between;
+  overflow-wrap: anywhere;
+}
+
+#walletBalance strong,
+#walletTransactions b {
+  color: var(--yellow);
+  text-align: right;
+}
+
+#walletStatus,
+#walletTransactions time {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: .8rem;
+  line-height: 1.45;
+}
+
+#walletTransactions {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#walletTransactions li {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--outline);
+}
+
+#walletRefresh:disabled {
+  opacity: .55;
+  cursor: wait;
+}

@@ -1,3 +1,5 @@
+import { testWalletSettlement } from "./wallet-settlement-test.mjs";
+import { testWalletGameEvents } from "./wallet-game-events-test.mjs";
 import { testWalletStorage } from "./wallet-storage-test.mjs";
 import { prepareHardQuestions, testHardQuestions } from "./hard-questions-test.mjs";
 import { prepareStarWars, testStarWars } from "./star-wars-category-test.mjs";
@@ -218,6 +220,8 @@ try {
     }
   }
   await testWalletStorage(fresh);
+  await testWalletSettlement(fresh);
+  await testWalletGameEvents(fresh);
   await testMythologyDraw(fresh);
   await testGuestOnboardingAndSoloRecovery(fresh);
   await testSoloQuestionOrder(fresh);

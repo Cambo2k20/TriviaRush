@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="styles.css?v=14">
   <link rel="stylesheet" href="progression-ui.css?v=1">
   <link rel="stylesheet" href="category-progression-ui.css?v=1">
+  <link rel="stylesheet" href="wallet-ui.css?v=1">
   <link rel="stylesheet" href="home-redesign.css?v=7">
   <link rel="stylesheet" href="social-redesign.css?v=3">
   <link rel="stylesheet" href="unified-shell.css?v=1">
@@ -657,6 +658,23 @@
       <strong id="accountPlayerName">Guest player</strong>
       <small id="accountDiscordName" class="discord-identity" hidden></small>
       <small id="accountIdentifier">#----</small>
+      <details id="accountWallet" hidden>
+        <summary>
+          <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="11" fill="var(--yellow)"/>
+            <circle cx="12" cy="12" r="8.5" fill="none" stroke="var(--yellow-dark)"/>
+            <path d="M13.5 5 7 13h4L10 19l7-9h-4.5z" fill="var(--bg)"/>
+          </svg>
+          Rush Coins
+          <small>Only you</small>
+        </summary>
+        <div role="status" aria-atomic="true">
+          <div id="walletBalance" hidden>Balance <strong></strong></div>
+          <div id="walletStatus"></div>
+        </div>
+        <ol id="walletTransactions" aria-label="Recent transactions"></ol>
+        <button id="walletRefresh" class="text-button" type="button">Refresh</button>
+      </details>
     </div>
 
     <button id="privacyButton" type="button" class="secondary-button" aria-haspopup="dialog">Privacy &amp; safety</button>
@@ -1260,13 +1278,14 @@
   <script src="leda-host.js?v=3"></script>
   <script src="daily-server.js?v=5"></script>
   <script src="player-privacy.js?v=1"></script>
+  <script src="wallet-ui.js?v=1"></script>
   <script src="voice-answers.js?v=1"></script>
   <script src="the-climb.js?v=5"></script>
   <script src="party-history.js?v=6"></script>
   <script src="party-competition.js?v=4"></script>
   <script src="party-social.js?v=2"></script>
   <script src="party-rush.js?v=16"></script>
-  <script src="app.js?v=58"></script>
+  <script src="app.js?v=59"></script>
   <script src="social-redesign.js?v=8"></script>
   <script src="home-redesign.js?v=9"></script>
   <script src="unified-shell.js?v=1"></script>

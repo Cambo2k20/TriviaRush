@@ -55,6 +55,9 @@ begin
   perform public.join_duel(live->>'room_code');
   insert into solo_cron_test.fixture select 'disconnected duel', host_player, id, 0, ends_at
     from public.duel_matches where id=(live->>'match_id')::uuid;
+  -- Use a separate synthetic pending finish to verify the real wallet worker.
+  insert into trivia_private.wallet_completions(player_id,run_id,mode,rule_version,units,retry_at)
+    values (host_player, host_player, 'solo', 1, '{}', clock_timestamp() - interval '1 minute');
 end
 $setup$;
 
@@ -138,5 +141,10 @@ begin
       then raise exception 'Disconnected duel was not settled exactly once'; end if;
     raise notice 'PASS scheduled tick %: one session, % points, % global XP, % Science XP', tick, scored.score, global_xp, science_xp;
   end loop;
+  if not exists (
+    select from trivia_private.wallet_completions w join solo_cron_test.fixture f
+      on f.player=w.player_id and f.scenario='disconnected duel'
+    where w.run_id=f.player and w.attempts=1 and w.settled_at is not null and w.retry_at is null
+  ) then raise exception 'The scheduled wallet retry did not settle the pending finish once'; end if;
 end
 $verify$;

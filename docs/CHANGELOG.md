@@ -4,6 +4,13 @@
 
 Selected changes merged into `main`, newest first. Dates follow repository history. Cloudflare builds, database migrations and Edge Function deployments can finish separately. For the full record, see [commit history](https://github.com/Cambo2k20/TriviaRush/commits/main/).
 
+## 25 December 2026
+
+### Rush Coins · R1
+
+- Permanent players can open **Account → Rush Coins** to see their private balance, pending rewards and ten most recent transactions. Each wallet starts at zero. [#98](https://github.com/Cambo2k20/TriviaRush/pull/98)
+- The server records new finishes once per player, including banks and summit wins in The Climb. If a credit fails, the server retries it using the original rules. R1 awards zero coins and leaves scores, XP and earlier games unchanged. [#99](https://github.com/Cambo2k20/TriviaRush/pull/99) · [Wallet checks](wallet.md)
+
 ## 23 December 2026
 
 ### Family Guy

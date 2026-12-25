@@ -21,6 +21,10 @@ Start with the [project overview](docs/PROJECT_OVERVIEW.md) for the game, code m
 - Installable PWA with in-app notifications and optional Web Push.
 - Global and category progression are implemented and covered across solo, live-duel and turn-based flows.
 
+## Rush Coins
+
+Permanent players can open **Account → Rush Coins** for their balance, pending status and ten latest transactions. The R1 foundation records finishes without awarding coins. Game points and XP keep their existing rules. See [wallet operations](docs/wallet.md).
+
 ## Discord parties
 
 Open Trivia Rush in a Discord server to join the party for that Activity instance. The game handles a saved Solo game, duel or nickname prompt first. The first active player hosts. If the host leaves or loses connection, another player takes over. Select **Other modes** to go Home and **Discord party** to rejoin from Home or Online. Guests, direct messages and the standalone site keep the regular menu.
@@ -118,7 +122,7 @@ npm test
 
 - `npm run test:edge` runs the Discord and privacy tests with Deno and simulated requests.
 - `npm run test:lobby` checks the lobby in headless Google Chrome. It requires Chrome installed locally.
-- `npm run test:solo-cron` checks two real expiry job executions in Docker.
+- `npm run test:solo-cron` checks two real expiry job executions and concurrent wallet transactions in Docker.
 
 For a Docker-backed local database and a frontend that is safely wired to it,
 follow `docs/local-supabase-development.md`. The local server injects local
@@ -151,7 +155,9 @@ Apply only missing migrations from `supabase/migrations/` in timestamp order. Th
 21. `20261222200325_party_question_repeats.sql` improves question rotation across games on the same server. Existing decks, scores and question history stay intact.
 22. `20261222205920_expand_hard_questions.sql` adds 280 hard cards. Serving the matching Leda audio first makes narration available as soon as these cards are dealt. The migration checks for conflicting keys and keeps existing cards, game history and scores intact.
 23. `20261223051829_add_family_guy_category.sql` adds Family Guy and 120 reviewed questions. Deploy the picker and voice assets first. The migration rejects conflicting category or question data and can be reapplied safely. No Edge Function changes.
-24. `20261225060100_wallet_storage.sql` adds private Rush Coin storage, immutable rules and balance reconciliation. The first ruleset has no payouts. No backfill is needed.
+24. `20261225061534_wallet_storage.sql` adds private Rush Coin storage, immutable rules and balance reconciliation. The first ruleset has no payouts. No backfill is needed.
+25. `20261225061612_wallet_settlement.sql` adds private completion records, a scheduled retry and the signed-in wallet read.
+26. `20261225061622_wallet_game_events.sql` pins rules at game start and records new finishes once. Apply both R1b migrations before publishing the Account panel. Game payouts stay at zero. No Edge Function changes are required.
 
 For lobby updates, publish the frontend after the database changes. Relaunch open Discord Activities to load the new lobby. Use `supabase/seed.sql` only when setting up a fresh local database.
 
