@@ -13,6 +13,10 @@ Scores, attempts and deadlines belong to the server. A reconnect resumes the ser
 | Live duel | 2 | Beat an opponent playing at the same time | 30, 60 or 90 seconds |
 | Turn-based challenge | 2 | Beat an opponent playing separately | 30, 60 or 90 seconds per turn |
 
+## Rush Coins
+
+Open **Account → Rush Coins** on a permanent account to see the balance, any pending rewards and up to ten recent transactions. **Refresh** reloads that account’s wallet. Guests have no wallet. In R1 every game pays zero, including a bank or summit in The Climb. No scores, XP, records, lifelines or timers change. The [rewards roadmap](ROADMAP.md) puts earning in R2 and spending in R4.
+
 ## Shared Discord lobby
 
 After sign-in and any recovery prompt, players in the same server Activity enter one lobby. The first eligible player hosts. The host can change when someone leaves or loses connection. **Other modes** returns to the regular menu. **Discord party** opens the lobby again.

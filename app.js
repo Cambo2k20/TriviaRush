@@ -421,6 +421,7 @@
     player: () => state.user,
     rpc: (name, params) => supabaseClient.rpc(name, params)
   });
+  const wallet = window.createRushWallet?.(() => readOptionalRpc("get_my_wallet"));
   const reviewDialog = document.querySelector("#reviewDialog");
   const reviewList = document.querySelector("#reviewList");
   const reviewStatus = document.querySelector("#reviewStatus");
@@ -628,6 +629,7 @@
     clearReview();
     if (reviewDialog.open) reviewDialog.close();
     playerPrivacy?.reset();
+    wallet?.setAvailable(false);
     state.discordIdentity = null;
     renderAccountDiscordName();
     state.profile = null;
@@ -1054,6 +1056,7 @@
       isPermanentAccount &&
       !setupPending &&
       !isRecovery;
+    wallet?.setAvailable(showManage && state.profile?.id === state.user.id);
 
     if (elements.accountAuthTabs) {
       elements.accountAuthTabs.hidden =

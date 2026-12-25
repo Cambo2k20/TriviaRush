@@ -29,6 +29,7 @@ Use the existing CSS variables. The party dialog has its own palette scoped to `
 
 | Surface | What the player should see |
 | --- | --- |
+| Account | Signed-in players can expand **Rush Coins** in their own player card. Show the confirmed balance, pending rewards and recent signed amounts. Keep the balance blank during loading or an error. Clear the display when closed or on an account change. |
 | Lobby | Both mode cards, votes, their own selection, the host and the ready count. State why Start is unavailable. |
 | Party Rush question | Round number, question within the round, difficulty, A/B/C options, countdown and connected answer count. Show **Locking in…** while saving and **Locked in** after acceptance. Hide choices from other players. |
 | Reveal | Mark the correct answer with a tick. Identify the player's own pick and mark a wrong pick with a cross. Show times and awards only when the server releases them. |
@@ -52,6 +53,7 @@ Keep keyboard focus visible. Use native buttons and dialogs, announce meaningful
 | Area | Files |
 | --- | --- |
 | Shared shell and navigation | [unified-shell.css](../unified-shell.css), [mode-navigation.css](../mode-navigation.css) |
+| Private wallet in Account | [wallet-ui.js](../wallet-ui.js), [wallet-ui.css](../wallet-ui.css) |
 | Home and friends | [home-redesign.css](../home-redesign.css), [social-redesign.css](../social-redesign.css) |
 | Questions, streak and review | [styles.css](../styles.css), [round-feedback.css](../round-feedback.css) |
 | Party and Daily | [party-rush.css](../party-rush.css), [party-competition.css](../party-competition.css), [party-collection.css](../party-collection.css), [daily-server.css](../daily-server.css) |

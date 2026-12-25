@@ -11,7 +11,7 @@ The rewards roadmap uses R1 to R6 to distinguish it from the earlier numbered re
 | Phase | Scope | Status |
 | --- | --- | --- |
 | R1a | [Private wallet, ledger and rules](wallet.md) | In review |
-| R1b | Completion tracking, retry and private Account view | Next |
+| R1b | [Completion tracking, retry and private Account view](wallet.md#r1b--completion-and-recovery) | In review |
 | R2 | Server payouts, including banking and checkpoints in The Climb | Planned |
 | R3 | Category XP in Discord games and 80 mastery titles | Planned |
 | R4 | Shop and collection with 12 permanent cosmetics | Planned |
