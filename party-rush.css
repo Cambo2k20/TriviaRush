@@ -374,6 +374,8 @@ button.party-entry { background: #252550; border-color: #5e5b9f; }
 .cl-strip strong { font: 800 1.65rem/1.05 var(--pr-font); }
 .cl-strip div:first-child strong, .cl-score { color: var(--pr-gold); }
 .cl-strip div:last-child strong { color: var(--pr-mint); }
+.cl-coins { color: var(--pr-gold); font-size: .78rem; font-weight: 700; }
+.cl-coin-hint { color: var(--pr-dim); line-height: 1.35; }
 .cl-ladder { list-style: none; margin: 0 0 16px; padding: 0 0 14px; border-bottom: 1px solid var(--pr-line); }
 .cl-ladder li {
   display: grid; grid-template-columns: 24px 1fr auto 17px; gap: 6px; align-items: center;
@@ -420,4 +422,22 @@ button.party-entry { background: #252550; border-color: #5e5b9f; }
   .cl-ladder li { font-size: .86rem; }
   #partyDialog .pr-option .cl-tally { font-size: .7rem; }
   #partyDialog[data-mode="climb"] .pr-option { gap: 9px; }
+}
+
+/* Keep the bank and all three lifelines within reach below the coin preview. */
+@media (max-height: 680px) {
+  #partyDialog[data-mode="climb"][data-phase="question"] {
+    --pr-pad: 10px;
+    max-height: calc(100dvh - 16px - var(--safe-top,0px) - var(--safe-bottom,0px));
+  }
+  #partyDialog[data-mode="climb"][data-phase="question"] .party-head { padding-block: 5px; }
+  #partyDialog[data-mode="climb"] #partyStage,
+  #partyDialog[data-mode="climb"] #partyStage .pr-body,
+  #partyDialog[data-mode="climb"] .pr-options { gap: 7px; }
+  #partyDialog[data-mode="climb"][data-phase="question"] h2 {
+    font-size: clamp(1.35rem, 2.4vw, 1.55rem);
+    line-height: 1.12;
+  }
+  #partyDialog[data-mode="climb"] .pr-option { min-height: 44px; padding-block: 5px; }
+  .cl-strip { padding-block: 4px; }
 }

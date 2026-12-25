@@ -1,3 +1,6 @@
+import { testRewardUpgrade } from "./wallet-rewards-test.mjs";
+import { testWalletPartyRewards } from "./wallet-party-rewards-test.mjs";
+import { testWalletIndividualRewards } from "./wallet-individual-rewards-test.mjs";
 import { testWalletSettlement } from "./wallet-settlement-test.mjs";
 import { testWalletGameEvents } from "./wallet-game-events-test.mjs";
 import { testWalletStorage } from "./wallet-storage-test.mjs";
@@ -181,10 +184,18 @@ try {
   const family = categoryUpgrade({ id: "family_guy", label: "Family Guy", sort: 160,
     icon: "retro_tv", colour: "#54E1BD", tiers: [35, 45, 40] });
   let reviewed, starWars, hardQuestions, familyGuy;
-  for (const filename of readdirSync(directory).filter(name => name.endsWith(".sql")).sort()) {
+  const migrations = readdirSync(directory).filter(name => name.endsWith(".sql")).sort();
+  for (const filename of migrations) {
     // PGlite has no background workers. test:solo-cron applies this migration on native PostgreSQL.
     if (filename === "20261128202202_finalise_overdue_solo_runs.sql") continue;
     const sql = readFileSync(resolve(directory, filename), "utf8");
+    if (filename.endsWith("_wallet_rewards.sql")) {
+      const start = migrations.indexOf(filename);
+      const end = migrations.findIndex(name => name.endsWith("_wallet_results.sql"));
+      assert(end >= start, "Missing R2 result migration");
+      await testRewardUpgrade(fresh, migrations.slice(start, end + 1)
+        .map(name => readFileSync(resolve(directory, name), "utf8")));
+    }
     if (filename.endsWith("_rebalance_question_choices.sql")) {
       await testChoiceMigration(fresh, sql);
     } else if (filename.endsWith("_three_climb_lifelines.sql")) {
@@ -222,6 +233,8 @@ try {
   await testWalletStorage(fresh);
   await testWalletSettlement(fresh);
   await testWalletGameEvents(fresh);
+  await testWalletIndividualRewards(fresh);
+  await testWalletPartyRewards(fresh);
   await testMythologyDraw(fresh);
   await testGuestOnboardingAndSoloRecovery(fresh);
   await testSoloQuestionOrder(fresh);

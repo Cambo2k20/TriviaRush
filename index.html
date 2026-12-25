@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="styles.css?v=14">
   <link rel="stylesheet" href="progression-ui.css?v=1">
   <link rel="stylesheet" href="category-progression-ui.css?v=1">
-  <link rel="stylesheet" href="wallet-ui.css?v=1">
+  <link rel="stylesheet" href="wallet-ui.css?v=2">
   <link rel="stylesheet" href="home-redesign.css?v=7">
   <link rel="stylesheet" href="social-redesign.css?v=3">
   <link rel="stylesheet" href="unified-shell.css?v=1">
@@ -22,7 +22,7 @@
   <link rel="stylesheet" href="mode-navigation.css?v=7">
   <link rel="stylesheet" href="daily-server.css?v=2">
   <link rel="stylesheet" href="round-feedback.css?v=1">
-  <link rel="stylesheet" href="party-rush.css?v=8">
+  <link rel="stylesheet" href="party-rush.css?v=9">
   <link rel="stylesheet" href="party-competition.css?v=2">
   <link rel="stylesheet" href="party-collection.css?v=1">
   <link rel="stylesheet" href="party-social.css?v=2">
@@ -276,6 +276,7 @@
             <p><strong id="correctTotal">0</strong> of <strong id="answeredTotal">0</strong> correct · Best streak <strong id="bestStreakTotal">0</strong></p>
             <p id="resultXp" aria-live="polite"></p>
           </div>
+          <div id="soloReward" class="wallet-result" role="status" hidden></div>
           <div id="roundLevel" hidden>
             <div><strong id="earnedXp"></strong><span id="levelTarget"></span></div>
             <progress id="levelProgress" max="100" value="0" aria-label="Global level progress"></progress>
@@ -485,6 +486,7 @@
           <div><span>You</span><strong id="duelFinalSelfScore">0</strong></div>
           <div><span id="duelFinalOpponentName">Opponent</span><strong id="duelFinalOpponentScore">0</strong></div>
         </div>
+        <div id="duelReward" class="wallet-result" role="status" hidden></div>
         <button type="button" id="duelReview" data-review="duel" class="review-link" hidden>Review your answers</button>
         <div class="result-actions">
           <button id="duelRematchButton" class="primary-button" type="button">Create rematch</button>
@@ -1157,6 +1159,7 @@
       <h3 id="dailyScoreTitle">Your score</h3>
       <strong id="dailyScore"></strong><span id="dailyPlace"></span>
       <p id="dailyPoints"></p>
+      <div id="dailyReward" class="wallet-result" role="status" hidden></div>
       <button id="dailyCopy" class="review-link" type="button">Copy result</button>
       <textarea id="dailyShareText" hidden readonly aria-label="Copy this result"></textarea>
       <details id="dailyReview" hidden>
@@ -1276,16 +1279,16 @@
   <script src="sound-controls.js?v=4"></script>
   <script src="voice-player.js?v=3"></script>
   <script src="leda-host.js?v=3"></script>
-  <script src="daily-server.js?v=5"></script>
+  <script src="daily-server.js?v=6"></script>
   <script src="player-privacy.js?v=1"></script>
-  <script src="wallet-ui.js?v=1"></script>
+  <script src="wallet-ui.js?v=2"></script>
   <script src="voice-answers.js?v=1"></script>
-  <script src="the-climb.js?v=5"></script>
+  <script src="the-climb.js?v=6"></script>
   <script src="party-history.js?v=6"></script>
   <script src="party-competition.js?v=4"></script>
   <script src="party-social.js?v=2"></script>
-  <script src="party-rush.js?v=16"></script>
-  <script src="app.js?v=59"></script>
+  <script src="party-rush.js?v=17"></script>
+  <script src="app.js?v=60"></script>
   <script src="social-redesign.js?v=8"></script>
   <script src="home-redesign.js?v=9"></script>
   <script src="unified-shell.js?v=1"></script>

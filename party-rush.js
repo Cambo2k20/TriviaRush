@@ -402,6 +402,7 @@
       s.panel=null;
       const key = JSON.stringify([d.step,d.host,d.mine,ready,me.ready,d.picker,player(d,d.picker)?.name,
         d.mode,d.votes,d.vote,d.invite,d.climb?.suggestions,s.confirm,d.rematch,d.next_picker,d.solo,d.solo_stats,
+        d.reward,d.coin_preview,
         player(d,d.next_picker)?.name,d.session?.map(row=>[row, player(d,row.seat)?.name])]);
       if (s.stageKey === key) return;
       s.stageKey = key;
@@ -572,6 +573,12 @@
       if (phase==="final") {
         const c=d.climb;
         if (d.solo && best && (c || !best.record)) note((best.record?"New personal best":"Personal best")+" · "+points(best.best));
+        if (me.playing && d.reward && window.renderRushReward) {
+          const receipt=el("div","wallet-result");
+          receipt.setAttribute("role","status");
+          window.renderRushReward(receipt,d.reward);
+          body.append(receipt);
+        }
         finalActions(d,me,host,body);
         if (me.playing) body.append(resultControl({
           mode:c?"climb":"rush",players:players.map(p=>({...p,you:p.seat===d.me})),questions:d.number,
@@ -626,6 +633,7 @@
       s.failures=0;
       s.end = performance.now() + Date.parse(data.deadline)-Date.parse(data.server_now)-Math.min(400,latency/2);
       $("Connection").textContent = "Connected";
+      if (!$("Exit").hidden) explainExit(data);
       message("");
       if (different) {
         s.lastWin=null;
@@ -815,12 +823,17 @@
         load:before=>history({p_guild:s.guild,p_before:before})
       });
     }
+    function explainExit(data) {
+      $("Exit").querySelector("span").textContent =
+        (data.solo ? "This ends your solo run." : "The party will keep playing.") +
+        (data.coins_enabled ? " Leave now and you won’t earn coins for this game." : "");
+    }
     function askLeave() {
       const s=current;
       if (!s) return;
       if (s.socialBusy) return;
       if (inGame(s.data) && player(s.data,s.data.me)?.playing) {
-        $("Exit").querySelector("span").textContent=s.data.solo?"This ends your solo run.":"The party will keep playing.";
+        explainExit(s.data);
         $("Exit").hidden=false;
         $("Exit").querySelector("button").focus();
       } else reset();

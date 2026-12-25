@@ -61,3 +61,23 @@ If retries fail repeatedly, pause the job with `select cron.unschedule('retry-wa
 - `npm run test:baseline` exercises all eight mode paths and an interrupted posting, including a retry after a rule change.
 - `npm run test:frontend` exercises the private panel, account changes and stale results. In Discord, check a permanent account, switch to a guest and return. Only the permanent account should see the panel.
 - `npm run test:solo-cron` checks the scheduled retry on a disposable PostgreSQL database, then uses separate connections to race repeated credits, different credits and competing purchases.
+
+## R2 rollout
+
+Install the [four R2 migrations](../README.md#database-deployment) in order, after R1. Deploy the client after the database. No new Edge Function, client permission or external service is needed. The migration itself creates no paying version. The first paying version covers every permanent account on that database, so use an isolated database for a private pilot.
+
+Check the current setting as the database owner. A fresh R1 upgrade should still report version 1 and false.
+
+```sql
+select version, rates <> '{}'::jsonb as earnings_enabled
+from trivia_private.wallet_rules order by version desc limit 1;
+```
+
+For an approved pilot use `select trivia_private.set_earnings_enabled(true);`. To pause new earnings use `select trivia_private.set_earnings_enabled(false);`. Repeating the same setting leaves the version unchanged. A pause creates a new empty ruleset. Games in progress and pending credits still use their pinned version. Keep the retry job running. The setting does not enable purchases.
+
+- The [payout rules](GAME_DESIGN.md#rush-coins) use accepted actions. Seat counters reset at a new start and survive reconnection. Explicitly leaving sets a flag that persists until the next start.
+- One unique claim per profile, mode and UTC date protects Daily packs and first Rush wins across servers. A pending completion retains its claim. Daily uses the pack date. Multiplayer Rush uses the finish date.
+- Results return a private `reward` only for the caller's completed run on a paying version. It includes the confirmed total, line items, pending status and a short reason code for a zero payout. The Climb previews come from the pinned rates. Older clients may ignore all new fields.
+- The Solo and duel validation routines now live in the private schema. The public functions keep their original arguments. When changing game logic, update the private implementation and keep the caller-specific result wrapper.
+
+Run `npm run test:baseline` for the R1 upgrade, payout pause, retry, cross-account checks, both duel formats and the complete Climb ladder. Run `npm run test:solo-cron` for separate PostgreSQL sessions competing for the first Daily and first win. Run `npm run test:frontend` and `npm run test:lobby` for receipts, sharing and layout checks. Use the [Discord pilot checklist](KNOWN_ISSUES.md#verify-in-discord) before a wider release. After activation, confirm the scheduler, pending count and reconciliation using the R1 checks above.

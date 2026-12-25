@@ -11,6 +11,11 @@ Selected changes merged into `main`, newest first. Dates follow repository histo
 - Permanent players can open **Account → Rush Coins** to see their private balance, pending rewards and ten most recent transactions. Each wallet starts at zero. [#98](https://github.com/Cambo2k20/TriviaRush/pull/98)
 - The server records new finishes once per player, including banks and summit wins in The Climb. If a credit fails, the server retries it using the original rules. R1 awards zero coins and leaves scores, XP and earlier games unchanged. [#99](https://github.com/Cambo2k20/TriviaRush/pull/99) · [Wallet checks](wallet.md)
 
+### Rush Coins · R2
+
+- Added [server rewards](GAME_DESIGN.md#rush-coins) for all eight game paths. Players can see their own breakdown when earnings are enabled. The Climb shows what each eligible player can bank, what a miss protects and what the next step pays. [#101](https://github.com/Cambo2k20/TriviaRush/pull/101)
+- Earnings remain off at deployment. The [activation and pause controls](wallet.md#r2-rollout) apply to new games. Daily packs and first wins have separate limits across servers. Existing scores, XP and balances stay intact.
+
 ## 23 December 2026
 
 ### Family Guy
