@@ -164,3 +164,9 @@ Only the tool's source belongs in version control. Keep generated answer sheets,
 ## D23 · Match the music to the party clock
 
 Each Discord question plays a timed instrumental. Use the same deadline as the visible clock to choose the playback position after decoding. Keep at most two timer tracks in the decoded cache. The server can change the step for a lifeline without resetting the deadline. Restart only on a new timer, and keep result sounds separate so early answers, misses and retries always get the appropriate cue.
+
+## D24 · Keep Rush Coins separate from scores
+
+Use a private wallet per permanent player profile across devices and servers. Scores, rankings, global XP and category XP keep their current meanings. Guests have no wallet. The initial rule version awards nothing and historical games receive no coins. Future cosmetics must leave scoring, timing and lifelines unchanged.
+
+Use the server's transaction history to explain each balance. Repeat requests return the original receipt. Corrections add a linked entry and preserve the earlier one. See [wallet operations](wallet.md).
