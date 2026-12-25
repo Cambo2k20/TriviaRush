@@ -30,6 +30,8 @@ The first match mix distracted players while answering. Check the game show musi
 
 Check Leda in a real voice channel on mobile and desktop. Enable narration for one player only, join late, reconnect, mute and use a Climb swap. Listen for unexpected replays, noisy microphones and interruptions to the call. Browser automation cannot reproduce Discord’s audio routing.
 
+One player reported a card read by the browser voice. The active bank matched the recorded phrases on 25 December and all 6,728 packaged clips decoded. A delayed choice reproduced the switch in simulation. The original incident has no confirmed cause. Test [Leda recovery](solo-voice-playtest.md#in-the-game) on a slow connection. If the indicator turns gold, note the prompt, mode and whether replay restores Leda.
+
 | Check | Expected result |
 | --- | --- |
 | Start alone in each mode | Complete nine Rush questions, bank a Climb prize and check My solo stats. A friend joining late can watch, then play after Back to lobby. Check that the server standings stay unchanged. |

@@ -25,7 +25,7 @@ function fixture(options = {}) {
   });
   const player = make({ audio, load: async url => url, status: v => events.push(v), ...options });
   const play = () => player.play({ recordings }, () => events.push("browser"));
-  return { events, sources, play, player };
+  return { events, sources, play, player, audio };
 }
 
 test("a replay cancels the old queue and a submitted answer silences scheduled choices", async () => {
@@ -67,4 +67,85 @@ test("a missing clip, stall or unsupported player uses browser speech once for t
     assert.equal(events.filter(event => event === "browser").length, 1);
     assert.equal(sources.length, 0);
   }
+});
+
+test("bad cached MP3 data is decoded again from a fresh response", async () => {
+  const calls = [];
+  const { audio, play, sources, events } = fixture({
+    load: async (url, signal, refresh) => {
+      calls.push(url);
+      return url.endsWith(recordings[0]) && !refresh ? null : url;
+    }
+  });
+  audio.decodeAudioData = async data => {
+    if (!data) throw new Error("Invalid MP3");
+    return { data, duration: 1 };
+  };
+  await play();
+  assert.equal(calls.length, 5);
+  assert.equal(calls.at(-1), calls[0]);
+  assert.equal(sources.length, 4);
+  assert.deepEqual(events, ["idle", "loading", "playing"]);
+});
+
+test("only the outstanding clip gets a second chance and either response can win", async () => {
+  for (const slowWins of [true, false]) {
+    const calls = [];
+    let finish;
+    const original = new Promise(resolve => { finish = resolve; });
+    const { play, sources, events } = fixture({
+      timeout: 160,
+      load: async (url, signal, refresh) => {
+        calls.push({ url, signal });
+        if (!url.endsWith(recordings[1])) return url;
+        if (!refresh) return original;
+        if (slowWins) {
+          finish(url);
+          throw Error("Retry failed");
+        }
+        return url;
+      }
+    });
+    await play();
+    finish("late");
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(calls.length, 5);
+    assert.ok(calls.at(-1).signal.aborted);
+    assert.equal(calls.at(-1).url, calls[1].url);
+    assert.deepEqual(sources.map(s => s.buffer.data), recordings.map(name => "/clips/" + name));
+    assert.deepEqual(events, ["idle", "loading", "playing"]);
+  }
+});
+
+test("several stalled files share one deadline without a second wave of downloads", async () => {
+  let requests = 0;
+  const { play, sources, events } = fixture({
+    timeout: 40, load() { requests++; return new Promise(() => {}); }
+  });
+  await play();
+  assert.equal(requests, 4);
+  assert.deepEqual(sources, []);
+  assert.deepEqual(events.slice(-2), ["browser", "fallback"]);
+});
+
+test("answering while a retry is pending cancels both attempts and suppresses stale audio", async () => {
+  let release, notify;
+  const retryStarted = new Promise(resolve => { notify = resolve; });
+  const gate = new Promise(resolve => { release = resolve; });
+  const { play, player, sources, events } = fixture({
+    load: async (url, signal, refresh) => {
+      if (!url.endsWith(recordings[0])) return url;
+      if (!refresh) throw Error("Network failure");
+      notify(signal);
+      return gate;
+    }
+  });
+  const playing = play();
+  const signal = await retryStarted;
+  player.stop();
+  assert.equal(signal.aborted, true);
+  release("late");
+  await playing;
+  assert.deepEqual(sources, []);
+  assert.deepEqual(events, ["idle", "loading", "idle"]);
 });

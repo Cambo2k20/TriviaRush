@@ -6,6 +6,10 @@ Selected changes merged into `main`, newest first. Dates follow repository histo
 
 ## 25 December 2026
 
+### Leda playback
+
+- A temporary failure on one recording now gets a second attempt before the game switches to the browser voice. Answering, muting or leaving still stops narration immediately. [Playback checks](solo-voice-playtest.md#in-the-game)
+
 ### Rush Coins · R1
 
 - Permanent players can open **Account → Rush Coins** to see their private balance, pending rewards and ten most recent transactions. Each wallet starts at zero. [#98](https://github.com/Cambo2k20/TriviaRush/pull/98)

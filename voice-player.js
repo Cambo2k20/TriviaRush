@@ -2,7 +2,7 @@
 
 // Decode the visible files together. Either play a complete card in display order or
 // read the whole card with the device voice, without mixing speakers mid-sentence.
-function createSoloVoicePlayer({ audio, destination, load, status, timeout = 1800, prefix = "/clips/" }) {
+function createSoloVoicePlayer({ audio, destination, load, status, timeout = 2400, prefix = "/clips/" }) {
   let generation = 0;
   let sources = [];
   let abort;
@@ -14,6 +14,40 @@ function createSoloVoicePlayer({ audio, destination, load, status, timeout = 180
     for (const source of sources) source.stop();
     sources = [];
     status("idle");
+  }
+
+  // Keep the first request alive if it is merely slow. A single fresh copy
+  // can rescue a stalled last clip without downloading the whole card again.
+  async function clip(file, signal, isLast) {
+    async function decode(refresh) {
+      if (signal.aborted || document.hidden) throw new Error("Reading cancelled");
+      const bytes = await load(prefix + file, signal, refresh);
+      if (signal.aborted || document.hidden) throw new Error("Reading cancelled");
+      return audio.decodeAudioData(bytes);
+    }
+
+    let timer;
+    const first = decode(false);
+    const backup = new Promise((resolve, reject) => {
+      let started = false;
+      function retry() {
+        if (started) return;
+        started = true;
+        resolve(decode(true));
+      }
+      timer = setTimeout(() => {
+        if (isLast()) retry();
+      }, timeout / 2);
+      first.catch(error => {
+        if (signal.aborted || document.hidden || error?.retryable === false) reject(error);
+        else retry();
+      });
+    });
+    try {
+      return await Promise.any([first, backup]);
+    } finally {
+      clearTimeout(timer);
+    }
   }
 
   async function play(question, fallback, rate = 1) {
@@ -28,9 +62,11 @@ function createSoloVoicePlayer({ audio, destination, load, status, timeout = 180
       if (!audio || !Array.isArray(files) || files.length < 1 || files.length > 4 ||
           !files.every(name => /^[a-f0-9]{64}\.mp3$/.test(name))) throw new Error("No voice pack");
       status("loading");
+      let pending = files.length;
       const ready = Promise.all([audio.resume(), ...files.map(async file => {
-        const bytes = await load(prefix + file, controller.signal);
-        return audio.decodeAudioData(bytes);
+        const buffer = await clip(file, controller.signal, () => pending === 1);
+        pending--;
+        return buffer;
       })]);
       const [, ...buffers] = await Promise.race([ready, new Promise((_, reject) => {
         timer = setTimeout(() => reject(new Error("Audio timeout")), timeout);
@@ -60,6 +96,9 @@ function createSoloVoicePlayer({ audio, destination, load, status, timeout = 180
       status("fallback");
     } finally {
       clearTimeout(timer);
+      // Also stop the losing request when a slow original wins the race.
+      controller.abort();
+      if (abort === controller) abort = null;
     }
   }
 

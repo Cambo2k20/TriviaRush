@@ -161,3 +161,40 @@ test("a missing recording or absent Web Audio falls back once and can be interru
     assert.deepEqual(speech.slice(1), [null]);
   }
 });
+
+test("a failed choice reloads once without losing the other three recordings or mixing voices", async () => {
+  const target = file(first.choices[1]);
+  for (const failure of ["network", "server", "body"]) {
+    const { host, requests, sources, speech } = fixture({
+      fetch: async (url, options) => {
+        if (url === target && options.cache === "force-cache") {
+          if (failure === "network") throw new TypeError("Network failure");
+          if (failure === "server") return { ok: false, status: 503 };
+          return { ok: true, arrayBuffer: async () => { throw new Error("Interrupted body"); } };
+        }
+        return { ok: true, arrayBuffer: async () => url };
+      }
+    });
+    host.setEnabled(true);
+    host.show("party", 1, first.question, first.choices);
+    await until(() => sources.length === 4);
+    assert.deepEqual(sources.map(s => s.buffer.data), [first.question, ...first.choices].map(file));
+    assert.deepEqual(requests.map(r => r.options.cache), [...Array(4).fill("force-cache"), "reload"]);
+    assert.equal(requests.at(-1).url, target);
+    assert.ok(requests.every(r => r.options.credentials === "omit"));
+    assert.deepEqual(speech, []);
+  }
+});
+
+test("a missing or rate-limited prompt does not cause repeated requests", async () => {
+  for (const status of [404, 429]) {
+    const { host, requests, speech } = fixture({ fetch: async () => ({ ok: false, status }) });
+    host.configure("question", 1);
+    host.setEnabled(true);
+    host.show("daily", 2, first.question, first.choices);
+    await until(() => speech.length === 1);
+    assert.equal(requests.length, 1);
+    assert.deepEqual(speech, [first.question]);
+    host.stop();
+  }
+});
