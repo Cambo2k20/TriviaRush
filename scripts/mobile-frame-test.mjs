@@ -57,9 +57,29 @@ try {
   }, topics);
   const at = selector => page.locator(selector);
   const settle = () => page.evaluate(async () => {
+    // Flush the new text size before waiting for the fonts it selects.
+    document.documentElement.getBoundingClientRect();
     await document.fonts.ready;
     await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
   });
+  async function measureStart() {
+    // A wrapped goal adds one line at 320 px with larger text. Wait for the
+    // actual layout to settle, then retain the same five pixels for all taps.
+    await at("#mobileSoloGoal strong").waitFor();
+    await at("#startButton").evaluate(async button => {
+      let previous, stable = 0;
+      for (let i = 0; i < 30; i++) {
+        await new Promise(resolve => requestAnimationFrame(resolve));
+        const { x, y, width, height } = button.getBoundingClientRect();
+        const current = [x, y, width, height].join(",");
+        stable = previous === current ? stable + 1 : 0;
+        if (stable === 3) return;
+        previous = current;
+      }
+      throw Error("Start moved throughout the layout check");
+    });
+    return checkTarget("#startButton");
+  }
   async function resize(width, height, top = 0, bottom = 0, percent = 100, left = 0, right = 0) {
     await page.setViewportSize({ width, height });
     await page.evaluate(({ top, bottom, percent, left, right }) => {
@@ -154,7 +174,7 @@ try {
   for (const [w, h] of sizes) {
     for (const [top, bottom, scale] of [[0, 0, 100], [48, 34, 125]]) {
       await resize(w, h, top, bottom, scale);
-      const start = await checkTarget("#startButton");
+      const start = await measureStart();
       const brand = await checkTarget(".brand");
       const category = await checkTarget("#mobileCategoryToggle");
       for (const button of ["homeButton", "leaderboardButton", "notificationButton", "accountButton",

@@ -57,7 +57,18 @@ export async function checkSoloHome(browser, url, topics, capture) {
         const now = Date.now();
         const iso = offset => new Date(now + offset).toISOString();
         if (method === "get_question_categories") return ok(topics);
-        if (method === "get_game_recovery") return ok({});
+        const saved = { run_id: "saved", category_id: "history", ends_at: iso(48000),
+          score: 720, questions_answered: 5, correct_answers: 4, streak: 2 };
+        if (method === "get_game_recovery") return ok(location.search.includes("saved")
+          ? { server_now: iso(0), solo: saved } : {});
+        if (method === "get_current_solo_question") return ok({ ...saved, status: "active", server_now: iso(0),
+          question: { position: 6, question_id: 40, category_label: "History", question: "Pick a number",
+            answers: ["Three","Two","Four"] } });
+        if (method === "join_duel") return ok({ match_id: "live-room" });
+        if (method === "get_duel_state") return ok({ match_id: args.p_match_id, status: "waiting",
+          server_now: iso(0), room_code: "ROOM1234", match_format: "live" });
+        if (method === "get_turn_challenge_state") return ok({ match_id: args.p_match_id, status: "awaiting_response",
+          match_format: "turn_based", server_now: iso(0), can_start: true, response_expires_at: iso(300000) });
         if (method === "get_social_dashboard") return ok({ friends: [], incoming: [], outgoing: [] });
         if (method === "get_turn_challenges") return ok({ active: [], recent_closed: [] });
         if (method === "get_leaderboard_v2" || method === "get_my_leaderboard_rank_v2") {
@@ -118,6 +129,20 @@ export async function checkSoloHome(browser, url, topics, capture) {
   await page.goto(origin + "/?dm");
   await visible("#startButton:enabled");
   assert.equal(await at(party + ":visible,[data-open-daily]:visible,.party-entry:visible").count(), 0);
+  // The same saved game is available on each launch. Direct links take priority.
+  for (const [query, target, value] of [
+    ["saved&duel=ROOM1234", "#duelWaitingCode", "ROOM1234"],
+    ["saved&challenge=test-turn", "#duelWaitingTitle", "Your turn"],
+    ["saved", "#questionNumber", "6"]
+  ]) {
+    await page.goto(origin + "/?" + query);
+    await at(target).filter({hasText:value}).waitFor();
+    await settle();
+    assert.ok(await at(party).isDisabled());
+    assert.deepEqual(await page.evaluate(() => [window.joins, window.starts]), [[],[]]);
+  }
+  assert.equal(await at("#scoreValue").innerText(), "720");
+  console.log("PASS direct live and turn-based invitations, saved Solo and locked navigation");
   await page.goto(origin);
   await visible("#partyDialog [data-party=start]");
   await tap("#partyLeave");
