@@ -422,6 +422,10 @@
     rpc: (name, params) => supabaseClient.rpc(name, params)
   });
   const wallet = window.createRushWallet?.(() => readOptionalRpc("get_my_wallet"));
+  const mastery = window.createMasteryTitles?.({
+    read: () => readOptionalRpc("get_my_mastery_titles"),
+    equip: id => readOptionalRpc("equip_mastery_title", { p_title_id: id })
+  });
   const reviewDialog = document.querySelector("#reviewDialog");
   const reviewList = document.querySelector("#reviewList");
   const reviewStatus = document.querySelector("#reviewStatus");
@@ -630,6 +634,7 @@
     if (reviewDialog.open) reviewDialog.close();
     playerPrivacy?.reset();
     wallet?.setAvailable(false);
+    mastery?.setAvailable(false);
     window.renderRushReward?.(document.querySelector("#duelReward"));
     state.discordIdentity = null;
     renderAccountDiscordName();
@@ -1057,7 +1062,9 @@
       isPermanentAccount &&
       !setupPending &&
       !isRecovery;
-    wallet?.setAvailable(showManage && state.profile?.id === state.user.id);
+    const canManageRewards = showManage && state.profile?.id === state.user.id;
+    wallet?.setAvailable(canManageRewards);
+    mastery?.setAvailable(canManageRewards, state.user?.id);
 
     if (elements.accountAuthTabs) {
       elements.accountAuthTabs.hidden =

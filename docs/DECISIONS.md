@@ -188,3 +188,11 @@ A deliberate exit disqualifies that player for the run. A connection change pres
 A Daily pack and the first multiplayer Rush win have independent claims per profile and UTC day across servers. Reserve the claim on the completion, even while a failed credit awaits retry. Keep the ordinary Rush win payment on later wins. Only the caller sees the breakdown.
 
 Publishing the R2 code leaves earnings off. A database owner can publish a paying ruleset for new games or pause it with an empty ruleset. Earlier rounds and pending credits keep their original rates. Spending has a separate release decision.
+
+## D28 · Personal knowledge in a team game
+
+Award [category XP](GAME_DESIGN.md#category-mastery) from each player's first graded choice. The team can bank, lose or win together while individual suggestions still count. Store grades privately until completion and keep Discord activity separate from existing Solo and duel counts. Games already in progress during rollout cannot supply a complete history, so start capture on the next run.
+
+## D29 · Let players choose what to wear
+
+Recognise saved progress across all five tiers without replaying games. An unlock stays with the profile. The player may wear one title or none. Show only the equipped name to eligible viewers in party screens. Keep XP, collections and unlock announcements out of shared summaries.

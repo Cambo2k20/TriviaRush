@@ -5,6 +5,8 @@ const html = readFileSync("./index.html", "utf8");
 const categoryUiJs = readFileSync("./category-progression-ui.js", "utf8");
 const rpcCalls = [];
 
+let onAuth;
+let lateSummary;
 let progressionPayload = {
   total_xp: 140,
   categories: [
@@ -93,7 +95,7 @@ window.addEventListener("trivia-rush:category-progression", (event) => {
 window.supabase = {
   createClient: () => ({
     auth: {
-      onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } })
+      onAuthStateChange(fn) { onAuth = fn; }
     },
     rpc: async (name, parameters) => {
       rpcCalls.push({ name, parameters });
@@ -132,6 +134,7 @@ window.supabase = {
                 correct_answers: 1,
                 level_before: 1,
                 level_after: 2,
+                unlocked_titles: ["Lab Assistant"],
                 current_xp: 125,
                 current_level: 2
               },
@@ -165,6 +168,7 @@ window.supabase = {
       }
 
       if (name === "get_duel_category_xp_summary") {
+        if (lateSummary) return lateSummary;
         return {
           data: {
             status: "credited",
@@ -208,7 +212,7 @@ function assert(name, condition) {
 const categoryScriptIndex = html.indexOf("category-progression-ui.js?v=");
 const appScriptIndex = html.search(/app\.js\?v=\d+/);
 
-assert("category mastery stylesheet linked", html.includes("category-progression-ui.css?v=1"));
+assert("category mastery stylesheet linked", /category-progression-ui\.css\?v=\d+/.test(html));
 assert(
   "category mastery runtime loads before app",
   categoryScriptIndex >= 0 && appScriptIndex >= 0 && categoryScriptIndex < appScriptIndex
@@ -256,5 +260,14 @@ assert("duel category summary follows completed state", rpcCalls.some((call) => 
 assert("duel result shows caller-only category XP", window.document.querySelector("#duelCategoryProgressionResult [data-category-result-total]")?.textContent === "+25 XP");
 assert("duel result renders its category row", window.document.querySelectorAll("#duelCategoryProgressionResult .category-result-row").length === 1);
 
+assert("solo result shows the earned title", window.document.querySelector("#soloCategoryProgressionResult .mastery-unlock")?.textContent.includes("Lab Assistant"));
+let release;
+lateSummary = new Promise(resolve => { release = resolve; });
+await client.rpc("get_duel_state", { p_match_id: "new-duel" });
+onAuth("SIGNED_OUT", null);
+release({ data: { status: "credited", total_xp_awarded: 10, categories: [{ label: "Secret", unlocked_titles: ["Professor"] }] } });
+await new Promise(resolve => window.setTimeout(resolve, 30));
+assert("account switch clears titles and rejects late duel results", !window.document.querySelector(".mastery-unlock") &&
+  window.document.querySelector("#duelCategoryProgressionResult").hidden && !window.document.querySelector("#accountCategoryMasteryGrid").children.length);
 console.log(results.join("\n"));
 window.close();

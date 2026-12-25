@@ -82,6 +82,7 @@
           if (p.rank===1 && p.wins) rank.className="pc-first";
           const alias=el("th","",p.name+(p.you?" (you)":""));
           alias.scope="row";
+          if (p.title) alias.append(el("small","pr-title",p.title));
           alias.append(el("small","",number(p.games)+(p.games===1?" game":" games")));
           const difference=p.diff==null?"—":(p.diff>0?"+":"")+number(p.diff);
           const average=p.average==null?"—":p.average.toFixed(2);

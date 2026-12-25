@@ -6,6 +6,11 @@ Selected changes merged into `main`, newest first. Dates follow repository histo
 
 ## 25 December 2026
 
+### Rush Coins · R3
+
+- Added [80 mastery titles](GAME_DESIGN.md#category-mastery) across 16 categories. Existing levels unlock all earned tiers. Players can preview, equip and remove a title in Account.
+- Party Rush and The Climb award personal category XP in solo and group games. Results show the player's breakdown and new unlocks. Copied results omit both.
+
 ### Leda playback
 
 - A temporary failure on one recording now gets a second attempt before the game switches to the browser voice. Answering, muting or leaving still stops narration immediately. [Playback checks](solo-voice-playtest.md#in-the-game)
@@ -18,7 +23,7 @@ Selected changes merged into `main`, newest first. Dates follow repository histo
 ### Rush Coins · R2
 
 - Added [server rewards](GAME_DESIGN.md#rush-coins) for all eight game paths. Players can see their own breakdown when earnings are enabled. The Climb shows what each eligible player can bank, what a miss protects and what the next step pays. [#101](https://github.com/Cambo2k20/TriviaRush/pull/101)
-- Earnings remain off at deployment. The [activation and pause controls](wallet.md#r2-rollout) apply to new games. Daily packs and first wins have separate limits across servers. Existing scores, XP and balances stay intact.
+- After deployment, we [enabled earnings](wallet.md#r2-rollout) for permanent accounts at 06:55 UTC. New games use version 2. Games already in progress keep their original rules. Daily packs and first wins have separate limits across servers. Existing scores, XP and balances stay intact.
 
 ## 23 December 2026
 

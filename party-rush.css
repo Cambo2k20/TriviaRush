@@ -242,8 +242,14 @@ button.party-entry { background: #252550; border-color: #5e5b9f; }
 .party-row > b { color: #f7f7ff; font-size: .94rem; }
 #partyDialog[data-phase="lobby"] .party-row > b { font-size: .76rem; }
 .pr-row-copy { min-width: 0; display: grid; gap: 3px; }
-.pr-row-copy strong { text-overflow: ellipsis; white-space: nowrap; overflow: hidden; font-size: .92rem; }
+.pr-row-copy strong { color: #f6f8ff; text-overflow: ellipsis; white-space: nowrap; overflow: hidden; font-size: .92rem; }
 .pr-row-copy small { font-size: .77rem; color: var(--pr-dim); }
+#partyDialog .pr-title {
+  display: block; white-space: normal; overflow-wrap: anywhere; margin: 0;
+  color: var(--pr-gold); font-size: .77rem; font-weight: 650; line-height: 1.25;
+}
+.party-row > b:has(.pr-level) { text-align: right; }
+.pr-level { display: block; color: var(--pr-dim); font-size: .74rem; font-weight: 500; }
 .pr-avatar {
   display: grid; position: relative; place-items: center; width: 36px; height: 36px;
   border-radius: 50%; background: #7c68d4; color: white; font-size: .82rem; font-weight: 800; overflow: hidden;
