@@ -18,7 +18,7 @@ Selected changes merged into `main`, newest first. Dates follow repository histo
 ### Rush Coins · R2
 
 - Added [server rewards](GAME_DESIGN.md#rush-coins) for all eight game paths. Players can see their own breakdown when earnings are enabled. The Climb shows what each eligible player can bank, what a miss protects and what the next step pays. [#101](https://github.com/Cambo2k20/TriviaRush/pull/101)
-- Earnings remain off at deployment. The [activation and pause controls](wallet.md#r2-rollout) apply to new games. Daily packs and first wins have separate limits across servers. Existing scores, XP and balances stay intact.
+- After deployment, we [enabled earnings](wallet.md#r2-rollout) for permanent accounts at 06:55 UTC. New games use version 2. Games already in progress keep their original rules. Daily packs and first wins have separate limits across servers. Existing scores, XP and balances stay intact.
 
 ## 23 December 2026
 
