@@ -204,7 +204,9 @@
       return Boolean(sdk?.guildId && sdk.instanceId && user?.id && !user.is_anonymous);
     }
     function refreshEntries() {
-      if (!entries.size && !available()) return;
+      const enabled = available();
+      if ($("ModeButton")) $("ModeButton").hidden = !enabled;
+      if (!entries.size && !enabled) return;
       document.querySelectorAll("[data-open-daily]").forEach(daily => {
         if (!entries.has(daily)) {
           const link = button("", "join", "daily-entry party-entry");
@@ -216,7 +218,7 @@
         }
         const link = entries.get(daily);
         if (link.nextElementSibling !== daily || !link.parentNode) daily.before(link);
-        link.hidden = !available();
+        link.hidden = !enabled;
       });
     }
     const live = s => {
@@ -913,6 +915,9 @@
         $("Exit").querySelector("button").focus();
       } else reset();
     }
+    $("ModeButton")?.addEventListener("click", () => {
+      if (document.documentElement.dataset.discordLayout !== "pip" && !document.querySelector("dialog[open]")) open();
+    });
     $("Leave").addEventListener("click",askLeave);
     $("Details").addEventListener("click",()=>{
       if (current && live(current)) roster.toggle();
@@ -984,6 +989,6 @@
     // sends Leave, otherwise normal presence expiry marks the seat offline.
     window.addEventListener("pagehide",()=>reset(false));
     document.addEventListener("DOMContentLoaded",()=>setTimeout(refreshEntries,0),{once:true});
-    return { open, reset };
+    return { open, reset, refreshEntries };
   };
 })();

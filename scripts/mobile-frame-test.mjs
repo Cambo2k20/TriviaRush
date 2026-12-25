@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { mkdir, readFile } from "node:fs/promises";
 import { chromium } from "playwright-core";
 import { startLocalServer } from "./serve-local.mjs";
+import { checkSoloHome } from "./mobile-solo-checks.mjs";
 
 // A local release build and fictional accounts. Only capture these fixtures.
 const capture = process.argv.includes("--capture");
@@ -29,7 +30,7 @@ try {
     const req = route.request(), path = new URL(req.url());
     if (path.origin !== url) return route.abort();
     if (req.resourceType() === "script" &&
-        !/^\/(runtime-config|match-audio|sound-controls|voice-player|leda-host|app|home-redesign|unified-shell|mode-navigation|discord-layout|server-membership|the-climb|party-(history|competition|social|rush))\.js$/.test(path.pathname)) {
+        !/^\/(runtime-config|match-audio|sound-controls|voice-player|leda-host|app|home-redesign|unified-shell|mode-navigation|discord-layout|daily-server|server-membership|the-climb|party-(history|competition|social|rush))\.js$/.test(path.pathname)) {
       return route.fulfill({ contentType: "application/javascript", body: "" });
     }
     return route.continue();
@@ -56,9 +57,29 @@ try {
   }, topics);
   const at = selector => page.locator(selector);
   const settle = () => page.evaluate(async () => {
+    // Flush the new text size before waiting for the fonts it selects.
+    document.documentElement.getBoundingClientRect();
     await document.fonts.ready;
     await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
   });
+  async function measureStart() {
+    // A wrapped goal adds one line at 320 px with larger text. Wait for the
+    // actual layout to settle, then retain the same five pixels for all taps.
+    await at("#mobileSoloGoal strong").waitFor();
+    await at("#startButton").evaluate(async button => {
+      let previous, stable = 0;
+      for (let i = 0; i < 30; i++) {
+        await new Promise(resolve => requestAnimationFrame(resolve));
+        const { x, y, width, height } = button.getBoundingClientRect();
+        const current = [x, y, width, height].join(",");
+        stable = previous === current ? stable + 1 : 0;
+        if (stable === 3) return;
+        previous = current;
+      }
+      throw Error("Start moved throughout the layout check");
+    });
+    return checkTarget("#startButton");
+  }
   async function resize(width, height, top = 0, bottom = 0, percent = 100, left = 0, right = 0) {
     await page.setViewportSize({ width, height });
     await page.evaluate(({ top, bottom, percent, left, right }) => {
@@ -113,11 +134,14 @@ try {
   }
   await page.goto(url + "/?guest");
   await at("#startButton:enabled").waitFor();
+  const serverEntries = "#partyModeButton:visible,[data-open-daily]:visible,.party-entry:visible";
+  assert.equal(await at(serverEntries).count(), 0, "Guest has no server actions");
   assert.equal(await at("#notificationButton").isVisible(), false);
   await checkTarget("#accountButton");
   await page.goto(url);
   await at("#startButton:enabled").waitFor();
   await at("#homeSoloStats").waitFor();
+  assert.equal(await at(serverEntries).count(), 0, "Web player has no server actions");
   // The local party owns this shop. Keep the web session separate from it.
   for (const file of ["cosmetics.js", "shop.js"]) {
     await page.addScriptTag({ content: await readFile(file, "utf8") });
@@ -150,7 +174,7 @@ try {
   for (const [w, h] of sizes) {
     for (const [top, bottom, scale] of [[0, 0, 100], [48, 34, 125]]) {
       await resize(w, h, top, bottom, scale);
-      const start = await checkTarget("#startButton");
+      const start = await measureStart();
       const brand = await checkTarget(".brand");
       const category = await checkTarget("#mobileCategoryToggle");
       for (const button of ["homeButton", "leaderboardButton", "notificationButton", "accountButton",
@@ -159,7 +183,7 @@ try {
       await checkTarget("#soundToggle");
       await checkTarget(".mobile-audio [data-voice-host]");
       assert.ok(brand.top >= top && brand.top <= top + 10 && dock.y + dock.height <= h);
-      assert.ok(start.bottom + 8 <= dock.y && category.bottom <= (await at("#startTitle").boundingBox()).y);
+      assert.ok(start.bottom + 8 <= dock.y && category.bottom <= (await at("#mobileSoloGoal").boundingBox()).y);
       assert.equal(await at("#notificationBadge").isVisible(), false);
       assert.equal(await at(".app-shell").evaluate(el => el.scrollTop === 0 && el.scrollWidth <= el.clientWidth), true);
       await snapshot("home-" + w + "x" + h + "-" + scale);
@@ -328,6 +352,8 @@ try {
   }
   assert.deepEqual(errors, []);
   console.log("PASS mobile navigation, focus, alerts, sound, PIP and round lock");
+  await page.close();
+  await checkSoloHome(browser, url, topics, capture);
 } finally {
   await browser?.close();
   server.close();

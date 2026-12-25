@@ -109,6 +109,14 @@ try {
     game.open();
   });
   const start = page.locator("[data-party=start]");
+  // Resizing changes CSS immediately. The media query listener moves the
+  // roster on the next rendering update. Measure the correct lobby layout.
+  async function resizeLobby(width, height) {
+    await page.setViewportSize({width,height});
+    await page.waitForFunction(compact =>
+      document.querySelector("#partyStandings")?.classList.contains("pr-compact") === compact,
+      width <= 710);
+  }
   await start.waitFor();
   await page.getByText(/Casey picks the first category/).waitFor();
   await page.evaluate(() => document.fonts.ready);
@@ -162,7 +170,7 @@ try {
   await page.locator("#partyListTitle").click();
   assert.equal(await page.locator(".ps-controls:visible").count(),0);
   for (const [width,height] of [[320,640],[390,844],[712,600],[800,600],[1280,800],[1024,576]]) {
-    await page.setViewportSize({width,height});
+    await resizeLobby(width, height);
     assert.ok(await page.locator("#partyDialog").evaluate(d => d.scrollWidth<=d.clientWidth));
     await checkVisible(sound);
     if (width < 760) {
@@ -229,7 +237,7 @@ try {
   await stats.locator("summary").click();
   assert.match(await stats.innerText(),/1,075 pts.*67%.*2,000 pts.*8 \/ 12/s);
   for (const [width,height] of [[320,640],[390,844],[1024,576]]) {
-    await page.setViewportSize({width,height});
+    await resizeLobby(width, height);
     assert.ok(await page.locator("#partyDialog").evaluate(d=>d.scrollWidth<=d.clientWidth),
       "Solo stats overflow at "+width);
     await checkVisible("[data-party=start]");

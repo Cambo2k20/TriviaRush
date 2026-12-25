@@ -1,4 +1,4 @@
-# Mobile frame and party lobby · M0 to M2
+# Mobile frame, party lobby and Solo home · M0 to M3
 
 The supplied iPhone views showed the game logo behind Discord’s controls, a zero notification count and a roster starting below the party controls. The first two belong to M1. Moving the roster is M2.
 
@@ -35,12 +35,27 @@ The [lobby checks](../scripts/mobile-lobby-checks.mjs) run with `npm run test:lo
 
 The comparison uses four players at normal text size, no insets and no initial scroll. Repeat M2 with 125% text and simulated 48 px and 34 px insets. Also check the host picking first, tied votes, switching host, six seats, the last action in a full party, a spectator joining a full room, a pending friend request, a duel invite and expiry while viewing player details.
 
+## M3 · Solo home and mode switching
+
+Run `node scripts/mobile-frame-test.mjs --capture` to save the local screenshots. The [Solo checks](../scripts/mobile-solo-checks.mjs) intercept the Activity origin, simulate Discord and use fictional scores. They exercise the built page, the initial party, reopening the same room, Duels, Daily, category selection and starting while stats are slow. They also check late responses after a topic or account change.
+
+The table shows the gap in CSS pixels between the bottom of Start and the top of the dock **before scrolling**. The last column combines 125% text with 48 px above and 34 px below. All runs used the same returning player.
+
+| Viewport | M2 at 100% | M3 at 100% | M3 with larger text and insets |
+| --- | ---: | ---: | ---: |
+| 320 × 640 | 144 | 217 | 79 |
+| 390 × 704 | 164 | 243 | 140 |
+| 390 × 844 | 304 | 383 | 280 |
+
+At 390 × 704 the entire Daily button must also clear the dock before scrolling. At 320 × 640 it must scroll fully into reach. The test checks the centre and two opposite corners of each button.
+
 ## Checks on phones
 
-**Pending on physical devices.** The attached iPhone screenshots provide visual evidence only. Capture the current Discord Activity on both iOS and Android before release. Record just the following measurements for each run. Use test accounts and redact identifiers, balances and names.
+**Physical device checks are pending.** M0 to M3 have browser coverage with simulated insets. Verify the deployed Activity on iOS and Android using the checks below. Use test accounts and redact identifiers, balances and names.
 
 | Scenario | Record and verify |
 | --- | --- |
+| Solo home | From Other modes, pick a long topic, start once and resume after a reconnect. Check Daily after playing and finishing. Open Duels from a link, then return to the same party. |
 | Party lobby | Check both votes, four names and Start or the host's name on entry. Open a player's actions, change a vote from another seat, then start a game from the host. Confirm that details close and spectators cannot answer. |
 | Portrait, focused | Record usable width and height, reported insets and the bottom of Discord’s controls. Check the game header starts below them, with no double gap. Tap Start before scrolling. |
 | Landscape and back | Repeat the measurements after rotation. Check both side insets, Sound, the roster, Other modes and the last scrollable control. |

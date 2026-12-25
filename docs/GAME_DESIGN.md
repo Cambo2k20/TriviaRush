@@ -66,9 +66,15 @@ Correct easy, medium and hard answers earn **10, 15 and 25** XP respectively in 
 - **Participation** requires an accepted selection. A wrong selection earns zero and counts towards category accuracy. Skipping a selection adds no attempt. Watching, joining late or leaving early earns nothing. A disconnect preserves accepted selections.
 - **Results** show your category XP and new titles privately. Expand the total to see each category. Party activity has a separate counter from Solo and duels. Distinct question coverage still uses timed Solo and duel answers. Daily challenges and global XP are unchanged.
 
+## Choosing a mode on a phone
+
+**Solo** starts a 60-second round with the selected category. Tap the category, then a topic to change it. The personal best and top three follow that choice. The nine-question solo version of Party Rush still starts from the party lobby.
+
+**Duels** includes friends, history, live duels and turn-based challenges. In a server Activity, signed-in players can open **Daily server challenge** below Start. After viewing an attempt, its label can offer to resume or show results. Opening Daily always checks the current server state. A new day or account clears the previous label.
+
 ## Shared Discord lobby
 
-After sign-in and any recovery prompt, players in the same server Activity enter one lobby. The first eligible player hosts. The host can change when someone leaves or loses connection. **Other modes** returns to the regular menu. **Discord party** opens the lobby again.
+After sign-in and any recovery prompt, players in the same server Activity enter one lobby. The first eligible player hosts. The host can change when someone leaves or loses connection. **Other modes** returns to the regular menu. On phones, **Party** reopens the same room. On wider screens, choose **Discord party**.
 
 On phones, **Up next** shows the server’s current choice. A tick marks your own vote. The first four cards prioritise you, the host and the first Party Rush picker. Tap a card or **View party** for the complete list, full names, titles and player actions. The extra count includes anyone watching. The ready count only includes players taking part.
 
@@ -208,7 +214,7 @@ The [private voice playtest](solo-voice-playtest.md) uses ten fixed prompts with
 
 In Solo, both duel formats, Party Rush, The Climb and the daily challenge, **Sound** lets each player mute Leda, read just the question or include the choices. Playback speeds are 1×, 1.1× and 1.2×. **Replay question** restarts only the current reading. Selecting an answer, passing, using voice input or leaving the card stops speech. A swap changes the prompt. A 50/50 changes the spoken options only when choices are enabled. Party polls and teammate suggestions never restart a reading. No audio setting changes points or time.
 
-**Online → History** covers completed duels for the signed-in player. The All, Live and Turn-based filters and optional opponent number apply to lifetime totals and the match list together. Win rate is wins divided by completed matches including draws. Forfeiting counts as a loss. Cancelled games are excluded. Load five older matches at a time in descending order of finish time, then match ID.
+**Duels → History** on phones and **Online → History** on wider screens cover completed duels for the signed-in player. The All, Live and Turn-based filters and optional opponent number apply to lifetime totals and the match list together. Win rate is wins divided by completed matches including draws. Forfeiting counts as a loss. Cancelled games are excluded. Load five older matches at a time in descending order of finish time, then match ID.
 
 A hit earns 100 plus up to 100 speed points, losing one speed point per complete 60 ms. Multiply by the current streak band and round to the nearest whole point.
 

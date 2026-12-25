@@ -24,7 +24,7 @@ These are current rules. Changing them would affect how friends compare scores o
 
 ## Verify in Discord
 
-Check the [M1 mobile frame](MOBILE_FRAME.md#checks-on-phones) on iPhone and Android. Confirm that the Activity controls clear the game header in both orientations and the keyboard leaves the focused action reachable. Browser fixtures can reproduce covered controls but cannot measure Discord’s native overlays.
+Check the [M0 to M3 mobile layouts](MOBILE_FRAME.md#checks-on-phones) on iPhone and Android. Try voting in a four-player party, returning to Solo, changing category and starting a round. Confirm that the Activity controls clear the game header in both orientations and the keyboard leaves the focused action reachable. Browser fixtures can reproduce covered controls but cannot measure Discord’s native overlays.
 
 Check the [R4 shop](GAME_DESIGN.md#shop-and-collection) with a signed-in player on desktop and mobile in a real Discord call. Open the lobby shop on one device, then start the match from another seat. Check the first question and Play again remain reachable. With spending approved, use 205 earned coins to buy Mint from two tabs. Confirm one debit, 5 left and one owned item after reconnect. Equip it, switch accounts and return. Check the default, all four styles and a long title in a crowded lobby. Verify that neither the balance nor the collection appears in copied results.
 

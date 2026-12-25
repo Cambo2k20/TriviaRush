@@ -45,8 +45,15 @@ The first playtest covers R1 to R4 together. Keep all scoring rules and all thre
 | Quieter match audio | Hear softer cues and steady music as the timer runs down, with no countdown ticks over Leda’s choices | [#84](https://github.com/Cambo2k20/TriviaRush/pull/84) |
 | Phase 7B · Rematches and narration | Carry category picks across races, replay either party mode by consent, see session standings and choose Leda’s reading, speed and replay | [#85](https://github.com/Cambo2k20/TriviaRush/pull/85) · [Rematch tests](../scripts/party-rematch-test.mjs) |
 | Single-player Discord lobby | Play either mode alone and track private stats in each server | [#88](https://github.com/Cambo2k20/TriviaRush/pull/88) · [Solo lobby tests](../scripts/party-solo-test.mjs) |
+| Mobile redesign · M0 to M3 | Reach Start above the bottom bar, see four players in the lobby and play Solo for a category best | [Frame](https://github.com/Cambo2k20/TriviaRush/pull/105) · [Lobby](https://github.com/Cambo2k20/TriviaRush/pull/106) · [Solo](https://github.com/Cambo2k20/TriviaRush/pull/107) |
 
 Phase numbers have been reused. The second independent assessment called its social proposals “Phase 4”. The historical `phase-5-*` guides cover earlier progression and challenge work. Use the milestone **name** and linked change when comparing plans.
+
+## Next mobile checks
+
+- Verify the [frame, party lobby and Solo home](MOBILE_FRAME.md#checks-on-phones) in Discord on iPhone and Android. Browser checks cover simulated insets and test accounts.
+- **M4 · Play and results** is planned. Keep questions, timers and answers reachable, and check that private rewards leave room for the next action.
+- **M5 · Discord playtest and rollout** covers testing with friends and the remaining release checks.
 
 ## What party history covers
 

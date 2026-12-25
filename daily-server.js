@@ -18,6 +18,30 @@
     let busy = false;
     let rollover;
     let clock;
+    let hintExpiry;
+    const hint = document.getElementById("dailyEntryHint");
+    const defaultHint = hint?.textContent;
+
+    function refreshEntries() {
+      const { sdk, user } = getContext();
+      const enabled = Boolean(sdk?.guildId && user?.id && !user.is_anonymous);
+      for (const entry of document.querySelectorAll("[data-open-daily]")) {
+        entry.toggleAttribute("data-server-ready", enabled);
+      }
+    }
+
+    // A label can reflect a view we have already received. Opening the entry
+    // always asks the server again, including after a reload or a new UTC day.
+    function updateHint(data, remaining) {
+      if (!hint) return;
+      window.clearTimeout(hintExpiry);
+      hint.textContent = defaultHint;
+      if (!(remaining > 0)) return;
+      if (data.status === "complete") hint.textContent = "Completed · View results";
+      else if (data.status === "playing" || data.status === "reveal") hint.textContent = "Resume today’s challenge";
+      else return;
+      hintExpiry = window.setTimeout(() => updateHint(), remaining);
+    }
 
     function clear(keepVoice = false) {
       if (!keepVoice) window.TriviaRushVoice?.stop("daily");
@@ -52,6 +76,12 @@
       clear();
       if (dialog.open) dialog.close();
       window.TriviaRushAudio?.screen();
+    }
+
+    function resetAccount() {
+      reset();
+      updateHint();
+      refreshEntries();
     }
 
     function showAction(kind, label) {
@@ -181,6 +211,7 @@
       get("Date").dateTime = data.day;
       get("Date").textContent = dayFormat.format(new Date(data.day + "T12:00:00Z"));
       const remaining = Date.parse(data.resets_at) - Date.parse(data.server_now);
+      updateHint(data, remaining);
       rollover = window.setTimeout(() => load("view"), Math.max(1000, remaining + 100));
 
       if (data.timed || data.review?.length) renderTrail(data.review || [], data.question?.position);
@@ -337,6 +368,7 @@
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "visible" && dialog.open && view) void load("view");
     });
-    return { reset };
+    refreshEntries();
+    return { reset: resetAccount, refreshEntries };
   };
 })();
