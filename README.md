@@ -166,9 +166,9 @@ Apply only missing migrations from `supabase/migrations/` in timestamp order. Th
 28. `20261225063923_wallet_individual_rewards.sql` checks participation in timed Solo, Daily and both duel formats.
 29. `20261225063928_wallet_party_rewards.sql` tracks accepted party inputs and early exits, then prices the final Rush and Climb outcomes.
 30. `20261225063933_wallet_results.sql` connects the existing completion triggers, private receipts and Climb previews. Deploy the client afterwards. Follow the [R2 rollout](docs/wallet.md#r2-rollout) before enabling payments. No Edge Function changes.
-31. `20261225070000_mastery_titles.sql` installs the catalogue, grants titles for saved category levels and adds the private Account controls.
-32. `20261225070010_party_mastery.sql` records personal grades in new Discord games and awards category XP at the finish. Active games keep their original rules until a new start.
-33. `20261225070030_mastery_display.sql` adds private result summaries and visible titles to party views. Publish the client after all three migrations. R3 needs no change to the coin switch, Edge Functions or historical XP.
+31. `20261225071838_mastery_titles.sql` installs the catalogue, grants titles for saved category levels and adds the private Account controls.
+32. `20261225071843_party_mastery.sql` records personal grades in new Discord games and awards category XP at the finish. Active games keep their original rules until a new start.
+33. `20261225071847_mastery_display.sql` adds private result summaries and visible titles to party views. Publish the client after all three migrations. R3 needs no change to the coin switch, Edge Functions or historical XP.
 
 For lobby updates, publish the frontend after the database changes. Relaunch open Discord Activities to load the new lobby. Use `supabase/seed.sql` only when setting up a fresh local database.
 
