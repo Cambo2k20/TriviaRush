@@ -6,6 +6,11 @@ Selected changes merged into `main`, newest first. Dates follow repository histo
 
 ## 25 December 2026
 
+### Rush Coins · R4
+
+- Added the [shop and collection](GAME_DESIGN.md#shop-and-collection) to the lobby and Account. Preview 12 cosmetics and choose what to wear. Other players see only equipped styles in the lobby.
+- A purchase grants a permanent item and debits the wallet together. Retrying the same request returns the receipt. [Spending starts paused](wallet.md#r4-rollout) independently of match earnings.
+
 ### Rush Coins · R3
 
 - Added [80 mastery titles](GAME_DESIGN.md#category-mastery) across 16 categories. Existing levels unlock all earned tiers. Players can preview, equip and remove a title in Account.

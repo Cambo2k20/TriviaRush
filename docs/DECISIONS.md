@@ -196,3 +196,9 @@ Award [category XP](GAME_DESIGN.md#category-mastery) from each player's first gr
 ## D29 · Let players choose what to wear
 
 Recognise saved progress across all five tiers without replaying games. An unlock stays with the profile. The player may wear one title or none. Show only the equipped name to eligible viewers in party screens. Keep XP, collections and unlock announcements out of shared summaries.
+
+## D30 · Spend coins on permanent lobby cosmetics
+
+Let players preview items for free. Ask for confirmation at the displayed price, then let the player decide when to equip. Keep the shop out of timed play and rematch controls. Share only the chosen styles alongside a visible lobby alias. Keep the four defaults free, even during a spending pause.
+
+Use the existing wallet lock for earnings and purchases. A single transaction records the debit and grants ownership. The ledger entry is the receipt. Repeat the same request to recover it after an interrupted connection. Keep [spending](wallet.md#r4-rollout) independent of the earning switch.

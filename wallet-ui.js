@@ -25,6 +25,10 @@
     if (reason === "climb_12") return "The Climb · Summit";
     const step = /^climb_([1-9]|1[0-1])$/.exec(reason);
     if (step) return "The Climb · Step " + step[1];
+    if (reason.startsWith("shop_")) {
+      const item = reason.slice(5).split("_").map(word => word.charAt(0).toUpperCase() + word.slice(1));
+      return "Shop · " + item.join(" ");
+    }
     const words = reason.replaceAll("_", " ");
     return reasons.get(reason) ?? words.charAt(0).toUpperCase() + words.slice(1);
   }
@@ -136,6 +140,12 @@
     window.addEventListener("pagehide", close);
 
     return {
+      refresh() {
+        if (panel.open && dialog.open && !panel.hidden) {
+          clear();
+          void load();
+        }
+      },
       setAvailable(available) {
         if (!available) close();
         panel.hidden = !available;
