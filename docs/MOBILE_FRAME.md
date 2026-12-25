@@ -51,7 +51,7 @@ At 390 × 704 the entire Daily button must also clear the dock before scrolling.
 
 ## Checks on phones
 
-**Pending on physical devices.** The attached iPhone screenshots provide visual evidence only. Capture the current Discord Activity on both iOS and Android before release. Record just the following measurements for each run. Use test accounts and redact identifiers, balances and names.
+**Physical device checks are pending.** M0 to M3 have browser coverage with simulated insets. Verify the deployed Activity on iOS and Android using the checks below. Use test accounts and redact identifiers, balances and names.
 
 | Scenario | Record and verify |
 | --- | --- |
