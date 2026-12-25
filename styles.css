@@ -1058,6 +1058,8 @@ dialog ol {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .screen { animation: none; }
+
   *,
   *::before,
   *::after {

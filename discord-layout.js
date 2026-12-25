@@ -22,8 +22,11 @@
     // A software keyboard can resize only the visual viewport. Do not
     // reflow the page while the player is magnifying it.
     const viewport = window.visualViewport;
+    // innerHeight can temporarily include overflowing content while the
+    // mobile page loads. Measure the layout viewport, not the document.
+    const layoutHeight = root.clientHeight || window.innerHeight;
     const keyboard = viewport && (viewport.scale ?? 1) === 1
-      ? Math.max(0, window.innerHeight - height) : 0;
+      ? Math.max(0, layoutHeight - height) : 0;
     root.style.setProperty("--keyboard-space", keyboard + "px");
     root.style.setProperty("--frame-height", keyboard ? height + "px" : "100dvh");
     let density = "full";

@@ -21,7 +21,8 @@ let browser;
 try {
   browser = await chromium.launch({ channel: "chrome", headless: true });
   const page = await browser.newPage({ viewport: { width: 320, height: 640 },
-    locale: "en-GB", hasTouch: true, reducedMotion: "reduce", serviceWorkers: "block" });
+    locale: "en-GB", isMobile: true, deviceScaleFactor: 2, hasTouch: true,
+    reducedMotion: "reduce", serviceWorkers: "block" });
   page.setDefaultTimeout(4500);
   page.on("pageerror", e => errors.push(e.message));
   await page.route("**/*", route => {
@@ -75,8 +76,8 @@ try {
     const report = await at(selector).evaluate(el => {
       const { left, top, width, height, right, bottom } = el.getBoundingClientRect();
       const points = [[left + width/2, top + height/2], [left+8, top+8], [right-8, top+8],
-        [left+8, bottom-8], [right-8, bottom-8]];
-      return { width, height, top, bottom, left, right,
+        [left+8, bottom-8], [right-8, bottom-8]].map(point => point.map(Math.round));
+      return { width, height, top, bottom, left, right, points,
         uncovered: points.every(([x, y]) => el.contains(document.elementFromPoint(x, y))) };
     });
     assert.ok(report.uncovered && report.height >= min && report.width >= min,
@@ -84,7 +85,31 @@ try {
     return report;
   }
   async function snapshot(name) {
-    if (capture) await page.screenshot({ path: output + "/" + name + ".png" });
+    if (capture) await page.screenshot({ path: output + "/" + name + ".png", scale: "css" });
+  }
+  async function tapStart(x, y) {
+    // Catch the real activation without submitting an answer or starting a
+    // countdown. Retain the hit details if the browser retargets the tap.
+    await page.evaluate(() => {
+      window.tapResult = {};
+      for (const type of ["pointerdown", "click"]) {
+        document.addEventListener(type, event => {
+          const button = event.target.closest("button");
+          window.tapResult[type] = button?.id || event.target.localName + "." + event.target.className;
+          if (type === "click") {
+            event.stopImmediatePropagation();
+            event.preventDefault();
+          }
+        }, { capture: true, once: true });
+      }
+    });
+    await page.touchscreen.tap(x, y);
+    const hit = await page.evaluate(() => ({
+      ...window.tapResult, rect: document.querySelector("#startButton").getBoundingClientRect().toJSON(),
+      scroll: document.querySelector(".app-shell").scrollTop, zoom: visualViewport.scale
+    }));
+    assert.equal(hit.click, "startButton", "Tap " + x + "," + y + " " + JSON.stringify(hit));
+    assert.equal(hit.scroll, 0);
   }
   await page.goto(url + "/?guest");
   await at("#startButton:enabled").waitFor();
@@ -139,20 +164,7 @@ try {
       assert.equal(await at(".app-shell").evaluate(el => el.scrollTop === 0 && el.scrollWidth <= el.clientWidth), true);
       await snapshot("home-" + w + "x" + h + "-" + scale);
       // A locator click could scroll a covered button into view. Tap the actual pixel.
-      const { left, right, top: y, bottom: end } = start;
-      for (const [tx, ty] of [[(left+right)/2, (y+end)/2], [left+8, y+8], [right-8, y+8],
-        [left+8, end-8], [right-8, end-8]]) {
-        await page.evaluate(() => {
-          window.tapped = null;
-          document.addEventListener("click", event => {
-            window.tapped = event.target.closest("button")?.id;
-            event.stopImmediatePropagation();
-            event.preventDefault();
-          }, { capture: true, once: true });
-        });
-        await page.touchscreen.tap(tx, ty);
-        assert.equal(await page.evaluate(() => window.tapped), "startButton");
-      }
+      for (const [x, y] of start.points) await tapStart(x, y);
       console.log("PASS Solo tap", w, h, scale+"%", "Start ends at", Math.round(start.bottom), "dock begins at", dock.y);
     }
     await resize(w, h);
@@ -306,7 +318,8 @@ try {
     await checkTarget("#soundToggle");
     const result = await at("#" + id).boundingBox();
     const dock = await at("body > .header-actions").boundingBox();
-    assert.ok(result.y + result.height <= dock.y + 1);
+    await snapshot(id);
+    assert.ok(result.y + result.height <= dock.y + 1, JSON.stringify({ id, result, dock }));
     assert.ok(await at("#" + id).evaluate(el => parseFloat(getComputedStyle(el).paddingBottom) <= 16));
   }
   assert.deepEqual(errors, []);
