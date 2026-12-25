@@ -20,9 +20,13 @@
     }
     function updateEntry(root,last) {
       const text = root.querySelector(".pc-last");
-      if (text) text.textContent = last ?
-        (last.names.length>1?"Last winners · ":"Last winner · ")+names(last.names)+" · "+points(last.score) :
-        "Weekly table, records and your stats";
+      if (!text) return;
+      if (!last) {
+        text.textContent = "Weekly table, records and your stats";
+        return;
+      }
+      text.replaceChildren(el("span","pc-winners",(last.names.length>1?"Last winners · ":"Last winner · ")+names(last.names)),
+        el("span","pc-points"," · "+points(last.score)));
     }
     function entry(last) {
       const b = button("","competition","pc-entry");

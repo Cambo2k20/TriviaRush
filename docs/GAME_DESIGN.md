@@ -70,6 +70,8 @@ Correct easy, medium and hard answers earn **10, 15 and 25** XP respectively in 
 
 After sign-in and any recovery prompt, players in the same server Activity enter one lobby. The first eligible player hosts. The host can change when someone leaves or loses connection. **Other modes** returns to the regular menu. **Discord party** opens the lobby again.
 
+On phones, **Up next** shows the server’s current choice. A tick marks your own vote. The first four cards prioritise you, the host and the first Party Rush picker. Tap a card or **View party** for the complete list, full names, titles and player actions. The extra count includes anyone watching. The ready count only includes players taking part.
+
 - Each connected, ready player can change their vote until the host starts. The mode with more votes wins. The host's vote breaks a tie. Without a deciding vote, Party Rush wins.
 - **Sit out** makes a player a spectator. Late arrivals watch until the next game. A host with one ready seat can start a solo run. If the number of players changes the format before the server starts, the lobby refreshes for a new selection.
 - **Leave** immediately removes the player from the live answer count. A silent connection becomes **Reconnecting** after 16 seconds. Rejoining an active game restores the seat and score.

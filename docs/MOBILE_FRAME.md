@@ -1,4 +1,4 @@
-# Mobile frame · M0 and M1
+# Mobile frame and party lobby · M0 to M2
 
 The supplied iPhone views showed the game logo behind Discord’s controls, a zero notification count and a roster starting below the party controls. The first two belong to M1. Moving the roster is M2.
 
@@ -23,12 +23,25 @@ Run `npm run test:lobby` for the party, mastery, mobile and shop browser checks.
 - Check the last category, the Rankings footer, a 16-seat lobby and Invite. Focus must clear the sticky header and bottom bar. Test zero, one and 100 alerts, including the 99+ cap. Make sure the hidden count takes no space.
 - Rotate to a short landscape viewport with unequal side insets, then back. Open Sound from Home and the party. Verify Leda, Lounge and return focus. Check the shop exit remains reachable. The dock yields to active play and picture-in-picture keeps the expand prompt.
 
+## M2 · Shared party lobby
+
+The [lobby checks](../scripts/mobile-lobby-checks.mjs) run with `npm run test:lobby`. To save screenshots, set `MOBILE_LOBBY_SHOTS` to a directory outside the checkout. The fixture uses fictional players, a simulated Discord invite command and a read-only shop with a sample wallet.
+
+| Viewport | Complete seats on M1 | Complete seats on M2 | M2 before scrolling |
+| --- | ---: | ---: | --- |
+| 320 × 640 | 0 | 4 | Both modes, count, Invite and Start or waiting message |
+| 390 × 704 | 0 | 4 | Same, with four short aliases |
+| 390 × 844 | 2 | 4 | Same, with four short aliases |
+
+The comparison uses four players at normal text size, no insets and no initial scroll. Repeat M2 with 125% text and simulated 48 px and 34 px insets. Also check the host picking first, tied votes, switching host, six seats, the last action in a full party, a spectator joining a full room, a pending friend request, a duel invite and expiry while viewing player details.
+
 ## Checks on phones
 
 **Pending on physical devices.** The attached iPhone screenshots provide visual evidence only. Capture the current Discord Activity on both iOS and Android before release. Record just the following measurements for each run. Use test accounts and redact identifiers, balances and names.
 
 | Scenario | Record and verify |
 | --- | --- |
+| Party lobby | Check both votes, four names and Start or the host's name on entry. Open a player's actions, change a vote from another seat, then start a game from the host. Confirm that details close and spectators cannot answer. |
 | Portrait, focused | Record usable width and height, reported insets and the bottom of Discord’s controls. Check the game header starts below them, with no double gap. Tap Start before scrolling. |
 | Landscape and back | Repeat the measurements after rotation. Check both side insets, Sound, the roster, Other modes and the last scrollable control. |
 | Keyboard open and closed | Record visual height while the name field is focused. Reach Confirm and Cancel. Dismiss the keyboard and check that the dock returns without a gap. |

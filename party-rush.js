@@ -194,6 +194,8 @@
     const membership = window.createServerMembership({ getContext, verify });
     const standings = window.createPartyCompetition({el,button,seconds,soloStats});
     const roster = window.createPartySocial({el,name,list,dialog});
+    const narrow = window.matchMedia?.("(max-width: 710px)");
+    const compactLobby = d => d.phase === "lobby" && !!narrow?.matches;
     const entries = new Map();
     let current = null;
 
@@ -250,6 +252,7 @@
         }
       }
       if (dialog.open) dialog.close();
+      roster.reset();
       list.replaceChildren();
       stage.replaceChildren();
       $("Ladder").replaceChildren();
@@ -312,7 +315,8 @@
       const rows = d.players;
       const titledLobby = lobby && rows.some(p => p.title);
       const best=d.solo_stats?.[d.mode || "rush"];
-      const key = JSON.stringify([d.phase,d.host,rows,d.picker,d.number,d.climb?.suggestions,d.climb?.points,d.solo,best?.best]);
+      const key = JSON.stringify([d.phase,d.host,rows,d.picker,d.number,d.climb?.suggestions,d.climb?.points,d.solo,best?.best,
+        compactLobby(d),lobby && d.next_picker,lobby && d.mode]);
       if (key === s.rosterKey) return;
       s.rosterKey = key;
       const old = new Map([...list.children].map(item => [item.dataset.seat, item.getBoundingClientRect().top]));
@@ -321,7 +325,7 @@
       if (d.climb) climb.ladder($("Ladder"),d);
       $("ListTitle").textContent = lobby ? "In the party" : reveal ? "Everyone’s answers" : "Standings";
       const connected = playing(d).filter(p => p.online);
-      $("Count").textContent = lobby ? rows.filter(p => p.ready).length + " / 16" :
+      $("Count").textContent = lobby ? rows.filter(p => p.ready).length + (compactLobby(d) ? " ready" : " / 16") :
         d.phase === "question" ? connected.filter(p => p.locked).length + " / " + connected.length + " in" :
         playing(d).length + " playing";
       $("Invite").hidden = !lobby || !s.sdk.commands.openInviteDialog;
@@ -338,7 +342,8 @@
         item.dataset.seat = p.seat;
         let icon;
         if (lobby || d.climb || d.solo) {
-          icon = el("span", "pr-avatar", name(p).replace(/^@/,"").slice(0,2).toUpperCase());
+          icon = el("span", "pr-avatar", Array.from(name(p).replace(/^@/,"")).slice(0,2).join("").toUpperCase());
+          icon.setAttribute("aria-hidden","true");
           icon.dataset.colour = String(p.seat%4);
           if (s.faces.has(p.avatar_key)) {
             const img = el("img");
@@ -353,7 +358,8 @@
           item.append(el("span","pr-rank",p.playing ? "#" + p.rank : "–"));
         }
         const copy = el("div","pr-row-copy");
-        const alias = el("strong","",name(p)+(p.seat===d.me ? " (you)" : ""));
+        const alias = el("strong","",name(p));
+        if (p.seat===d.me) alias.append(el("span","pr-you"," (you)"));
         if (lobby && p.cosmetics) window.RushCosmetics?.apply(item, alias, icon, p.cosmetics);
         copy.append(alias);
         if ((lobby || ranked) && p.title) copy.append(el("small","pr-title",p.title));
@@ -365,7 +371,8 @@
         if (ranked && p.movement) info += " · " + (p.movement>0 ? "▲ " : "▼ ") + Math.abs(p.movement);
         if (d.climb && p.playing && p.online) info = d.solo ? "Step "+d.number+" of 12" : p.seat===d.picker ? "Captain" : "Teammate";
         if (d.solo && !d.climb && p.playing && p.online && !reveal) info=p.hits+" / 9 correct · Streak "+p.streak;
-        const detail = d.climb ? labels[d.climb.suggestions[p.seat]] || "" : lobby ? (p.ready ? "Playing" : "Watching") :
+        const detail = d.climb ? labels[d.climb.suggestions[p.seat]] || "" : lobby ?
+          (!p.online ? "Reconnecting" : p.ready ? "Playing" : "Watching") :
           p.playing ? (reveal ? "+" + p.points : p.score.toLocaleString()) : "";
         const value = el("b",d.climb || lobby && p.ready || reveal && p.points ? "pr-mint" : reveal && p.playing ? "pr-red" : "",detail);
         // Keep a two-line lobby row when a title occupies the second line.
@@ -384,6 +391,7 @@
         }
         return item;
       });
+      if (compactLobby(d)) roster.preview(d,items);
       roster.replaceRows(items);
       if (reveal && !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
         for (const row of items) {
@@ -399,6 +407,7 @@
       const round = Math.ceil(d.number/3);
       const ready = d.players.filter(p=>p.ready).length;
       const phase = d.phase;
+      const mobile = compactLobby(d);
       const soloStart=phase==="lobby" && ready===1 && me.ready;
       const best=d.solo_stats?.[d.mode || "rush"];
       // Keep the live roster and polling while browsing. A new game always
@@ -409,14 +418,22 @@
         s.stageKey="";
       }
       s.panel=null;
-      const key = JSON.stringify([d.step,d.host,d.mine,ready,me.ready,d.picker,player(d,d.picker)?.name,
+      const key = JSON.stringify([d.step,d.host,mobile,phase==="lobby" && name(player(d,d.host)),
+        d.mine,ready,me.ready,d.picker,player(d,d.picker)?.name,
         d.mode,d.votes,d.vote,d.invite,d.climb?.suggestions,s.confirm,d.rematch,d.next_picker,d.solo,d.solo_stats,
         d.reward,d.category_xp,d.coin_preview,
         player(d,d.next_picker)?.name,d.session?.map(row=>[row, player(d,row.seat)?.name, player(d,row.seat)?.title]),
         phase==="standings" && players.slice(0,3).map(p=>[name(p),p.title])]);
       if (s.stageKey === key) return;
       s.stageKey = key;
-      const focus = document.activeElement?.dataset;
+      const active = document.activeElement;
+      const focus = active === document.body ? s.pendingFocus : active?.dataset;
+      s.pendingFocus = null;
+      const rosterFocus = $("Standings").contains(active);
+      const keepLobby = phase==="lobby" && !!stage.querySelector(".pr-lobby");
+      const rulesOpen = keepLobby && !!stage.querySelector(".pr-rules[open]");
+      const rulesFocused = active?.matches(".pr-rules summary");
+      const scroll = dialog.scrollTop;
       const shopFocused = document.activeElement?.matches(".shop-entry");
       const sessionOpen = dialog.dataset.phase===phase && !!stage.querySelector(".pr-session[open]");
       const sessionFocused = document.activeElement?.matches(".pr-session summary");
@@ -433,10 +450,11 @@
           phase==="final" ? "FINAL RESULTS" : "ROUND " + round + (d.best_of_three?" / 3":" / 5"));
       header.append(kicker);
       if (d.solo) kicker.textContent="SOLO · "+kicker.textContent;
+      const historyButton = phase==="lobby" && button("Party history","history","party-subtle pr-history-open");
       if (phase==="lobby") {
         const entry = shop?.lobbyEntry();
         if (entry) header.append(entry);
-        header.append(button("Party history","history","party-subtle pr-history-open"));
+        if (!mobile) header.append(historyButton);
       }
       const body = el("div","pr-body");
       const title = text => body.append(el("h2","",text));
@@ -450,8 +468,14 @@
         climb.render(s,body);
       } else if (phase === "lobby") {
         const coop = d.mode==="climb";
-        if (d.invite) body.append(roster.invitation(d.invite,()=>void submitSocial(s,"join",null,{p_code:d.invite.code})));
-        title(soloStart?"Choose a game":"Vote for a game");
+        body.classList.add("pr-lobby");
+        const invite = d.invite && roster.invitation(d.invite,()=>void submitSocial(s,"join",null,{p_code:d.invite.code}));
+        if (invite && !mobile) body.append(invite);
+        const heading = soloStart ? "Choose a game" : mobile && !me.ready ? "Party lobby" : "Vote for a game";
+        if (mobile) {
+          header.classList.add("pr-lobby-head");
+          header.prepend(el("h2","",heading));
+        } else title(heading);
         const modes = el("div","pr-modes");
         for (const [i,label] of ["Party Rush","The Climb"].entries()) {
           const count = d.votes?.[i] || 0;
@@ -462,44 +486,55 @@
           const mark = el("span","pr-mark");
           mark.setAttribute("aria-hidden","true");
           mark.append(el("span"));
-          mode.append(mark,el("small","",i ? (soloStart?"LADDER":"CO-OP") : "VERSUS"),el("b","",label),
+          const upNext = mobile && !soloStart && Number(coop)===i;
+          mode.append(mark,el("small","",upNext ? "UP NEXT" : i ? (soloStart?"LADDER":"CO-OP") : "VERSUS"),el("b","",label),
             el("span","pr-votes",soloStart ? (chosen?"✓ Selected":i?"12 steps":"High score") :
               (d.vote===i?"✓ You · ":"")+count+(count===1?" vote":" votes")));
           modes.append(mode);
         }
         body.append(modes);
         const opener = player(d,d.next_picker);
-        if (soloStart) note((coop ? "Climb all 12 steps alone or bank your points." :
-          "Pick three categories and chase your high score.")+
-          (best ? " Your best · "+points(best.best) : " Invite friends to play together."));
-        else note(coop ? "Reach 100,000 together. Suggest an answer, then let your captain lock it in." :
-          "Best of three. Win two rounds. "+(opener ?
-            (d.next_picker===d.me ? "You pick" : opener.name+" picks")+" the first category." :
-            "Take turns picking categories."));
-        const stats = el("div","pr-facts");
-        const facts = coop ? [["12","questions"],[climb.lifelineCount,"lifelines"],["45s","per question"]] :
-          soloStart ? [["3","rounds"],["9","questions"],["15s","per question"]] :
-          [["3","rounds max"],["3","questions per round"],["15s","per question"]];
-        for (const [number,unit] of facts) {
-          const group = el("div");
-          group.append(el("b","",number),el("small","",unit));
-          stats.append(group);
+        if (mobile) {
+          const facts = coop ? "12 steps · "+climb.lifelineCount+" lifelines · 45s each" :
+            soloStart ? "3 rounds · 9 questions · 15s each" : "Best of 3 · 3 per round · 15s each";
+          body.append(el("p","pr-brief",facts));
+          if (soloStart && best) body.append(el("small","pr-best","Your best · "+points(best.best)));
+        } else {
+          if (soloStart) note((coop ? "Climb all 12 steps alone or bank your points." :
+            "Pick three categories and chase your high score.")+
+            (best ? " Your best · "+points(best.best) : " Invite friends to play together."));
+          else note(coop ? "Reach 100,000 together. Suggest an answer, then let your captain lock it in." :
+            "Best of three. Win two rounds. "+(opener ?
+              (d.next_picker===d.me ? "You pick" : opener.name+" picks")+" the first category." :
+              "Take turns picking categories."));
+          const stats = el("div","pr-facts");
+          const facts = coop ? [["12","questions"],[climb.lifelineCount,"lifelines"],["45s","per question"]] :
+            soloStart ? [["3","rounds"],["9","questions"],["15s","per question"]] :
+            [["3","rounds max"],["3","questions per round"],["15s","per question"]];
+          for (const [number,unit] of facts) {
+            const group = el("div");
+            group.append(el("b","",number),el("small","",unit));
+            stats.append(group);
+          }
+          body.append(stats);
         }
-        body.append(stats);
         const bar = el("div","pr-actions");
         if (host && me.ready) {
-          const start = button("Start "+(coop?"The Climb":"Party Rush")+(soloStart?" solo":" · "+ready+" players"),
+          const start = button("Start "+(coop?"The Climb":"Party Rush")+(soloStart?" solo":mobile?"":" · "+ready+" players"),
             "start","pr-primary",coop?1:0);
           bar.append(start);
         } else {
           bar.append(el("strong","pr-hint",me.ready ? "Waiting for "+name(player(d,d.host))+" to start" : "You’re watching"));
         }
-        const toggle = button(me.ready ? "Sit out" : ready>=16 ? "Party full" : "Join game",me.ready?"watch":"play");
+        const toggle = button(me.ready ? "Sit out" : ready>=16 ? "Party full" : "Join game",me.ready?"watch":"play",
+          mobile && !me.ready && ready<16 ? "pr-primary" : "party-subtle");
         toggle.disabled = !me.ready && ready>=16;
         bar.append(toggle);
         body.append(bar);
+        if (invite && mobile) body.append(invite);
         body.append(standings.entry(s.lastWin));
         const rules = el("details","pr-rules");
+        rules.open = rulesOpen;
         rules.append(el("summary","","How to play"));
         if (soloStart) rules.append(el("p","",coop ?
           "Choose an answer and lock it in. At zero your selection counts. Bank your prize or keep climbing. A miss drops you to your last checkpoint, 100 at step 4 or 2,000 at step 8." :
@@ -512,6 +547,7 @@
         rules.append(el("p","","To avoid repeats, both modes remember when this server last saw each question."));
         rules.append(el("p","","Verified server members can see Party Rush standings and winners under game aliases. The Climb shows a team record without names. Only participants can open a full result."));
         const more = el("div","pr-more");
+        if (mobile) more.append(historyButton);
         if (d.solo_stats) more.append(soloStats(d.solo_stats,soloOpen));
         if (d.session?.length) more.append(sessionStandings(d,sessionOpen));
         more.append(rules);
@@ -612,16 +648,20 @@
         if (!c && !d.solo) body.append(awards(players,d.number));
       }
       stage.replaceChildren(header,body);
+      roster.place(mobile);
+      if (rosterFocus) active.focus({preventScroll:true});
+      if (rulesFocused) stage.querySelector(".pr-rules summary")?.focus({preventScroll:true});
       if (me && !me.playing && inGame(d)) kicker.textContent += " · SPECTATING";
       if (shopFocused) stage.querySelector(".shop-entry")?.focus({preventScroll:true});
       if (sessionFocused) stage.querySelector(".pr-session summary")?.focus({preventScroll:true});
       if (masteryFocused) stage.querySelector(".pr-mastery summary")?.focus({preventScroll:true});
       if (soloFocused) stage.querySelector(".pr-solo-stats summary")?.focus({preventScroll:true});
-      if (focus?.party && actions.includes(focus.party)) {
+      if (focus?.party && (actions.includes(focus.party) || ["history","competition"].includes(focus.party))) {
         const next=["again","withdraw"].includes(focus.party) ? stage.querySelector(".pr-ready")?.parentElement :
           [...stage.querySelectorAll("button")].find(btn=>btn.dataset.party===focus.party && btn.dataset.pick===focus.pick);
         if (next && !next.disabled) next.focus({preventScroll:true});
       }
+      if (keepLobby) dialog.scrollTop = scroll;
     }
 
     function tick(s) {
@@ -650,7 +690,10 @@
 
     function accept(s,data,latency) {
       const previous = s.data;
-      if (previous?.phase === "lobby" && data.phase !== "lobby") shop?.endLobby();
+      if (previous?.phase === "lobby" && data.phase !== "lobby") {
+        shop?.endLobby();
+        roster.reset();
+      }
       const different = s.data?.step !== data.step;
       if (different || s.data?.picker!==data.picker) s.confirm=null;
       s.data=data;
@@ -708,7 +751,8 @@
       const fresh = () => live(s) && s.serial === serial;
       s.pending = kind!=="view";
       if (s.pending) {
-        stage.querySelectorAll("button").forEach(b=>{b.disabled=true;});
+        if (s.data?.phase==="lobby") s.pendingFocus = document.activeElement?.dataset;
+        stage.querySelectorAll("button").forEach(b=>{if (!b.closest("#partyStandings")) b.disabled=true;});
         s.stageKey="";
         if (kind==="answer") {
           stage.querySelectorAll(".pr-option")[choice]?.classList.add("selected");
@@ -750,6 +794,7 @@
           s.stageKey="";
           s.rosterKey="";
           $("Connection").textContent = "Paused";
+          roster.reset();
           stage.replaceChildren(el("small","pr-kicker","DISCORD PARTY"),el("h2","","Party Rush"));
           list.replaceChildren();
           $("Standings").hidden=true;
@@ -785,6 +830,7 @@
       if (!live(s) || s.data?.phase!=="lobby" || s.pending || !player(s.data,p.seat)?.online) return;
       s.panel="challenge";
       s.target=p.seat;
+      roster.place(false);
       roster.open(stage,p,()=>closePanel(s),(kind,options)=>void submitSocial(s,kind,p.seat,options));
     }
     async function submitSocial(s,kind,seat,options={}) {
@@ -827,13 +873,15 @@
       s.panel=null;
       s.stageKey="";
       drawStage(s);
+      drawRoster(s);
       dialog.scrollTop=0;
       if (target==="challenge") list.querySelector('[data-seat="'+s.target+'"] .ps-toggle')?.focus();
-      else stage.querySelector('[data-party="'+target+'"]')?.focus({preventScroll:true});
+      else stage.querySelector('[data-party="'+target+'"]')?.focus();
     }
     function openPanel(s,kind) {
       if (!live(s) || s.data?.phase!=="lobby" || s.pending) return;
       s.panel=kind;
+      roster.place(false);
       const active=()=>live(s) && s.panel===kind;
       const close=()=>closePanel(s);
       const load=async()=>{
@@ -866,10 +914,19 @@
       } else reset();
     }
     $("Leave").addEventListener("click",askLeave);
+    $("Details").addEventListener("click",()=>{
+      if (current && live(current)) roster.toggle();
+    });
+    narrow?.addEventListener?.("change",()=>{
+      const s = current;
+      if (!s || !live(s) || s.data?.phase!=="lobby" || s.panel || s.pending) return;
+      drawStage(s);
+      drawRoster(s);
+    });
     // Repeated native dialog cancellations can become non-cancelable in Chrome.
     // Handle the panel shortcut before Escape can dismiss the whole party.
     dialog.addEventListener("keydown",e=>{
-      if (e.key==="Escape" && roster.dismiss(true)) {
+      if (e.key==="Escape" && (roster.dismiss(true) || roster.collapse())) {
         e.preventDefault();
         return;
       }
@@ -879,7 +936,7 @@
     });
     dialog.addEventListener("cancel",e=>{
       e.preventDefault();
-      if (roster.dismiss(true)) return;
+      if (roster.dismiss(true) || roster.collapse()) return;
       if (current?.panel) closePanel(current);
       else if (!$("Exit").hidden) $("Exit").hidden=true;
       else askLeave();
