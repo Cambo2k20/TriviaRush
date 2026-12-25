@@ -105,12 +105,14 @@ for (const mode of ["solo", "live", "turn_based"]) {
 }
 
 {
-  const { w, find } = fixture("server-membership", "the-climb", "party-social", "party-competition", "party-rush");
+  const { w, find } = fixture("category-progression-ui", "server-membership", "the-climb", "party-social", "party-competition", "party-rush");
   const players = ["A", "B"].map((name, i) => ({
     seat: i+1, rank: i+1, name, playing: true, online: true, hits: 5, score: 900-i, stats: {}, rounds_won: 2-i
   }));
   const base = { me: 1, host: 1, picker: 1, players, number: 9, server_now: now, best_of_three: true };
   const result = { ...base, step: 10, phase: "final", mode: "rush", rematch: { total: 2, ready: 0 },
+    category_xp: { status: "credited", total_xp_awarded: 50, source_kind: "party_rush",
+      categories: [{ label: "Science", xp_awarded: 50, level_before: 1, level_after: 2, unlocked_titles: ["Lab Assistant"] }] },
     reward: receipt(70, item("rush_finish",20), item("rush_hit",10,5), item("rush_win",15), item("first_win",25)) };
   const climb = { suggestions: {}, removed: [], used: [], checkpoints: [4,8], points: 50000, safe: 2000,
     target: 100000, ladder: [10,20,50,100,250,500,1000,2000,5000,10000,50000,100000] };
@@ -126,10 +128,20 @@ for (const mode of ["solo", "live", "turn_based"]) {
     refresh();
     await until(() => stage.textContent.includes("+70 Rush Coins"));
     assert.match(stage.textContent, /Party Rush finish \+20.*5 correct \+10.*Party Rush win \+15.*First win of the day \+25/);
-    assert.doesNotMatch(find("#partyPlayers").textContent, /coins/i);
+    assert.match(find(".pr-mastery summary").textContent, /50 category XP.*Unlocked · Lab Assistant/);
+    assert.match(find(".pr-mastery li").textContent, /Science.*LV 1 → 2.*50 XP/);
+    const toggle = find(".pr-mastery summary");
+    toggle.focus();
+    toggle.click();
+    reply = { ...result, rematch: { ready: 1, total: 2 } };
+    refresh();
+    await until(() => !toggle.isConnected);
+    assert.ok(find(".pr-mastery").open);
+    assert.equal(w.document.activeElement,find(".pr-mastery summary"));
+    assert.doesNotMatch(find("#partyPlayers").textContent, /coins|Lab Assistant|category XP/i);
     find(".pr-copy button").click();
     await until(() => !find(".pr-copy textarea").hidden);
-    assert.doesNotMatch(find(".pr-copy textarea").value, /coins|first win/i);
+    assert.doesNotMatch(find(".pr-copy textarea").value, /coins|first win|Lab Assistant|category XP/i);
 
     reply = { ...base, mode: "climb", phase: "question", step: 11, number: 12, climb, coins_enabled: true,
       question: { prompt: "Pick a number", options: ["1", "2", "3"] },
@@ -137,6 +149,7 @@ for (const mode of ["solo", "live", "turn_based"]) {
     find("[data-party=again]").click();
     await until(() => find(".cl-strip"));
     assert.equal(find("#partyStage .wallet-result"), null);
+    assert.equal(find("#partyStage .pr-mastery"), null);
     assert.match(stage.textContent, /150 coins.*85 coins.*40 coins.*Voice chat/);
     find("#partyLeave").click();
     assert.match(find("#partyExit").textContent, /won’t earn coins/);
@@ -151,14 +164,17 @@ for (const mode of ["solo", "live", "turn_based"]) {
     await until(() => !find(".cl-coin-hint"));
     find("[data-party=bank]").click();
     assert.match(stage.textContent, /Each eligible player earns 85 Rush Coins/);
-    reply = { ...reply, phase: "final", step: 12, climb: { ...climb, result: "bank" }, reward: receipt(85, item("climb_11",85)) };
+    reply = { ...reply, phase: "final", step: 12, climb: { ...climb, result: "bank" },
+      category_xp: { status: "credited", total_xp_awarded: 0, source_kind: "climb", categories: [] }, reward: receipt(85, item("climb_11",85)) };
     find("[data-party=confirm]").click();
     await until(() => stage.textContent.includes("+85 Rush Coins"));
     assert.match(stage.textContent, /The Climb · Step 11/);
+    assert.match(find(".pr-mastery").textContent, /0 category XP.*Correct suggestions/);
     reply = { ...result, step: 13, me: 3, players: [...players,{ seat: 3, name: "C", playing: false }] };
     refresh();
     await until(() => stage.textContent.includes("Watching"));
     assert.equal(find("#partyStage .wallet-result"), null);
+    assert.equal(find("#partyStage .pr-mastery"), null);
     party.reset(false);
     assert.equal(stage.textContent, "");
   } finally { w.close(); }

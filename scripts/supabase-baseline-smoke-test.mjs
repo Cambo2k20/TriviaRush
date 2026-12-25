@@ -1,3 +1,6 @@
+import { testPartyMastery, testPartyMasteryUpgrade } from "./party-mastery-test.mjs";
+import { testMasteryDisplay } from "./mastery-display-test.mjs";
+import { testMasteryUpgrade } from "./mastery-titles-test.mjs";
 import { testRewardUpgrade } from "./wallet-rewards-test.mjs";
 import { testWalletPartyRewards } from "./wallet-party-rewards-test.mjs";
 import { testWalletIndividualRewards } from "./wallet-individual-rewards-test.mjs";
@@ -189,6 +192,8 @@ try {
     // PGlite has no background workers. test:solo-cron applies this migration on native PostgreSQL.
     if (filename === "20261128202202_finalise_overdue_solo_runs.sql") continue;
     const sql = readFileSync(resolve(directory, filename), "utf8");
+    if (filename.endsWith("_mastery_titles.sql")) await testMasteryUpgrade(fresh, sql);
+    if (filename.endsWith("_party_mastery.sql")) await testPartyMasteryUpgrade(fresh, sql);
     if (filename.endsWith("_wallet_rewards.sql")) {
       const start = migrations.indexOf(filename);
       const end = migrations.findIndex(name => name.endsWith("_wallet_results.sql"));
@@ -235,6 +240,8 @@ try {
   await testWalletGameEvents(fresh);
   await testWalletIndividualRewards(fresh);
   await testWalletPartyRewards(fresh);
+  await testPartyMastery(fresh);
+  await testMasteryDisplay(fresh);
   await testMythologyDraw(fresh);
   await testGuestOnboardingAndSoloRecovery(fresh);
   await testSoloQuestionOrder(fresh);

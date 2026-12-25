@@ -8,6 +8,7 @@
     categories: [],
     categoryMap: new Map(),
     refreshSequence: 0,
+    accountGeneration: 0,
     retryTimer: null,
     retryCount: 0,
     summaryRequests: new Map()
@@ -83,6 +84,18 @@
       if (userId !== lastUserId) {
         lastUserId = userId;
         ++state.refreshSequence;
+        ++state.accountGeneration;
+        state.lastPartyStep = null;
+        state.categories = [];
+        state.categoryMap.clear();
+        state.soloRunId = null;
+        state.replayRefresh = null;
+        if (elements.accountPanel) elements.accountPanel.hidden = true;
+        elements.accountGrid?.replaceChildren();
+        for (const panel of [elements.soloResult, elements.duelResult]) {
+          if (panel) panel.hidden = true;
+          panel?.querySelector("[data-category-result-list]")?.replaceChildren();
+        }
         publishCategoryProgression([]);
       }
       clearRetry();
@@ -105,8 +118,9 @@
 
     const originalRpc = client.rpc.bind(client);
     const patchedRpc = async (name, parameters, options) => {
+      const owner = state.accountGeneration;
       const response = await originalRpc(name, parameters, options);
-      handleRpcResponse(name, parameters, response);
+      if (state.accountGeneration === owner) handleRpcResponse(name, parameters, response);
       return response;
     };
 
@@ -385,7 +399,9 @@
 
   async function loadCategorySummary(kind, sourceId) {
     const generation = state.soloGeneration;
-    const stale = () => kind === "solo" && generation !== state.soloGeneration;
+    const owner = state.accountGeneration;
+    const stale = () => owner !== state.accountGeneration ||
+      (kind === "solo" && generation !== state.soloGeneration);
     if (!state.client || !sourceId) {
       return;
     }
@@ -418,6 +434,7 @@
         break;
       }
       await wait(180 * (attempt + 1));
+      if (stale()) return;
     }
 
     if (!summary) {
@@ -550,7 +567,62 @@
     meta.append(accuracy, next);
 
     row.append(heading, track, meta);
+    appendUnlocks(row, titleNames(payload));
     return row;
+  }
+
+  function titleNames(row) {
+    return Array.isArray(row.unlocked_titles)
+      ? row.unlocked_titles.filter(name => typeof name === "string" && name)
+      : [];
+  }
+
+  function appendUnlocks(parent, titles) {
+    if (!titles.length) return;
+    const unlock = document.createElement("strong");
+    unlock.className = "mastery-unlock";
+    unlock.textContent = "Unlocked · " + titles.join(" · ");
+    parent.append(unlock);
+  }
+
+  // One private receipt for the whole run. Keep the breakdown collapsed so
+  // even a 12-category Climb leaves room for the rematch controls.
+  function appendPartyResult(body, summary, step) {
+    if (summary.status !== "credited" || !Array.isArray(summary.categories)) return;
+    if (step && step !== state.lastPartyStep) {
+      state.lastPartyStep = step;
+      void refreshCategoryProgression({ retry: true });
+    }
+    const rows = summary.categories;
+    const panel = document.createElement("details");
+    panel.className = "pr-mastery";
+    const caption = document.createElement("summary");
+    caption.textContent = `+${formatNumber(summary.total_xp_awarded)} category XP`;
+    const unlocks = rows.flatMap(titleNames);
+    appendUnlocks(caption, unlocks);
+    panel.append(caption);
+    const list = document.createElement("ul");
+    for (const row of rows) {
+      const item = document.createElement("li");
+      const name = document.createElement("span");
+      name.textContent = String(row.label || row.category_id);
+      const amount = document.createElement("strong");
+      amount.textContent = `+${formatNumber(row.xp_awarded)} XP`;
+      const level = document.createElement("span");
+      level.textContent = row.level_after > row.level_before
+        ? `LV ${safeInteger(row.level_before)} → ${safeInteger(row.level_after)}`
+        : `LV ${safeInteger(row.level_after)}`;
+      item.append(name, level, amount);
+      list.append(item);
+    }
+    if (rows.length) panel.append(list);
+    const hint = document.createElement("small");
+    hint.textContent = unlocks.length ? "Choose a title in Account → Mastery titles."
+      : ["climb", "solo_climb"].includes(summary.source_kind)
+        ? "Only your first decision on each step counts. Correct suggestions earn XP even if the captain disagrees."
+        : "Your correct answers earn category XP.";
+    panel.append(hint);
+    body.append(panel);
   }
 
   function getNextLevelCopy(category) {
@@ -588,6 +660,7 @@
   }
 
   window.TriviaRushCategoryProgressionUI = Object.freeze({
+    appendPartyResult,
     refresh: () => refreshCategoryProgression({ retry: true })
   });
 

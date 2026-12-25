@@ -2,6 +2,7 @@ import { execFile, execFileSync, spawnSync } from "node:child_process";
 import { readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { setTimeout } from "node:timers/promises";
+import { testMasteryConcurrency } from "./mastery-concurrency-test.mjs";
 import { testWalletConcurrency } from "./wallet-concurrency-test.mjs";
 
 const root = resolve(import.meta.dirname, "..");
@@ -30,11 +31,13 @@ try {
   console.log("Waiting for the Solo timer to expire and two scheduled executions...");
   const psql = ["exec", "-i", container, "psql", "-h", "/tmp", "-U", "postgres", "-d", "postgres", "-Xq", "-v", "ON_ERROR_STOP=1"];
   execFileSync("docker", psql, { input: sql, stdio: ["pipe", "inherit", "inherit"] });
-  await testWalletConcurrency(input => new Promise((resolve, reject) => {
+  const query = input => new Promise((resolve, reject) => {
     const client = execFile("docker", psql, { timeout: 60_000 }, error => error ? reject(error) : resolve());
     client.stdin.on("error", reject);
     client.stdin.end(input);
-  }));
+  });
+  await testWalletConcurrency(query);
+  await testMasteryConcurrency(query);
 } finally {
   execFileSync("docker", ["stop", container], { stdio: "ignore" });
 }

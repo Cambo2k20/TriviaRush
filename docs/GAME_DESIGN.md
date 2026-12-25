@@ -30,6 +30,27 @@ A wrong answer counts towards participation. A pass or timeout does not. A duel 
 
 A five-hit Party Rush win pays **70** on the first win of the day and **45** thereafter. A five-hit finish outside first place pays **30**. Over five matches with two wins on the same day that gives **205 coins**. Without a win it gives **150**. Coins never change points, XP, records, lifelines or timers.
 
+## Category mastery
+
+Open **Account → Mastery titles** on a permanent account. Pick a category to preview, equip or remove a title. Nothing is equipped automatically. The collection stays private. A worn title appears under a visible alias in the party lobby, round standings, results, session table and weekly server standings. A block in either direction hides the title.
+
+Each category has five permanent titles. Reaching a tier also grants any earlier titles. The database uses the saved level and XP thresholds. A returning level 7 Star Wars player can choose any of the first four titles below.
+
+| Level | Total category XP | Star Wars |
+| --- | ---: | --- |
+| 2 | 100 | Youngling |
+| 3 | 300 | Padawan |
+| 5 | 1,000 | Jedi Knight |
+| 7 | 2,100 | Jedi Master |
+| 10 | 4,500 | Grand Master |
+
+Correct easy, medium and hard answers earn **10, 15 and 25** XP respectively in the card’s category. Timed Solo and duels keep their usual rules. New solo and multiplayer Discord games settle personal grades once at the finish.
+
+- **Party Rush** credits each submitted answer. A perfect three-question round earns 50 XP. Speed and round wins have no effect.
+- **The Climb** grades each player's selection at the first decision on each step, including the deadline. A correct suggestion earns XP even when the captain locks a different answer. Swapping before the decision discards the old suggestions. Second Chance cannot replace a grade or earn a second award. Banking credits earlier decisions only.
+- **Participation** requires an accepted selection. A wrong selection earns zero and counts towards category accuracy. Skipping a selection adds no attempt. Watching, joining late or leaving early earns nothing. A disconnect preserves accepted selections.
+- **Results** show your category XP and new titles privately. Expand the total to see each category. Party activity has a separate counter from Solo and duels. Distinct question coverage still uses timed Solo and duel answers. Daily challenges and global XP are unchanged.
+
 ## Shared Discord lobby
 
 After sign-in and any recovery prompt, players in the same server Activity enter one lobby. The first eligible player hosts. The host can change when someone leaves or loses connection. **Other modes** returns to the regular menu. **Discord party** opens the lobby again.
@@ -182,6 +203,6 @@ A miss or pass earns zero and breaks the streak. In Solo, use A/B/C, 1/2/3 or ta
 
 - **Live duel.** Both players receive the same deck. Cancelling before play starts ends the room. Confirming Leave during play forfeits the match. A lost connection alone does not forfeit. Scores decide at the deadline and equal scores draw.
 - **Turn-based challenge.** The challenger plays first. The invitee has 72 hours from the end of that turn to start their own clock. The target score stays hidden until both turns finish.
-- **Review and progression.** The private review shows the player's submitted answers, misses first. If the available answer order conflicts with the recorded grade, the review labels the original choice unavailable and keeps the grade and points. Eligible Solo and duel answers earn 10, 15 or 25 category XP for easy, medium or hard hits. Global XP also factors in performance. Daily and party points stay separate.
+- **Review and progression.** The private review shows the player's submitted answers, misses first. If the available answer order conflicts with the recorded grade, the review labels the original choice unavailable and keeps the grade and points. [Category mastery](#category-mastery) tracks personal knowledge. Global XP also factors in performance. Daily and party points stay separate.
 
 See [answer handling](../supabase/migrations/20261218011857_gameplay_and_daily_rounds.sql), [duel settlement](../supabase/migrations/20261218003511_recover_games_and_settle_duels.sql) and [turn-based rules](phase-5-turn-based-rollout.md).

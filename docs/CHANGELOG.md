@@ -6,6 +6,11 @@ Selected changes merged into `main`, newest first. Dates follow repository histo
 
 ## 25 December 2026
 
+### Rush Coins · R3
+
+- Added [80 mastery titles](GAME_DESIGN.md#category-mastery) across 16 categories. Existing levels unlock all earned tiers. Players can preview, equip and remove a title in Account.
+- Party Rush and The Climb award personal category XP in solo and group games. Results show the player's breakdown and new unlocks. Copied results omit both.
+
 ### Leda playback
 
 - A temporary failure on one recording now gets a second attempt before the game switches to the browser voice. Answering, muting or leaving still stops narration immediately. [Playback checks](solo-voice-playtest.md#in-the-game)

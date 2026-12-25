@@ -73,6 +73,7 @@
         row.className = "self";
         alias.append(el("small", "", "You"));
       }
+      if (member.title) alias.append(el("small","pr-title",member.title));
       row.append(alias);
       for (const n of [score.wins, score.games, score.accuracy+"%", score.best]) row.insertCell().textContent=n;
     }
@@ -308,6 +309,7 @@
       const d = s.data, lobby = d.phase === "lobby", reveal = d.phase === "reveal";
       const ranked = ["standings", "final"].includes(d.phase);
       const rows = d.players;
+      const titledLobby = lobby && rows.some(p => p.title);
       const best=d.solo_stats?.[d.mode || "rush"];
       const key = JSON.stringify([d.phase,d.host,rows,d.picker,d.number,d.climb?.suggestions,d.climb?.points,d.solo,best?.best]);
       if (key === s.rosterKey) return;
@@ -350,6 +352,7 @@
         }
         const copy = el("div","pr-row-copy");
         copy.append(el("strong","",name(p)+(p.seat===d.me ? " (you)" : "")));
+        if ((lobby || ranked) && p.title) copy.append(el("small","pr-title",p.title));
         let info = lobby ? "Level " + p.level + (p.seat===d.host ? " · Host" : "") :
           !p.playing ? "Watching" : !p.online ? (p.left ? "Left" : "Reconnecting") : p.hits + " correct";
         if (p.playing && p.online && reveal) info = p.choice == null ? "Time out" :
@@ -358,10 +361,12 @@
         if (ranked && p.movement) info += " · " + (p.movement>0 ? "▲ " : "▼ ") + Math.abs(p.movement);
         if (d.climb && p.playing && p.online) info = d.solo ? "Step "+d.number+" of 12" : p.seat===d.picker ? "Captain" : "Teammate";
         if (d.solo && !d.climb && p.playing && p.online && !reveal) info=p.hits+" / 9 correct · Streak "+p.streak;
-        copy.append(el("small","",info));
         const detail = d.climb ? labels[d.climb.suggestions[p.seat]] || "" : lobby ? (p.ready ? "Playing" : "Watching") :
           p.playing ? (reveal ? "+" + p.points : p.score.toLocaleString()) : "";
         const value = el("b",d.climb || lobby && p.ready || reveal && p.points ? "pr-mint" : reveal && p.playing ? "pr-red" : "",detail);
+        // Keep a two-line lobby row when a title occupies the second line.
+        if (titledLobby) value.append(el("small","pr-level",info));
+        else copy.append(el("small","",info));
         if (d.solo && p.playing && !d.climb) value.textContent=points(p.score);
         if (d.best_of_three && p.playing && !lobby && !d.climb && !d.solo) {
           value.classList.add("pr-rounds");
@@ -402,13 +407,16 @@
       s.panel=null;
       const key = JSON.stringify([d.step,d.host,d.mine,ready,me.ready,d.picker,player(d,d.picker)?.name,
         d.mode,d.votes,d.vote,d.invite,d.climb?.suggestions,s.confirm,d.rematch,d.next_picker,d.solo,d.solo_stats,
-        d.reward,d.coin_preview,
-        player(d,d.next_picker)?.name,d.session?.map(row=>[row, player(d,row.seat)?.name])]);
+        d.reward,d.category_xp,d.coin_preview,
+        player(d,d.next_picker)?.name,d.session?.map(row=>[row, player(d,row.seat)?.name, player(d,row.seat)?.title]),
+        phase==="standings" && players.slice(0,3).map(p=>[name(p),p.title])]);
       if (s.stageKey === key) return;
       s.stageKey = key;
       const focus = document.activeElement?.dataset;
       const sessionOpen = dialog.dataset.phase===phase && !!stage.querySelector(".pr-session[open]");
       const sessionFocused = document.activeElement?.matches(".pr-session summary");
+      const masteryOpen = dialog.dataset.phase===phase && !!stage.querySelector(".pr-mastery[open]");
+      const masteryFocused = document.activeElement?.matches(".pr-mastery summary");
       const soloOpen = dialog.dataset.phase===phase && !!stage.querySelector(".pr-solo-stats[open]");
       const soloFocused = document.activeElement?.matches(".pr-solo-stats summary");
       dialog.dataset.phase = phase;
@@ -556,7 +564,9 @@
         const top = el("ol","pr-top");
         for (const p of players.slice(0,3)) {
           const row=el("li");
-          row.append(el("b","","#"+p.rank),el("strong","",name(p)),el("span","",
+          const alias=el("strong","",name(p));
+          if (p.title) alias.append(el("small","pr-title",p.title));
+          row.append(el("b","","#"+p.rank),alias,el("span","",
             (d.best_of_three?p.rounds_won+(p.rounds_won===1?" round":" rounds")+" · ":"")+p.score.toLocaleString()+" pts"));
           top.append(row);
         }
@@ -579,6 +589,10 @@
           window.renderRushReward(receipt,d.reward);
           body.append(receipt);
         }
+        if (me.playing && d.category_xp) {
+          window.TriviaRushCategoryProgressionUI?.appendPartyResult?.(body,d.category_xp,d.step);
+          if (masteryOpen) body.querySelector(".pr-mastery")?.setAttribute("open","");
+        }
         finalActions(d,me,host,body);
         if (me.playing) body.append(resultControl({
           mode:c?"climb":"rush",players:players.map(p=>({...p,you:p.seat===d.me})),questions:d.number,
@@ -591,6 +605,7 @@
       stage.replaceChildren(header,body);
       if (me && !me.playing && inGame(d)) kicker.textContent += " · SPECTATING";
       if (sessionFocused) stage.querySelector(".pr-session summary")?.focus({preventScroll:true});
+      if (masteryFocused) stage.querySelector(".pr-mastery summary")?.focus({preventScroll:true});
       if (soloFocused) stage.querySelector(".pr-solo-stats summary")?.focus({preventScroll:true});
       if (focus?.party && actions.includes(focus.party)) {
         const next=["again","withdraw"].includes(focus.party) ? stage.querySelector(".pr-ready")?.parentElement :

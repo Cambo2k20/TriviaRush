@@ -1,0 +1,251 @@
+#accountPlayerName { overflow-wrap: anywhere; }
+
+#accountMastery {
+  margin-top: 8px;
+  scroll-margin-block: 10px;
+  border-top: 1px solid var(--outline);
+  font-size: .88rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+#accountMastery summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 8px;
+  min-height: 44px;
+  list-style: none;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+#accountMastery summary::-webkit-details-marker { display: none; }
+
+#accountMastery summary svg {
+  width: 24px;
+  height: 24px;
+  color: var(--yellow);
+  flex: none;
+}
+
+#masteryCount {
+  margin-left: auto;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+#accountMastery summary::after, .mastery-picker::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  flex: none;
+  margin: 0 4px 4px;
+  border: solid var(--cyan);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+#accountMastery[open] summary::after {
+  margin-block: 4px 0;
+  transform: rotate(225deg);
+}
+
+#accountMastery :is(button,summary):focus-visible,
+.mastery-picker:has(:focus-visible), #masteryOptions label:has(:focus-visible) {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+}
+
+/* Keep the native picker and allow the displayed category name to wrap. */
+.mastery-picker, #masteryTopic {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mastery-picker {
+  position: relative;
+  justify-content: space-between;
+  padding: 8px 12px;
+  margin-block: 8px;
+  min-height: 44px;
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-md);
+  background: var(--panel);
+  font-weight: 700;
+}
+
+#masteryTopic svg {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke: var(--category-accent);
+  fill: none;
+}
+
+#masteryCategory {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  font-size: 1rem;
+}
+
+#masteryProgress, #masteryPrivacy, #masteryStatus {
+  color: var(--muted);
+  font-size: .8rem;
+  margin-top: 8px;
+}
+
+#masteryProgress { text-wrap: balance; }
+#masteryStatus:empty { margin: 0; }
+#masteryStatus { color: var(--cyan); }
+
+#accountMastery progress {
+  display: block;
+  width: 100%;
+  height: 6px;
+  margin-block: 6px 12px;
+  border: none;
+  border-radius: 6px;
+  appearance: none;
+  background: var(--outline);
+  overflow: hidden;
+}
+#accountMastery progress::-webkit-progress-bar { background: transparent; }
+#accountMastery progress::-webkit-progress-value { background: var(--cyan); }
+#accountMastery progress::-moz-progress-bar { background: var(--cyan); }
+
+#masteryOptions {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+#masteryOptions label {
+  display: grid;
+  grid-template-columns: 18px 38px 1fr auto;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  cursor: pointer;
+  background: rgba(11,16,37,.33);
+}
+
+#masteryOptions input {
+  margin: 0;
+  width: 16px;
+  height: 16px;
+  accent-color: var(--cyan);
+  cursor: inherit;
+}
+
+@media (forced-colors: none) {
+  #masteryOptions input {
+    appearance: none;
+    border: 2px solid var(--muted);
+    border-radius: 50%;
+  }
+  #masteryOptions input:checked {
+    border-color: var(--cyan);
+    background: radial-gradient(circle, var(--cyan) 45%, transparent 50%);
+  }
+}
+
+#masteryOptions small {
+  font-size: .76rem;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+#masteryOptions svg {
+  width: 18px;
+  height: 18px;
+  color: var(--cyan);
+}
+
+#masteryOptions em {
+  font-style: normal;
+  font-size: .74rem;
+  font-weight: 700;
+  color: var(--yellow);
+}
+
+#masteryOptions .locked :is(svg,b) { color: var(--muted); }
+#masteryOptions label:hover { border-color: var(--outline); }
+#masteryOptions label:has(:checked) {
+  background: rgba(62,231,219,.09);
+  border-color: var(--cyan);
+}
+#masteryOptions label:has(:checked) b { color: var(--text); }
+
+.mastery-preview {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px 12px;
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid #ffd54a40;
+  background: linear-gradient(115deg, #453864, var(--panel-solid));
+}
+
+.mastery-preview > div { flex: 1 1 160px; }
+#masteryCaption { margin-bottom: 2px; }
+#masteryAlias { display: block; font-size: 1.22rem; line-height: 1.13; }
+#masteryName { color: var(--yellow); font-weight: 700; }
+
+#masteryAction {
+  min-height: 44px;
+  flex: 0 1 auto;
+  padding: 8px 16px;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  cursor: pointer;
+  background: var(--yellow);
+  color: var(--bg);
+  font-weight: 700;
+}
+#masteryAction.remove {
+  border-color: #ffffff44;
+  background: var(--panel);
+  color: var(--text);
+}
+#masteryAction:disabled {
+  font-size: .8rem;
+  background: var(--panel);
+  color: var(--muted);
+  cursor: default;
+}
+#masteryAction[aria-disabled="true"] { cursor: wait; opacity: .65; }
+#masteryAction:hover:not(:disabled) { filter: brightness(1.1); }
+
+@media (max-width: 425px) {
+  #masteryAction { flex-grow: 1; }
+  #masteryOptions em {
+    grid-column: 3 / -1;
+    margin-top: -4px;
+  }
+  #masteryOptions label:has(em) b { grid-column: 3 / -1; }
+}
+
+@media (max-width: 375px) {
+  .account-player:has(#accountMastery:not([hidden])) { padding-inline: 12px; }
+  #masteryOptions label { gap: 4px; padding-inline: 8px; }
+  #masteryProgress { font-size: .76rem; }
+}

@@ -18,7 +18,7 @@ try {
     const path = new URL(route.request().url());
     if (path.origin !== url) return route.abort();
     if (route.request().resourceType() === "script" &&
-        !/^\/(match-audio|sound-controls|voice-player|leda-host|server-membership|the-climb|party-(history|competition|social|rush))\.js$/.test(path.pathname)) {
+        !/^\/(match-audio|sound-controls|voice-player|leda-host|server-membership|wallet-ui|category-progression-ui|the-climb|party-(history|competition|social|rush))\.js$/.test(path.pathname)) {
       return route.fulfill({ contentType: "application/javascript", body: "" });
     }
     return route.continue();
@@ -29,20 +29,35 @@ try {
       subscribe: (_, listener) => { window.updateRoster = listener; } };
     const players = ["Alex","Maya","Casey","Nico","Sam","River"].map((name,i) => ({
       seat:i+1, name, level:12+i, online:true, ready:i<4, playing:false,
+      title:["Jedi Master","Protector of the Realm","Developer’s Nightmare","Supercomputer","Corrects Google Maps",null][i],
       friend:[null,"incoming","outgoing","friends","none","none"][i]
     }));
     const results = players.slice(0,2).map((p,i) => ({
       ...p, playing:true, rank:i+1, you:i===0, rounds_won:2-i, hits:6-i, streak:2, score:1075+15*i,
-      best:4, stats:{best:4,quick:1550+100*i}, awards:{}
+      round_score:350, best:4, stats:{best:4,quick:1550+100*i}, awards:{}
     }));
     let final=false, again=false, single=false, mode=0;
     window.singlePlayer=()=>{ single=true; };
     const session = players.slice(0,4).map((p,i)=>({
       seat:p.seat, wins:3-i, games:6, best:7-i, accuracy:83-i*8
     }));
+    const categories = ["Science","History","Sport","Mythology","Art & Literature","Technology",
+      "Nature & Animals","Entertainment","Marvel Cinematic Universe","Harry Potter","Star Wars","Game of Thrones"];
+    const summit = {
+      mode:"climb",phase:"final",step:"summit",host:1,me:1,picker:2,number:12,players:results,
+      climb:{result:"summit",points:100000,safe:2000,suggestions:{},checkpoints:[4,8],
+        ladder:[10,20,50,100,250,500,1000,2000,5000,10000,50000,100000]},
+      rematch:{ready:1,total:2,mine:false},
+      reward:{pending:false,total:150,items:[{reason:"climb_12",amount:150}]},
+      category_xp:{status:"credited",source_kind:"climb",total_xp_awarded:200,
+        categories:categories.map((label,i)=>({label,xp_awarded:[10,15,25][Math.floor(i/4)],
+          level_before:9,level_after:i===11?10:9,unlocked_titles:i===11?["Protector of the Realm"]:[]}))}
+    };
     const game = window.createPartyRush({
       getContext: () => ({user:{id:"fixture"},sdk}),
       request: async ({p_action,p_pick}) => {
+        if (p_action==="v2:back") window.summit=false;
+        if (window.summit) return {data:{...summit,server_now:new Date().toISOString()}};
         if (window.musicQuestion) {
           const q = window.musicQuestion;
           const climb = q.mode === "climb";
@@ -74,11 +89,19 @@ try {
         const phase=final?"final":"lobby";
         return {data:{phase,step:phase,host:1,me:1,mode:"rush",number:final?9:0,best_of_three:true,
           players:final?results:players, votes:[3,1],vote:0,invite:{name:"River",seconds:60},
+          reward:final?{pending:false,total:72,items:[{reason:"rush_finish",amount:20},
+            {reason:"rush_hit",amount:12,units:6},{reason:"rush_win",amount:15},{reason:"first_win",amount:25}]}:null,
+          category_xp:final?{status:"credited",source_kind:"party_rush",total_xp_awarded:100,
+            categories:[{label:"Science",xp_awarded:50,level_before:1,level_after:2,unlocked_titles:["Lab Assistant"]},
+              {label:"Entertainment",xp_awarded:50,level_before:1,level_after:1}]}:null,
           next_picker:3,session:final?session.slice(0,2):session,
           rematch:final?{mine:again,ready:again?1:0,total:2}:null,
           server_now:new Date().toISOString()}};
       },
-      competition: async () => ({data:{me:{},last_win:{names:["Maya"],score:1260},weekly:[],
+      competition: async () => ({data:{me:{},last_win:{names:["Maya"],score:1260},weekly:[
+        {name:"Maya",title:"Protector of the Realm",rank:1,games:6,wins:4,diff:3,average:160},
+        {name:"Hidden player",rank:2,games:5,wins:2,diff:-2,average:140}
+      ],
         week_start:"2026-12-21T00:00:00Z",week_end:"2026-12-28T00:00:00Z"}}),
       history: async () => ({data:{games:[{players:results,mode:"rush",questions:9,finished_at:new Date().toISOString()}]}})
     });
@@ -99,6 +122,8 @@ try {
   for (const selector of ["[data-party=start]",".ps-invite button",".pc-entry","#partyInvite",".party-row:last-child"]) {
     await checkVisible(selector);
   }
+  assert.equal(await page.locator(".party-row .pr-title").count(),5);
+  assert.equal(await page.locator(".party-row.self .pr-title").innerText(),"Jedi Master");
   assert.equal(await page.locator(".ps-toggle").count(),5);
   await checkVisible("#partyDialog [data-voice-host]");
   const sound = "#partyDialog [data-audio-settings]";
@@ -142,6 +167,7 @@ try {
     await checkVisible(lounge);
     await checkVisible("#partyLeave");
     await checkVisible("[data-party=start]");
+    assert.ok(await page.locator(".party-row .pr-title").evaluateAll(rows=>rows.every(r=>r.scrollWidth<=r.clientWidth)));
   }
   await page.locator("[data-party=history]").click();
   await page.locator(".ph-game summary").click();
@@ -149,12 +175,16 @@ try {
   await page.locator(".ph-panel .pr-meta button").click();
   await start.click();
   await page.locator(".pr-award").first().waitFor();
+  assert.match(await page.locator("#partyStage .wallet-result").innerText(),/72 Rush Coins/);
+  assert.match(await page.locator(".pr-mastery summary").innerText(),/100 category XP.*Lab Assistant/s);
   assert.match(await page.locator(".pr-award").first().innerText(),/1,075 pts/);
   assert.match(await page.locator("#partyStage").innerText(),/2–1.*fewer correct answers/);
   await checkVisible("[data-party=again]");
   const standings=page.locator(".pr-session");
   await standings.locator("summary").click();
   assert.equal(await standings.locator("tbody tr").count(),2);
+  assert.equal(await standings.locator(".self .pr-title").innerText(),"Jedi Master");
+  assert.equal(await page.locator(".party-row:not(.self) .pr-title").innerText(),"Protector of the Realm");
   assert.match(await standings.locator(".self").innerText(),/Alex.*You.*83%/s);
   await page.locator("[data-party=again]").click();
   const withdraw=page.locator("[data-party=withdraw]");
@@ -164,9 +194,24 @@ try {
   assert.match(await page.locator("[data-party=again]").innerText(),/0 \/ 2 ready/);
   for (const [width,height] of [[390,844],[320,640],[800,600],[1024,576]]) {
     await page.setViewportSize({width,height});
+    await page.locator("#partyDialog").evaluate(d=>{d.scrollTop=0;});
     assert.ok(await page.locator("#partyDialog").evaluate(d=>d.scrollWidth<=d.clientWidth),
       "Session standings overflow at "+width);
     await checkVisible("[data-party=again]");
+  }
+  await page.evaluate(()=>{window.summit=true;});
+  await page.getByText("You reached the summit!").waitFor();
+  assert.match(await page.locator("#partyStage .wallet-result").innerText(),/150 Rush Coins/);
+  assert.match(await page.locator(".pr-mastery summary").innerText(),/200 category XP.*Protector of the Realm/s);
+  for (const [width,height] of [[320,640],[390,844],[1280,800],[1024,576]]) {
+    await page.setViewportSize({width,height});
+    await page.locator("#partyDialog").evaluate(d=>{d.scrollTop=0;});
+    await checkVisible("[data-party=again]");
+    await page.locator(".pr-mastery summary").click();
+    assert.equal(await page.locator(".pr-mastery li").count(),12);
+    assert.ok(await page.locator("#partyDialog").evaluate(d=>d.scrollWidth<=d.clientWidth),
+      "Summit breakdown overflow at "+width);
+    await page.locator(".pr-mastery summary").click();
   }
   await page.locator("[data-party=back]").click();
   await start.waitFor();
@@ -194,6 +239,12 @@ try {
   await page.locator("[data-party=back]").click();
   await start.waitFor();
   await page.locator("[data-party=competition]").click();
+  assert.equal(await page.locator(".pc-table .pr-title").innerText(),"Protector of the Realm");
+  for (const [width,height] of [[320,640],[390,844],[1024,576]]) {
+    await page.setViewportSize({width,height});
+    assert.ok(await page.locator("#partyDialog").evaluate(d=>d.scrollWidth<=d.clientWidth),
+      "Weekly standings overflow at "+width);
+  }
   await page.getByRole("button",{name:"My stats"}).click();
   await page.locator(".pc-body .pr-solo-stats[open]").waitFor();
   assert.match(await stats.innerText(),/1,075 pts.*2,000 pts/s);
@@ -215,11 +266,13 @@ try {
     window.updateRoster({participants:[]});
   });
   await page.waitForFunction(() => window.playedTimers.length === 1);
+  assert.equal(await page.locator("#partyDialog .pr-title").count(),0,"No titles during a question");
   assert.ok(await page.locator("#soloMusic").evaluate(e => e.paused));
   await page.locator("[data-party=answer]").first().click();
   await page.waitForFunction(() => window.playedTimers[0].ended && window.musicQuestion.mine === 0);
   await page.evaluate(() => { window.musicQuestion = {mode:"climb"}; });
   await page.waitForFunction(() => window.playedTimers.length === 2);
+  assert.equal(await page.locator("#partyDialog .pr-title").count(),0,"No titles during a Climb decision");
   await page.locator("[data-party=suggest]").first().click();
   await page.locator("[data-party=lock]:enabled").waitFor();
   assert.equal(await page.evaluate(() => window.playedTimers[1].ended), undefined);
@@ -235,6 +288,7 @@ try {
   assert.deepEqual(errors,[]);
   console.log("PASS Party Rush and Climb MP3 deadlines, suggestions, early locks and Lounge return in Chrome");
   console.log("PASS 6-player lobby, invitations, mobile layout, placements, history, solo starts and private stats in Chrome");
+  console.log("PASS Equipped titles, coin receipts, private XP, unlocks and 12-category summit breakdown in Chrome");
 } finally {
   await browser?.close();
   server.close();

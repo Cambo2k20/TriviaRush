@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 // Each call opens a separate connection to the disposable PostgreSQL instance.
 // The first writer holds its changes until PostgreSQL confirms the second writer
 // is blocked by it. A pair of sequential successes would miss this regression.
-async function race(sql, first, second) {
+export async function race(sql, first, second) {
   const waitFor = condition => `
     do $wait$ begin
       while not exists (select from pg_locks where locktype = 'advisory'
@@ -25,7 +25,7 @@ async function race(sql, first, second) {
       commit;`)
   ]);
   const errors = results.filter(result => result.status === "rejected").map(result => result.reason);
-  if (errors.length) throw new AggregateError(errors, "Concurrent wallet transactions failed");
+  if (errors.length) throw new AggregateError(errors, "Concurrent transactions failed");
 }
 
 export async function testWalletConcurrency(sql) {

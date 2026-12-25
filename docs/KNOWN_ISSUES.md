@@ -24,7 +24,9 @@ These are current rules. Changing them would affect how friends compare scores o
 
 ## Verify in Discord
 
-Check R2 in a private build with earnings enabled. On desktop and mobile, finish a two-player Rush and a four-player Climb, including a disconnect and a spectator. Compare the bank preview, each participant’s receipt and the Account wallet. Copy a result and confirm the share text omits rewards. Check the smallest landscape layout and picture-in-picture before starting a rematch. Automated coverage is recorded in [wallet checks](wallet.md#r2-rollout).
+Check [R3 mastery](GAME_DESIGN.md#category-mastery) on two devices in a real Activity. Equip an earlier title, check the lobby and weekly standings, then remove it. Verify the title disappears for a blocked player. Suggest the right answer in The Climb while the captain chooses a wrong one. Use Second Chance, reconnect and check that each player sees only their own first decision credited once. Check the rematch button with a long title in picture-in-picture.
+
+Check the R2 payouts with earnings enabled. On desktop and mobile, finish a two-player Rush and a four-player Climb, including a disconnect and a spectator. Compare the bank preview, each participant’s receipt and the Account wallet. Copy a result and confirm the share text omits rewards. Check the smallest landscape layout and picture-in-picture before starting a rematch. Automated coverage is recorded in [wallet checks](wallet.md#r2-rollout).
 
 The first match mix distracted players while answering. Check the game show music in a two-person Party Rush and a four-person Climb on desktop and mobile with voice chat active. Listen through a long final choice, a quiet thinking gap and a full countdown. Check early locks, checkpoint transitions and the summit theme. Confirm urgent ticks skip narration and the captain can hear suggestions. Open Sound, change one player's levels, background the Activity, reconnect and confirm the other players hear no change.
 
