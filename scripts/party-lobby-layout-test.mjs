@@ -164,7 +164,12 @@ try {
     await page.setViewportSize({width,height});
     assert.ok(await page.locator("#partyDialog").evaluate(d => d.scrollWidth<=d.clientWidth));
     await checkVisible(sound);
-    await checkVisible(lounge);
+    if (width < 760) {
+      assert.equal(await page.locator(lounge).isVisible(),false);
+      await page.locator(sound).click();
+      await checkVisible("#soundDialog [data-lounge]");
+      await page.keyboard.press("Escape");
+    } else await checkVisible(lounge);
     await checkVisible("#partyLeave");
     await checkVisible("[data-party=start]");
     assert.ok(await page.locator(".party-row .pr-title").evaluateAll(rows=>rows.every(r=>r.scrollWidth<=r.clientWidth)));

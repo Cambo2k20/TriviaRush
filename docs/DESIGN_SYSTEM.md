@@ -66,6 +66,12 @@ Keep keyboard focus visible. Use native buttons and dialogs, announce meaningful
 
 At 980 px and wider, Home uses a full-width All categories button above four rows of four topics. Stack each topic icon above its label. Family Guy uses a mint retro television with a question mark. On phones, keep the two-column picker, level and progress bar. Star Wars uses gold crossed sabres. At 760 px and wider, the ranking list and footer share one scroll area. The party dialog compacts at 820 px wide or 680 px high and stacks the roster below the stage at 710 px wide or less. Respect safe-area insets. Picture-in-picture asks the player to expand while existing timers continue.
 
+### Mobile frame · M0 and M1
+
+Below 760 px, reserve Discord’s reported insets once. Keep the compact header, one-tap **Leda** and **Sound** above the scrolling page. Put **Lounge** inside Sound. Keep the microphone for answering separate. The bottom row contains **Home**, **Rankings**, **Alerts** and **Account**. Use the actual row height, including the bottom inset, and keep 44 × 44 px targets. Hide zero counts, guest alerts and the dock during play. Preserve the wide layout on rotation.
+
+See the [mobile baseline and device checks](MOBILE_FRAME.md) for the three portrait sizes, the short landscape case and the procedure for comparing the latest rewards build.
+
 ## Visual regression checks
 
 | Viewport | Check manually |

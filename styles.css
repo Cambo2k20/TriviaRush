@@ -156,7 +156,7 @@ select:focus-visible {
   position: relative;
 }
 
-.notification-badge {
+.notification-badge:not([hidden]) {
   position: absolute;
   top: -7px;
   right: -7px;
@@ -1058,6 +1058,8 @@ dialog ol {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .screen { animation: none; }
+
   *,
   *::before,
   *::after {

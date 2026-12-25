@@ -2555,6 +2555,9 @@
   }
 
   function showScreen(screen) {
+    if (screen === elements.startScreen || !screen.classList.contains("active")) {
+      document.querySelector(".app-shell")?.scrollTo?.({ top: 0, behavior: "instant" });
+    }
     if (screen !== elements.gameScreen) window.TriviaRushVoice?.stop("solo");
     if (screen !== elements.duelGameScreen) window.TriviaRushVoice?.stop("duel");
     if (reviewDialog.open && !screen.classList.contains("active")) reviewDialog.close();
@@ -2579,7 +2582,7 @@
     if (screen === elements.startScreen) void loadHomeRankings();
 
     document.querySelector(".brand")?.setAttribute("aria-disabled", String(gameIsRunning));
-    if (elements.homeButton) elements.homeButton.hidden = screen !== elements.resultsScreen;
+    if (elements.homeButton) elements.homeButton.hidden = gameIsRunning;
 
     if (elements.leaderboardButton) {
       elements.leaderboardButton.disabled =

@@ -21,7 +21,7 @@ const modeIndex = cssLinks.findIndex((href) => href.startsWith("mode-navigation.
 assert("responsive stylesheet exists and is linked", styles.length > 0 && responsiveIndex >= 0);
 assert("responsive stylesheet loads after mode navigation", responsiveIndex > modeIndex);
 assert("responsive stylesheet is the final CSS layer", responsiveIndex === cssLinks.length - 1);
-assert("Discord layout runtime is loaded", html.includes('src="discord-layout.js?v=2"'));
+assert("Discord layout runtime is loaded", html.includes('src="discord-layout.js?v=3"'));
 assert("desktop Home layout only displays while active", /#startScreen\.home-screen-v2\.active\s*\{[^}]*display:\s*grid/s.test(styles));
 assert("mobile Home layout only displays while active", /max-width:\s*759px[\s\S]*?#startScreen\.home-screen-v2\.active\s*\{[^}]*display:\s*flex/s.test(styles));
 assert("inactive Home screen is never forced visible", !/#startScreen\.home-screen-v2(?!\.active)\s*\{[^}]*display:/s.test(styles));
@@ -44,7 +44,7 @@ assert("mobile hero overrides the legacy block layout and uses the full width", 
 assert("mobile hero description is centred under the title", /#startScreen \.home-hero-copy\s*\{[^}]*width:\s*100%;[^}]*text-align:\s*center/s.test(styles));
 assert("mobile category selector reveals a two-column card grid", html.includes('id="mobileCategoryToggle"') && /mobile-category-browser-open \.home-category-grid\s*\{[^}]*display:\s*grid/s.test(styles) && /#startScreen \.home-category-grid\s*\{[^}]*repeat\(2,/s.test(styles));
 assert("mobile category cards stack icon, level and progress vertically", /#startScreen \.home-category-card,[\s\S]*?flex-direction:\s*column/s.test(styles) && styles.includes(".home-category-card-progress-fill"));
-assert("mobile Home reserves clearance for the fixed utility footer", /#startScreen\.home-screen-v2\.active\s*\{[^}]*padding:[^;}]*104px/s.test(styles));
+assert("mobile pages reserve the measured header when scrolling", styles.includes("scroll-padding-block: var(--topbar-space") && !styles.includes("calc(104px + var(--safe-bottom))"));
 assert("solo HUD is inside the question card", /<article class="question-card">\s*<div class="game-header">/s.test(html));
 assert("wrapped questions and answer rows retain their content height", /#gameScreen \.question-card > \*\s*\{[^}]*flex-shrink:\s*0/s.test(styles));
 assert("solo answers stack in one column", /#gameScreen \.answer-grid\s*\{[^}]*grid-template-columns:\s*minmax\(0, 1fr\)/s.test(styles));
@@ -122,6 +122,16 @@ visualViewport.height = 844;
 visualViewport.dispatchEvent(new window.Event("resize"));
 assert("visual viewport resize updates density", root.dataset.viewportDensity === "mobile");
 assert("visual viewport resize updates orientation", root.dataset.screenOrientation === "portrait");
+window.innerHeight = 928;
+Object.defineProperty(root, "clientHeight", { value: 844 });
+visualViewport.dispatchEvent(new window.Event("resize"));
+assert("temporary document overflow is not a keyboard", root.style.getPropertyValue("--keyboard-space") === "0px");
+visualViewport.height = 400;
+visualViewport.dispatchEvent(new window.Event("resize"));
+assert("keyboard constrains the frame", root.style.getPropertyValue("--frame-height") === "400px");
+visualViewport.scale = 2;
+visualViewport.dispatchEvent(new window.Event("resize"));
+assert("pinch zoom leaves the layout viewport alone", root.style.getPropertyValue("--keyboard-space") === "0px");
 assert("window resize listener exists", script.includes('window.addEventListener("resize"'));
 assert("layout mode updates are integrated", script.includes("subscribeToLayoutModeUpdatesCompat"));
 

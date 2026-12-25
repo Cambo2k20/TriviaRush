@@ -54,6 +54,12 @@
     }
 
     const locked = LOCKED_SCREENS.has(activeId);
+    const current = activeId === "startScreen" ? "homeButton" :
+      activeId === "leaderboardScreen" ? "leaderboardButton" : null;
+    for (const button of state.headerActions.querySelectorAll(".mobile-utility-button")) {
+      if (button.id === current && state.mobileQuery.matches) button.setAttribute("aria-current", "page");
+      else button.removeAttribute("aria-current");
+    }
 
     [
       [state.soloButton, "solo"],
@@ -132,13 +138,24 @@
   function placeUtilityDock() {
     if (!state.topbar || !state.headerActions || !state.mobileQuery) return;
 
+    // Move the original speaker so that dialogs, preferences and focus keep one owner.
+    const sound = document.getElementById("soundToggle");
+    const audio = state.topbar.querySelector(".mobile-audio");
+    const focused = document.activeElement;
+    const alerts = state.headerActions.querySelector("#notificationButton");
+    const rankings = state.headerActions.querySelector("#leaderboardButton");
     if (state.mobileQuery.matches) {
-      if (state.headerActions.parentElement !== document.body) {
-        document.body.appendChild(state.headerActions);
-      }
-    } else if (state.headerActions.parentElement !== state.topbar) {
-      state.topbar.appendChild(state.headerActions);
+      if (audio && sound) audio.append(sound);
+      // Keep keyboard order equal to the visible order on each surface.
+      if (alerts && rankings) rankings.after(alerts);
+      document.body.appendChild(state.headerActions);
+    } else if (state.headerActions.parentElement === document.body) {
+      if (alerts && rankings) rankings.before(alerts);
+      if (sound) state.headerActions.insertBefore(sound, state.headerActions.querySelector("#hostToggle"));
+      state.topbar.insertBefore(state.headerActions, audio);
     }
+    if (focused !== document.activeElement) focused?.focus({ preventScroll: true });
+    syncControls();
   }
 
   function createModeNavigationBar(navigation) {
@@ -179,7 +196,7 @@
     state.onlineButton = onlineButton;
     state.topbar = topbar;
     state.headerActions = headerActions;
-    state.mobileQuery = window.matchMedia?.("(max-width: 700px)") || {
+    state.mobileQuery = window.matchMedia?.("(max-width: 759px)") || {
       matches: false,
       addEventListener() {}
     };
@@ -193,12 +210,12 @@
     topbar.appendChild(createModeNavigationBar(navigation));
 
     configureUtility(document.querySelector("#homeButton"), "Home");
-    configureUtility(document.querySelector("#notificationButton"), "Notifications");
+    configureUtility(document.querySelector("#notificationButton"), "Alerts", "Notifications");
     configureUtility(document.querySelector("#leaderboardButton"), "Rankings", "Leaderboard");
     configureUtility(document.querySelector("#accountButton"), "Account");
     configureUtility(document.querySelector("#soundToggle"), "Sound");
-    state.mobileQuery.addEventListener?.("change", placeUtilityDock);
-    state.mobileQuery.addListener?.(placeUtilityDock);
+    if (state.mobileQuery.addEventListener) state.mobileQuery.addEventListener("change", placeUtilityDock);
+    else state.mobileQuery.addListener?.(placeUtilityDock);
 
     state.observer = new MutationObserver(syncControls);
     state.screens.forEach((screen) => {
@@ -210,7 +227,6 @@
 
     document.body.classList.add("shared-mode-navigation-ready");
     placeUtilityDock();
-    syncControls();
   }
 
   if (document.readyState === "loading") {
