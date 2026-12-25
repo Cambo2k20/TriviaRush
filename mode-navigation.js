@@ -148,6 +148,31 @@
     ensureDesktopLabel(button, desktopLabel);
   }
 
+  // Move the original controls with their listeners and status text. Reading
+  // and tab order then follow the screen, even after a change of orientation.
+  function placeResultActions(mobile) {
+    const focused = document.activeElement;
+    const solo = document.querySelector("#resultsScreen .result-card");
+    const duel = document.querySelector("#duelResultsScreen .result-card");
+    if (solo) {
+      const overview = solo.querySelector(".result-overview");
+      const xp = solo.querySelector("#resultXp");
+      const actions = [solo.querySelector("#resultMessage"), solo.querySelector("#retrySaveButton"),
+        solo.querySelector(".result-actions")];
+      if (mobile) overview.after(...actions, xp);
+      else {
+        overview.append(xp);
+        solo.append(...actions);
+      }
+    }
+    if (duel) {
+      const actions = duel.querySelector(".result-actions");
+      if (mobile) duel.querySelector(".duel-final-scores").after(actions);
+      else duel.append(actions);
+    }
+    if (focused !== document.activeElement) focused?.focus({ preventScroll: true });
+  }
+
   function placeUtilityDock() {
     if (!state.topbar || !state.headerActions || !state.mobileQuery) return;
     configureOnlineButton(state.onlineButton);
@@ -232,6 +257,13 @@
     configureUtility(document.querySelector("#leaderboardButton"), "Rankings", "Leaderboard");
     configureUtility(document.querySelector("#accountButton"), "Account");
     configureUtility(document.querySelector("#soundToggle"), "Sound");
+    // The dock follows width alone. Keep the mobile replay order when a
+    // short touch display rotates past the desktop navigation breakpoint.
+    const compact = window.matchMedia?.("(max-width: 759px), (max-height: 500px) and (pointer: coarse)") || state.mobileQuery;
+    const placeResults = () => placeResultActions(compact.matches);
+    if (compact.addEventListener) compact.addEventListener("change", placeResults);
+    else compact.addListener?.(placeResults);
+    if (compact.matches) placeResults();
     if (state.mobileQuery.addEventListener) state.mobileQuery.addEventListener("change", placeUtilityDock);
     else state.mobileQuery.addListener?.(placeUtilityDock);
 

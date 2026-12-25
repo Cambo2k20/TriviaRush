@@ -2560,6 +2560,9 @@
   function showScreen(screen) {
     if (screen === elements.startScreen || !screen.classList.contains("active")) {
       document.querySelector(".app-shell")?.scrollTo?.({ top: 0, behavior: "instant" });
+      for (const panel of screen.querySelectorAll?.(".result-card, .result-details") || []) {
+        panel.scrollTop = 0;
+      }
     }
     if (screen !== elements.gameScreen) window.TriviaRushVoice?.stop("solo");
     if (screen !== elements.duelGameScreen) window.TriviaRushVoice?.stop("duel");
@@ -2838,6 +2841,7 @@
     }
     elements.questionNumber.textContent = String(state.questionIndex);
     elements.questionText.textContent = question.question;
+    elements.questionText.closest?.(".question-card")?.scrollTo?.({ top: 0, behavior: "instant" });
     elements.answerGrid.innerHTML = "";
 
     question.answers.forEach((answer, index) => {
@@ -5309,6 +5313,7 @@
     elements.duelCategoryBadge.textContent = question.categoryLabel;
     elements.duelQuestionNumber.textContent = String(question.position);
     elements.duelQuestionText.textContent = question.question;
+    elements.duelQuestionText.closest?.(".question-card")?.scrollTo?.({ top: 0, behavior: "instant" });
     elements.duelFeedback.textContent = "";
     elements.duelFeedback.className = "feedback";
     elements.duelAnswerGrid.replaceChildren();

@@ -195,6 +195,7 @@
     const standings = window.createPartyCompetition({el,button,seconds,soloStats});
     const roster = window.createPartySocial({el,name,list,dialog});
     const narrow = window.matchMedia?.("(max-width: 710px)");
+    const mobileResults = window.matchMedia?.("(max-width: 759px), (max-height: 500px) and (pointer: coarse)");
     const compactLobby = d => d.phase === "lobby" && !!narrow?.matches;
     const entries = new Map();
     let current = null;
@@ -410,6 +411,7 @@
       const ready = d.players.filter(p=>p.ready).length;
       const phase = d.phase;
       const mobile = compactLobby(d);
+      const earlyVote=phase==="final" && !!mobileResults?.matches;
       const soloStart=phase==="lobby" && ready===1 && me.ready;
       const best=d.solo_stats?.[d.mode || "rush"];
       // Keep the live roster and polling while browsing. A new game always
@@ -420,7 +422,7 @@
         s.stageKey="";
       }
       s.panel=null;
-      const key = JSON.stringify([d.step,d.host,mobile,phase==="lobby" && name(player(d,d.host)),
+      const key = JSON.stringify([d.step,d.host,mobile,earlyVote,phase==="lobby" && name(player(d,d.host)),
         d.mine,ready,me.ready,d.picker,player(d,d.picker)?.name,
         d.mode,d.votes,d.vote,d.invite,d.climb?.suggestions,s.confirm,d.rematch,d.next_picker,d.solo,d.solo_stats,
         d.reward,d.category_xp,d.coin_preview,
@@ -461,6 +463,7 @@
       const body = el("div","pr-body");
       const title = text => body.append(el("h2","",text));
       const note = text => body.append(el("p","",text));
+      let tiedNames;
       if (d.deadline) {
         const clock = el("span","pr-time");
         clock.setAttribute("role","timer");
@@ -623,13 +626,21 @@
         const winners=players.filter(p=>p.rank===1);
         title(winners.length>1?"It’s a tie!": winners[0]?.seat===d.me ? "You win!" : name(winners[0])+" wins!");
         const won=winners[0]?.rounds_won;
-        note(winners.map(name).join(", ")+" · "+(d.best_of_three ? won+(won===1?" round":" rounds")+" won · ":"")+
+        const names=winners.map(name).join(", ");
+        if (earlyVote && winners.length>2) tiedNames=names;
+        note((tiedNames ? winners.length+" winners" : names)+" · "+(d.best_of_three ? won+(won===1?" round":" rounds")+" won · ":"")+
           (winners[0]?.score ?? 0).toLocaleString()+" points");
-        if (d.best_of_three) note(explainResult(players));
+        if (!earlyVote && d.best_of_three) note(explainResult(players));
       }
       if (phase==="final") {
         const c=d.climb;
         if (d.solo && best && (c || !best.record)) note((best.record?"New personal best":"Personal best")+" · "+points(best.best));
+        // Keep the vote in the same place as private results arrive or expand.
+        if (earlyVote) {
+          finalActions(d,me,host,body);
+          if (tiedNames) note(tiedNames);
+          if (!c && !d.solo && d.best_of_three) note(explainResult(players));
+        }
         if (me.playing && d.reward && window.renderRushReward) {
           const receipt=el("div","wallet-result");
           receipt.setAttribute("role","status");
@@ -640,7 +651,7 @@
           window.TriviaRushCategoryProgressionUI?.appendPartyResult?.(body,d.category_xp,d.step);
           if (masteryOpen) body.querySelector(".pr-mastery")?.setAttribute("open","");
         }
-        finalActions(d,me,host,body);
+        if (!earlyVote) finalActions(d,me,host,body);
         if (me.playing) body.append(resultControl({
           mode:c?"climb":"rush",players:players.map(p=>({...p,you:p.seat===d.me})),questions:d.number,
           outcome:c?.result,cleared:c?.result==="summit"?12:d.number-1,points:c?.points,solo:d.solo
@@ -753,7 +764,7 @@
       const fresh = () => live(s) && s.serial === serial;
       s.pending = kind!=="view";
       if (s.pending) {
-        if (s.data?.phase==="lobby") s.pendingFocus = document.activeElement?.dataset;
+        if (["lobby","final"].includes(s.data?.phase)) s.pendingFocus = document.activeElement?.dataset;
         stage.querySelectorAll("button").forEach(b=>{if (!b.closest("#partyStandings")) b.disabled=true;});
         s.stageKey="";
         if (kind==="answer") {
@@ -922,6 +933,10 @@
     $("Details").addEventListener("click",()=>{
       if (current && live(current)) roster.toggle();
     });
+    mobileResults?.addEventListener?.("change",()=>{
+      const s = current;
+      if (s && live(s) && s.data?.phase==="final" && !s.pending) drawStage(s);
+    });
     narrow?.addEventListener?.("change",()=>{
       const s = current;
       if (!s || !live(s) || s.data?.phase!=="lobby" || s.panel || s.pending) return;
@@ -961,9 +976,12 @@
         return void send(current,action);
       }
       if (kind==="cancel" || climb.needsConfirmation(kind)) {
+        const target=kind==="cancel"?current.confirm:"confirm";
         current.confirm=kind==="cancel"?null:kind;
         drawStage(current);
-        stage.querySelector('[data-party="confirm"]')?.focus({preventScroll:true});
+        const next=stage.querySelector('[data-party="'+target+'"]');
+        next?.focus({preventScroll:true});
+        next?.scrollIntoView?.({block:"nearest"});
         return;
       }
       if (actions.includes(kind)) {

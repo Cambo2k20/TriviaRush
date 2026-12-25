@@ -6,11 +6,12 @@ Selected changes merged into `main`, newest first. Dates follow repository histo
 
 ## 25 December 2026
 
-### Mobile navigation, party lobby and Solo
+### Mobile navigation, party lobby, Solo and results
 
 - [M0 and M1 · Frame and controls](https://github.com/Cambo2k20/TriviaRush/pull/105) give the bottom bar its own space, hide empty alerts and put Leda and Sound beside the logo.
 - [M2 · Party lobby](https://github.com/Cambo2k20/TriviaRush/pull/106) shows up to four players alongside the vote and Start. Open **View party** for the complete roster.
 - [M3 · Solo home](https://github.com/Cambo2k20/TriviaRush/pull/107) puts the selected category and personal best above Start. In eligible server Activities, **Party** returns to the same room and **Duels** includes Friends and History. Daily sits above the rankings.
+- [M4 · Play and results](MOBILE_FRAME.md#m4--play-and-results) keeps clocks visible on long questions and places replay controls above private rewards on phones. Captains can cancel a bank or lifeline choice and return to the same control.
 
 These changes use the existing game and rewards services. No migration or change to player data is required. [Physical Discord checks](MOBILE_FRAME.md#checks-on-phones) remain open.
 

@@ -18,7 +18,7 @@
     "test:cloudflare": "node scripts/cloudflare-dist-smoke-test.mjs",
     "test:local-development": "node scripts/local-development-smoke-test.mjs",
     "test:edge": "npx --yes deno@2.9.9 test --no-lock --node-modules-dir=none --allow-env tests",
-    "test:lobby": "node scripts/party-lobby-layout-test.mjs && node scripts/mastery-ui-test.mjs --browser && node scripts/mobile-frame-test.mjs",
+    "test:lobby": "node scripts/party-lobby-layout-test.mjs && node scripts/mastery-ui-test.mjs --browser && node scripts/mobile-frame-test.mjs && node scripts/mobile-play-test.mjs",
     "test:questions": "node scripts/build-question-seed.mjs",
     "test:content": "node scripts/audit-question-bank.mjs",
     "test:database": "node scripts/database-smoke-test.mjs",
