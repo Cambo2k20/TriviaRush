@@ -110,6 +110,16 @@ async function integration() {
     assert.ok(action.disabled);
     action.click();
     assert.equal(requests.length, 1, "Locked preview cannot equip");
+    // A close and reopen within one rendering frame can coalesce the
+    // native toggle events. Old controls must disappear before the next paint.
+    panel.open = false;
+    panel.open = true;
+    await Promise.resolve();
+    assert.ok(editor.hidden && !rows.length, "A rapid reopen clears the previous preview before paint");
+    assert.equal(requests.length, 2);
+    requests.at(-1).resolve(collection());
+    await until(() => !editor.hidden);
+    assert.equal(get("masteryName").textContent, "Jedi Master");
     rows[1].click();
     const equip = await save("star_wars_3");
     assert.equal(get("masteryCaption").textContent, "Preview");
@@ -279,6 +289,7 @@ async function browserCheck() {
       }
       await summary.click();
       await select.waitFor({ state: "hidden" });
+      assert.equal(await page.locator("#masteryOptions label").count(), 0, "Closing clears private choices");
     }
     assert.deepEqual(errors, []);
     console.log("Mastery titles passed Chrome keyboard, long names, reduced motion and four viewport checks.");

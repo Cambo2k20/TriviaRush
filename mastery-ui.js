@@ -201,10 +201,12 @@
       }
     }
 
-    panel.addEventListener("toggle", () => {
+    // A native toggle event can arrive after the next paint or be coalesced
+    // across a fast close and reopen. Clear the old selection before paint.
+    new MutationObserver(() => {
       clear();
       if (panel.open) void refresh();
-    });
+    }).observe(panel, { attributes: true, attributeFilter: ["open"] });
     dialog.addEventListener("close", close);
     window.addEventListener("pagehide", close);
     select.addEventListener("change", () => showCategory(select.value));
