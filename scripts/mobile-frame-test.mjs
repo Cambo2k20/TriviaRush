@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { mkdir, readFile } from "node:fs/promises";
 import { chromium } from "playwright-core";
 import { startLocalServer } from "./serve-local.mjs";
+import { checkSoloHome } from "./mobile-solo-checks.mjs";
 
 // A local release build and fictional accounts. Only capture these fixtures.
 const capture = process.argv.includes("--capture");
@@ -29,7 +30,7 @@ try {
     const req = route.request(), path = new URL(req.url());
     if (path.origin !== url) return route.abort();
     if (req.resourceType() === "script" &&
-        !/^\/(runtime-config|match-audio|sound-controls|voice-player|leda-host|app|home-redesign|unified-shell|mode-navigation|discord-layout|server-membership|the-climb|party-(history|competition|social|rush))\.js$/.test(path.pathname)) {
+        !/^\/(runtime-config|match-audio|sound-controls|voice-player|leda-host|app|home-redesign|unified-shell|mode-navigation|discord-layout|daily-server|server-membership|the-climb|party-(history|competition|social|rush))\.js$/.test(path.pathname)) {
       return route.fulfill({ contentType: "application/javascript", body: "" });
     }
     return route.continue();
@@ -113,11 +114,14 @@ try {
   }
   await page.goto(url + "/?guest");
   await at("#startButton:enabled").waitFor();
+  const serverEntries = "#partyModeButton:visible,[data-open-daily]:visible,.party-entry:visible";
+  assert.equal(await at(serverEntries).count(), 0, "Guest has no server actions");
   assert.equal(await at("#notificationButton").isVisible(), false);
   await checkTarget("#accountButton");
   await page.goto(url);
   await at("#startButton:enabled").waitFor();
   await at("#homeSoloStats").waitFor();
+  assert.equal(await at(serverEntries).count(), 0, "Web player has no server actions");
   // The local party owns this shop. Keep the web session separate from it.
   for (const file of ["cosmetics.js", "shop.js"]) {
     await page.addScriptTag({ content: await readFile(file, "utf8") });
@@ -159,7 +163,7 @@ try {
       await checkTarget("#soundToggle");
       await checkTarget(".mobile-audio [data-voice-host]");
       assert.ok(brand.top >= top && brand.top <= top + 10 && dock.y + dock.height <= h);
-      assert.ok(start.bottom + 8 <= dock.y && category.bottom <= (await at("#startTitle").boundingBox()).y);
+      assert.ok(start.bottom + 8 <= dock.y && category.bottom <= (await at("#mobileSoloGoal").boundingBox()).y);
       assert.equal(await at("#notificationBadge").isVisible(), false);
       assert.equal(await at(".app-shell").evaluate(el => el.scrollTop === 0 && el.scrollWidth <= el.clientWidth), true);
       await snapshot("home-" + w + "x" + h + "-" + scale);
@@ -328,6 +332,8 @@ try {
   }
   assert.deepEqual(errors, []);
   console.log("PASS mobile navigation, focus, alerts, sound, PIP and round lock");
+  await page.close();
+  await checkSoloHome(browser, url, topics, capture);
 } finally {
   await browser?.close();
   server.close();

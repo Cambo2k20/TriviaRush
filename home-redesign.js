@@ -211,14 +211,33 @@
       setMobileCategoryBrowserOpen(open);
     });
 
-    const resetForViewport = () => {
-      if (!mobileCategoryQuery.matches) {
-        setMobileCategoryBrowserOpen(false);
+    const syncViewport = () => {
+      const mobile = mobileCategoryQuery.matches;
+      const goal = document.querySelector("#mobileSoloGoal");
+      if (goal) {
+        goal.hidden = !mobile;
+        elements.heroTitle.hidden = mobile;
+        elements.startScreen.setAttribute("aria-labelledby", mobile ? goal.id : elements.heroTitle.id);
       }
+      if (!mobile) setMobileCategoryBrowserOpen(false);
+      syncStartLabel();
     };
-    mobileCategoryQuery.addEventListener?.("change", resetForViewport);
-    mobileCategoryQuery.addListener?.(resetForViewport);
-    setMobileCategoryBrowserOpen(false);
+    if (mobileCategoryQuery.addEventListener) mobileCategoryQuery.addEventListener("change", syncViewport);
+    else mobileCategoryQuery.addListener?.(syncViewport);
+    syncViewport();
+    elements.categoryBrowser.addEventListener("keydown", event => {
+      if (event.key === "Escape" && elements.mobileCategoryToggle.getAttribute("aria-expanded") === "true") {
+        event.preventDefault();
+        closeMobileCategoryBrowser();
+      }
+    });
+  }
+
+  function syncStartLabel() {
+    if (!elements.startLabel) return;
+    const topic = elements.categorySelect.selectedOptions[0];
+    elements.startLabel.textContent = !mobileCategoryQuery?.matches && topic && topic.value !== "mixed"
+      ? `Play ${topic.textContent.trim()} · 60 seconds` : "Start 60-second round";
   }
 
   function setMobileCategoryBrowserOpen(open) {
@@ -229,6 +248,8 @@
   function closeMobileCategoryBrowser() {
     if (mobileCategoryQuery?.matches) {
       setMobileCategoryBrowserOpen(false);
+      elements.mobileCategoryToggle.focus({ preventScroll: true });
+      elements.startScreen.closest(".app-shell")?.scrollTo?.({ top: 0, behavior: "instant" });
     }
   }
 
@@ -261,9 +282,7 @@
         highlight.textContent = "get right?";
         title.replaceChildren("How many can you", document.createElement("br"), highlight);
       }
-      if (elements.startLabel) {
-        elements.startLabel.textContent = hasTopic ? `Play ${selectedLabel} · 60 seconds` : "Start 60-second round";
-      }
+      syncStartLabel();
     }
 
     elements.startScreen.style.setProperty("--topic-accent", presentation.accent);
@@ -328,10 +347,10 @@
 
   function observeActiveScreen() {
     const sync = () => {
-      document.body.classList.toggle(
-        "home-redesign-active",
-        elements.startScreen.classList.contains("active")
-      );
+      const active = elements.startScreen.classList.contains("active");
+      document.body.classList.toggle("home-redesign-active", active);
+      if (active) syncSelectedCategory();
+      else setMobileCategoryBrowserOpen(false);
     };
 
     screenObserver = new MutationObserver(sync);

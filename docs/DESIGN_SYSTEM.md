@@ -59,7 +59,7 @@ Keep keyboard focus visible. Use native buttons and dialogs, announce meaningful
 | Shared shell and navigation | [unified-shell.css](../unified-shell.css), [mode-navigation.css](../mode-navigation.css) |
 | Cosmetic previews, collection and lobby styles | [shop.js](../shop.js), [shop.css](../shop.css), [cosmetics.js](../cosmetics.js), [cosmetics.css](../cosmetics.css) |
 | Private wallet in Account | [wallet-ui.js](../wallet-ui.js), [wallet-ui.css](../wallet-ui.css) |
-| Home and friends | [home-redesign.css](../home-redesign.css), [social-redesign.css](../social-redesign.css) |
+| Home and friends | [home-redesign.css](../home-redesign.css), [mobile-solo.css](../mobile-solo.css), [social-redesign.css](../social-redesign.css) |
 | Questions, streak and review | [styles.css](../styles.css), [round-feedback.css](../round-feedback.css) |
 | Party and Daily | [party-rush.css](../party-rush.css), [party-competition.css](../party-competition.css), [party-collection.css](../party-collection.css), [daily-server.css](../daily-server.css) |
 | Mobile lobby | [party-lobby.css](../party-lobby.css), [party-rush.js](../party-rush.js), [party-social.js](../party-social.js) |
@@ -78,6 +78,12 @@ See the [mobile baseline and device checks](MOBILE_FRAME.md) for the three portr
 At 710 px and below, put the two vote cards, one line of rules, ready count and up to four seats above Start or the waiting message. Place the last winner and score, history, personal stats and full rules below the action. Keep the existing Shop control beside the heading and show Invite when Discord offers it.
 
 Use one roster and one set of social controls. Keep seats in their original order within the preview. Let a player open their row in one tap, or expand the entire party. Preserve the open menu, focus and scroll during vote updates. Return the roster to its normal position for wider windows, detail panels and active play. Leave match standings and answer visibility to their existing renderers.
+
+### Mobile Solo home · M3
+
+Below 760 px, show **Solo**, **Party** and **Duels** when a server party is available. Keep the fallback party cards until the shared navigation can open that room. Keep Daily in one place below Start. Omit unavailable server actions on phones. Wider layouts keep **Online** and their existing entry cards.
+
+Show the category, level, personal goal, accuracy and streak above **Start 60-second round**. Allow long category labels to wrap. Keep two columns in the picker and return focus to its toggle after selection or Escape. Show one score for the selected category. Clear it immediately on account or topic changes. Keep the heading neutral while loading or after a failed read. Show **Set your first score** only after a successful read without a record.
 
 ## Visual regression checks
 

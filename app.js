@@ -317,6 +317,7 @@
     startAccuracy: document.querySelector("#startAccuracy"),
     startBestStreak: document.querySelector("#startBestStreak"),
     homeSoloStats: document.querySelector("#homeSoloStats"),
+    mobileSoloGoal: document.querySelector("#mobileSoloGoal"),
     homeStatsStatus: document.querySelector("#homeStatsStatus"),
     homeRanksStatus: document.querySelector("#homeRanksStatus"),
     homeRanksTitle: document.querySelector("#homeRanksTitle"),
@@ -646,7 +647,7 @@
     renderAccountDiscordName();
     state.profile = null;
     state.recoveryMode = false;
-    state.homeBest = null;
+    clearHomeScores();
     if (previousId) {
       if (elements.playerNameDialog.open) elements.playerNameDialog.close();
       if (state.starting || state.runId) {
@@ -1005,6 +1006,8 @@
   }
 
   function updateAccountUI() {
+    party?.refreshEntries?.();
+    dailyServer?.refreshEntries?.();
     const isPermanentAccount = Boolean(
       state.user?.email &&
       !state.user?.is_anonymous
@@ -3264,23 +3267,37 @@
     snapshot.score = row ? Number(row.high_score) : null;
   }
 
+  // Clear the last score synchronously, even when auth changes away from Home.
+  function clearHomeScores() {
+    ++state.homeRanksRequestId;
+    state.homeBest = null;
+    elements.mobileSoloGoal.textContent = "Solo challenge";
+    elements.homeSoloStats.hidden = true;
+    elements.startHighScore.textContent = "";
+    elements.startAccuracy.textContent = "";
+    elements.startBestStreak.textContent = "";
+    elements.homeRankList.replaceChildren();
+    elements.homeStatsStatus.removeAttribute("data-first-score");
+    elements.homeStatsStatus.textContent = "";
+    elements.homeRanksStatus.textContent = "";
+  }
+
   async function loadHomeRankings() {
     const option = elements.categorySelect.selectedOptions[0];
     if (!option || !elements.startScreen.classList.contains("active")) return;
-    const requestId = ++state.homeRanksRequestId;
-    state.homeBest = null;
+    clearHomeScores();
+    const requestId = state.homeRanksRequestId;
     const userId = state.user?.id;
     const category = soloRankingCategory(option.value);
     const overall = option.value === "mixed";
     const topic = option.textContent;
     elements.homeRanksTitle.textContent = overall ? "Top Solo players" : `Top ${topic} players`;
-    elements.homeRankList.replaceChildren();
-    elements.homeSoloStats.hidden = true;
     elements.homeStatsStatus.textContent = "Loading your stats…";
     elements.homeRanksStatus.textContent = "Loading rankings…";
 
     const [leaders, personal] = await fetchSoloRankings("all", category, 3);
-    if (requestId !== state.homeRanksRequestId || userId !== state.user?.id) return;
+    if (requestId !== state.homeRanksRequestId || userId !== state.user?.id ||
+        elements.categorySelect.value !== option.value) return;
     const rows = (leaders.data || []).slice(0, 3);
     const featuredPlayer = rows.find(row => row.is_current_player);
     const player = featuredPlayer || (Array.isArray(personal.data) ? personal.data[0] : personal.data);
@@ -3289,11 +3306,18 @@
     }
     if (player) {
       elements.startHighScore.textContent = formatLeaderboardInteger(player.high_score);
+      const target = document.createElement("strong");
+      target.textContent = elements.startHighScore.textContent;
+      elements.mobileSoloGoal.replaceChildren("Beat your best of ", target);
       elements.startAccuracy.textContent = formatLeaderboardPercent(player.accuracy_percent);
       elements.startBestStreak.textContent = formatLeaderboardInteger(player.best_streak);
       elements.homeStatsStatus.textContent = "";
       elements.homeSoloStats.hidden = false;
     } else {
+      if (!personal.error) {
+        elements.mobileSoloGoal.textContent = "Set your first score";
+        elements.homeStatsStatus.setAttribute("data-first-score", "");
+      }
       elements.homeStatsStatus.textContent = personal.error ? "Your stats are unavailable."
         : `Play your first ${overall ? "Solo" : topic} round to set a score.`;
     }

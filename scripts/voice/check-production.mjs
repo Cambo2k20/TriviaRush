@@ -111,7 +111,8 @@ export async function checkProduction(browser) {
       await page.locator('[data-category-id="family_guy"].home-category-card').click();
       assert.equal(await page.locator("#categorySelect").inputValue(), "family_guy");
       assert.equal(await page.locator("#startTitle").textContent(), "Family Guy Rush");
-      assert.ok(await page.locator("#startTitle svg rect").first().isVisible());
+      const visibleIcon = width < 760 ? "#mobileCategoryToggleIcon" : "#startTitle";
+      assert.ok(await page.locator(visibleIcon + " svg rect").first().isVisible());
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       if (width < 760) await page.click("#mobileCategoryToggle");
       await page.locator('[data-category-id="mixed"].home-category-card').click();

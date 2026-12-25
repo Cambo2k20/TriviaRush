@@ -1,0 +1,113 @@
+/* Keep the existing desktop heading, entry cards and launch controls. */
+#partyModeButton, .mode-symbol, .solo-first-tip, #startScreen :is(#startTitle, #mobileSoloGoal)[hidden] { display: none; }
+#startScreen .daily-entry-icon svg {
+  width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.8;
+  stroke-linejoin: round; stroke-linecap: round;
+}
+
+@media (max-width: 759px) {
+  body.shared-mode-navigation-ready #modeNavigation #partyModeButton:not([hidden]) {
+    display: inline-flex;
+    --mode-accent: #b7a1ff;
+  }
+  /* Keep the fallback tiles until navigation and the Party command are ready. */
+  body.shared-mode-navigation-ready:has(#modeNavigation #partyModeButton:not([hidden])) .party-entry,
+  [data-open-daily]:not([data-server-ready]), #dailyOnlineButton { display: none; }
+  body.shared-mode-navigation-ready #modeNavigation :is(#soloModeButton, #duelButton, #partyModeButton) {
+    padding-inline: 4px; gap: 6px; letter-spacing: 0;
+  }
+  body.shared-mode-navigation-ready #modeNavigation :is(#soloModeButton, #duelButton) > .mode-nav-icon {
+    display: none !important;
+  }
+  #modeNavigation .mode-symbol {
+    display: block; width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor;
+    stroke-linecap: round; stroke-linejoin: round; stroke-width: 2;
+  }
+  #modeNavigation .mode-nav-button:focus-visible { outline: 2px solid white; outline-offset: 0; }
+
+  body.trivia-shell-ready #startScreen.home-screen-v2 .home-category-browser {
+    padding: 0; border: none;
+  }
+  body.trivia-shell-ready #startScreen.home-screen-v2 .mobile-category-toggle {
+    grid-template-columns: 32px minmax(0,1fr) auto; gap: 10px;
+    padding: 10px 12px; min-height: 62px;
+    background: linear-gradient(110deg, color-mix(in srgb,var(--category-accent) 6%,transparent), transparent 75%), #17233f;
+    border: 1px solid #3a4e75;
+  }
+  body.trivia-shell-ready #startScreen.home-screen-v2 .mobile-category-toggle-copy > span {
+    color: #bdcbe9; letter-spacing: .1em; font-size: .66rem;
+  }
+  body.trivia-shell-ready #startScreen.home-screen-v2 .mobile-category-toggle-copy strong {
+    font-size: 1.05rem; white-space: normal; overflow-wrap: anywhere; line-height: 1.2;
+  }
+  #startScreen .mobile-category-toggle:focus-visible {
+    outline: 2px solid var(--cyan); outline-offset: 2px;
+  }
+  body.trivia-shell-ready #startScreen.home-screen-v2 .home-category-card strong {
+    white-space: normal; text-wrap: balance;
+  }
+
+  body.trivia-shell-ready #startScreen.home-screen-v2 .home-hero-v2 { padding: 0; }
+  body.trivia-shell-ready #startScreen.home-screen-v2 .home-selection-row {
+    order: 0; margin: 8px 0 0; padding: 0 0 12px;
+    border-bottom: 1px solid var(--menu-line);
+  }
+  #startScreen .home-mastery {
+    width: 100%; grid-template-columns: auto minmax(0, 1fr); gap: 5px 12px;
+    align-items: center; font-size: .8rem; line-height: 1.3;
+  }
+  #startScreen .home-mastery progress { width: 100%; height: 6px; }
+  #homeQuestionCoverage { grid-column: 1 / -1; color: #bbcae6; font-weight: 500; font-size: .76rem; }
+  body.trivia-shell-ready #startScreen.home-screen-v2 .home-hero-v2 > .eyebrow {
+    margin: 16px 0 6px; font-size: .73rem; line-height: 1.3; letter-spacing: .09em;
+  }
+  body.trivia-shell-ready #startScreen.home-screen-v2 .home-hero-v2 > #mobileSoloGoal {
+    font: 800 clamp(1.45rem, 7.65vw, 2.22rem)/1.12 "Baloo 2", sans-serif;
+    color: #f6f8ff; margin: 0; letter-spacing: -.02em; text-wrap: balance;
+  }
+  #mobileSoloGoal strong { color: #ffdb49; font-weight: inherit; font-variant-numeric: tabular-nums; }
+  #startScreen .home-personal { margin: 6px 0 16px; }
+  #startScreen #homeStatsStatus, #startScreen .solo-first-tip { margin: 0; font-size: .82rem; line-height: 1.4; }
+  #startScreen #homeStatsStatus[data-first-score] { display: none; }
+  #homeStatsStatus[data-first-score] + .solo-first-tip { display: block; color: #bdcae5; }
+  #startScreen.home-screen-v2 #homeSoloStats:not([hidden]) {
+    display: flex; flex-wrap: wrap; gap: 6px 18px; padding: 0; margin: 0; border: 0;
+  }
+  #startScreen.home-screen-v2 #homeSoloStats div:first-child { display: none; }
+  #startScreen.home-screen-v2 #homeSoloStats div + div {
+    border: 0; padding: 0; display: flex; align-items: baseline; gap: 5px;
+  }
+  #startScreen.home-screen-v2 #homeSoloStats dt { font-size: .84rem; color: #bdcae5; }
+  #startScreen.home-screen-v2 #homeSoloStats dd { font: 700 .9rem/1.3 Inter, sans-serif; margin: 0; }
+  #startScreen .home-start-button {
+    min-height: 52px; border-radius: 14px; padding-block: 10px; font-weight: 800;
+    box-shadow: 0 5px 18px #ffcc2414;
+  }
+  #startScreen [data-open-daily] {
+    padding: 12px; margin: 12px 0 0; gap: 11px;
+    background: linear-gradient(110deg, #163844, #122c3e);
+    border-color: #30696e; border-radius: 14px;
+  }
+  #startScreen .daily-entry-icon { width: 38px; height: 38px; background: #1c4e58; }
+  #startScreen [data-open-daily] strong { font-size: 1.12rem; }
+  #startScreen [data-open-daily] small { font-size: .8rem; color: #b5dadf; }
+  #startScreen.home-screen-v2 .home-ranks { border-top: 1px solid var(--menu-line); margin-top: 16px; padding-top: 13px; }
+  #startScreen.home-screen-v2 .home-ranks h2 { font-size: 1.12rem; overflow-wrap: anywhere; }
+  #startScreen.home-screen-v2 .home-ranks li { min-height: 37px; }
+}
+
+@media (max-width: 360px) {
+  #modeNavigation .mode-symbol { display: none; }
+}
+@media (max-width: 360px), (max-width: 759px) and (max-height: 700px) {
+  body.trivia-shell-ready #startScreen.home-screen-v2 .mobile-category-toggle { padding: 8px 10px; min-height: 54px; gap: 8px; }
+  body.trivia-shell-ready #startScreen.home-screen-v2 .home-selection-row { margin-top: 6px; padding-bottom: 8px; }
+  body.trivia-shell-ready #startScreen.home-screen-v2 .home-hero-v2 > .eyebrow { margin-top: 10px; }
+  #startScreen .home-personal { margin: 4px 0 10px; }
+  #startScreen.home-screen-v2 #homeSoloStats:not([hidden]) { gap: 3px 10px; }
+  #startScreen.home-screen-v2 #homeSoloStats dt { font-size: .76rem; }
+  #startScreen.home-screen-v2 #homeSoloStats dd { font-size: .8rem; }
+  #startScreen .home-start-button { min-height: 48px; font-size: .94rem; }
+  #startScreen [data-open-daily] { margin-top: 9px; padding: 10px; gap: 8px; }
+  #startScreen .daily-entry-icon { width: 32px; height: 32px; }
+}
