@@ -171,7 +171,7 @@ Apply only missing migrations from `supabase/migrations/` in timestamp order. Th
 31. `20261225071838_mastery_titles.sql` installs the catalogue, grants titles for saved category levels and adds the private Account controls.
 32. `20261225071843_party_mastery.sql` records personal grades in new Discord games and awards category XP at the finish. Active games keep their original rules until a new start.
 33. `20261225071847_mastery_display.sql` adds private result summaries and visible titles to party views. Publish the client after all three migrations. R3 needs no change to the coin switch, Edge Functions or historical XP.
-34. `20261225080000_coin_shop.sql` installs the catalogue, receipts, collection, lobby visibility and shop controls. Apply before publishing the client. Spending starts paused. Existing earnings, titles and Edge Functions are unchanged.
+34. `20261225074614_coin_shop.sql` installs the catalogue, receipts, collection, lobby visibility and shop controls. Apply before publishing the client. Spending starts paused. Existing earnings, titles and Edge Functions are unchanged.
 
 For lobby updates, publish the frontend after the database changes. Relaunch open Discord Activities to load the new lobby. Use `supabase/seed.sql` only when setting up a fresh local database.
 

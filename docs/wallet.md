@@ -84,7 +84,7 @@ Run `npm run test:baseline` for the R1 upgrade, payout pause, retry, cross-accou
 
 ## R4 rollout
 
-Apply the [shop migration](../supabase/migrations/20261225080000_coin_shop.sql) after R3, then publish the client. No Edge Function or scheduled job changes are needed. The initial spending setting is false. Applying the migration again preserves the existing setting, prices and ownership. Never change R2 rates to open the shop.
+Apply the [shop migration](../supabase/migrations/20261225074614_coin_shop.sql) after R3, then publish the client. No Edge Function or scheduled job changes are needed. The initial spending setting is false. Applying the migration again preserves the existing setting, prices and ownership. Never change R2 rates to open the shop.
 
 Check the catalogue and ledger as the database owner. At launch expect 12 available items across four slots and zero discrepancies. Each shop debit should have one owner and one receipt.
 
