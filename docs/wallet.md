@@ -81,3 +81,26 @@ For an approved pilot use `select trivia_private.set_earnings_enabled(true);`. T
 - The Solo and duel validation routines now live in the private schema. The public functions keep their original arguments. When changing game logic, update the private implementation and keep the caller-specific result wrapper.
 
 Run `npm run test:baseline` for the R1 upgrade, payout pause, retry, cross-account checks, both duel formats and the complete Climb ladder. Run `npm run test:solo-cron` for separate PostgreSQL sessions competing for the first Daily and first win. Run `npm run test:frontend` and `npm run test:lobby` for receipts, sharing and layout checks. Use the [Discord pilot checklist](KNOWN_ISSUES.md#verify-in-discord) before a wider release. After activation, confirm the scheduler, pending count and reconciliation using the R1 checks above.
+
+## R4 rollout
+
+Apply the [shop migration](../supabase/migrations/20261225080000_coin_shop.sql) after R3, then publish the client. No Edge Function or scheduled job changes are needed. The initial spending setting is false. Applying the migration again preserves the existing setting, prices and ownership. Never change R2 rates to open the shop.
+
+Check the catalogue and ledger as the database owner. At launch expect 12 available items across four slots and zero discrepancies. Each shop debit should have one owner and one receipt.
+
+```sql
+select spending from trivia_private.shop_settings where singleton;
+select slot, count(*) from trivia_private.shop_items where available group by slot;
+select count(*) from trivia_private.wallet_discrepancies();
+select count(*) as unmatched_debits
+from trivia_private.wallet_entries e
+left join trivia_private.shop_purchases p on (p.player_id,p.receipt_id)=(e.player_id,e.id)
+where e.kind='purchase' and e.reason like 'shop\_%'
+  and e.reason is distinct from ('shop_' || p.item_id);
+```
+
+After spending approval, run `update trivia_private.shop_settings set spending=true where singleton returning spending;` as the owner. Use `false` to pause new purchases. Refresh the shop to read the new setting. A pause leaves match earnings, receipts, previews, equipment and free defaults intact. A problem with a debit calls for reconciliation and a forward fix. Preserve receipts and ownership.
+
+- **Purchases** use the wallet lock shared with rewards. The server checks ownership, the switch, the current price and the balance. A stale quote requires confirmation again. Retry an uncertain response with the same item, price and request ID. Opening the shop again reads the server’s current collection.
+- **Retirement** uses `available=false` on the catalogue row. Keep the ID, slot and client artwork for owners. Only the selected asset keys can accompany a visible alias in a verified lobby.
+- **Checks** include the [database and native races](../scripts/coin-shop-test.mjs), [Account against migrated SQL](../scripts/shop-ui-test.mjs) and [shop controls in Chrome](../scripts/shop-layout-test.mjs). Run `npm run test:baseline`, `npm run test:solo-cron` and `npm run test:lobby` on disposable fixtures. Follow up with the [Discord pilot](KNOWN_ISSUES.md#verify-in-discord).

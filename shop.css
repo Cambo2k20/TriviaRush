@@ -1,0 +1,264 @@
+/* R4 owns only its two entry buttons and the separate shop dialog. */
+#accountWallet #walletShop:not([hidden]),
+#partyDialog .shop-entry {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 6px 12px;
+  background: #312944;
+  border: 1px solid #856745;
+  border-radius: 13px;
+  color: var(--yellow);
+  font: 700 .88rem/1.15 Inter, sans-serif;
+  cursor: pointer;
+}
+#walletBalance strong, #partyDialog .shop-entry { margin-left: auto; }
+#partyDialog .shop-entry svg { width: 19px; height: 19px; flex: none; }
+#partyDialog .shop-entry strong { color: var(--text); }
+#accountWallet #walletShop:hover, #partyDialog .shop-entry:hover { border-color: var(--yellow); }
+@media (max-width: 540px) {
+  /* The selected mode remains labelled on its card. Preserve the full
+     description for assistive technology without adding a row above Start. */
+  #partyStage .pr-kicker:has(+ .shop-entry) {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  #partyDialog .shop-entry { margin-left: 0; padding-inline: 8px; flex-wrap: wrap; }
+}
+#shopDialog {
+  --shop-pad: clamp(12px, 2.6vw, 24px);
+  --shop-line: #41527d;
+  --shop-muted: #c1c9e1;
+  margin: auto;
+  width: min(720px, calc(100% - 24px - env(safe-area-inset-left) - env(safe-area-inset-right)));
+  max-width: 100%;
+  max-height: calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  padding: 0;
+  border-radius: 24px;
+  border: 1px solid #495985;
+  background: #111b3b;
+  font: 500 .95rem/1.4 Inter, sans-serif;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+  text-align: left;
+  overscroll-behavior: contain;
+}
+#shopDialog[open] { display: flex; flex-direction: column; }
+#shopDialog [hidden] { display: none !important; }
+#shopDialog::backdrop { background: #060b21dc; backdrop-filter: blur(6px); }
+#shopDialog button {
+  border: 1px solid var(--shop-line);
+  border-radius: 14px;
+  background: #202e55;
+  color: inherit;
+  cursor: pointer;
+  font: 700 .92rem/1.25 Inter, sans-serif;
+  min-height: 44px;
+  transition: background-color .14s, border-color .14s;
+}
+#shopDialog button:focus-visible { outline: 3px solid var(--cyan); outline-offset: 1px; }
+#shopDialog button:hover:enabled { border-color: #90a4cc; }
+#shopDialog button:disabled { cursor: default; }
+#shopDialog .shop-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 12px;
+  padding: 12px var(--shop-pad);
+  background: linear-gradient(115deg, #282961, #172347 74%);
+  border-bottom: 1px solid var(--shop-line);
+}
+#shopTitle {
+  margin: 0 auto 0 0;
+  font: 800 2rem/1 "Baloo 2", sans-serif;
+  letter-spacing: -.025em;
+}
+#shopTitle span, .shop-funds { color: var(--yellow); }
+.shop-funds {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 13px;
+  border-radius: 40px;
+  border: 1px solid #ffe08842;
+  font: 800 1.24rem/1 "Baloo 2", sans-serif;
+  background: #0b1432;
+  overflow-wrap: anywhere;
+}
+.shop-funds svg { flex: none; }
+#shopDialog #shopClose { flex: none; width: 44px; font-size: 1.5rem; line-height: 1; }
+.shop-body {
+  display: grid;
+  grid-template-areas: "tabs preview" "items items";
+  grid-template-columns: minmax(230px, .9fr) minmax(0, 1.1fr);
+  grid-template-rows: auto minmax(100px, 1fr);
+  align-items: center;
+  gap: 6px 20px;
+  padding: 12px var(--shop-pad) 0;
+  min-height: 180px;
+}
+.shop-tabs {
+  grid-area: tabs;
+  display: flex;
+  border-radius: 16px;
+  background: #0b1330;
+  padding: 4px;
+}
+#shopDialog .shop-tabs button {
+  flex: 1 0 auto;
+  background: none;
+  color: var(--shop-muted);
+  border: 1px solid transparent;
+  padding: 5px 10px;
+}
+#shopDialog .shop-tabs button[aria-pressed="true"] {
+  background: #304471;
+  border-color: #506ba0;
+  color: white;
+}
+#shopOwned span { color: var(--cyan); margin-left: 4px; }
+.shop-preview { grid-area: preview; min-width: 0; }
+.shop-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 15px;
+  min-height: 64px;
+  background: #173655;
+  box-shadow: inset 0 0 0 1px #61efd33d;
+}
+.shop-avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  background: linear-gradient(135deg, #775ce4, #503296);
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  font-size: .9rem;
+  font-weight: 700;
+}
+.shop-alias {
+  min-width: 0;
+  font-size: 1.05rem;
+  line-height: 1.55;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+#shopItems {
+  grid-area: items;
+  align-self: stretch;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-content: start;
+  gap: 9px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #5772a6 transparent;
+  padding: 4px 4px 16px;
+  margin-inline: -4px;
+}
+#shopDialog h3 {
+  grid-column: 1 / -1;
+  font: 700 .76rem/1.3 Inter, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: .09em;
+  color: var(--shop-muted);
+  margin: 5px 0 0;
+}
+#shopDialog .shop-preview h3 { margin: 0 0 5px; }
+#shopDialog .shop-tile {
+  min-height: 63px;
+  padding: 7px 8px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  text-align: left;
+  overflow-wrap: anywhere;
+  scroll-margin: 5px;
+}
+#shopDialog .shop-tile[aria-pressed="true"] {
+  border-color: var(--cyan);
+  box-shadow: inset 0 0 0 1px var(--cyan);
+  background: #183956;
+}
+.shop-price, .shop-mine {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  color: var(--yellow);
+  margin-top: 3px;
+  font-size: .8rem;
+  font-weight: 700;
+}
+.shop-mine { color: var(--cyan); }
+.shop-price svg { width: 15px; height: 15px; }
+.shop-default { text-align: center; color: var(--shop-muted); width: 44px; font-size: 1.5rem; }
+.shop-footer {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px var(--shop-pad);
+  background: #19274d;
+  border-top: 1px solid var(--shop-line);
+}
+.shop-summary { display: grid; gap: 2px; overflow-wrap: anywhere; }
+#shopStatus { color: var(--shop-muted); font-size: .86rem; }
+.shop-actions { display: flex; gap: 8px; }
+#shopDialog .shop-actions button { padding: 10px 16px; white-space: nowrap; }
+#shopDialog :is(#shopAction,#shopConfirm):enabled {
+  background: var(--yellow);
+  border-color: var(--yellow);
+  color: #211c0d;
+  min-width: 140px;
+}
+#shopDialog :is(#shopAction,#shopConfirm):enabled:hover { background: #ffe884; }
+#shopDialog #shopAction:disabled { background: #283a61; color: #c1cce6; }
+
+@media (max-width: 670px) {
+  #shopItems { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .shop-body { column-gap: 12px; }
+  #shopDialog .shop-tile { gap: 6px; }
+}
+@media (max-width: 540px) {
+  #shopDialog { border-radius: 18px; width: calc(100% - 16px); }
+  #shopDialog .shop-head { gap: 7px; padding-block: 7px; }
+  #shopTitle { font-size: 1.6rem; }
+  .shop-funds { padding: 6px 9px; font-size: 1.08rem; }
+  .shop-funds svg { width: 19px; height: 19px; }
+  .shop-body {
+    grid-template-areas: "tabs" "preview" "items";
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(98px, 1fr);
+    min-height: 240px;
+    padding-top: 8px;
+    gap: 6px;
+  }
+  #shopItems { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+  #shopDialog .shop-tile { padding: 6px; min-height: 58px; font-size: .85rem; }
+  .shop-row { padding: 9px 14px; min-height: 56px; }
+  #shopDialog .shop-preview h3 { position: absolute; clip-path: inset(50%); }
+  .shop-footer { display: grid; gap: 8px; padding-block: 10px; }
+  .shop-footer { grid-template-columns: minmax(0,1fr); }
+  .shop-actions button { flex: auto; }
+  #shopStatus { font-size: .8rem; }
+}
+@media (max-height: 500px) {
+  #shopDialog .shop-head, .shop-footer { padding-block: 6px; }
+  .shop-body { padding-top: 6px; }
+  #shopDialog .shop-preview h3 { position: absolute; clip-path: inset(50%); }
+  .shop-row { padding: 7px 12px; min-height: 52px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #shopDialog button { transition: none; }
+}

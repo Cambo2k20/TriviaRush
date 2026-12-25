@@ -187,7 +187,7 @@
     return panel;
   }
 
-  window.createPartyRush = function ({ getContext, request, history, collection, competition, social, onDuel, notify, verify }) {
+  window.createPartyRush = function ({ getContext, shop, request, history, collection, competition, social, onDuel, notify, verify }) {
     const $ = id => document.getElementById("party" + id);
     const dialog = $("Dialog"), stage = $("Stage"), list = $("Players");
     if (!dialog) return;
@@ -237,6 +237,7 @@
       window.TriviaRushVoice?.stop("party");
       const s = current;
       current = null;
+      shop?.endLobby();
       membership.reset();
       if (s) {
         clearTimeout(s.poll);
@@ -335,8 +336,9 @@
       const items = rows.map(p => {
         const item = el("li", "party-row" + (p.seat===d.me ? " self" : "") + (p.online ? "" : " away"));
         item.dataset.seat = p.seat;
+        let icon;
         if (lobby || d.climb || d.solo) {
-          const icon = el("span", "pr-avatar", name(p).replace(/^@/,"").slice(0,2).toUpperCase());
+          icon = el("span", "pr-avatar", name(p).replace(/^@/,"").slice(0,2).toUpperCase());
           icon.dataset.colour = String(p.seat%4);
           if (s.faces.has(p.avatar_key)) {
             const img = el("img");
@@ -351,7 +353,9 @@
           item.append(el("span","pr-rank",p.playing ? "#" + p.rank : "–"));
         }
         const copy = el("div","pr-row-copy");
-        copy.append(el("strong","",name(p)+(p.seat===d.me ? " (you)" : "")));
+        const alias = el("strong","",name(p)+(p.seat===d.me ? " (you)" : ""));
+        if (lobby && p.cosmetics) window.RushCosmetics?.apply(item, alias, icon, p.cosmetics);
+        copy.append(alias);
         if ((lobby || ranked) && p.title) copy.append(el("small","pr-title",p.title));
         let info = lobby ? "Level " + p.level + (p.seat===d.host ? " · Host" : "") :
           !p.playing ? "Watching" : !p.online ? (p.left ? "Left" : "Reconnecting") : p.hits + " correct";
@@ -413,6 +417,7 @@
       if (s.stageKey === key) return;
       s.stageKey = key;
       const focus = document.activeElement?.dataset;
+      const shopFocused = document.activeElement?.matches(".shop-entry");
       const sessionOpen = dialog.dataset.phase===phase && !!stage.querySelector(".pr-session[open]");
       const sessionFocused = document.activeElement?.matches(".pr-session summary");
       const masteryOpen = dialog.dataset.phase===phase && !!stage.querySelector(".pr-mastery[open]");
@@ -428,7 +433,11 @@
           phase==="final" ? "FINAL RESULTS" : "ROUND " + round + (d.best_of_three?" / 3":" / 5"));
       header.append(kicker);
       if (d.solo) kicker.textContent="SOLO · "+kicker.textContent;
-      if (phase==="lobby") header.append(button("Party history","history","party-subtle pr-history-open"));
+      if (phase==="lobby") {
+        const entry = shop?.lobbyEntry();
+        if (entry) header.append(entry);
+        header.append(button("Party history","history","party-subtle pr-history-open"));
+      }
       const body = el("div","pr-body");
       const title = text => body.append(el("h2","",text));
       const note = text => body.append(el("p","",text));
@@ -604,6 +613,7 @@
       }
       stage.replaceChildren(header,body);
       if (me && !me.playing && inGame(d)) kicker.textContent += " · SPECTATING";
+      if (shopFocused) stage.querySelector(".shop-entry")?.focus({preventScroll:true});
       if (sessionFocused) stage.querySelector(".pr-session summary")?.focus({preventScroll:true});
       if (masteryFocused) stage.querySelector(".pr-mastery summary")?.focus({preventScroll:true});
       if (soloFocused) stage.querySelector(".pr-solo-stats summary")?.focus({preventScroll:true});
@@ -640,6 +650,7 @@
 
     function accept(s,data,latency) {
       const previous = s.data;
+      if (previous?.phase === "lobby" && data.phase !== "lobby") shop?.endLobby();
       const different = s.data?.step !== data.step;
       if (different || s.data?.picker!==data.picker) s.confirm=null;
       s.data=data;
@@ -733,6 +744,7 @@
         if (verifying || ["PT403","PT410","PT423","22023"].includes(code)) {
           window.TriviaRushVoice?.stop("party");
           window.TriviaRushAudio?.enter("party");
+          shop?.endLobby();
           s.data=null;
           s.panel=null;
           s.stageKey="";

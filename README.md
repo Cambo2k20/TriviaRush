@@ -25,6 +25,8 @@ Start with the [project overview](docs/PROJECT_OVERVIEW.md) for the game, code m
 
 Permanent players can open **Account → Rush Coins** for their balance, pending status and ten latest transactions. R2 adds [match rewards](docs/GAME_DESIGN.md#rush-coins) and a private breakdown at the finish. The migrations leave earnings off until the database owner enables them. Game points and XP keep their existing rules. See [wallet operations](docs/wallet.md).
 
+Open **Shop** beside the lobby balance or in **Account → Rush Coins** to preview [12 cosmetics](docs/GAME_DESIGN.md#shop-and-collection). Confirm a purchase, then choose **Equip now** to show the item in the lobby. **Collection** holds owned styles and a free default in every slot. Spending has its [own switch](docs/wallet.md#r4-rollout).
+
 ## Mastery titles
 
 Choose **Account → Mastery titles** to see five titles in each of 16 categories. Preview any title and equip one you’ve earned. Only that title appears in the Discord party lobby, standings and results. [Category mastery](docs/GAME_DESIGN.md#category-mastery) covers the XP rules for individual answers in Party Rush and The Climb.
@@ -169,6 +171,7 @@ Apply only missing migrations from `supabase/migrations/` in timestamp order. Th
 31. `20261225071838_mastery_titles.sql` installs the catalogue, grants titles for saved category levels and adds the private Account controls.
 32. `20261225071843_party_mastery.sql` records personal grades in new Discord games and awards category XP at the finish. Active games keep their original rules until a new start.
 33. `20261225071847_mastery_display.sql` adds private result summaries and visible titles to party views. Publish the client after all three migrations. R3 needs no change to the coin switch, Edge Functions or historical XP.
+34. `20261225080000_coin_shop.sql` installs the catalogue, receipts, collection, lobby visibility and shop controls. Apply before publishing the client. Spending starts paused. Existing earnings, titles and Edge Functions are unchanged.
 
 For lobby updates, publish the frontend after the database changes. Relaunch open Discord Activities to load the new lobby. Use `supabase/seed.sql` only when setting up a fresh local database.
 

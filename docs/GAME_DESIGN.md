@@ -30,6 +30,21 @@ A wrong answer counts towards participation. A pass or timeout does not. A duel 
 
 A five-hit Party Rush win pays **70** on the first win of the day and **45** thereafter. A five-hit finish outside first place pays **30**. Over five matches with two wins on the same day that gives **205 coins**. Without a win it gives **150**. Coins never change points, XP, records, lifelines or timers.
 
+## Shop and collection
+
+Open **Shop** next to the lobby balance or from **Account → Rush Coins**. Preview a style on your alias, check the price and remaining balance, then confirm. With 205 coins you can buy Mint and keep 5. If the price changes, review the new quote before confirming again.
+
+| Slot | Styles and prices in Rush Coins |
+| --- | --- |
+| Name colour | Mint 200, Coral 200, Violet 250, Gold 300 |
+| Profile banner | Midnight 400, Aurora 550, Galaxy 800 |
+| Nameplate | Neon Rush 500, Arcade 650 |
+| Avatar frame | Bronze 500, Royal Gold 750, Starlight 1,000 |
+
+Purchases stay with the account. Choose **Equip now** or open **Collection** later. Wear one style in each slot together with your mastery title. Switching styles and restoring each default are free. You can still wear an item if it leaves the shop or spending is paused.
+
+Friends see your chosen styles beside your alias in the party lobby. Your collection, purchases and balance stay private. A new game closes the shop. Cosmetics leave questions, scores, lifelines, XP and titles unchanged.
+
 ## Category mastery
 
 Open **Account → Mastery titles** on a permanent account. Pick a category to preview, equip or remove a title. Nothing is equipped automatically. The collection stays private. A worn title appears under a visible alias in the party lobby, round standings, results, session table and weekly server standings. A block in either direction hides the title.
@@ -82,7 +97,7 @@ Among otherwise equal choices, the game favours a different answer and different
 
 Open **Party history** in the lobby to revisit completed multiplayer games you played in this server. Results appear newest first, five at a time. Starting a game returns the group to play.
 
-Party Rush saves places, questions played, round wins, scores, correct answer totals, best streaks and awards. The Climb saves the team, ending, questions cleared, points and lifelines used. A player who started and later disconnected keeps their result if the game finishes. Spectators and unfinished games have no entry. Party results award no XP and leave Solo and duel rankings unchanged.
+Party Rush saves places, questions played, round wins, scores, correct answer totals, best streaks and awards. The Climb saves the team, ending, questions cleared, points and lifelines used. A player who started and later disconnected keeps their result if the game finishes. Spectators and unfinished games have no entry. Party results can award [category XP](#category-mastery). They leave global XP and Solo and duel rankings unchanged.
 
 **Copy result** appears for participants at the final and in saved games. Party Rush shares the player's place, round wins where recorded, correct answers and points. The Climb shares the team ending, progress and points. The summary omits names, identifiers, questions and answers. The player decides where to paste it.
 

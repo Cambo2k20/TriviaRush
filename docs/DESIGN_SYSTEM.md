@@ -32,6 +32,7 @@ Use the existing CSS variables. The party dialog has its own palette scoped to `
 | Match rewards | Show one private receipt by the result with the confirmed amount and reasons. Keep Play again available immediately. Explain a zero award or show Rewards pending. Suppress the receipt if the server omits it. Keep it out of roster rows, standings and share text. |
 | Climb coins | Below the game values, show coins for the current question, banking now and the protected amount. Show the same per-player bank quote at confirmation. The server supplies the figures. Keep all three lifelines reachable. |
 | Account | Signed-in players can expand **Rush Coins** in their own player card. Show the confirmed balance, pending rewards and recent signed amounts. Keep the balance blank during loading or an error. Clear the display when closed or on an account change. |
+| Shop and collection | Show the private coin balance beside Shop in the lobby. Keep the current alias preview and confirmation controls visible while browsing. Label price, ownership, equipped styles and shortfalls in words. Retain the default look when an asset is missing. Close on match start and keep answer colours unchanged. |
 | Mastery titles | In Account, give each category one list of five tiers. Preview locked names, label the equipped title and show the XP needed. Use a single line below the alias when space allows. Keep questions and reveals clear. Show new unlocks above the private, expandable XP breakdown so rematch stays within reach. |
 | Lobby | Both mode cards, votes, their own selection, the host and the ready count. State why Start is unavailable. |
 | Party Rush question | Round number, question within the round, difficulty, A/B/C options, countdown and connected answer count. Show **Locking in…** while saving and **Locked in** after acceptance. Hide choices from other players. |
@@ -56,6 +57,7 @@ Keep keyboard focus visible. Use native buttons and dialogs, announce meaningful
 | Area | Files |
 | --- | --- |
 | Shared shell and navigation | [unified-shell.css](../unified-shell.css), [mode-navigation.css](../mode-navigation.css) |
+| Cosmetic previews, collection and lobby styles | [shop.js](../shop.js), [shop.css](../shop.css), [cosmetics.js](../cosmetics.js), [cosmetics.css](../cosmetics.css) |
 | Private wallet in Account | [wallet-ui.js](../wallet-ui.js), [wallet-ui.css](../wallet-ui.css) |
 | Home and friends | [home-redesign.css](../home-redesign.css), [social-redesign.css](../social-redesign.css) |
 | Questions, streak and review | [styles.css](../styles.css), [round-feedback.css](../round-feedback.css) |

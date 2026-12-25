@@ -422,6 +422,10 @@
     rpc: (name, params) => supabaseClient.rpc(name, params)
   });
   const wallet = window.createRushWallet?.(() => readOptionalRpc("get_my_wallet"));
+  const shop = window.createRushShop?.({
+    rpc: readOptionalRpc,
+    refreshWallet: () => wallet?.refresh()
+  });
   const mastery = window.createMasteryTitles?.({
     read: () => readOptionalRpc("get_my_mastery_titles"),
     equip: id => readOptionalRpc("equip_mastery_title", { p_title_id: id })
@@ -530,6 +534,7 @@
   });
 
   const party = window.createPartyRush?.({
+    shop,
     getContext: () => ({ sdk: discordSdk, user: state.user }),
     request: params => readOptionalRpc("party_rush", params),
     history: params => readOptionalRpc("get_party_history", params),
@@ -633,6 +638,7 @@
     clearReview();
     if (reviewDialog.open) reviewDialog.close();
     playerPrivacy?.reset();
+    shop?.setPlayer(null);
     wallet?.setAvailable(false);
     mastery?.setAvailable(false);
     window.renderRushReward?.(document.querySelector("#duelReward"));
@@ -1063,6 +1069,7 @@
       !setupPending &&
       !isRecovery;
     const canManageRewards = showManage && state.profile?.id === state.user.id;
+    shop?.setPlayer(canManageRewards ? state.user.id : null, playerName);
     wallet?.setAvailable(canManageRewards);
     mastery?.setAvailable(canManageRewards, state.user?.id);
 

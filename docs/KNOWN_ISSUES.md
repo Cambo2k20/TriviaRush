@@ -24,6 +24,8 @@ These are current rules. Changing them would affect how friends compare scores o
 
 ## Verify in Discord
 
+Check the [R4 shop](GAME_DESIGN.md#shop-and-collection) with a signed-in player on desktop and mobile in a real Discord call. Open the lobby shop on one device, then start the match from another seat. Check the first question and Play again remain reachable. With spending approved, use 205 earned coins to buy Mint from two tabs. Confirm one debit, 5 left and one owned item after reconnect. Equip it, switch accounts and return. Check the default, all four styles and a long title in a crowded lobby. Verify that neither the balance nor the collection appears in copied results.
+
 Check [R3 mastery](GAME_DESIGN.md#category-mastery) on two devices in a real Activity. Equip an earlier title, check the lobby and weekly standings, then remove it. Verify the title disappears for a blocked player. Suggest the right answer in The Climb while the captain chooses a wrong one. Use Second Chance, reconnect and check that each player sees only their own first decision credited once. Check the rematch button with a long title in picture-in-picture.
 
 Check the R2 payouts with earnings enabled. On desktop and mobile, finish a two-player Rush and a four-player Climb, including a disconnect and a spectator. Compare the bank preview, each participant’s receipt and the Account wallet. Copy a result and confirm the share text omits rewards. Check the smallest landscape layout and picture-in-picture before starting a rematch. Automated coverage is recorded in [wallet checks](wallet.md#r2-rollout).
