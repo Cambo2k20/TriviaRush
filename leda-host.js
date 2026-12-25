@@ -86,9 +86,14 @@
     } catch { utterance = null; }
   }
 
-  async function load(url, signal) {
-    const response = await fetch(url, { signal, cache: "force-cache", credentials: "omit" });
-    if (!response.ok) throw new Error("Recording unavailable");
+  async function load(url, signal, refresh) {
+    const response = await fetch(url, { signal, cache: refresh ? "reload" : "force-cache", credentials: "omit" });
+    if (!response.ok) {
+      const error = new Error("Recording unavailable");
+      // Respect client errors and rate limits. An HTTP timeout can be retried.
+      error.retryable = !(response.status >= 400 && response.status < 500 && response.status !== 408);
+      throw error;
+    }
     return response.arrayBuffer();
   }
 

@@ -2,7 +2,7 @@
 
 [Project overview](PROJECT_OVERVIEW.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md)
 
-**Updated 22 December 2026.** The B and N labels refer to the independent reviews. The second review covered [#69](https://github.com/Cambo2k20/TriviaRush/pull/69). The evidence below comes from the repository. Live Discord checks are listed separately.
+**Updated 25 December 2026.** The B and N labels refer to the independent reviews. The second review covered [#69](https://github.com/Cambo2k20/TriviaRush/pull/69). The evidence below comes from the repository. Live Discord checks are listed separately.
 
 ## Current limitations
 
@@ -27,6 +27,8 @@ These are current rules. Changing them would affect how friends compare scores o
 The first match mix distracted players while answering. Check the game show music in a two-person Party Rush and a four-person Climb on desktop and mobile with voice chat active. Listen through a long final choice, a quiet thinking gap and a full countdown. Check early locks, checkpoint transitions and the summit theme. Confirm urgent ticks skip narration and the captain can hear suggestions. Open Sound, change one player's levels, background the Activity, reconnect and confirm the other players hear no change.
 
 Check Leda in a real voice channel on mobile and desktop. Enable narration for one player only, join late, reconnect, mute and use a Climb swap. Listen for unexpected replays, noisy microphones and interruptions to the call. Browser automation cannot reproduce Discord’s audio routing.
+
+One player reported a card read by the browser voice. The active bank matched the recorded phrases on 25 December and all 6,728 packaged clips decoded. A delayed choice reproduced the switch in simulation. The original incident has no confirmed cause. Test [Leda recovery](solo-voice-playtest.md#in-the-game) on a slow connection. If the indicator turns gold, note the prompt, mode and whether replay restores Leda.
 
 | Check | Expected result |
 | --- | --- |
