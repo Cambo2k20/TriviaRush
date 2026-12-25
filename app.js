@@ -630,6 +630,7 @@
     if (reviewDialog.open) reviewDialog.close();
     playerPrivacy?.reset();
     wallet?.setAvailable(false);
+    window.renderRushReward?.(document.querySelector("#duelReward"));
     state.discordIdentity = null;
     renderAccountDiscordName();
     state.profile = null;
@@ -2659,6 +2660,7 @@
     state.savingRunId = null;
     state.saveFailed = false;
     window.dispatchEvent(new Event("trivia-rush:solo-reset"));
+    window.renderRushReward?.(document.querySelector("#soloReward"));
     state.responseTimes = [];
 
     if (state.pendingQuestionTimer !== null) {
@@ -3162,6 +3164,7 @@
       state.saveFailed = !finalPayload;
       if (finalPayload) {
         state.completedSessionId = finalPayload.session_id || null;
+        window.renderRushReward?.(document.querySelector("#soloReward"), finalPayload.reward);
         applyAuthoritativeStats(finalPayload);
         state.leaderboardRows = [];
         void loadHomeRankings();
@@ -5508,6 +5511,7 @@
       matchFormat: data.match_format || "live"
     };
     document.querySelector("#duelReview").hidden = !self.questions_answered;
+    window.renderRushReward?.(document.querySelector("#duelReward"), data.reward);
     showScreen(elements.duelResultsScreen);
     if (outcome === "win") window.TriviaRushAudio?.cue("round-win");
   }

@@ -23,7 +23,7 @@ Start with the [project overview](docs/PROJECT_OVERVIEW.md) for the game, code m
 
 ## Rush Coins
 
-Permanent players can open **Account → Rush Coins** for their balance, pending status and ten latest transactions. The R1 foundation records finishes without awarding coins. Game points and XP keep their existing rules. See [wallet operations](docs/wallet.md).
+Permanent players can open **Account → Rush Coins** for their balance, pending status and ten latest transactions. R2 adds [match rewards](docs/GAME_DESIGN.md#rush-coins) and a private breakdown at the finish. The migrations leave earnings off until the database owner enables them. Game points and XP keep their existing rules. See [wallet operations](docs/wallet.md).
 
 ## Discord parties
 
@@ -158,6 +158,10 @@ Apply only missing migrations from `supabase/migrations/` in timestamp order. Th
 24. `20261225061534_wallet_storage.sql` adds private Rush Coin storage, immutable rules and balance reconciliation. The first ruleset has no payouts. No backfill is needed.
 25. `20261225061612_wallet_settlement.sql` adds private completion records, a scheduled retry and the signed-in wallet read.
 26. `20261225061622_wallet_game_events.sql` pins rules at game start and records new finishes once. Apply both R1b migrations before publishing the Account panel. Game payouts stay at zero. No Edge Function changes are required.
+27. `20261225062544_wallet_rewards.sql` adds the earning switch, cross-server daily claims and private receipt builder.
+28. `20261225062548_wallet_individual_rewards.sql` checks participation in timed Solo, Daily and both duel formats.
+29. `20261225062551_wallet_party_rewards.sql` tracks accepted party inputs and early exits, then prices the final Rush and Climb outcomes.
+30. `20261225062554_wallet_results.sql` connects the existing completion triggers, private receipts and Climb previews. Deploy the client afterwards. Follow the [R2 rollout](docs/wallet.md#r2-rollout) before enabling payments. No Edge Function changes.
 
 For lobby updates, publish the frontend after the database changes. Relaunch open Discord Activities to load the new lobby. Use `supabase/seed.sql` only when setting up a fresh local database.
 

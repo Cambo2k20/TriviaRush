@@ -6,13 +6,14 @@
 
 ## Rush Coins, the shop and titles
 
-The rewards roadmap uses R1 to R6 to distinguish it from the earlier numbered releases. Keep new earnings off during R1.
+The rewards roadmap uses R1 to R6 to distinguish it from the earlier numbered releases. Keep activation separate from deployment. See [R2 rollout](wallet.md#r2-rollout).
 
 | Phase | Scope | Status |
 | --- | --- | --- |
 | R1a | [Private wallet, ledger and rules](wallet.md) | [Delivered](https://github.com/Cambo2k20/TriviaRush/pull/98) |
 | R1b | [Completion tracking, retry and private Account view](wallet.md#r1b--completion-and-recovery) | [Delivered](https://github.com/Cambo2k20/TriviaRush/pull/99) |
-| R2 | Server payouts, including banking and checkpoints in The Climb | Planned |
+| R2a | [Finish, accuracy, first-win and Daily payments](GAME_DESIGN.md#rush-coins) with private receipts | In review, earnings off |
+| R2b | [The Climb](GAME_DESIGN.md#the-climb) banking, checkpoints and summit rewards for each eligible player | In review, earnings off |
 | R3 | Category XP in Discord games and 80 mastery titles | Planned |
 | R4 | Shop and collection with 12 permanent cosmetics | Planned |
 | R5 | Achievement titles and bonus trials after the first playtest | Proposed |
