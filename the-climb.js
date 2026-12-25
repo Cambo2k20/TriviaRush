@@ -51,9 +51,12 @@
         return;
       }
       const strip=el("div","cl-strip");
-      for (const [label,value] of [["Playing for",c.target],[solo?"Prize":"Team",c.points],["Safe",c.safe]]) {
+      const preview=me.playing && d.coin_preview;
+      const showCoins=preview && [preview.target,preview.bank,preview.safe].every(n=>Number.isSafeInteger(n) && n>=0);
+      for (const [label,value,key] of [["Playing for",c.target,"target"],[solo?"Prize":"Team",c.points,"bank"],["Safe",c.safe,"safe"]]) {
         const score=el("div");
         score.append(el("small","",label),el("strong","",format(value)));
+        if (showCoins) score.append(el("span","cl-coins",format(preview[key])+" coins"));
         strip.append(score);
       }
       body.append(strip);
@@ -85,7 +88,8 @@
       if (s.confirm) {
         const banking=s.confirm==="bank";
         const [title,description]=banking ? ["Bank "+points,(solo?"End your run":"End the game for everyone")+" and keep "+points+" points."] : lifelines[s.confirm];
-        note(description);
+        const payout=banking && showCoins ? " "+(solo ? "You earn " : "Each eligible player earns ")+format(preview.bank)+" Rush Coins." : "";
+        note(description+payout);
         const bar=el("div","pr-actions");
         bar.append(button(banking?title:"Use "+title,"confirm","pr-primary"),button("Cancel","cancel"));
         body.append(bar);
@@ -114,6 +118,11 @@
         tools.append(b);
       }
       body.append(tools);
+      if (showCoins && !preview.eligible && !solo) {
+        body.append(el("small","cl-coin-hint",preview.left ?
+          "You left this run early. You can earn again next game." :
+          "Suggest an answer or take a captain action to earn coins. Voice chat alone doesn’t count."));
+      }
     }
     return { ladder,render,lifelineCount:Object.keys(lifelines).length,
       needsConfirmation:kind=>kind==="bank" || Object.hasOwn(lifelines,kind) };

@@ -176,3 +176,15 @@ Use the server's transaction history to explain each balance. Repeat requests re
 Pin the current rules when the server starts a run. A run already in progress at rollout stays unversioned and earns nothing. A finish can happen while nobody is watching, so the server records it even if nobody opens the results screen. A reconnect reuses the same run. A rematch gets a new one.
 
 A zero-credit finish is a completion, independent of future reward eligibility. Preserve the original facts if posting fails. Retry in the database and show pending status privately without changing the game result. Only a confirmed credit appears in the balance.
+
+## D26 · Reward participation and keep the Climb decision visible
+
+Apply [earnings](GAME_DESIGN.md#rush-coins) at the existing server finish. Each eligible Climb teammate receives the same amount for the final prize step. A payout never depends on the number of teammates or who opens results. Show protected coins and the bank value while the captain can still act. The app can verify suggestions and captain actions. It cannot measure voice contributions.
+
+A deliberate exit disqualifies that player for the run. A connection change preserves participation. In duels, count the cards each player actually saw, including passes and a last open card. Both players must meet the threshold. Preserve the outcome and ranking regardless of payment.
+
+## D27 · Separate the two UTC rewards and the release switch
+
+A Daily pack and the first multiplayer Rush win have independent claims per profile and UTC day across servers. Reserve the claim on the completion, even while a failed credit awaits retry. Keep the ordinary Rush win payment on later wins. Only the caller sees the breakdown.
+
+Publishing the R2 code leaves earnings off. A database owner can publish a paying ruleset for new games or pause it with an empty ruleset. Earlier rounds and pending credits keep their original rates. Spending has a separate release decision.

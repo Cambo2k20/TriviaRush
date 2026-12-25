@@ -15,7 +15,20 @@ Scores, attempts and deadlines belong to the server. A reconnect resumes the ser
 
 ## Rush Coins
 
-Open **Account → Rush Coins** on a permanent account to see the balance, any pending rewards and up to ten recent transactions. **Refresh** reloads that account’s wallet. Guests have no wallet. In R1 every game pays zero, including a bank or summit in The Climb. No scores, XP, records, lifelines or timers change. The [rewards roadmap](ROADMAP.md) puts earning in R2 and spending in R4.
+Open **Account → Rush Coins** on a permanent account to see a private balance, pending rewards and the ten latest transactions. Guests have no wallet. The R2 rules below apply to new games started with [earnings enabled](wallet.md#r2-rollout). The current game keeps the rules it started with, even through a reconnect. Earlier games pay nothing retrospectively.
+
+| Mode | Coins for a qualifying finish | Participation |
+| --- | --- | --- |
+| Multiplayer Party Rush | 20 plus 2 per correct answer, 15 for a win and 25 for the first win of the UTC day | Answer at least 3 of 6 or 5 of 9. A shared first with a positive score counts. A zero draw has no win bonus. |
+| Daily challenge | 30 plus 20 for 5/5 | Answer at least 3 of 5. The first eligible finished pack pays once per account per UTC day across servers. All packs retain their scores. |
+| Live or turn-based duel | 20 to the winner on score | Both players must answer at least half their own dealt cards, rounded up. Draws, forfeits, cancelled and expired invitations pay nothing. |
+| Timed Solo | 10 | Submit three or more answers. The private voice playtest pays nothing. |
+| Solo Party Rush | 10 | Answer at least 5 of 9. |
+| Solo or team Climb | 0–150 per eligible player | Suggest an answer or take a captain action, including banking or using a lifeline. Voice discussion alone cannot be detected. |
+
+A wrong answer counts towards participation. A pass or timeout does not. A duel counts a final displayed question left unanswered, excluding undealt cards. Spectators, late arrivals and players who choose to leave early receive no coins. Network loss alone preserves accepted actions. A rematch starts fresh.
+
+A five-hit Party Rush win pays **70** on the first win of the day and **45** thereafter. A five-hit finish outside first place pays **30**. Over five matches with two wins on the same day that gives **205 coins**. Without a win it gives **150**. Coins never change points, XP, records, lifelines or timers.
 
 ## Shared Discord lobby
 
@@ -96,22 +109,24 @@ Champion goes to first place with a positive score. Other awards cover fastest c
 
 Players discuss the question and may change their suggestions. The rotating captain selects an answer and locks it, banks the team's current prize or uses a shared lifeline. If the captain drops out, another connected player can take over. The host and captain can be different people.
 
-| Step | Difficulty | Playing for | Safe after a correct answer |
-| ---: | --- | ---: | ---: |
-| 1 | Easy | 10 | 0 |
-| 2 | Easy | 20 | 0 |
-| 3 | Easy | 50 | 0 |
-| **4** | Easy | **100** | **100** |
-| 5 | Medium | 250 | 100 |
-| 6 | Medium | 500 | 100 |
-| 7 | Medium | 1,000 | 100 |
-| **8** | Medium | **2,000** | **2,000** |
-| 9 | Hard | 5,000 | 2,000 |
-| 10 | Hard | 10,000 | 2,000 |
-| 11 | Hard | 50,000 | 2,000 |
-| **12** | Hard | **100,000** | Summit |
+| Step | Difficulty | Playing for | Safe after a correct answer | Coins for banking or reaching the summit |
+| ---: | --- | ---: | ---: | ---: |
+| 1 | Easy | 10 | 0 | 2 |
+| 2 | Easy | 20 | 0 | 4 |
+| 3 | Easy | 50 | 0 | 7 |
+| **4** | Easy | **100** | **100** | 10 |
+| 5 | Medium | 250 | 100 | 15 |
+| 6 | Medium | 500 | 100 | 20 |
+| 7 | Medium | 1,000 | 100 | 30 |
+| **8** | Medium | **2,000** | **2,000** | 40 |
+| 9 | Hard | 5,000 | 2,000 | 50 |
+| 10 | Hard | 10,000 | 2,000 | 65 |
+| 11 | Hard | 50,000 | 2,000 | 85 |
+| **12** | Hard | **100,000** | Summit | 150 |
 
 Each correct answer replaces the team total. After clearing step 10 the captain can bank **10,000**. An unprotected miss at step 11 ends the game with **2,000**. Clearing step 12 finishes with **100,000**.
+
+The final prize step pays once. A terminal miss on questions 1–4 pays zero, 5–8 pays 10, and 9–12 pays 40. After clearing step 11, each qualifying player can receive 85 for a bank, 150 at the summit or 40 on a miss. Four eligible teammates reaching the summit earn 150 each. Using a lifeline or taking a protected Second Chance retry never settles a game.
 
 At zero, the captain's selected answer counts. Without one, the unique leading suggestion among connected teammates counts. A tie or no selection counts as a miss. The correct answer appears for two seconds before the next step or the final result.
 

@@ -29,6 +29,8 @@ Use the existing CSS variables. The party dialog has its own palette scoped to `
 
 | Surface | What the player should see |
 | --- | --- |
+| Match rewards | Show one private receipt by the result with the confirmed amount and reasons. Keep Play again available immediately. Explain a zero award or show Rewards pending. Suppress the receipt if the server omits it. Keep it out of roster rows, standings and share text. |
+| Climb coins | Below the game values, show coins for the current question, banking now and the protected amount. Show the same per-player bank quote at confirmation. The server supplies the figures. Keep all three lifelines reachable. |
 | Account | Signed-in players can expand **Rush Coins** in their own player card. Show the confirmed balance, pending rewards and recent signed amounts. Keep the balance blank during loading or an error. Clear the display when closed or on an account change. |
 | Lobby | Both mode cards, votes, their own selection, the host and the ready count. State why Start is unavailable. |
 | Party Rush question | Round number, question within the round, difficulty, A/B/C options, countdown and connected answer count. Show **Locking in…** while saving and **Locked in** after acceptance. Hide choices from other players. |

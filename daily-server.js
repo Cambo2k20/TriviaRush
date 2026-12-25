@@ -33,6 +33,7 @@
       get("ShareText").hidden = true;
       get("ShareText").value = "";
       get("Points").textContent = "";
+      window.renderRushReward?.(get("Reward"));
       view = null;
       get("Date").textContent = "";
       get("Play").hidden = get("Standings").hidden = get("Result").hidden = recaps.hidden = true;
@@ -216,6 +217,7 @@
 
       if (data.status === "complete") {
         get("Result").hidden = false;
+        window.renderRushReward?.(get("Reward"), data.reward);
         get("Score").textContent = `${data.score} / 5`;
         const self = data.board.find(row => row.is_you);
         get("Place").textContent = self ? `#${self.place} on this server` : "";
