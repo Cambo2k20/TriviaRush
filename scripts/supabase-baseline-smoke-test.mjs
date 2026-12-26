@@ -1,3 +1,5 @@
+import { testR5e } from "./r5e-reliability-test.mjs";
+import { questionSnapshot, restorePriorQuestions, testReviewedCorrections } from "./r5e-question-upgrade-test.mjs";
 import { testAchievementUpgrade, testAchievementTitles } from "./achievement-titles-test.mjs";
 import { testDailyGoals } from "./daily-goals-test.mjs";
 import { testAchievementEvents } from "./achievement-events-test.mjs";
@@ -58,6 +60,7 @@ const db = await createTestDatabase();
 
 await db.exec(readFileSync(MIGRATION, "utf8"));
 await db.exec(readFileSync(SEED, "utf8"));
+const expectedQuestions = await questionSnapshot(db);
 
 // Exercise card upgrades before other fixtures deal cards to players.
 const directory = resolve(ROOT, "supabase", "migrations");
@@ -227,6 +230,8 @@ try {
       await checkFamilyDecks(fresh);
     } else if (filename.endsWith("_expand_hard_questions.sql")) {
       await testHardQuestions(fresh, sql, hardQuestions);
+    } else if (filename.endsWith("_reviewed_question_corrections.sql")) {
+      await testReviewedCorrections(fresh, sql, expectedQuestions);
     } else if (filename.endsWith("_phase_7a_review_integrity.sql")) {
       await testReviewUpgrade(fresh, sql);
     } else if (filename.endsWith("_player_privacy.sql")) {
@@ -235,6 +240,7 @@ try {
       await fresh.exec(sql);
       if (filename.endsWith("_remote_schema_baseline.sql")) {
         await fresh.exec(readFileSync(SEED, "utf8"));
+        await restorePriorQuestions(fresh, expectedQuestions);
         familyGuy = await family.prepare(fresh);
         hardQuestions = await prepareHardQuestions(fresh);
         starWars = await prepareStarWars(fresh);
@@ -245,6 +251,7 @@ try {
   await testAchievementTitles(fresh);
   await testDailyGoals(fresh);
   await testAchievementEvents(fresh);
+  await testR5e(fresh);
   await testWalletStorage(fresh);
   await testWalletSettlement(fresh);
   await testWalletGameEvents(fresh);

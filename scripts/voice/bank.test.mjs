@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { bank, plan, recording } from "./pack.mjs";
@@ -60,4 +60,27 @@ test("reject a mismatched snapshot, corrupt spending record or concurrent writer
   await assert.rejects(recordBank(cfg), /Incomplete/);
   await writeFile(join(cfg.folder, "recording.lock"), "");
   await assert.rejects(recordBank(cfg), /EEXIST/);
+});
+
+test("a category cap checks bytes before auth and still counts failed calls on restart", async t => {
+  const cfg = await setup(t, [recording("A".repeat(100))]);
+  let calls = 0;
+  const send = async () => { calls++; return { ok:false, status:503 }; };
+  const noAuth = () => assert.fail("No auth");
+  await assert.rejects(recordBank({ ...cfg, token:noAuth, maxMicroUSD:2999 }), /limit/);
+  await assert.rejects(recordBank({ ...cfg, send, maxMicroUSD:4000 }), /limit/);
+  await assert.rejects(recordBank({ ...cfg, send, token:noAuth, maxMicroUSD:4000 }), /limit/);
+  assert.equal(calls, 1);
+});
+
+test("a partial or damaged clip is preserved for recovery before any recording request", async t => {
+  const clip = recording("Sample");
+  for (const suffix of [".part", ""]) {
+    const cfg = await setup(t, [clip]);
+    const path = join(cfg.folder, clip.file + suffix);
+    await writeFile(path, "interrupted");
+    await assert.rejects(recordBank({ ...cfg, token:() => assert.fail("No auth") }), /incomplete recording/);
+    assert.equal((await recordBank({ ...cfg, confirm:undefined })).attempts,0);
+    assert.equal(await readFile(path,"utf8"), "interrupted");
+  }
 });

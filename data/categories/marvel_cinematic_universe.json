@@ -362,11 +362,11 @@
   [
     "mcu_041",
     "medium",
-    "What is the name of James Rhodes' superhero alias?",
+    "Which suit does James Rhodes wear in the final battle of Iron Man 2?",
     "War Machine",
     "Iron Patriot",
     "Falcon",
-    "marvel_mcu"
+    "r5e_mcu_041"
   ],
   [
     "mcu_042",
@@ -425,11 +425,11 @@
   [
     "mcu_048",
     "medium",
-    "What is unique about the planet belonging to Ego, the Guardians' adoptive father figure?",
-    "It is made from Ego himself",
-    "It orbits two suns",
-    "It is entirely underwater",
-    "marvel_mcu"
+    "In Guardians of the Galaxy Vol. 2, how did Ego acquire his planet?",
+    "He created it",
+    "He conquered it",
+    "He inherited it",
+    "r5e_mcu_048"
   ],
   [
     "mcu_049",

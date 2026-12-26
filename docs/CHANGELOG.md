@@ -2,6 +2,18 @@
 
 [Project overview](PROJECT_OVERVIEW.md) · [Game rules](GAME_DESIGN.md) · [Roadmap](ROADMAP.md)
 
+## Release history
+
+### R5e · Party reliability, mobile controls and question corrections
+
+- Lobby ballots, readiness and host selection use the same membership rules as the starting roster. The Climb counts connected suggestions and preserves captain focus. Rematch voting leaves Equip title usable.
+- Account is tappable on the first mobile frame. The timed strip and header settle immediately, and Play Again stays in place when rejoining results.
+- Sixteen corrected cards keep their IDs and scoring positions. The distribution uses 22 new Leda recordings and 6,700 reused clips. Superseded recordings remain in the source packs.
+- Leda recovers from short interruptions, retries slow downloads and checks the current card after backgrounding. The guest preview reads choices in display order. Both party modes refresh changed wording, choices and eliminations.
+- [Category Creator](category-builder.md) adds private Studio drafts, checkpoints, recording reuse, full-category playtests and preparation of mastery titles for review.
+- [Multiplayer regressions](qa-r5e.md) cover retries, spectators, eligibility and rematches. A private Discord session confirmed access. Multiplayer coverage used simulated players. Daily goal payments remain disabled.
+- Apply [lobby eligibility](../supabase/migrations/20261226041000_party_lobby_eligibility.sql), then [reviewed corrections](../supabase/migrations/20261226060800_reviewed_question_corrections.sql) before the client. No Edge Function changes.
+
 Selected changes merged into `main`, newest first. Dates follow repository history. Cloudflare builds, database migrations and Edge Function deployments can finish separately. For the full record, see [commit history](https://github.com/Cambo2k20/TriviaRush/commits/main/).
 
 ## 26 December 2026

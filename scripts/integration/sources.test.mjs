@@ -32,6 +32,12 @@ test("rejects missing, updated, omitted or previously incorporated sources", () 
 });
 
 test("private outputs are excluded even if force-added", () => {
-  const privateFiles = ["artifacts/categories/private.json", "sub/topic.trivia-draft.json"];
-  assert.deepEqual(privatePaths([...privateFiles, "docs/integration.md", "data/categories/history.json"]), privateFiles);
+  const privateFiles = ["artifacts/categories/private.json", "sub/topic.trivia-draft.json", "topic.trivia-draft (2).json",
+    "tmp/artifacts/other", "voice/attempts.tsv", "tmp/Playtest.html", "Leda.html", "Answers.html",
+    "TriviaRush-Topic-Playtest.html", "TriviaRush-Topic-Leda.zip", "TriviaRush-Topic-Answers (1).html",
+    "tmp/.preparing-ABC123/data/questions.json", "release-aaaabbbbcc-20261226010101-zz77Aa/supabase/seed.sql",
+    "draft.json", "progress.json", "inventory.json", "validation.json", "timing.json", "TriviaRush-Studio.html",
+    "TriviaRush-Questions.xlsx", "backup-" + "a".repeat(64) + ".json", "b".repeat(64) + ".mp3"];
+  assert.deepEqual(privatePaths([...privateFiles, "docs/integration.md", "data/categories/history.json",
+    "scripts/voice/assets/family-guy-0.json.gz", "audio/match/checkpoint.mp3"]), privateFiles);
 });

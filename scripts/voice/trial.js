@@ -5,7 +5,8 @@
   const get = id => document.getElementById(id);
   const user = { id: "preview", is_anonymous: true };
   const set = Number(document.body.dataset.set);
-  const sessionKey = set ? "triviaRushStarWars" + set : "triviaRushVoiceRun";
+  const { title, sets, size } = document.body.dataset;
+  const sessionKey = set ? "triviaRushTrial:" + title + ":" + set : "triviaRushVoiceRun";
   const guest = {
     auth: {
       onAuthStateChange: () => ({ data: {} }),
@@ -50,7 +51,7 @@
     <p class="trial-copy">Hear ten questions in British English. Answer as soon as you know it and the voice will stop.</p>
     <label class="trial-setting" for="trialClock">Round length
       <select id="trialClock">
-        <option value="120">2 minutes · hear all ten</option>
+        <option value="120">2 minutes · full set</option>
         <option value="60">60 seconds · Solo pace</option>
       </select>
     </label>`);
@@ -58,12 +59,12 @@
   get("startButton").insertAdjacentHTML("afterend", '<p class="trial-note">Practice only · No XP or leaderboard changes</p>');
   get("startButton").insertAdjacentHTML("beforebegin", '<p class="trial-audio" id="packStatus"></p>');
   get("packStatus").textContent = missing === Number(document.body.dataset.clips) ? "Browser voice only · Leda recordings unavailable" :
-    missing ? "Some recordings are missing. The browser will read those cards." : "Leda · All ten questions ready";
+    missing ? "Some recordings are missing. The browser will read those cards." : "Leda · All recordings ready";
   if (set) {
-    get("startTitle").innerHTML = "Star <span>Wars</span>";
-    document.querySelector(".trial-copy").textContent = "Set " + set + " of 10 · Ten questions from easy to hard.";
+    get("startTitle").textContent = decodeURIComponent(title);
+    document.querySelector(".trial-copy").textContent = "Set " + set + " of " + sets + " · " + size + " questions.";
   }
-  get("questionNumber").insertAdjacentText("afterend", " / 10");
+  get("questionNumber").insertAdjacentText("afterend", " / " + size);
   get("questionNumber").parentElement.setAttribute("aria-label", "Question");
   get("questionText").insertAdjacentHTML("beforebegin", `
     <div class="trial-controls">
@@ -91,7 +92,31 @@
       get("voiceStatus").textContent = labels[state];
     }
   });
-  window.TriviaRushSoloHost = player;
+  // A stale list can still contain four valid filenames. Like the live host,
+  // select by visible text in display order, using the pack's request template.
+  async function filename(text) {
+    const request = JSON.parse(decodeURIComponent(document.body.dataset.voice));
+    request.input.text = text;
+    const bytes = new TextEncoder().encode(JSON.stringify(request));
+    const hash = await crypto.subtle.digest("SHA-256", bytes);
+    return Array.from(new Uint8Array(hash), b => b.toString(16).padStart(2, "0")).join("") + ".mp3";
+  }
+
+  let reading = 0;
+  function stopReading() {
+    reading++;
+    player.stop();
+  }
+  window.TriviaRushSoloHost = {
+    stop: stopReading,
+    async play(question, fallback) {
+      stopReading();
+      const ticket = reading;
+      const lines = [question.question, ...question.answers];
+      const recordings = await Promise.all(lines.map(filename)).catch(() => []);
+      if (ticket === reading && !document.hidden) return player.play({ recordings }, fallback);
+    }
+  };
   for (const button of [get("startButton"), get("playAgainButton"), get("repeatQuestion"), host]) {
     button.addEventListener("click", () => { context?.resume().catch(() => {}); });
   }
@@ -108,7 +133,7 @@
   observer.observe(get("voiceButton"), { attributes: true, attributeFilter: ["class"] });
   observer.observe(get("answerGrid"), { subtree: true, childList: true, attributeFilter: ["disabled"] });
   function silence() {
-    player.stop();
+    stopReading();
     window.speechSynthesis?.cancel();
   }
   window.addEventListener("pagehide", silence);

@@ -59,5 +59,7 @@ export async function readBank(load) {
     if (!pages[i].length || levels.some((level) => counts[level] !== target[level]))
       throw Error("Incomplete category " + category.id);
   }
-  return { cats, qs, newids };
+  const definitions = manifest.categories.map(({ id, label, status, color, icon_key }) =>
+    ({ id, label, status, color, icon_key }));
+  return { cats, qs, newids, definitions };
 }

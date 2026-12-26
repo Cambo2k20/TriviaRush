@@ -17,7 +17,7 @@ The rewards roadmap uses R1 to R6 to distinguish it from the earlier numbered re
 | R3 | [Category XP in Discord games and 80 mastery titles](GAME_DESIGN.md#category-mastery) | [Delivered](https://github.com/Cambo2k20/TriviaRush/pull/103) · [Discord checks](KNOWN_ISSUES.md#verify-in-discord) |
 | R4 | [Shop and collection with 12 permanent cosmetics](GAME_DESIGN.md#shop-and-collection) | [Delivered](https://github.com/Cambo2k20/TriviaRush/pull/104) with [spending enabled](wallet.md#r4-rollout) |
 | R5a–d | [20 achievement titles and three rotating goals](achievements.md) | [Preview release](https://github.com/Cambo2k20/TriviaRush/pull/109). Tracking enabled. Goal payments off. |
-| R5e | Three evenings of [playtesting](achievements.md#playtest) with friends | Pending. Decide on bonus payments separately. |
+| R5e | [Party reliability](qa-r5e.md), mobile fixes and 16 voiced corrections | Private Discord launch confirmed. Group games simulated. [Play with friends](r5e-playtest.md) before deciding on bonus payments. |
 | R6 | Shop expansion, sponsored trophies and optional reputation messages | Proposed |
 
 Initial playtest feedback was positive on 26 December. The R5e trial covers the new goals separately. Keep all scoring rules and all three Climb lifelines independent of a player's wallet.
@@ -66,7 +66,7 @@ The [private collection](GAME_DESIGN.md#rivalries-and-awards) compares only play
 
 ## Implemented · British English voice
 
-[Leda](solo-voice-playtest.md) uses 6,728 distinct recordings for the 2,000 questions and their choices. The ten preview readings take 59.7 seconds before feedback. Preserve early interruption and the 60-second Solo timer. Follow up with desktop and mobile Discord sessions to check voice balance during calls, mute, reconnects, poor connections and fallback.
+[Leda](solo-voice-playtest.md) uses 6,722 distinct recordings for the 2,000 questions and their choices. The ten preview readings take 59.7 seconds before feedback. Preserve early interruption and the 60-second Solo timer. Follow up with desktop and mobile Discord sessions to check voice balance during calls, mute, reconnects, poor connections and fallback.
 
 ## Match audio follow-up
 

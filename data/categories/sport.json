@@ -218,11 +218,11 @@
   [
     "sport-025",
     "easy",
-    "How many runs are scored when a cricket ball clears the boundary without bouncing?",
+    "In cricket, how many runs for a shot off the bat that first lands beyond the boundary?",
     "Six",
     "Four",
     "Five",
-    "olympics"
+    "r5e_sport_025"
   ],
   [
     "sport-026",

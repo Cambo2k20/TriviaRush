@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
+import { setImmediate as flush } from "node:timers/promises";
 import { cards, recording } from "./pack.mjs";
 
 const src = readFileSync(new URL("../../voice-player.js", import.meta.url), "utf8");
@@ -126,6 +127,73 @@ test("several stalled files share one deadline without a second wave of download
   assert.equal(requests, 4);
   assert.deepEqual(sources, []);
   assert.deepEqual(events.slice(-2), ["browser", "fallback"]);
+});
+
+test("two slow clips at halfway still allow one fresh copy when only one remains", async t => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const requests = [];
+  const { play, sources, events } = fixture({
+    async load(url, signal, refresh) {
+      requests.push({ url, signal, refresh });
+      if (url.endsWith(recordings[2])) await new Promise(resolve => setTimeout(resolve, 1450));
+      if (url.endsWith(recordings[3]) && !refresh) return new Promise(() => {});
+      return url;
+    }
+  });
+  const reading = play();
+  await flush();
+  t.mock.timers.tick(1200);
+  await flush();
+  assert.equal(requests.length, 4, "do not double the load on a slow connection");
+  t.mock.timers.tick(250);
+  await flush();
+  assert.equal(requests.length, 5);
+  assert.equal(requests[4].url, requests[3].url);
+  assert.equal(requests[4].refresh, true);
+  assert.ok(requests[3].signal.aborted);
+  assert.deepEqual(sources.map(s => s.buffer.data), recordings.map(name => "/clips/" + name));
+  t.mock.timers.tick(2400);
+  await reading;
+  assert.deepEqual(events, ["idle", "loading", "playing"]);
+});
+
+test("a short output interruption after resume keeps decoded lines within the original budget", async t => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  for (const outcome of ["resume", "cancel", "timeout"]) {
+    const { audio, play, player, sources, events } = fixture({
+      async load(url) {
+        await new Promise(resolve => setTimeout(resolve, 400));
+        return url;
+      }
+    });
+    const output = new EventTarget();
+    audio.addEventListener = output.addEventListener.bind(output);
+    const reading = play();
+    await flush();
+    audio.state = "suspended";
+    t.mock.timers.tick(400);
+    await flush();
+    assert.equal(events.at(-1), "loading");
+    audio.state = "interrupted";
+    output.dispatchEvent(new Event("statechange"));
+    t.mock.timers.tick(1999);
+    await flush();
+    assert.equal(events.at(-1), "loading");
+    if (outcome === "cancel") player.stop();
+    if (outcome === "timeout") {
+      t.mock.timers.tick(1);
+      await flush();
+      assert.equal(events.at(-1), "fallback");
+    }
+    audio.state = "running";
+    output.dispatchEvent(new Event("statechange"));
+    await flush();
+    t.mock.timers.tick(2400);
+    await reading;
+    assert.equal(sources.length, outcome === "resume" ? 4 : 0);
+    assert.equal(events.filter(event => event === "browser").length, outcome === "timeout" ? 1 : 0);
+    assert.equal(events.at(-1), { resume: "playing", cancel: "idle", timeout: "fallback" }[outcome]);
+  }
 });
 
 test("answering while a retry is pending cancels both attempts and suppresses stale audio", async () => {

@@ -173,11 +173,11 @@
   [
     "geography-020",
     "easy",
-    "What is the federal city and capital of Switzerland?",
+    "Which Swiss city is the seat of the federal government?",
     "Bern",
     "Zurich",
     "Geneva",
-    "undata"
+    "r5e_geography_020"
   ],
   [
     "geography-021",

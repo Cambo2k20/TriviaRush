@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { chromium } from "playwright-core";
 import { startLocalServer } from "./serve-local.mjs";
+import { checkClimbFocus } from "./climb-focus-checks.mjs";
 
 // Local release build, fictional server responses and static Solo/duel states.
 // No sign-in, sound playback, real scores or transactions.
@@ -44,6 +45,8 @@ try {
         level_before:1,level_after:2,unlocked_titles:i?[]:["World Traveller"]}))};
     window.game=window.createPartyRush({getContext,request:async({p_action,p_pick})=>{
       const d=window.state;
+      // Render the joining state before a new question or a resumed result.
+      if (p_action==="v2:join" && ["question","final"].includes(d.phase)) document.querySelector("#partyStage").getBoundingClientRect();
       if (p_action==="v2:view") window.views++;
       else window.actions.push([p_action,p_pick]);
       if (p_action==="v2:answer" || p_action==="v2:suggest") d.mine=p_pick;
@@ -174,6 +177,85 @@ try {
     await at("#dailyOptions button").first().waitFor();
     await settle();
   };
+  // Sample each new strip inside the mutation callback. By the time begin()
+  // finishes waiting for fonts and frames, the initial overflow can be gone.
+  async function checkFirstLayout(width,height,top,bottom,reducedMotion) {
+    await size(width,height,100,top,bottom);
+    const modes=Array.from({length:10},()=>["climb","rush"]).flat();
+    const samples=await page.evaluateHandle(()=>{
+      const dialog=document.querySelector("#partyDialog");
+      const stage=document.querySelector("#partyStage");
+      const layouts=[];
+      let previous;
+      const observer=new MutationObserver(()=>{
+        const strip=stage.querySelector(".pr-meta");
+        if (!strip || strip===previous || dialog.dataset.phase!=="question") return;
+        previous=strip;
+        const box=stage.getBoundingClientRect(), bar=strip.getBoundingClientRect();
+        layouts.push({
+          mode:dialog.dataset.mode, padding:getComputedStyle(stage).paddingInlineStart,
+          margin:getComputedStyle(strip).marginInlineStart,
+          visible:bar.width>0 && bar.height>0, left:bar.left-box.left, right:bar.right-box.right, top:bar.top,
+          stage:stage.scrollWidth-stage.clientWidth, dialog:dialog.scrollWidth-dialog.clientWidth
+        });
+      });
+      observer.observe(stage,{childList:true});
+      return {observer,layouts};
+    });
+    const settledTops=[];
+    for (const mode of modes) {
+      await begin({mode});
+      settledTops.push(await at("#partyStage .pr-meta").evaluate(strip=>strip.getBoundingClientRect().top));
+    }
+    const layouts=await samples.evaluate(({observer,layouts})=>{
+      observer.disconnect();
+      return layouts;
+    });
+    await samples.dispose();
+    const frame=width+"×"+height+" "+reducedMotion;
+    assert.deepEqual(layouts.map(row=>row.mode),modes,"One first layout per question "+frame);
+    const failures=layouts.filter(row=>!row.visible || row.stage || row.dialog || row.left || row.right);
+    assert.equal(failures.length,0,"First question strip "+frame+" "+JSON.stringify(failures.slice(0,2)));
+    assert.deepEqual(layouts.map(row=>row.top),settledTops,"Question strip moved vertically "+frame);
+    console.log("PASS 10 Climb to Rush switches, first layout",frame,browser.version());
+    await reset();
+  }
+  for (const motion of ["no-preference","reduce"]) {
+    await page.emulateMedia({reducedMotion:motion});
+    await checkFirstLayout(390,704,48,34,motion);
+    await checkFirstLayout(320,640,48,34,motion);
+    await checkFirstLayout(844,390,0,20,motion);
+  }
+  // A direct rejoin into results can otherwise shift Play Again after the
+  // first frame. Measure the tap target as it is inserted and once settled.
+  for (const [width,height] of [[320,640],[390,704],[844,390]]) {
+    await size(width,height,100,height===390?0:48,height===390?20:34);
+    for (const mode of ["climb","rush"]) {
+      const sample=await page.evaluateHandle(()=>{
+        const stage=document.getElementById("partyStage");
+        const position=button=>{
+          const {x,y,width,height}=button.getBoundingClientRect();
+          return [x,y,width,height];
+        };
+        const result={position};
+        const observer=new MutationObserver(()=>{
+          const button=stage.querySelector("[data-party=again]");
+          if (!button) return;
+          result.first=position(button);
+          observer.disconnect();
+        });
+        observer.observe(stage,{childList:true});
+        return result;
+      });
+      await begin({mode,phase:"final"});
+      const [first,settled]=await sample.evaluate(({first,position})=>
+        [first,position(document.querySelector("#partyStage [data-party=again]"))]);
+      await sample.dispose();
+      assert.deepEqual(first,settled,"Play Again moved after rejoin at "+width+" in "+mode);
+      await reset();
+    }
+  }
+  console.log("PASS stable first rematch position on direct rejoin in both modes");
   for (const [width,height] of [[320,640],[390,704],[390,844]]) {
     const suffix=width===320?"":"-"+height;
     await size(width,height);
@@ -229,6 +311,7 @@ try {
   };
   const actions=()=>page.evaluate(()=>window.actions.filter(([kind])=>kind!=="v2:join"));
   const tap=async selector=>{ await at(selector).tap(); await settle(); };
+  await checkClimbFocus({page,begin,poll,actions,size});
   await size(320,640);
   await begin({n:2});
   // Two taps in one event loop. Only the first choice may reach the server.

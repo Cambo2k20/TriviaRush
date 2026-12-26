@@ -344,11 +344,11 @@
   [
     "hp_039",
     "medium",
-    "What are the three Deathly Hallows?",
-    "The Elder Wand, the Resurrection Stone, and the Invisibility Cloak",
-    "The Time-Turner, the Pensieve, and the Mirror of Erised",
-    "The Sorting Hat, the Sword of Gryffindor, and the Marauder's Map",
-    "wizarding_world"
+    "Which object is a Deathly Hallow?",
+    "The Elder Wand",
+    "The Sorting Hat",
+    "The Time-Turner",
+    "r5e_hp_039"
   ],
   [
     "hp_040",
