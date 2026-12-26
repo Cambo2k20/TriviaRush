@@ -73,7 +73,7 @@
         b.disabled=out || reveal || !!s.confirm || !me.playing;
         b.setAttribute("aria-pressed",String(selected));
         b.append(el("span","pr-key",out?"–":right?"✓":labels[i]),el("span","",answer));
-        const votes=Object.values(c.suggestions).filter(v=>v===i).length;
+        const votes=d.players.filter(p=>p.playing && p.online && c.suggestions[p.seat]===i).length;
         if (reveal && selected) b.append(el("small","",solo?(self?"Your pick":"Pick"):"Team"));
         else if (!solo && !reveal && votes) b.append(el("small","cl-tally",votes+(votes===1?" pick":" picks")));
         options.append(b);

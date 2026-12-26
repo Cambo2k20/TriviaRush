@@ -84,7 +84,7 @@ After sign-in and any recovery prompt, players in the same server Activity enter
 
 On phones, **Up next** shows the server’s current choice. A tick marks your own vote. The first four cards prioritise you, the host and the first Party Rush picker. Tap a card or **View party** for the complete list, full names, titles and player actions. The extra count includes anyone watching. The ready count only includes players taking part.
 
-- Each connected, ready player can change their vote until the host starts. The mode with more votes wins. The host's vote breaks a tie. Without a deciding vote, Party Rush wins.
+- Each connected, ready player with a current server membership can change their vote until the host starts. Expired memberships do not count as ready, cast ballots, host or pick the next category. Renewing membership restores eligibility if the seat is still connected, up to 16 ready players. Active-game membership grace still permits an eligible participant to finish that game. The mode with more votes wins. The host's vote breaks a tie. Without a deciding vote, Party Rush wins.
 - **Sit out** makes a player a spectator. Late arrivals watch until the next game. A host with one ready seat can start a solo run. If the number of players changes the format before the server starts, the lobby refreshes for a new selection.
 - **Leave** immediately removes the player from the live answer count. A silent connection becomes **Reconnecting** after 16 seconds. Rejoining an active game restores the seat and score.
 - In the lobby, open **•••** on a player's row to add a friend or accept or decline their request. A gold dot marks an incoming request. Escape closes the actions and returns focus to the player. Choose **Challenge** to set the duel format, category and duration. Confirming leaves the party. A live invite offers **Join duel** to the recipient. A turn-based challenge becomes playable after the sender finishes.
@@ -178,7 +178,7 @@ Each correct answer replaces the team total. After clearing step 10 the captain 
 
 The final prize step pays once. A terminal miss on questions 1–4 pays zero, 5–8 pays 10, and 9–12 pays 40. After clearing step 11, each qualifying player can receive 85 for a bank, 150 at the summit or 40 on a miss. Four eligible teammates reaching the summit earn 150 each. Using a lifeline or taking a protected Second Chance retry never settles a game.
 
-At zero, the captain's selected answer counts. Without one, the unique leading suggestion among connected teammates counts. A tie or no selection counts as a miss. The correct answer appears for two seconds before the next step or the final result.
+Only connected playing teammates’ suggestions are shown in the live tally and roster. Leaving removes a pick immediately; a silent disconnect is recognised after the 16-second presence window. Rejoining the same seat restores its stored suggestion on the same step. At zero, the captain's selected answer counts. Without one, the unique leading suggestion among connected teammates counts. A tie or no selection counts as a miss. The correct answer appears for two seconds before the next step or the final result.
 
 ### Three shared lifelines
 

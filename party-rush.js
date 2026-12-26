@@ -374,7 +374,7 @@
         if (ranked && p.movement) info += " · " + (p.movement>0 ? "▲ " : "▼ ") + Math.abs(p.movement);
         if (d.climb && p.playing && p.online) info = d.solo ? "Step "+d.number+" of 12" : p.seat===d.picker ? "Captain" : "Teammate";
         if (d.solo && !d.climb && p.playing && p.online && !reveal) info=p.hits+" / 9 correct · Streak "+p.streak;
-        const detail = d.climb ? labels[d.climb.suggestions[p.seat]] || "" : lobby ?
+        const detail = d.climb ? (d.phase!=="question" || p.playing && p.online ? labels[d.climb.suggestions[p.seat]] || "" : "") : lobby ?
           (!p.online ? "Reconnecting" : p.ready ? "Playing" : "Watching") :
           p.playing ? (reveal ? "+" + p.points : p.score.toLocaleString()) : "";
         const value = el("b",d.climb || lobby && p.ready || reveal && p.points ? "pr-mint" : reveal && p.playing ? "pr-red" : "",detail);
@@ -424,7 +424,9 @@
       s.panel=null;
       const key = JSON.stringify([d.step,d.host,mobile,earlyVote,phase==="lobby" && name(player(d,d.host)),
         d.mine,ready,me.ready,d.picker,player(d,d.picker)?.name,
-        d.mode,d.votes,d.vote,d.invite,d.climb?.suggestions,s.confirm,d.rematch,d.next_picker,d.solo,d.solo_stats,
+        d.mode,d.votes,d.vote,d.invite,d.climb?.suggestions,
+        // A presence-only poll can change the Climb tally without changing any stored picks.
+        d.climb && phase==="question" && players.filter(p=>p.online).map(p=>p.seat),s.confirm,d.rematch,d.next_picker,d.solo,d.solo_stats,
         d.reward,d.category_xp,d.coin_preview,d.achievements,
         player(d,d.next_picker)?.name,d.session?.map(row=>[row, player(d,row.seat)?.name, player(d,row.seat)?.title]),
         phase==="standings" && players.slice(0,3).map(p=>[name(p),p.title])]);
