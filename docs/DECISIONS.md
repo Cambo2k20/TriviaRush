@@ -2,7 +2,7 @@
 
 [Project overview](PROJECT_OVERVIEW.md) · [Current rules](GAME_DESIGN.md) · [Proposals](ROADMAP.md)
 
-These decisions describe the project through 22 December 2026. When a choice changes, mark the earlier entry as superseded, link the replacement and explain its effect on existing players.
+These decisions describe the project through 26 December 2026. When a choice changes, mark the earlier entry as superseded, link the replacement and explain its effect on existing players.
 
 ## D01 · Start in the shared Activity lobby
 
@@ -212,3 +212,7 @@ Use one [daily rotation](achievements.md#daily-goals) across servers. Two goals 
 ## D32 — Coordinate parallel work through GitHub
 
 Separate worktrees protect edits while multiple chats develop features. The [integration board](https://github.com/Cambo2k20/TriviaRush/issues/110) records ownership and tested PR revisions. One [integration chat](integration.md) checks dependencies and tests the combined result before an approved release. This keeps a change to one mode from silently undoing another chat's shared UI or database work.
+
+## D33 · Keep category creation reproducible and drafts private
+
+The repository holds the [creator workflow](../.agents/skills/trivia-rush-category-creator/SKILL.md), shared validation, private playtest generator and Studio editor. Keep unfinished cards, evidence, feedback, playtest files, checkpoints and recording ledgers out of version control. The [builder](category-builder.md) prepares additive changes for review. It has no live write path. A complete draft still requires editorial review. Approvals for speech and publication are separate and specific to the batch.

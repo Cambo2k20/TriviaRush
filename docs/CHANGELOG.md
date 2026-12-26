@@ -2,6 +2,12 @@
 
 [Project overview](PROJECT_OVERVIEW.md) · [Game rules](GAME_DESIGN.md) · [Roadmap](ROADMAP.md)
 
+## In review
+
+[Category Creator #97](https://github.com/Cambo2k20/TriviaRush/pull/97) adds [private category creation](category-builder.md), Studio draft editing and full-category playtests. It reuses existing recordings, protects checkpoints and prepares additive migrations with mastery titles for review. The public bank, recordings, game client and player data are unchanged.
+
+## Release history
+
 Selected changes merged into `main`, newest first. Dates follow repository history. Cloudflare builds, database migrations and Edge Function deployments can finish separately. For the full record, see [commit history](https://github.com/Cambo2k20/TriviaRush/commits/main/).
 
 ## 26 December 2026
