@@ -3,6 +3,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { setTimeout } from "node:timers/promises";
 import { testAchievementConcurrency } from "./achievement-titles-test.mjs";
+import { testDailyGoalConcurrency } from "./daily-goals-test.mjs";
 import { testCoinShopConcurrency } from "./coin-shop-test.mjs";
 import { testMasteryConcurrency } from "./mastery-concurrency-test.mjs";
 import { testWalletConcurrency } from "./wallet-concurrency-test.mjs";
@@ -41,6 +42,7 @@ try {
   await testWalletConcurrency(query);
   await testMasteryConcurrency(query);
   await testCoinShopConcurrency(query);
+  await testDailyGoalConcurrency(query);
   await testAchievementConcurrency(query);
 } finally {
   execFileSync("docker", ["stop", container], { stdio: "ignore" });

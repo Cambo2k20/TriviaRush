@@ -41,13 +41,19 @@ Open **Shop** next to the lobby balance or from **Account → Rush Coins**. Prev
 | Nameplate | Neon Rush 500, Arcade 650 |
 | Avatar frame | Bronze 500, Royal Gold 750, Starlight 1,000 |
 
-Purchases stay with the account. Choose **Equip now** or open **Collection** later. Wear one style in each slot together with your mastery title. Switching styles and restoring each default are free. You can still wear an item if it leaves the shop or spending is paused.
+Purchases stay with the account. Choose **Equip now** or open **Collection** later. Wear one style in each slot together with your chosen title. Switching styles and restoring each default are free. You can still wear an item if it leaves the shop or spending is paused.
 
 Friends see your chosen styles beside your alias in the party lobby. Your collection, purchases and balance stay private. A new game closes the shop. Cosmetics leave questions, scores, lifelines, XP and titles unchanged.
 
+## Achievements and goals
+
+Open **Account → Titles & goals** to switch between **Mastery** and **Achievements**. You can wear one title from either collection. An unlock never changes what you wear. Your result shows the first new achievement with an Equip button. Expand the list to see any others.
+
+The [20 achievements](achievements.md#titles) recognise Climb decisions, multiplayer races and personal milestones. Today’s [three goals](achievements.md#daily-goals) reset at midnight UTC. The first two can be completed alone. The third encourages playing together in a Discord lobby. Goals begin in preview. A later bonus trial can add up to 25 Rush Coins per day across all servers. Neither titles nor goals change scores, checkpoints or lifelines.
+
 ## Category mastery
 
-Open **Account → Mastery titles** on a permanent account. Pick a category to preview, equip or remove a title. Nothing is equipped automatically. The collection stays private. A worn title appears under a visible alias in the party lobby, round standings, results, session table and weekly server standings. A block in either direction hides the title.
+Open **Account → Titles & goals → Mastery** on a permanent account. Pick a category to preview, equip or remove a title. Nothing is equipped automatically. The collection stays private. A worn title appears under a visible alias in the party lobby, round standings, results, session table and weekly server standings. A block in either direction hides the title.
 
 Each category has five permanent titles. Reaching a tier also grants any earlier titles. The database uses the saved level and XP thresholds. A returning level 7 Star Wars player can choose any of the first four titles below.
 

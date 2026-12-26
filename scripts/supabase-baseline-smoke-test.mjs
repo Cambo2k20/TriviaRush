@@ -1,4 +1,6 @@
 import { testAchievementUpgrade, testAchievementTitles } from "./achievement-titles-test.mjs";
+import { testDailyGoals } from "./daily-goals-test.mjs";
+import { testAchievementEvents } from "./achievement-events-test.mjs";
 import { testShopUI } from "./shop-ui-test.mjs";
 import { testCoinShopUpgrade, testCoinShop } from "./coin-shop-test.mjs";
 import { testPartyMastery, testPartyMasteryUpgrade } from "./party-mastery-test.mjs";
@@ -241,6 +243,8 @@ try {
     }
   }
   await testAchievementTitles(fresh);
+  await testDailyGoals(fresh);
+  await testAchievementEvents(fresh);
   await testWalletStorage(fresh);
   await testWalletSettlement(fresh);
   await testWalletGameEvents(fresh);

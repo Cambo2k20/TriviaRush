@@ -20,6 +20,8 @@ The hard question expansion keeps the easy and medium pools unchanged. Party Rus
 
 The content audit flags “most valuable player” in `sport-118` and “breadth-first” in `technology-110`. These are the award criterion and algorithm name. The sensitivity matches refer to named historical events, races, scientific terms, mythological figures and fictional conflicts.
 
+The [two breadth achievements](achievements.md#titles) use a fixed set of 16 categories. Adding a category leaves both targets unchanged. Check that its difficulty labels support personal hard-answer counts and daily goals.
+
 For a new category, add five [mastery titles](GAME_DESIGN.md#category-mastery) in its migration. Use stable IDs built from the category ID and level. Verify unlock order, distinct names, unchanged existing IDs and mobile wrapping. Update [catalogue tests](../scripts/mastery-titles-test.mjs) alongside the new bank targets.
 
 ### Family Guy

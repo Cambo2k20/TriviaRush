@@ -2,7 +2,7 @@
 
 [Project overview](PROJECT_OVERVIEW.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md)
 
-**Updated 25 December 2026.** The B and N labels refer to the independent reviews. The second review covered [#69](https://github.com/Cambo2k20/TriviaRush/pull/69). The evidence below comes from the repository. Live Discord checks are listed separately.
+**Updated 26 December 2026.** The B and N labels refer to the independent reviews. The second review covered [#69](https://github.com/Cambo2k20/TriviaRush/pull/69). The evidence below comes from the repository. Live Discord checks are listed separately.
 
 ## Current limitations
 
@@ -25,6 +25,8 @@ These are current rules. Changing them would affect how friends compare scores o
 ## Verify in Discord
 
 Check the [M0 to M4 mobile layouts](MOBILE_FRAME.md#checks-on-phones) on iPhone and Android. Try voting in a four-player party, returning to Solo, changing category and starting a round. Confirm that the Activity controls clear the game header in both orientations and the keyboard leaves the focused action reachable. On a small phone, try the last answer, Bank and all three lifelines, then vote for a rematch while rewards load. Browser fixtures can reproduce covered controls but cannot measure Discord’s native overlays.
+
+Verify [R5](achievements.md#playtest) with two and four friends in Discord. On the smallest phone, reveal a title and a goal together. Try Play again before expanding the details. Reconnect, change accounts and confirm progress stays private. Check that the equipped title replaces the old one on other devices. Verify the preview leaves existing coin amounts intact.
 
 Check the [R4 shop](GAME_DESIGN.md#shop-and-collection) with a signed-in player on desktop and mobile in a real Discord call. Open the lobby shop on one device, then start the match from another seat. Check the first question and Play again remain reachable. With spending approved, use 205 earned coins to buy Mint from two tabs. Confirm one debit, 5 left and one owned item after reconnect. Equip it, switch accounts and return. Check the default, all four styles and a long title in a crowded lobby. Verify that neither the balance nor the collection appears in copied results.
 

@@ -115,13 +115,35 @@ export async function testWalletPartyRewards(db) {
         checkReceipt(await call(host, "bank", s), coins[n - 1]);
         checkReceipt(await call(host, "bank", s), coins[n - 1]);
         await check("solo_climb", [[host, coins[n - 1]]]);
+        if (n === 12) {
+          const { played, titles } = await one(`select facts->'played_final' as played,
+            trivia_private.run_titles(player_id,run_id) as titles from trivia_private.achievement_events
+            where player_id=$1 and run_id=$2`, [host.id, run]);
+          assert.equal(played, false, "Banking before an answer is not playing the final");
+          assert(titles.some(t => t.id === "ach_safe"));
+        }
         await db.exec("rollback to bank; release bank");
       }
+      if (n === 12) {
+        await db.exec("savepoint protected");
+        const retry = await lock(await call(host, "chance", s), host, false);
+        assert.equal(retry.phase, "question");
+        checkReceipt(await call(host, "bank", retry), coins[11]);
+        const { played, titles } = await one(`select facts->'played_final' as played,
+          trivia_private.run_titles(player_id,run_id) as titles from trivia_private.achievement_events
+          where player_id=$1 and run_id=$2`, [host.id, run]);
+        assert.equal(played, true, "A protected miss is a real attempt even if the captain then banks");
+        assert(!titles.some(t => t.id === "ach_near"));
+        await db.exec("rollback to protected; release protected");
+      }
       await db.exec("savepoint miss");
-      assert.equal((await lock(s, host, false)).climb.result, "miss");
+      const missed = await lock(s, host, false);
+      assert.equal(missed.climb.result, "miss");
+      assert.equal(missed.achievements, undefined, "Keep achievements out of the reveal");
       await check("solo_climb", [[host, safe]]);
       const loss = await tick();
       checkReceipt(loss, safe);
+      if (n === 12) assert(loss.achievements.titles.some(t => t.id === "ach_near"));
       if (safe === 0) assert.equal(loss.reward.notice, "no_checkpoint");
       await check("solo_climb", [[host, safe]]);
       await db.exec("rollback to miss; release miss");
@@ -129,6 +151,7 @@ export async function testWalletPartyRewards(db) {
       s = await tick();
     }
     checkReceipt(s, 150);
+    assert(s.achievements.titles.some(t => t.id === "ach_clean"));
     await check("solo_climb", [[host, 150]]);
 
     // Every teammate receives the full summit. No intermediate or duplicate
@@ -161,6 +184,12 @@ export async function testWalletPartyRewards(db) {
     assert.equal(s.climb.result, "summit");
     for (const p of team) checkReceipt(await call(p), 150);
     assert.equal((await call(spectator)).reward, undefined);
+    assert.equal((await call(spectator)).achievements, undefined);
+    for (const player of team) {
+      const { titles } = (await call(player)).achievements;
+      assert.equal(titles.some(t => t.id === "ach_king"), player !== host, "Only announce a first summit");
+      assert(!titles.some(t => t.id === "ach_clean"));
+    }
     await check("climb", team.map(p => [p, 150]));
 
     // A valid suggestion survives a reconnect. A quiet player and a player
@@ -188,6 +217,9 @@ export async function testWalletPartyRewards(db) {
     const voiceOnly = await call(guest);
     checkReceipt(voiceOnly, 0);
     assert.equal(voiceOnly.reward.notice, "voice_only");
+    assert.equal(voiceOnly.achievements, undefined);
+    assert.equal((await call(host)).achievements, undefined);
+    assert.equal((await call(third)).achievements.goals.goals.length, 3);
     assert.equal((await call(host)).reward.notice, "left");
     await check("climb", [[host, 0], [guest, 0], [third, 2], [fourth, 2]]);
 

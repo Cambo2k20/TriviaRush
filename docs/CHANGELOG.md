@@ -4,6 +4,12 @@
 
 Selected changes merged into `main`, newest first. Dates follow repository history. Cloudflare builds, database migrations and Edge Function deployments can finish separately. For the full record, see [commit history](https://github.com/Cambo2k20/TriviaRush/commits/main/).
 
+## 26 December 2026 · Prepared for review
+
+- Added [20 achievements](achievements.md#titles) alongside the 80 category titles. Players can check progress in Account and equip a new title from their own results.
+- Added [three rotating daily goals](achievements.md#daily-goals) in preview. Bonus payments are off. A future paid trial has its own 25-coin daily cap.
+- Added checks for repeat finishes, exits, shared devices, concurrent rewards and phone layouts. [Live checks](KNOWN_ISSUES.md#verify-in-discord) remain outstanding.
+
 ## 25 December 2026
 
 ### Mobile navigation, party lobby, Solo and results

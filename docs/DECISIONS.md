@@ -202,3 +202,9 @@ Recognise saved progress across all five tiers without replaying games. An unloc
 Let players preview items for free. Ask for confirmation at the displayed price, then let the player decide when to equip. Keep the shop out of timed play and rematch controls. Share only the chosen styles alongside a visible lobby alias. Keep the four defaults free, even during a spending pause.
 
 Use the existing wallet lock for earnings and purchases. A single transaction records the debit and grants ownership. The ledger entry is the receipt. Repeat the same request to recover it after an interrupted connection. Keep [spending](wallet.md#r4-rollout) independent of the earning switch.
+
+## D31 — Reward repeat play without changing match decisions
+
+Recognise verifiable saved levels across the same 16 categories for both breadth achievements. Start match counters on newly tracked games. Keep separate solo and team summit streaks, and distinguish a deliberate exit from losing connection. Use one equipment slot across both title collections. Only the wearer sees unlocks, streaks and goals.
+
+Use one [daily rotation](achievements.md#daily-goals) across servers. Two goals work alone and one encourages multiplayer. Give credit for participation and personal answers so a captain can bank for the group without giving up a summit bonus from a goal. Keep bonuses off during preview. If approved, pay each slot once per UTC day through the existing wallet with a separate ceiling of 25 coins.
