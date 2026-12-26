@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { chromium } from "playwright-core";
 import { startLocalServer } from "./serve-local.mjs";
+import { checkClimbFocus } from "./climb-focus-checks.mjs";
 
 // Local release build, fictional server responses and static Solo/duel states.
 // No sign-in, sound playback, real scores or transactions.
@@ -229,6 +230,7 @@ try {
   };
   const actions=()=>page.evaluate(()=>window.actions.filter(([kind])=>kind!=="v2:join"));
   const tap=async selector=>{ await at(selector).tap(); await settle(); };
+  await checkClimbFocus({page,begin,poll,actions,size});
   await size(320,640);
   await begin({n:2});
   // Two taps in one event loop. Only the first choice may reach the server.

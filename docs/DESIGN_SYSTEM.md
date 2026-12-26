@@ -49,6 +49,10 @@ Use the existing CSS variables. The party dialog has its own palette scoped to `
 
 Keep keyboard focus visible. Use native buttons and dialogs, announce meaningful changes through a status region and respect reduced motion. Do not move the player's focus on each poll. Never rely on colour alone.
 
+**The Climb · keyboard focus (QA04).** When a teammate changes their suggestion, keep focus on the same enabled answer, Lock in, Bank, lifeline, confirmation or Cancel. A refresh must never activate a control. If the captain changes, time runs out or the question changes, return focus from the old control to the game stage. A swapped question counts as a new turn even at the same prize. Leave focus outside the question alone during tally updates.
+
+Run the [keyboard checks](../scripts/climb-focus-checks.mjs) through `npm run test:lobby`. In Discord, ask a teammate to change their pick while the captain tabs from a bank or lifeline confirmation to Cancel. Check that Enter cancels once and returns focus to the original button. Repeat across a handover and at zero to check that Enter cannot submit the old decision.
+
 **Sound** opens from the speaker icon at home and during play. Give Music, Sound effects and Leda voice separate labelled sliders with a percentage and a pressed on/off button. Zero mutes the channel. Switching it back on restores its last non-zero level. Use the same compact dialog in the party and daily overlays, with a visible keyboard focus ring and a reminder that time keeps running. Put the reading and speed selectors together under Leda's volume. Show **Replay question** only with a current card and narration enabled.
 
 ## Layout ownership
