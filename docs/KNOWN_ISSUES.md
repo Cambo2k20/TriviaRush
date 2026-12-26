@@ -13,6 +13,10 @@ Test account changes with two accounts on the same device. Repeat the Discord ch
 | B28, N7 | Discord duel links and policy links use a fixed Workers hostname. Phase 6 corrected the page description. | Check `copyDuelInviteLink` and policy link handling in [app.js](../app.js) before a domain change. Test a copied invite from both Discord and the web. |
 | N8 | The original choice order for 13 Solo answers from 17 July could not be verified. Older answers can have missing or late snapshots. | The [migration](../supabase/migrations/20261218204918_phase_7a_review_integrity.sql) and [review tests](../scripts/gameplay-test.mjs) cover four recovered Duel cards, unavailable choices, passes and later bank edits. Recorded grades and points remain authoritative. Matching an old grade alone cannot identify which wrong choice a player picked. |
 
+## Reliability review · R5e
+
+The [defect register](qa-r5e.md) covers stale Climb tallies, expired lobby votes, title controls after a rematch vote and captain keyboard focus. All four reproduced in isolation on 26 December. Repeat the [three-evening checklist](r5e-playtest.md) in Discord before drawing conclusions about player behaviour or goal payments.
+
 ## Gameplay trade-offs
 
 These are current rules. Changing them would affect how friends compare scores or experience difficulty.
