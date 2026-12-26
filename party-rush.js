@@ -404,7 +404,12 @@
       }
     }
 
-    function drawStage(s) {
+    function onClimbControl(data, active) {
+      return data?.climb && data.phase==="question" &&
+        stage.contains(active) && active.matches("button[data-party]");
+    }
+
+    function drawStage(s, previous) {
       const d = s.data, me = player(d,d.me), host = d.host === d.me;
       const players = playing(d);
       const round = Math.ceil(d.number/3);
@@ -432,6 +437,7 @@
       s.stageKey = key;
       const active = document.activeElement;
       const focus = active === document.body ? s.pendingFocus : active?.dataset;
+      const climbControl = onClimbControl(previous,active);
       s.pendingFocus = null;
       const rosterFocus = $("Standings").contains(active);
       const keepLobby = phase==="lobby" && !!stage.querySelector(".pr-lobby");
@@ -681,9 +687,23 @@
       if (active?.closest(".achievement-result") && active.isConnected) active.focus({preventScroll:true});
       if (masteryFocused) stage.querySelector(".pr-mastery summary")?.focus({preventScroll:true});
       if (soloFocused) stage.querySelector(".pr-solo-stats summary")?.focus({preventScroll:true});
-      if (focus?.party && (actions.includes(focus.party) || ["history","competition"].includes(focus.party))) {
-        const next=["again","withdraw"].includes(focus.party) ? stage.querySelector(".pr-ready")?.parentElement :
-          [...stage.querySelectorAll("button")].find(btn=>btn.dataset.party===focus.party && btn.dataset.pick===focus.pick);
+      const matchingButton = () => [...stage.querySelectorAll("button")].find(
+        btn=>btn.dataset.party===focus.party && btn.dataset.pick===focus.pick);
+      if (climbControl) {
+        // accept() clears confirmations on handover and focuses the stage on
+        // a new step. Even a swap at the same prize has a new step token.
+        if (previous.step===d.step && $("Exit").hidden) {
+          const sameTurn = d.climb && phase==="question" && previous.number===d.number &&
+            previous.picker===d.picker && previous.me===d.me && me.playing &&
+            (focus.party==="suggest" || d.picker===d.me);
+          const sameDecision = !s.confirm || (s.confirm==="bank"
+            ? previous.climb.points===d.climb?.points
+            : !d.climb?.used.includes(s.confirm));
+          const next = sameTurn && sameDecision && !active.disabled && matchingButton();
+          (next && !next.disabled && s.end>performance.now() ? next : stage).focus({preventScroll:true});
+        }
+      } else if (focus?.party && (actions.includes(focus.party) || ["history","competition"].includes(focus.party))) {
+        const next=["again","withdraw"].includes(focus.party) ? stage.querySelector(".pr-ready")?.parentElement : matchingButton();
         if (next && !next.disabled) next.focus({preventScroll:true});
       }
       if (keepLobby) dialog.scrollTop = scroll;
@@ -696,7 +716,10 @@
       }
       if (!s.data?.deadline) return;
       const remaining = Math.max(0,s.end-performance.now());
-      if (!remaining) window.TriviaRushVoice?.stop("party");
+      if (!remaining) {
+        window.TriviaRushVoice?.stop("party");
+        if (onClimbControl(s.data,document.activeElement)) stage.focus({preventScroll:true});
+      }
       const n = Math.ceil(remaining/1000);
       window.TriviaRushAudio?.partyClock(s.data, n);
       const clock = stage.querySelector(".pr-time");
@@ -733,7 +756,7 @@
         s.lastWin=null;
         s.nextPreview=0;
       }
-      drawStage(s);
+      drawStage(s,previous);
       drawRoster(s);
       window.TriviaRushAudio?.party(previous, data, player(data, data.me), s.end);
       if (data.phase === "question" && data.mine == null && (!data.deadline || s.end > performance.now())) {
