@@ -79,6 +79,8 @@ For an event-processing incident, pause bonuses and set `tracking=false` on the 
 
 ## Playtest
 
+Use the [three-evening checklist and private log template](r5e-playtest.md). Check the [reliability findings](qa-r5e.md) when recording a failed vote, an unexpected bank decision or a missing control.
+
 Run R5e over three evenings with two to four friends. Include a four-player rematch, a late spectator, a reconnect, an account switch and a solo session. Check desktop, a small phone and landscape inside Discord. Try a bank after step 11, a protected final miss and a no-lifeline summit. Verify that no one sees another player's private board.
 
 Record completed goals, rematches, banking choices and earned coins per player over five games. Compare the existing earnings and potential bonuses separately against the 150–250 coin target. Check whether players choose another game together and whether any goal makes a captain feel pressured to risk a bank. Keep bonus payments off while reviewing the results. Adjust or drop a goal that rewards stalling or undermines the team.

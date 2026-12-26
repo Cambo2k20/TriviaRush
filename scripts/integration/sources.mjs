@@ -23,5 +23,15 @@ export function checkSources(pr, currentHeads, isIncluded) {
 }
 
 export function privatePaths(paths) {
-  return paths.filter(path => /^(?:artifacts\/|.*\.trivia-draft\.json$)/i.test(path));
+  return paths.filter(path => {
+    const name = path.split("/").at(-1);
+    return /(^|\/)artifacts\//i.test(path)
+      || /(^|\/)(?:\.preparing-[a-z0-9]+|release-[a-f0-9]{10}-\d{14}-[a-z0-9]+)\//i.test(path)
+      || /\.trivia-draft(?: ?\(\d+\))?\.json$/i.test(name)
+      || /^TriviaRush-.*-(?:Playtest|Answers|Leda)(?:[- ].*)?\.(?:html|zip|mp3)$/i.test(name)
+      || /^(?:attempts\.tsv|recording\.lock|builder\.lock|[a-f0-9]{64}\.mp3(?:\.part)?)$/i.test(name)
+      || /^(?:draft|progress|inventory|validation|timing|backup-[a-f0-9]{64})\.json$/i.test(name)
+      || /^(?:(?:Playtest|Answers|Leda)(?: ?\(\d+\))?|TriviaRush-(?:Category-)?Studio.*)\.html$/i.test(name)
+      || /^TriviaRush-Questions.*\.(?:csv|xlsx)$/i.test(name);
+  });
 }

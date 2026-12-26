@@ -1,6 +1,7 @@
 import { lstat, readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { JSDOM } from "jsdom";
+import { privatePaths } from "./integration/sources.mjs";
 import { bank, plan } from "./voice/pack.mjs";
 import {
   buildCloudflareDist,
@@ -46,6 +47,7 @@ function isForbiddenDistributionPath(relativePath) {
   const pathSegments = relativePath.split("/");
   const basename = path.posix.basename(relativePath);
   const forbiddenSegments = new Set([
+    ".agents",
     ".git",
     ".github",
     ".supabase",
@@ -70,7 +72,9 @@ function isForbiddenDistributionPath(relativePath) {
     "wrangler.toml"
   ]);
 
-  return pathSegments.some((segment) => forbiddenSegments.has(segment))
+  // The build verifies each distributed Leda filename against the public bank separately.
+  return (!relativePath.startsWith("audio/leda/") && privatePaths([relativePath]).length > 0)
+    || pathSegments.some((segment) => forbiddenSegments.has(segment))
     || forbiddenFiles.has(basename)
     || basename === ".env"
     || basename.startsWith(".env.")

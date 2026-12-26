@@ -2,6 +2,18 @@
 
 [Project overview](PROJECT_OVERVIEW.md) · [Game rules](GAME_DESIGN.md) · [Roadmap](ROADMAP.md)
 
+## In review
+
+### [Release candidate #114](https://github.com/Cambo2k20/TriviaRush/pull/114)
+
+- [Category Creator](category-builder.md) adds private Studio drafts, checkpoints, recording reuse, full-category playtests and preparation of mastery titles for review. The public bank and recordings are unchanged.
+- Leda retries the last slow clip, recovers from brief audio interruptions and checks the current card on return from the background. A missing recording can still trigger browser speech.
+- Lobby votes, host selection and the starting roster use the same membership rules. The Climb counts connected suggestions and preserves keyboard focus when the tally changes. A rematch vote leaves Equip title available.
+- [R5e regression tests](qa-r5e.md) run in the main suite. Real Discord playtesting is pending. Goal payments stay off.
+- For an approved release, apply the [lobby eligibility migration](../supabase/migrations/20261226041000_party_lobby_eligibility.sql) before the client. No Edge Function or feature switch changes.
+
+## Release history
+
 Selected changes merged into `main`, newest first. Dates follow repository history. Cloudflare builds, database migrations and Edge Function deployments can finish separately. For the full record, see [commit history](https://github.com/Cambo2k20/TriviaRush/commits/main/).
 
 ## 26 December 2026

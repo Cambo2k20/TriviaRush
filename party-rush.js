@@ -374,7 +374,7 @@
         if (ranked && p.movement) info += " · " + (p.movement>0 ? "▲ " : "▼ ") + Math.abs(p.movement);
         if (d.climb && p.playing && p.online) info = d.solo ? "Step "+d.number+" of 12" : p.seat===d.picker ? "Captain" : "Teammate";
         if (d.solo && !d.climb && p.playing && p.online && !reveal) info=p.hits+" / 9 correct · Streak "+p.streak;
-        const detail = d.climb ? labels[d.climb.suggestions[p.seat]] || "" : lobby ?
+        const detail = d.climb ? (d.phase!=="question" || p.playing && p.online ? labels[d.climb.suggestions[p.seat]] || "" : "") : lobby ?
           (!p.online ? "Reconnecting" : p.ready ? "Playing" : "Watching") :
           p.playing ? (reveal ? "+" + p.points : p.score.toLocaleString()) : "";
         const value = el("b",d.climb || lobby && p.ready || reveal && p.points ? "pr-mint" : reveal && p.playing ? "pr-red" : "",detail);
@@ -404,7 +404,12 @@
       }
     }
 
-    function drawStage(s) {
+    function onClimbControl(data, active) {
+      return data?.climb && data.phase==="question" &&
+        stage.contains(active) && active.matches("button[data-party]");
+    }
+
+    function drawStage(s, previous) {
       const d = s.data, me = player(d,d.me), host = d.host === d.me;
       const players = playing(d);
       const round = Math.ceil(d.number/3);
@@ -424,7 +429,9 @@
       s.panel=null;
       const key = JSON.stringify([d.step,d.host,mobile,earlyVote,phase==="lobby" && name(player(d,d.host)),
         d.mine,ready,me.ready,d.picker,player(d,d.picker)?.name,
-        d.mode,d.votes,d.vote,d.invite,d.climb?.suggestions,s.confirm,d.rematch,d.next_picker,d.solo,d.solo_stats,
+        d.mode,d.votes,d.vote,d.invite,d.climb?.suggestions,
+        // A presence-only poll can change the Climb tally without changing any stored picks.
+        d.climb && phase==="question" && players.filter(p=>p.online).map(p=>p.seat),s.confirm,d.rematch,d.next_picker,d.solo,d.solo_stats,
         d.reward,d.category_xp,d.coin_preview,d.achievements,
         player(d,d.next_picker)?.name,d.session?.map(row=>[row, player(d,row.seat)?.name, player(d,row.seat)?.title]),
         phase==="standings" && players.slice(0,3).map(p=>[name(p),p.title])]);
@@ -432,6 +439,7 @@
       s.stageKey = key;
       const active = document.activeElement;
       const focus = active === document.body ? s.pendingFocus : active?.dataset;
+      const climbControl = onClimbControl(previous,active);
       s.pendingFocus = null;
       const rosterFocus = $("Standings").contains(active);
       const keepLobby = phase==="lobby" && !!stage.querySelector(".pr-lobby");
@@ -681,9 +689,23 @@
       if (active?.closest(".achievement-result") && active.isConnected) active.focus({preventScroll:true});
       if (masteryFocused) stage.querySelector(".pr-mastery summary")?.focus({preventScroll:true});
       if (soloFocused) stage.querySelector(".pr-solo-stats summary")?.focus({preventScroll:true});
-      if (focus?.party && (actions.includes(focus.party) || ["history","competition"].includes(focus.party))) {
-        const next=["again","withdraw"].includes(focus.party) ? stage.querySelector(".pr-ready")?.parentElement :
-          [...stage.querySelectorAll("button")].find(btn=>btn.dataset.party===focus.party && btn.dataset.pick===focus.pick);
+      const matchingButton = () => [...stage.querySelectorAll("button")].find(
+        btn=>btn.dataset.party===focus.party && btn.dataset.pick===focus.pick);
+      if (climbControl) {
+        // accept() clears confirmations on handover and focuses the stage on
+        // a new step. Even a swap at the same prize has a new step token.
+        if (previous.step===d.step && $("Exit").hidden) {
+          const sameTurn = d.climb && phase==="question" && previous.number===d.number &&
+            previous.picker===d.picker && previous.me===d.me && me.playing &&
+            (focus.party==="suggest" || d.picker===d.me);
+          const sameDecision = !s.confirm || (s.confirm==="bank"
+            ? previous.climb.points===d.climb?.points
+            : !d.climb?.used.includes(s.confirm));
+          const next = sameTurn && sameDecision && !active.disabled && matchingButton();
+          (next && !next.disabled && s.end>performance.now() ? next : stage).focus({preventScroll:true});
+        }
+      } else if (focus?.party && (actions.includes(focus.party) || ["history","competition"].includes(focus.party))) {
+        const next=["again","withdraw"].includes(focus.party) ? stage.querySelector(".pr-ready")?.parentElement : matchingButton();
         if (next && !next.disabled) next.focus({preventScroll:true});
       }
       if (keepLobby) dialog.scrollTop = scroll;
@@ -696,7 +718,10 @@
       }
       if (!s.data?.deadline) return;
       const remaining = Math.max(0,s.end-performance.now());
-      if (!remaining) window.TriviaRushVoice?.stop("party");
+      if (!remaining) {
+        window.TriviaRushVoice?.stop("party");
+        if (onClimbControl(s.data,document.activeElement)) stage.focus({preventScroll:true});
+      }
       const n = Math.ceil(remaining/1000);
       window.TriviaRushAudio?.partyClock(s.data, n);
       const clock = stage.querySelector(".pr-time");
@@ -706,7 +731,7 @@
       clock.classList.toggle("urgent",n<=4 && ["pick","question"].includes(s.data.phase));
       const count = stage.querySelector(".pr-countdown");
       if (count && count.textContent!==String(n)) count.textContent = n ? String(n) : "Go!";
-      if (!remaining) stage.querySelectorAll("button").forEach(b=>{b.disabled=true;});
+      if (!remaining) buttonsToLock(s).forEach(b=>{b.disabled=true;});
     }
     function queue(s, delay) {
       clearTimeout(s.poll);
@@ -733,7 +758,7 @@
         s.lastWin=null;
         s.nextPreview=0;
       }
-      drawStage(s);
+      drawStage(s,previous);
       drawRoster(s);
       window.TriviaRushAudio?.party(previous, data, player(data, data.me), s.end);
       if (data.phase === "question" && data.mine == null && (!data.deadline || s.end > performance.now())) {
@@ -763,6 +788,11 @@
       queue(s, data.deadline ? Math.min(delay,Math.max(65,s.end-performance.now()+12)) : delay);
     }
 
+    // Votes and the final countdown share a lock. The reused title card owns its save state.
+    function buttonsToLock(s) {
+      return stage.querySelectorAll(s.data?.phase === "final" ? "button[data-party]" : "button");
+    }
+
     async function send(s, kind, choice, interactive=false) {
       if (!live(s) || s.pending) return;
       if (["answer","suggest","lock","swap","bank"].includes(kind)) window.TriviaRushVoice?.stop("party");
@@ -777,7 +807,7 @@
       s.pending = kind!=="view";
       if (s.pending) {
         if (["lobby","final"].includes(s.data?.phase)) s.pendingFocus = document.activeElement?.dataset;
-        stage.querySelectorAll("button").forEach(b=>{if (!b.closest("#partyStandings")) b.disabled=true;});
+        buttonsToLock(s).forEach(b=>{if (!b.closest("#partyStandings")) b.disabled=true;});
         s.stageKey="";
         if (kind==="answer") {
           stage.querySelectorAll(".pr-option")[choice]?.classList.add("selected");
