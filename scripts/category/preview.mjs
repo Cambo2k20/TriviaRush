@@ -6,7 +6,7 @@ import { root } from "./bank.mjs";
 
 const encode = value => JSON.stringify(value).replaceAll("<", "\\u003c");
 const esc = s => String(s ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
-const shell = (title, body) => `<!doctype html><html lang="en-GB"><head><meta charset="utf-8">
+const shell = (deck, title, body) => `<!doctype html><html lang="en-GB"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; media-src data:; base-uri 'none'">
 <title>Trivia Rush · ${esc(title)}</title><style>
@@ -24,10 +24,13 @@ button:enabled:hover,button:focus-visible{outline:2px solid var(--purple)}button
 #feedback{margin:12px 0;color:var(--mint)}#flags{white-space:pre-wrap}summary{cursor:pointer}pre{white-space:pre-wrap;font:inherit}a{text-underline-offset:3px}
 @media(max-width:420px){header{margin-bottom:10px}header small{font-size:10px}img{width:110px}nav button{font-size:14px;padding:10px 12px}}
 </style></head><body><main><header><img alt="Trivia Rush" src="data:image/png;base64,${readFileSync(join(root, "icons/trivia-rush-header-logo.png"),"base64")}"><small>PRIVATE PLAYTEST</small></header>
-${body}</main></body></html>`;
+${body}
+${deck.some(c => c.source?.name?.includes("The Trivia API")) ?
+  '<footer><small>Some questions adapted from <a target="_blank" rel="noreferrer" href="https://the-trivia-api.com/">The Trivia API</a> under <a target="_blank" rel="noreferrer" href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>.</small></footer>' : ""}
+</main></body></html>`;
 
 export function answers(label, deck, report) {
-  return shell(label + " · Answers", `<h1>${esc(label)}</h1><p>${deck.length} questions · Answer and source sheet</p>
+  return shell(deck, label + " · Answers", `<h1>${esc(label)}</h1><p>${deck.length} questions · Answer and source sheet</p>
   <details><summary>Coverage, checks and review notes</summary><pre>${esc(JSON.stringify(report, null, 2))}</pre></details>` +
   deal(deck).map((set, i) => `<h2>Set ${i + 1}</h2>` + set.map(c => `<article>
   <small>${esc([c.id,c.difficulty,c.subtopic].filter(Boolean).join(" · "))}</small>
@@ -49,7 +52,7 @@ export function quiz(label, deck, audio = new Map()) {
   }));
   const clips = Object.fromEntries([...audio].map(([file, bytes]) => [file, bytes.toString("base64")]));
   const client = readFileSync(join(import.meta.dirname, "play.js"), "utf8");
-  return shell(label, `<nav><h1>${esc(label)}</h1><button hidden id="voice">Leda on</button></nav>
+  return shell(deck, label, `<nav><h1>${esc(label)}</h1><button hidden id="voice">Leda on</button></nav>
   <section id="menu"><h2>Choose a set</h2><small>${deck.length} questions · 15 seconds each · Flag a card to review it later</small><div id="sets"></div></section>
   <section hidden id="stage"><nav><b id="place"></b><span id="score"></span><span id="time"></span></nav>
   <progress max="15" aria-label="Time remaining" id="bar"></progress><h2 id="question"></h2>

@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { appendFileSync, closeSync, existsSync, mkdirSync, openSync, readFileSync, unlinkSync } from "node:fs";
-import { rename, writeFile } from "node:fs/promises";
+import { link, unlink, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { setTimeout as wait } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
@@ -45,7 +45,7 @@ function ledger(folder, clips, limit) {
 }
 
 export async function recordBank({ folder = directory, clips = plan(bank()), project, confirm,
-  maxMicroUSD = defaultLimit, token = gcloudToken, send = fetch, pause = wait, progress = () => {} } = {}) {
+  reused = new Set(), maxMicroUSD = defaultLimit, token = gcloudToken, send = fetch, pause = wait, progress = () => {} } = {}) {
   const digest = fingerprint(clips);
   const write = confirm !== undefined;
   const lock = join(folder, "recording.lock");
@@ -58,11 +58,16 @@ export async function recordBank({ folder = directory, clips = plan(bank()), pro
   }
   try {
     const account = ledger(folder, clips, maxMicroUSD);
-    const queue = await pending(folder, clips);
+    const queue = await pending(folder, clips.filter(c => !reused.has(c.file)));
     const count = queue.length;
     const summary = () => ({ fingerprint: digest, total: clips.length, missing: queue.length,
       characters: characters(queue), pendingMicroUSD: cost(queue), ...account.stats() });
     if (!write || !count) return summary();
+    for (const clip of queue) {
+      const target = join(folder, clip.file);
+      if (existsSync(target) || existsSync(target + ".part"))
+        throw Error("Review the existing incomplete recording before retrying.");
+    }
     let remaining = cost(queue);
     account.check(remaining);
     let access, refreshed = 0, completed = 0, cooldown = 0, failure;
@@ -71,8 +76,9 @@ export async function recordBank({ folder = directory, clips = plan(bank()), pro
       try {
         const audio = await synthesise({ project, access: credential, request: clip.request, send });
         const target = join(folder, clip.file);
-        await writeFile(target + ".part", audio, { mode: 0o600 });
-        await rename(target + ".part", target);
+        await writeFile(target + ".part", audio, { mode: 0o600, flag: "wx", flush: true });
+        await link(target + ".part", target);
+        await unlink(target + ".part");
         completed++;
         if (completed % 100 === 0 || completed === count) progress({ completed, count, ...account.stats() });
       } catch (error) {

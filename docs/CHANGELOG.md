@@ -2,6 +2,12 @@
 
 [Project overview](PROJECT_OVERVIEW.md) · [Game rules](GAME_DESIGN.md) · [Roadmap](ROADMAP.md)
 
+## In review
+
+[Category Creator #97](https://github.com/Cambo2k20/TriviaRush/pull/97) adds [private category creation](category-builder.md), Studio draft editing and full-category playtests. It reuses existing recordings, protects checkpoints and prepares additive migrations with mastery titles for review. The public bank, recordings, game client and player data are unchanged.
+
+## Release history
+
 Selected changes merged into `main`, newest first. Dates follow repository history. Cloudflare builds, database migrations and Edge Function deployments can finish separately. For the full record, see [commit history](https://github.com/Cambo2k20/TriviaRush/commits/main/).
 
 ## 26 December 2026
@@ -48,11 +54,6 @@ These changes use the existing game and rewards services. No migration or change
 - After deployment, we [enabled earnings](wallet.md#r2-rollout) for permanent accounts at 06:55 UTC. New games use version 2. Games already in progress keep their original rules. Daily packs and first wins have separate limits across servers. Existing scores, XP and balances stay intact.
 
 ## 23 December 2026
-
-### Category Builder
-
-- Added the [project workflow](../.agents/skills/trivia-rush-category-creator/SKILL.md), [development commands](category-builder.md) and Studio's private draft editor. Full-category playtests, voice inventories and scoped migration previews now use the same data across categories. Legacy preview links still work.
-- Kept the production question bank, recording bytes, game timers and player data unchanged.
 
 ### Family Guy
 

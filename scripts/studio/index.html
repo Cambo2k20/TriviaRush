@@ -92,9 +92,11 @@
 <input hidden id="draftFile" type="file" accept=".json"><button class="btn gold" id="saveDraft">Export draft</button></div>
 <div id="draftStart">
 <h3>Plan a category</h3>
-<p>Draft privately, check your sources and take a playtest to your friends. Only you can see these edits.</p>
-<div class="pair-fields"><label>Category name<input id="draftName" placeholder="e.g. Astronomy" maxlength="80"></label>
-<label>Permanent ID<input id="draftId" placeholder="astronomy" maxlength="60"></label></div>
+<p>Edits stay on this device. Export a checkpoint before moving to another browser.</p>
+<label>Project<select id="draftType"><option value="">New category</option></select></label>
+<div class="pair-fields" id="draftIdentity"><label>Category name<input id="draftName" placeholder="e.g. Astronomy" maxlength="40"></label>
+<label>Permanent ID<input id="draftId" placeholder="astronomy" maxlength="40"></label></div>
+<small id="goalHint">Aim for 120 questions across six batches of 20.</small>
 <div class="tier-fields" id="goals">
 <label>Easy<input type="number" min="0" id="goalEasy" value="35"></label>
 <label>Medium<input type="number" min="0" id="goalMedium" value="45"></label>
@@ -110,6 +112,10 @@
 <label>Coverage plan<textarea rows="2" id="draftPlan" placeholder="Subtopics and difficulty split"></textarea></label>
 <label>Review notes<textarea rows="2" id="draftNotes" placeholder="Feedback and next steps"></textarea></label>
 </details>
+<details id="masteryPlan"><summary>Mastery titles</summary>
+<small>Choose five unique names before preparing a release. You can playtest without them.</small>
+<div class="pair-fields" id="masteryFields"></div>
+<small id="masteryCheck" role="status"></small></details>
 <div class="build-tools"><select id="cardList" aria-label="Choose a card"></select>
 <button class="btn" id="newCard">Add card</button></div>
 <div id="editCard" hidden>
@@ -124,7 +130,7 @@
 <div class="row"><small id="cardCheck"></small><button id="removeCard" class="btn">Remove</button></div></div>
 </div>
 <p id="buildWarning" role="alert"></p>
-<small id="draftStorage">Drafts stay in this browser. Export a private copy to resume elsewhere.</small>
+<small id="draftStorage" role="status">Drafts stay in this browser. Export a private copy to resume elsewhere.</small>
 </dialog>
 <dialog id="breakdown" aria-labelledby="statsTitle">
 <div class="row"><h2 id="statsTitle">Category breakdown</h2><button class="icon" aria-label="Close statistics" data-close>×</button></div>

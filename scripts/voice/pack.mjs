@@ -38,9 +38,10 @@ export const cards = ids.map(id => {
 export function categoryDeck(id) {
   const category = categories.find(c => c.id === id && c.status === "active");
   if (!category) throw new Error("Unknown active category");
-  const { sources } = load("questions");
+  const { sources, verified_at } = load("questions");
   return load("categories/" + id).map(([key, difficulty, question, correct, a, b, source]) => ({
-    id: key, category, difficulty, question, correct, choices: [correct, a, b], source: sources[source]
+    id: key, category, difficulty, question, correct, choices: [correct, a, b],
+    source: { ...sources[source], verified_at: sources[source].verified_at ?? sources[source].added_on ?? verified_at }
   }));
 }
 

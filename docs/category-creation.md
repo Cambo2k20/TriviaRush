@@ -59,6 +59,6 @@ Only generate missing clips within explicit approval for this batch. Check names
 
 ## 5. Release only when authorised
 
-Use the project’s branch and pull request process. Add a distinctive original icon, accessible colour and readable label. Check category selection, Studio, XP, levels, leaderboards, Solo, both duel formats, Party Rush, The Climb and Daily. Update relevant guides. Build and inspect the generated question files. Use a scoped, repeatable migration that preserves existing cards, live matches and player history. Keep answer keys out of the game client before reveal.
+Follow the [integration guide](integration.md) for public changes. Add a distinctive original icon, accessible colour and readable label. Plan five unique mastery titles for a new category. An expansion retains the existing titles. Check category selection, Studio, XP, levels, leaderboards, Solo, both duel formats, Party Rush, The Climb and Daily. Update relevant guides. Build and inspect the generated question files. Use a scoped, repeatable migration that preserves existing cards, live matches and player history. Keep answer keys out of the game client before reveal.
 
-Run the full test suite and relevant multiplayer and layout checks. With release approval, wait for passing checks, complete the deployment and verify production counts, audio and category availability. Report what was actually tested, simulated, published and left outstanding.
+Run the full test suite and relevant multiplayer and layout checks. Hand over the tested revision and rollout order on #110. The assigned release owner verifies production counts, audio and category availability after an authorised deployment. Report what was actually tested, simulated, published and left outstanding.

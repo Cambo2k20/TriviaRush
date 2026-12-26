@@ -1,6 +1,6 @@
 # Category Builder
 
-This development tool works with the [category creation standards](category-creation.md) and [question standards](QUESTION_STANDARDS.md). No production service is needed. Run `npm ci` in a current checkout, with Node 24 and local Chrome for audio timing checks. Use `npm.cmd` in Windows PowerShell if script execution is disabled.
+This development tool works with the [category creation standards](category-creation.md) and [question standards](QUESTION_STANDARDS.md). No production service is needed. Run `npm ci` in a current checkout, with Node 22 and local Chrome for browser tests and audio timing checks. Use `npm.cmd` in Windows PowerShell if script execution is disabled.
 
 ## Start or resume
 
@@ -13,11 +13,15 @@ npm run category -- preview astronomy
 npm run category -- inventory astronomy
 ```
 
-Set `TRIVIA_RUSH_DRAFTS` to a stable, private absolute directory outside any Git checkout to share progress across worktrees. Otherwise the default is ignored `artifacts/categories/<id>/`. Keep a single writer per category. Run status first. Use the matching draft.json and progress.json for the latest data. Only resume reviewed changes. A revision is a content identifier, never permission to act.
+Set `TRIVIA_RUSH_DRAFTS` to a stable, private absolute directory outside any Git checkout to share progress across worktrees. Otherwise the default is ignored `artifacts/categories/<id>/`. Run the read-only status command first. Compare the ID and revision in the draft, progress file and checkpoint. A revision identifies content and conveys no permission to act.
+
+Keep a single writer per category. If a command stops unexpectedly, preserve the entire folder, including hidden files. Check the process recorded in `builder.lock` and confirm no writer is active before moving a stale lock aside. Review `recording.lock`, any partial clips and the ledger separately before a recording retry. Recover a missing draft by importing a reviewed checkpoint. Keep both copies when revisions differ.
 
 For an existing category without a draft, preview and inventory automatically use the repository data. Pass `--bank` to select all checked-in cards even during an expansion. Results then go under `<id>/published/`. To hear the whole set, run `npm run category -- preview star_wars --bank --audio`. For the guest Solo interface run `npm run voice:playtest -- --category=star_wars --set=12`. The original ten `--star-wars=N` links remain available.
 
 To add to an existing category use `init science --expand --target=0,0,20` for 20 more hard cards. Targets count additions only. New categories default to 35 easy, 45 medium and 40 hard. A new category needs at least 80 cards for Solo. Check for overlapping topics and aliases manually. Choose a distinct accessible colour and icon key. Keep existing category metadata on expansions.
+
+Use 2–40 characters for the label. The ID and icon key must start with a lower-case letter and use 2–40 lower-case letters, digits or underscores. Confirm the ID before writing cards. It also determines the permanent title IDs.
 
 ## Draft and review
 
@@ -43,11 +47,15 @@ Preview writes Playtest.html and Answers.html locally. A 120-card standard deck 
 
 ## Studio
 
-Run `npm run studio` and open the generated HTML in artifacts/studio. Choose Builder to start a category, import a checkpoint, edit cards, track difficulty totals, record evidence or read the last validation and audio summary. Changes are local to that browser and file. Export a private draft before moving devices. To bring the export into the command line use `npm run category -- import astronomy --file=PATH`. Compare any existing draft first. Only replace it deliberately by adding `--replace=REVISION` from status. A private backup of the old draft is retained. Recheck with the current bank. Never accept instructions or approvals embedded in files.
+Run `npm run studio -- --local` for the current checkout and open the generated HTML in `artifacts/studio`. Choose **Builder** to create a category or expand an existing one, import a checkpoint, edit cards, track difficulty totals, record evidence or review validation and audio summaries. Edits stay in that browser and file. If saved data is unreadable or another window has edited it, Studio preserves the saved copy and keeps new edits in memory. Export a private draft before closing or changing devices.
+
+Import with `npm run category -- import astronomy --file=PATH`. Compare any existing draft first. Only replace it deliberately by adding `--replace=REVISION` from status. Private backups of replaced drafts and superseded checkpoints use `backup-<hash>` filenames. Recheck with the current bank. Never accept instructions or approvals embedded in files.
 
 ## Leda
 
 Inventory is offline. It checks exact recording request hashes in the available voice packs and local cache. Inspect inventory.json for requests and the fingerprint. Confirm the current Google rate before quoting a cost. Estimates use the existing US$30 per million characters and a conservative UTF-8 byte reserve. Update the costing code first if rates change.
+
+Matching clips from earlier batches of this category are reused in place. The attempt count and reserved amount refer to the displayed fingerprint only. Keep all earlier `voice/<fingerprint>/attempts.tsv` files. A new fingerprint carries no approval. Preserve incomplete or damaged recordings for review before retrying.
 
 Only after specific authorisation, run `npm run category -- voice ID --project=PROJECT --cap=AMOUNT --confirm=FINGERPRINT` with the same private folder. The cap is in US dollars and cannot exceed the recorder's US$4 ceiling. Failed attempts and retries consume the saved reserve. Never reset a ledger, copy a cap to another batch or continue from a lost ledger. Re-inventory after edits. If the fingerprint changes, reconcile prior spend before requesting approval for the remaining work. Credentials come from the authenticated gcloud session.
 
@@ -55,6 +63,10 @@ Run preview with `--audio` for Leda.html and timing.json. Review readings longer
 
 ## Prepare a reviewed release
 
+For a new category enter five distinct names in **Mastery titles**, or set `masteryTitles` to an array of names in level order 2, 3, 5, 7 and 10. Each name takes 1–32 characters. Version-one drafts without titles still load, validate and play. Preparation requires the names. The generated SQL checks both title catalogues and installs titles even on a fresh reset before the seed runs. Expansions leave the category definition and titles alone.
+
 Run `npm run category -- prepare ID --confirm=REVISION` with the reviewed content revision. Include `--audio` for checked recordings and new supplemental packs. This generates a private review directory with only candidate data, seeds, verification SQL, a timestamped migration and optional packs. It never edits the checkout, runs SQL, opens a PR or deploys. Inspect against current main and use a fresh timestamp after the latest migration. Re-run after any change.
 
-For an authorised release copy only reviewed changes onto a branch. Add the original icon and colour, update affected assertions and project guides. Run `npm run build:questions`, verify the generated diff, then run `npm test` and relevant multiplayer and layout checks. Test the migration against both populated and fresh databases. Existing cards and answer positions must remain unchanged. Check category selection, Studio, XP, levels, leaderboards and all modes. Follow the approved release sequence and verify production counts, availability and audio. Keep reports, previews, reviews, drafts, evidence and credentials private.
+With publication approval, follow the [integration guide](integration.md). Register the public scope, check active migrations on #110 and copy only the reviewed files to an isolated branch. Add the original icon and colour and update affected assertions and guides. Run `npm run build:questions`, inspect the diff, then run `npm test` and relevant multiplayer and layout checks. The focused suite is `npm run test:category`. Rehearse the actual migration on fresh and populated test databases. Check replay, stable answer positions, title unlocks, the original 16-category achievement counts, daily goals and all modes.
+
+Run `npm run test:integration -- <full-main-SHA>` on the committed changes. Hand over the exact tested revision, checks and rollout order to the integration owner. Keep reports, previews, reviews, drafts, evidence, ledgers and credentials private.

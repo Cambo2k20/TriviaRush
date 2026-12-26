@@ -73,6 +73,8 @@ export async function readAssets(wanted, source = root) {
 
 export async function supplementAssets(folder, prefix, additions) {
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(prefix)) throw new Error("Invalid pack name");
+  for (const file of additions.keys())
+    if (!/^[a-f0-9]{64}\.mp3$/.test(file)) throw new Error("Invalid recording key");
   await mkdir(folder, { recursive: true });
   for (let i = 0; i < 8; i++) {
     const block = prefix + "-" + i + ".json.gz";
@@ -84,7 +86,7 @@ export async function supplementAssets(folder, prefix, additions) {
     if (!Object.keys(entries).length) continue;
     const data = JSON.stringify(entries);
     if (Buffer.byteLength(data) > 16 * 1024 * 1024) throw new Error("Split this recording batch");
-    await writeFile(join(folder, block), gzipSync(data));
+    await writeFile(join(folder, block), gzipSync(data), { flag: "wx", mode: 0o600 });
   }
 }
 

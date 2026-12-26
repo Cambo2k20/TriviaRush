@@ -5,7 +5,7 @@ if (mode === "snapshot") {
 }
 const key = "triviarush.category.drafts.v1";
 const entries = new Map();
-let selectedId, index = 0, persistent = true;
+let selectedId, index = 0, persistent = true, stored;
 const active = () => entries.get(selectedId);
 const fields = ["draftScope", "draftPlan", "draftNotes"];
 const cardFields = ["cardTier", "cardTopic", "cardQuestion", "cardAnswer", "cardAlt1", "cardAlt2",
@@ -14,23 +14,22 @@ const message = text => $("buildWarning").textContent = text;
 const list = $("draftList"), picker = $("cardList");
 const caption = c => c.id + (c.question ? " · " + c.question : " · New question");
 
+function sessionOnly(reason) {
+  persistent = false;
+  $("draftStorage").textContent = reason + " Edits are in memory only. Export a private copy before closing.";
+}
 function storeDrafts() {
-  try { localStorage.setItem(key, JSON.stringify([...entries.values()])); }
-  catch { persistent = false; }
-  $("draftStorage").textContent = persistent
-    ? "Saved in this browser. Export a private copy for validation or to resume elsewhere."
-    : "Browser storage unavailable. Export a private copy before closing.";
+  if (!persistent) return;
+  try {
+    if (localStorage.getItem(key) !== stored) return sessionOnly("Saved drafts changed in another window.");
+    const json = JSON.stringify([...entries.values()]);
+    localStorage.setItem(key, json);
+    stored = json;
+    $("draftStorage").textContent = "Saved in this browser. Export a private copy for validation or to resume elsewhere.";
+  } catch { sessionOnly("Browser storage unavailable."); }
 }
 function asEntry(data) {
-  const draft = validateDraft(data.draft ?? data, definitions);
-  const used = new Set(qs.map(q => q[6]));
-  for (const c of draft.cards) {
-    if (!c || typeof c.id !== "string" || !c.id.startsWith(draft.id + "-") || !/^\d{3,}$/.test(c.id.slice(draft.id.length + 1)) ||
-        used.has(c.id) || !Array.isArray(c.distractors) || c.distractors.length !== 2 ||
-        !levels.includes(c.difficulty) || ![c.question,c.answer,...c.distractors,c.fact,c.subtopic,c.evidence,
-          c.source?.name,c.source?.url,c.source?.verified_at].every(v => typeof v === "string")) throw Error("Invalid or duplicate draft card");
-    used.add(c.id);
-  }
+  const draft = checkImport(data.draft ?? data, definitions, qs.map(q => q[6]));
   const p = data.progress;
   const summary = [];
   if (p && p.id === draft.id && p.cards === draft.cards.length) {
@@ -55,6 +54,10 @@ function refreshStats() {
   }));
   const incomplete = d.cards.filter(c => cardProblems(c, d.id).length).length;
   const errors = levels.filter(t => counts[t] > d.target[t]).map(t => label(t) + " exceeds target");
+  if (!d.expand) {
+    try { checkMastery(d.masteryTitles); $("masteryCheck").textContent = "Five titles ready for review"; }
+    catch (err) { $("masteryCheck").textContent = err.message; }
+  }
   $("buildState").textContent = [d.cards.length + " of " + targetSize(d.target) + " cards · " + incomplete +
     " incomplete · " + Math.ceil(targetSize(d.target) / 10) + " planned sets", ...errors,
     summary || "Export to check against the full bank and inventory Leda recordings."].join("\n");
@@ -79,13 +82,16 @@ function showDraft(id) {
   selectedId = id;
   message("");
   list.replaceChildren(new Option("New category", ""));
-  for (const { draft } of entries.values()) list.add(new Option(draft.label, draft.id));
+  for (const { draft } of entries.values()) list.add(new Option(draft.label + (draft.expand ? " · Expansion" : ""), draft.id));
   list.value = selectedId;
   $("draftStart").hidden = !!id;
   $("draftView").hidden = $("saveDraft").disabled = !id;
   if (!id) return;
   const d = active().draft;
   fields.forEach((field, i) => $(field).value = [d.scope,d.plan,d.notes][i]);
+  $("masteryPlan").hidden = d.expand;
+  $("masteryPlan").open = false;
+  titleFields.forEach((input, i) => { input.value = d.masteryTitles?.[i] ?? ""; });
   $("planning").open = !d.cards.length;
   showCard(0);
 }
@@ -96,12 +102,37 @@ function changed() {
 }
 function load(entry) {
   const { id } = entry.draft;
-  if (entries.has(id) && !confirm("Replace this browser draft with the imported copy? Export any changes you need first.")) return;
+  if (entries.has(id)) {
+    if (!confirm("Download a private backup of the existing draft and replace it with this import?")) return;
+    exportDraft(entries.get(id).draft);
+  }
   entries.set(id, entry);
   storeDrafts();
   showDraft(id);
 }
+const titleFields = masteryLevels.map(level => {
+  const row = elem("label", "", "Level " + level);
+  const input = elem("input");
+  input.maxLength = 32;
+  input.oninput = () => {
+    active().draft.masteryTitles = titleFields.map(el => el.value);
+    changed();
+  };
+  row.append(input);
+  $("masteryFields").append(row);
+  return input;
+});
+$("draftType").onchange = () => {
+  const expand = Boolean($("draftType").value);
+  $("draftIdentity").hidden = expand;
+  $("goalHint").textContent = expand ? "Count new questions only. Existing cards and titles stay unchanged."
+    : "Aim for 120 questions across six batches of 20.";
+  levels.forEach(t => { $("goal" + label(t)).value = expand ? (t === "hard" ? 20 : 0) : standardTarget[t]; });
+};
 $("builder").onclick = () => {
+  $("draftType").replaceChildren(new Option("New category", ""),
+    ...definitions.filter(c => c.status === "active").map(c => new Option("Expand " + c.label, c.id)));
+  $("draftType").onchange();
   showDraft(selectedId || entries.keys().next().value || "");
   $("workshop").showModal();
 };
@@ -112,10 +143,13 @@ $("draftName").oninput = () => {
 };
 $("createDraft").onclick = () => {
   try {
-    const id = $("draftId").value.trim();
+    const existing = definitions.find(c => c.id === $("draftType").value);
+    const id = existing?.id ?? $("draftId").value.trim();
     if (entries.has(id)) throw Error("Choose the existing draft above.");
     const target = Object.fromEntries(levels.map(t => [t, $("goal" + label(t)).valueAsNumber]));
-    const entry = asEntry(startDraft(id, $("draftName").value.trim(), target));
+    const entry = asEntry(startDraft(id, $("draftName").value.trim(), target, existing));
+    const problems = categoryProblems(entry.draft);
+    if (problems.length) throw Error(problems.join(" · "));
     load(entry);
     $("draftName").value = $("draftId").value = "";
   } catch (e) { message(e.message); }
@@ -130,10 +164,10 @@ $("draftFile").onchange = async () => {
   } catch { message("Could not import this private draft. Check the ID, targets and card format."); }
   finally { $("draftFile").value = ""; }
 };
-$("saveDraft").onclick = () => {
-  const d = active().draft;
+function exportDraft(d) {
   downloadFile(JSON.stringify(d, null, 2), d.id + ".trivia-draft.json", "application/json");
-};
+}
+$("saveDraft").onclick = () => exportDraft(active().draft);
 for (const field of fields) $(field).oninput = () => {
   const d = active().draft;
   [d.scope, d.plan, d.notes] = fields.map(f => $(f).value);
@@ -170,13 +204,17 @@ $("removeCard").onclick = () => {
   changed();
 };
 try {
-  const saved = JSON.parse(localStorage.getItem(key) || "[]");
+  stored = localStorage.getItem(key);
+  const saved = JSON.parse(stored ?? "[]");
+  if (!Array.isArray(saved)) throw Error();
   for (const raw of saved) {
-    const entry = asEntry(raw);
-    entry.summary = typeof raw.summary === "string" ? raw.summary : "";
-    entries.set(entry.draft.id, entry);
+    try {
+      const entry = asEntry(raw);
+      if (entries.has(entry.draft.id)) throw Error();
+      entry.summary = typeof raw.summary === "string" ? raw.summary : "";
+      entries.set(entry.draft.id, entry);
+    } catch { sessionOnly("Some saved drafts need review. Original storage preserved."); }
   }
 } catch {
-  persistent = false;
-  $("draftStorage").textContent = "Browser storage unavailable or outdated. Use private draft files.";
+  sessionOnly("Saved drafts could not be read.");
 }

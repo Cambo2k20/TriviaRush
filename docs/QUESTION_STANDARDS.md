@@ -32,6 +32,8 @@ The [120 cards](../data/categories/family_guy.json) cover the series, its settin
 
 Follow the [creation standards](category-creation.md) and [builder commands](category-builder.md) for new official topics and expansions. Start with `npm run category -- status`. Check each batch of 20 against the existing bank and retain evidence privately. Preview defaults to text. Inventory checks existing Leda assets offline. Paid recording and publishing are separate decisions. The migration generator writes only to a private review directory.
 
+For a new category, enter the five names in Studio or the private draft before preparing the migration. Check the result against both title catalogues. Expansions reuse the published category and its titles. The two [breadth achievements](achievements.md#titles) still count the original 16 categories. Adding a topic must leave existing progress, equipped titles and daily goals intact.
+
 ### Trivia Rush Studio
 
 Run `npm ci` and `npm run studio`, then open `artifacts/studio/TriviaRush-Studio.html` directly in a browser. This file and its exports contain answers. Keep them out of Git, the Activity and shared game folders.

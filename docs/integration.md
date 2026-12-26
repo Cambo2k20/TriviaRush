@@ -58,6 +58,8 @@ Use Node 22. Run `npm run test:integration -- <full-main-SHA>` on committed chan
 
 The required `test` job compares the PR merge result with the event's exact base. It rejects changed or removed migrations, duplicate or backdated additions, invalid UTC versions and tracked private outputs under `artifacts/` or ending in `.trivia-draft.json`. For `integration/` branches it also checks each declared PR ref and its ancestry. Keep the template lines in the PR body before pushing. A body edit or source push alone may leave an old result visible. Push an updated combined commit and verify the latest run.
 
+The [private file check](../scripts/integration/sources.mjs) also catches named Category Builder reports, previews, browser copies of checkpoints, loose recordings, ledgers and Studio exports outside the default folder. Keep working directories outside Git. Review staged paths before committing because renamed files can evade a filename check.
+
 These checks cannot establish whether every intended feature was listed or whether two changes work together. Review the requested list, check the source PRs are still open and ready, and playtest the combined result. Never rely on an old green check.
 
 ## Release and reconcile

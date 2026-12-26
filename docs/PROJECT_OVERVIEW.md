@@ -67,7 +67,7 @@ Use Node.js 22 to match [CI](../.github/workflows/verify.yml). Run commands from
 | Exercise real scheduled Solo settlement with Docker | `npm run test:solo-cron` |
 | Check Edge Functions with stubbed network calls | `npm run test:edge` |
 | Check the six-player party lobby and results in Chrome | `npm run test:lobby` |
-| Create, resume and playtest official categories privately | [Category Builder](category-builder.md) · [Creator workflow](../.agents/skills/trivia-rush-category-creator/SKILL.md) · `npm run category -- status` |
+| Create, resume and playtest official categories privately | [Category Builder](category-builder.md) · [Creator workflow](../.agents/skills/trivia-rush-category-creator/SKILL.md) · `npm run category -- status` · `npm run test:category` |
 | Browse the question bank, review cards and export a selection locally | [Trivia Rush Studio](QUESTION_STANDARDS.md#trivia-rush-studio) · `npm run studio` and `npm run test:studio` |
 | Try the private ten-card Solo host with no live accounts | [Voice playtest](solo-voice-playtest.md) · `npm run voice:playtest` |
 | Try the Star Wars category in isolated ten-card sets | [Question standards](QUESTION_STANDARDS.md#star-wars-playtest) · `npm run voice:playtest -- --star-wars=1` |

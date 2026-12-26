@@ -1,10 +1,11 @@
-import { readFileSync, existsSync, readdirSync, mkdirSync, copyFileSync, constants } from "node:fs";
+import { readFileSync, existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { chromium } from "playwright-core";
 import { plan, recording } from "../voice/pack.mjs";
 import { fingerprint, recordBank } from "../voice/bank.mjs";
 import { readAssets } from "../voice/assets.mjs";
 import { pending } from "../voice/generate.mjs";
+import { localPath } from "./storage.mjs";
 
 export function capValue(value) {
   if (typeof value !== "string" || !/^[0-4](?:\.\d{1,2})?$/.test(value) || Number(value) <= 0 || Number(value) > 4)
@@ -17,36 +18,41 @@ export async function inventory(folder, deck, approval) {
   const audio = await readAssets(new Set(clips.map(c => c.file)));
   const needed = clips.filter(c => !audio.has(c.file));
   const digest = fingerprint(needed);
-  const cache = join(folder, "voice");
-  const batch = join(cache, digest);
+  const cache = localPath(folder, "voice");
+  const batch = localPath(cache, digest);
   const reused = audio.size;
-  // The ledger stays with its original set of requests. Copy only matching, usable clips across edits.
+  // Keep the original fingerprint and ledger. Reuse clips in place, even after edits.
+  const additions = new Map();
+  const ledger = localPath(batch, "attempts.tsv");
   if (needed.length && existsSync(cache)) {
+    if (existsSync(join(batch, "recording.lock"))) throw Error("Recording in progress. Check the current writer.");
+    if (approval && existsSync(batch) && readdirSync(batch).length &&
+        (!existsSync(ledger) || !readFileSync(ledger, "utf8")))
+      throw Error("Missing spending record. Reconcile the original batch before recording.");
     let missing = await pending(batch, needed);
     for (const entry of readdirSync(cache, { withFileTypes: true })) {
       if (!missing.length) break;
       if (!entry.isDirectory() || !/^[a-f0-9]{64}$/.test(entry.name) || entry.name === digest) continue;
       const from = join(cache, entry.name);
+      if (existsSync(join(from, "recording.lock"))) continue;
       const absent = new Set((await pending(from, missing)).map(c => c.file));
       for (const { file } of missing) if (!absent.has(file)) {
-        mkdirSync(batch, { recursive: true });
-        copyFileSync(join(from, file), join(batch, file), constants.COPYFILE_EXCL);
+        additions.set(file, readFileSync(localPath(from, file)));
       }
       missing = missing.filter(c => absent.has(c.file));
     }
   }
-  const opts = { folder: batch, clips: needed };
+  const opts = { folder: batch, clips: needed, reused: new Set(additions.keys()) };
   if (approval) {
     const { confirm, project, cap } = approval;
     if (!confirm || confirm !== digest || !project) throw Error("Confirm the inventory fingerprint and project");
     await recordBank({ ...opts, confirm, project, maxMicroUSD: capValue(cap) });
   }
   const { characters, pendingMicroUSD, attempts, reservedMicroUSD } = await recordBank(opts);
-  const missing = await pending(batch, needed);
+  const missing = await pending(batch, needed.filter(c => !additions.has(c.file)));
   const absent = new Set(missing.map(c => c.file));
-  const additions = new Map();
   for (const { file } of needed) if (!absent.has(file)) {
-    const bytes = readFileSync(join(batch, file));
+    const bytes = additions.get(file) ?? readFileSync(localPath(batch, file));
     additions.set(file, bytes);
     audio.set(file, bytes);
   }

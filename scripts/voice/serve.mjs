@@ -42,7 +42,8 @@ export async function startPreview({ port = 8791, folder = directory, host = "12
   for (const name of ["trial.js", "trial.css"]) assets.set("/" + name, join(root, "scripts/voice", name));
   const clips = plan(deck);
   for (const { file } of clips) assets.set("/clips/" + file, join(folder, file));
-  const bundled = category ? await readAssets(new Set(clips.map(c => c.file))) : new Map();
+  // Preserve local demo overrides, otherwise use the approved packs for every preview.
+  const bundled = category || folder === directory ? await readAssets(new Set(clips.map(c => c.file))) : new Map();
   const missing = await pending(folder, clips.filter(c => !bundled.has(c.file)));
   const title = encodeURIComponent(deck?.[0].category.label || "");
   const server = createServer(async (req, res) => {

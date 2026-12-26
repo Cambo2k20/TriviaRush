@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { compileBank } from "../build-question-seed-core.mjs";
 import { auditBank } from "../audit-question-bank.mjs";
-import { cardProblems, levels, normal, tierTotals, validateDraft, nextKey } from "./model.mjs";
+import { cardProblems, categoryProblems, checkMastery, levels, normal, tierTotals, validateDraft, nextKey } from "./model.mjs";
 
 export const root = resolve(import.meta.dirname, "../..");
 export const hash = value => createHash("sha256").update(JSON.stringify(value)).digest("hex");
@@ -23,6 +23,7 @@ export function inspect(base, draft, day = today()) {
   const pages = new Map(base.pages);
   const active = [...pages.values()].flat();
   const used = new Set(active.map(row => row[0]));
+  for (const key of draft.retired ?? []) used.add(key);
   const prompts = new Map(active.map(row => [normal(row[2]), row[0]]));
   const facts = new Map(), answers = new Map(), coverage = new Map();
   const totals = tierTotals(cards);
@@ -36,9 +37,12 @@ export function inspect(base, draft, day = today()) {
     category = { id, label, color, icon_key, sort_order: Math.max(...bank.categories.map(c => c.sort_order)) + 10,
       status: "active", target: { ...target } };
     bank.categories.push(category);
+    try { checkMastery(draft.masteryTitles); }
+    catch (err) { warnings.push("Before preparing a release: " + err.message); }
   } else {
     for (const tier of levels) category.target[tier] += target[tier];
   }
+  errors.push(...categoryProblems(category));
   const sources = Object.values(bank.sources);
   const added_on = [day, bank.verified_at, ...sources.map(s => s.added_on || "")].sort().at(-1);
   const batch_order = 1 + Math.max(0, ...sources.filter(s => s.added_on === added_on).map(s => s.batch_order ?? 0));
@@ -67,11 +71,11 @@ export function inspect(base, draft, day = today()) {
     rows.push([key, difficulty, question, answer, ...distractors, ref]);
     deck.push({ ...card, category, correct: answer, choices: [answer, ...distractors] });
   }
-  report.nextId = nextKey(id, [...used, ...(draft.retired ?? [])]);
+  report.nextId = nextKey(id, [...used]);
   report.coverage = Object.fromEntries([...coverage].map(([topic, group]) => [topic, tierTotals(group)]));
   report.replacements = draft.replacements;
   pages.set(id, [...(pages.get(id) ?? []), ...rows]);
-  const result = { bank, pages, category, deck, report, added_on };
+  const result = { bank, pages, category, deck, report, added_on, expand: draft.expand, masteryTitles: draft.masteryTitles };
   if (errors.length) return result;
   const audit = auditBank(bank, k => pages.get(k));
   errors.push(...audit.blockers);

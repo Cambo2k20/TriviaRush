@@ -270,6 +270,9 @@ try {
   await click("#newCard");
   await page.fill("#cardQuestion", "PRIVATE-DRAFT-TEST");
   await page.fill("#cardTopic", "Planets");
+  await click("#masteryPlan summary");
+  for (const level of [2,3,5,7,10]) await page.getByLabel("Level " + level, { exact:true }).fill("Example " + level);
+  assert.match(await txt("#masteryCheck"), /ready/);
   assert.match(await txt("#buildState"), /1 of 120 cards/);
   assert.match(await txt("#cardList"), /astronomy-001/);
   for (const width of [320, 390, 801, 1200]) {
@@ -280,6 +283,7 @@ try {
   const exported = JSON.parse(await readFile(await draftFile.path(), "utf8"));
   assert.equal(exported.cards[0].question, "PRIVATE-DRAFT-TEST");
   assert.equal(exported.cards[0].subtopic, "Planets");
+  assert.deepEqual(exported.masteryTitles, [2,3,5,7,10].map(n => "Example " + n));
   await page.keyboard.press("Escape");
   await page.reload();
   await waitForSync();
@@ -289,6 +293,31 @@ try {
   await page.setInputFiles("#draftFile", { name: "clouds.json", mimeType: "application/json",
     buffer: Buffer.from(JSON.stringify({ draft: imported, progress: { id:"clouds", cards:0, voice:{ unique:100, missing:5 } } })) });
   await page.waitForFunction(() => document.querySelector("#buildState").textContent.includes("5 missing"));
+  await click("#newDraft");
+  await page.selectOption("#draftType", "science");
+  await click("#createDraft");
+  assert.equal(await page.isVisible("#masteryPlan"), false);
+  await click("#newCard");
+  assert.match(await txt("#cardList"), /science-142/);
+  assert.match(await txt("#buildState"), /1 of 20 cards/);
+  const draftKey = "triviarush.category.drafts.v1";
+  const stored = await page.evaluate(k => localStorage.getItem(k), draftKey);
+  const saved = JSON.parse(stored);
+  assert.equal(saved.at(-1).draft.expand, true);
+  // A stale window or a retired draft in an older cache must not destroy other work.
+  saved.unshift({ draft:{ version:-1 } });
+  const newer = JSON.stringify(saved);
+  await page.evaluate(([k,v]) => localStorage.setItem(k,v), [draftKey,newer]);
+  await page.fill("#cardQuestion","Other window test");
+  assert.match(await txt("#draftStorage"), /another window/);
+  assert.equal(await page.evaluate(k => localStorage.getItem(k), draftKey), newer);
+  await page.reload();
+  await waitForSync();
+  await click("#builder");
+  assert.equal(await page.inputValue("#cardQuestion"), "PRIVATE-DRAFT-TEST");
+  await page.fill("#cardTopic", "Session only");
+  assert.match(await txt("#draftStorage"), /memory only/);
+  assert.equal(await page.evaluate(k => localStorage.getItem(k), draftKey), newer);
   await page.keyboard.press("Escape");
   assert(!(await page.evaluate(() => snapshot(qs))).includes("PRIVATE-DRAFT-TEST"));
   const previous = calls.length;
