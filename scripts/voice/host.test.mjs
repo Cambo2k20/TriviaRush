@@ -198,3 +198,90 @@ test("a missing or rate-limited prompt does not cause repeated requests", async 
     host.stop();
   }
 });
+
+test("a missing choice uses one complete fallback until Replay can restore Leda", async () => {
+  let missing = true;
+  const { host, requests, sources, speech } = fixture({
+    fetch(url) {
+      if (missing && url === file(first.choices[1])) return { ok: false, status: 404 };
+      return { ok: true, arrayBuffer: async () => url };
+    }
+  });
+  host.setEnabled(true);
+  const choices = [...first.choices].reverse();
+  const show = () => host.show("party", 1, first.question, choices);
+  show();
+  await until(() => speech.length === 1);
+  assert.deepEqual(speech, [[first.question, ...choices].join(". ")]);
+  assert.equal(requests.length, 4);
+  assert.equal(sources.length, 0);
+  missing = false;
+  show();
+  assert.equal(speech.length, 1, "a repeated poll must not change voices mid-card");
+  host.replay();
+  await until(() => sources.length === 4);
+  assert.equal(speech[1], null, "stop browser speech before playing recordings");
+  assert.deepEqual(sources.map(s => s.buffer.data), [first.question, ...choices].map(file));
+});
+
+test("a new card received in the background waits for a visible poll, without replaying old cards", async () => {
+  const { host, events, document, sources, requests, speech } = fixture();
+  const visible = value => { document.hidden = !value; events.visibilitychange(); };
+  const show = index => host.show("party", index + 1, cards[index].question, cards[index].choices);
+  host.setEnabled(true);
+  show(0);
+  await until(() => sources.length === 4);
+  visible(false);
+  show(0);
+  visible(true);
+  show(0);
+  await wait(10);
+  assert.equal(requests.length, 4, "a reading interrupted by hiding stays stopped");
+  assert.ok(sources.every(s => s.stopped));
+  visible(false);
+  show(1);
+  show(2);
+  show(2);
+  visible(true);
+  await wait(10);
+  assert.equal(requests.length, 4, "returning to the Activity alone cannot authorise a stale card");
+  show(2);
+  show(2);
+  await until(() => sources.length === 8);
+  assert.deepEqual(sources.slice(4).map(s => s.buffer.data), [cards[2].question, ...cards[2].choices].map(file));
+  assert.deepEqual(speech, []);
+  visible(false);
+  show(3);
+  host.stop("party");
+  visible(true);
+  host.replay();
+  await wait(10);
+  assert.equal(requests.length, 8);
+});
+
+test("a swap, rapid answer and category change discard outstanding attempts, including failures", async () => {
+  const next = cards.find(c => c.category !== first.category);
+  const pending = [];
+  const { host, requests, sources, speech } = fixture({
+    fetch(url) {
+      if (pending.length < 8) return new Promise(resolve => pending.push(resolve));
+      return { ok: true, arrayBuffer: async () => url };
+    }
+  });
+  host.setEnabled(true);
+  const show = card => host.show("party", 4, card.question, card.choices);
+  show(first);
+  await until(() => pending.length === 4);
+  show(first); // Same question after reconnect, a teammate suggestion or arming Second Chance.
+  show(cards[1]); // Swap Question keeps the step number.
+  await until(() => pending.length === 8);
+  assert.ok(requests.slice(0, 4).every(r => r.options.signal.aborted));
+  host.stop("party");
+  assert.ok(requests.every(r => r.options.signal.aborted));
+  show(next);
+  for (const resolve of pending) resolve({ ok: false, status: 503 });
+  await until(() => sources.length === 4);
+  assert.equal(requests.length, 12);
+  assert.deepEqual(sources.map(s => s.buffer.data), [next.question, ...next.choices].map(file));
+  assert.deepEqual(speech, []);
+});

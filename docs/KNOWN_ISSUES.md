@@ -38,7 +38,9 @@ The first match mix distracted players while answering. Check the game show musi
 
 Check Leda in a real voice channel on mobile and desktop. Enable narration for one player only, join late, reconnect, mute and use a Climb swap. Listen for unexpected replays, noisy microphones and interruptions to the call. Browser automation cannot reproduce Discord’s audio routing.
 
-One player reported a card read by the browser voice. The active bank matched the recorded phrases on 25 December and all 6,728 packaged clips decoded. A delayed choice reproduced the switch in simulation. The original incident has no confirmed cause. Test [Leda recovery](solo-voice-playtest.md#in-the-game) on a slow connection. If the indicator turns gold, note the prompt, mode and whether replay restores Leda.
+One player reported a card read by the browser voice. The original incident has no confirmed cause. On 26 December, all 6,728 packaged clips decoded locally. Two slow clips at the halfway check and a brief pause during decoding each reproduced avoidable fallback in Chromium. The [player tests](../scripts/voice/player.test.mjs) cover recovery within 2.4 seconds. Missing recordings or sustained interruptions can still trigger whole-card browser speech.
+
+Check [Leda recovery](solo-voice-playtest.md#in-the-game) on a slow connection. Return from the background both during the same question and after a new question arrives. Only the new one should start on a fresh party update. If the indicator turns gold, note the mode, connection conditions and whether Replay restores Leda.
 
 | Check | Expected result |
 | --- | --- |
