@@ -19,6 +19,7 @@ supabase/
 *.sql
 
 README.md
+AGENTS.md
 
 .env
 .env.*

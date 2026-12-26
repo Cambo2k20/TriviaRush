@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "test:integration": "node --test scripts/integration/*.test.mjs && node scripts/integration/check.mjs",
     "build:cloudflare": "node scripts/build-cloudflare.mjs",
     "dev:local": "node scripts/serve-local.mjs",
     "studio": "node scripts/studio/build.mjs",

@@ -208,3 +208,7 @@ Use the existing wallet lock for earnings and purchases. A single transaction re
 Recognise verifiable saved levels across the same 16 categories for both breadth achievements. Start match counters on newly tracked games. Keep separate solo and team summit streaks, and distinguish a deliberate exit from losing connection. Use one equipment slot across both title collections. Only the wearer sees unlocks, streaks and goals.
 
 Use one [daily rotation](achievements.md#daily-goals) across servers. Two goals work alone and one encourages multiplayer. Give credit for participation and personal answers so a captain can bank for the group without giving up a summit bonus from a goal. Keep bonuses off during preview. If approved, pay each slot once per UTC day through the existing wallet with a separate ceiling of 25 coins.
+
+## D32 — Coordinate parallel work through GitHub
+
+Separate worktrees protect edits while multiple chats develop features. The [integration board](https://github.com/Cambo2k20/TriviaRush/issues/110) records ownership and tested PR revisions. One [integration chat](integration.md) checks dependencies and tests the combined result before an approved release. This keeps a change to one mode from silently undoing another chat's shared UI or database work.
