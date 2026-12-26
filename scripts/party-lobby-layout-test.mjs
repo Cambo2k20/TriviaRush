@@ -121,11 +121,16 @@ try {
   await page.getByText(/Casey picks the first category/).waitFor();
   await page.evaluate(() => document.fonts.ready);
   const checkVisible = async selector => {
-    const visible = await page.locator(selector).evaluate(node => {
+    // A media query can replace the result controls between finding a node
+    // and measuring it. Resolve the selector and hit-test in one browser task.
+    const visible = await page.evaluate(selector => {
+      const nodes = document.querySelectorAll(selector);
+      if (nodes.length !== 1) return false;
+      const node = nodes[0];
       const r = node.getBoundingClientRect();
       return r.width>0 && r.height>0 && r.top>=0 && r.bottom<=innerHeight && r.left>=0 && r.right<=innerWidth &&
         node.contains(document.elementFromPoint(r.left+r.width/2,r.bottom-2));
-    });
+    }, selector);
     assert.ok(visible, selector+" must fit without scrolling");
   };
   for (const selector of ["[data-party=start]",".ps-invite button",".pc-entry","#partyInvite",".party-row:last-child"]) {

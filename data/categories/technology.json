@@ -731,11 +731,11 @@
   [
     "technology-082",
     "hard",
-    "Which sequence begins a standard TCP three-way handshake?",
-    "SYN, SYN-ACK, ACK",
-    "ACK, FIN, RST",
-    "GET, POST, PUT",
-    "ietf"
+    "Which flags mark step two of a basic TCP handshake?",
+    "SYN and ACK",
+    "FIN and ACK",
+    "RST and ACK",
+    "r5e_technology_082"
   ],
   [
     "technology-083",

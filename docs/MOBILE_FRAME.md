@@ -18,6 +18,8 @@ In four-player lobbies at those sizes, zero, zero and two complete player rows r
 
 Run `npm run test:lobby` for the party, mastery, mobile and shop browser checks. For local screenshots, run `node scripts/mobile-frame-test.mjs --capture` with Chrome installed. The test builds the allowlisted site, uses local fixtures and writes the images to ignored `artifacts/mobile-frame/`. It calls no live service. Use normal and enlarged text, signed-in and guest fixtures, and both sides of the 700, 710 and 760 px layout changes.
 
+- On a fresh load with reduced motion, check the dock as soon as Start is enabled and the dock is mounted. At 320 × 640 with no insets the scroll area should end at the dock, 579 px from the top. Its previous 640 px minimum let the footer intercept the centre and both left samples on Account, plus Home, Rankings and signed-in Alerts.
+- The [frame test](../scripts/mobile-frame-test.mjs) resolves the initial layout before the controls move, then records five hit points per visible dock button before the next paint. It taps the original Account coordinates on separate loads. Repeat with 125% text, simulated insets and short landscape. Keep this check independent of font loading, frame waits and automatic scrolling.
 - Verify the centre and four inset corners of Start before scrolling. A locator click can scroll a hidden target into view. Check the actual tap as well as the hit area.
 - At 125% text, simulate 48 px above and 34 px below. The smallest screen leaves 10 px between Start and the dock. Those insets are test inputs only. Never hard-code a device or Discord header height.
 - Check the last category, the Rankings footer, a 16-seat lobby and Invite. Focus must clear the sticky header and bottom bar. Test zero, one and 100 alerts, including the 99+ cap. Make sure the hidden count takes no space.
@@ -55,6 +57,10 @@ Run `node scripts/mobile-play-test.mjs` or `npm run test:lobby`. Set `MOBILE_PLA
 
 Use 48 px above and 34 px below as simulated Discord insets. At 320 × 640, 390 × 704 and 390 × 844, check the prompt, clock and all three answers with the same Geography question. Hit-test the controls before scrolling. With larger text, long answers or a short landscape frame, scroll to the last action and check the timer again.
 
+**First layout of the timed strip.** At 100% text, the play test alternates The Climb and Party Rush ten times in the same dialog for each motion preference. It covers 390 × 704 and 320 × 640 with 48/34 px insets and 844 × 390 with 0/20 px insets. The fixture measures the joining stage before returning the synthetic response. A mutation observer records each new question strip before fonts or a later frame can mask a shift. Both edges must match the stage exactly, with zero horizontal overflow in the stage and dialog. The top of each strip must match its settled position.
+
+Apply the mobile stage and header padding immediately. Even the short reduced-motion transition can carry 15 px of Climb padding into a Rush strip with −17 px margins. On short screens, the header can also keep 6 px above and below instead of 5 px, shifting the Climb strip down 2 px. Keep button transitions, the sticky clock and vertical scrolling. Verify that the captain can reach the last lifeline, open it and cancel back to the same control.
+
 | Scenario | Expected behaviour |
 | --- | --- |
 | Party Rush | Two immediate choices submit one answer. The next read keeps it locked until the server reveals the answer. |
@@ -68,6 +74,7 @@ Use 48 px above and 34 px below as simulated Discord insets. At 320 × 640, 390 
 
 | Scenario | Record and verify |
 | --- | --- |
+| First tap | With reduced motion enabled, open a fresh guest session on a small phone. Tap Account immediately at the centre, then near each left corner on separate loads. Confirm Account opens every time. Try Home, Rankings and signed-in Alerts, then scroll to the footer and open How to play. |
 | Solo home | From Other modes, pick a long topic, start once and resume after a reconnect. Check Daily after playing and finishing. Open Duels from a link, then return to the same party. |
 | Party lobby | Check both votes, four names and Start or the host's name on entry. Open a player's actions, change a vote from another seat, then start a game from the host. Confirm that details close and spectators cannot answer. |
 | Timed play | Race with two players. Repeat with a late spectator and a reconnect. In a four-player Climb, change suggestions, rotate captains, try all three lifelines, then bank. Check Leda plays once per card. |

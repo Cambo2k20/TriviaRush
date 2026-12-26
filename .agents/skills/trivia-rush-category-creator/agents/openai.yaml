@@ -1,0 +1,4 @@
+interface:
+  display_name: "Trivia Rush Category Creator"
+  short_description: "Research, playtest and release Trivia Rush categories"
+  default_prompt: "Use $trivia-rush-category-creator to prepare a new category for a private playtest."

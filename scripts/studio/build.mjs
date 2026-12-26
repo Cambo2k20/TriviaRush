@@ -32,6 +32,9 @@ const payload = { bank, revision: commit, mode: commit ? "github" : "local", ico
 const scripts = await Promise.all(
   ["bank.mjs", "client.js", "reviews.js", "exports.js", "audio.js", "refresh.js"].map(studio),
 );
+// Scope the common draft schema separately from the Studio bank filters.
+const model = await read("scripts/category/model.mjs");
+scripts.push("(() => {\n" + model + "\n" + await studio("builder.js") + "\n})();");
 const assets = {
   LOGO: await read("icons/trivia-rush-header-logo.png", "base64"),
   INTER: await read("vendor/fonts/inter-latin.woff2", "base64"),

@@ -126,7 +126,7 @@ npm install
 npm test
 ```
 
-`npm test` checks the bank, Studio in headless Google Chrome, the deployment list below, database flows in PGlite, local configuration, the frontend and the Cloudflare build. Pull requests also run the following checks.
+`npm test` includes `npm run test:r5e` for party eligibility, Climb tallies, rematch title controls and keyboard focus. It checks the bank, Studio in headless Google Chrome, the deployment list below, database flows in PGlite, local configuration, the frontend and the Cloudflare build. Pull requests also run the following checks.
 
 - `npm run test:edge` runs the Discord and privacy tests with Deno and simulated requests.
 - `npm run test:lobby` checks the lobby in headless Google Chrome. It requires Chrome installed locally.
@@ -178,6 +178,8 @@ Apply only missing migrations from `supabase/migrations/` in timestamp order. Th
 36. `20261226015136_achievement_titles.sql` adds 20 titles and recognises saved category levels.
 37. `20261226015140_daily_goals.sql` adds preview goals and the separate bonus switch.
 38. `20261226015144_achievement_results.sql` enables tracking for new games and private results. Follow the [R5 rollout](docs/achievements.md#rollout) before publishing the client.
+39. `20261226041000_party_lobby_eligibility.sql` aligns lobby membership, ballots, readiness, host and roster freeze. Apply before publishing the matching QA01/QA02 client. No switches or Edge Function changes. `npm run test:r5e` uses disposable local databases.
+40. `20261226060800_reviewed_question_corrections.sql` checks all 16 reviewed cards against the previous or approved values and updates them in place. Keep dealt cards, IDs, correct positions and history. Stop on a mismatch. On an existing installation do not replay the seed. Deploy the matching client and recording packs after both R5e migrations. No Edge Function changes. Leave daily goal payments disabled.
 
 For lobby updates, publish the frontend after the database changes. Relaunch open Discord Activities to load the new lobby. Use `supabase/seed.sql` only when setting up a fresh local database.
 

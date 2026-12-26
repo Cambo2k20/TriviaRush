@@ -6,12 +6,20 @@
 
 ## Current limitations
 
+Local Chrome playback completed all 16 corrected cards at normal speed. The longest took about 10.1 seconds. Allow for extra loading time on slow connections. The 22 replacement recordings cover 16 prompts and six choices.
+
 Test account changes with two accounts on the same device. Repeat the Discord checks below after layout changes.
 
 | ID | What a player encounters | Where to look and how to check a fix |
 | --- | --- | --- |
 | B28, N7 | Discord duel links and policy links use a fixed Workers hostname. Phase 6 corrected the page description. | Check `copyDuelInviteLink` and policy link handling in [app.js](../app.js) before a domain change. Test a copied invite from both Discord and the web. |
 | N8 | The original choice order for 13 Solo answers from 17 July could not be verified. Older answers can have missing or late snapshots. | The [migration](../supabase/migrations/20261218204918_phase_7a_review_integrity.sql) and [review tests](../scripts/gameplay-test.mjs) cover four recovered Duel cards, unavailable choices, passes and later bank edits. Recorded grades and points remain authoritative. Matching an old grade alone cannot identify which wrong choice a player picked. |
+
+## Reliability review · R5e
+
+The release includes fixes for [QA01–QA04](qa-r5e.md). Multiplayer tests used simulated players. Further [group sessions](r5e-playtest.md) can inform a separate decision on daily goal payments. Keep payments disabled.
+
+**Small screens.** The first-frame Account overlap, question strip shift and Play Again movement are covered by browser regressions. Real phone layouts and calls still need observation.
 
 ## Gameplay trade-offs
 
@@ -38,7 +46,9 @@ The first match mix distracted players while answering. Check the game show musi
 
 Check Leda in a real voice channel on mobile and desktop. Enable narration for one player only, join late, reconnect, mute and use a Climb swap. Listen for unexpected replays, noisy microphones and interruptions to the call. Browser automation cannot reproduce Discord’s audio routing.
 
-One player reported a card read by the browser voice. The active bank matched the recorded phrases on 25 December and all 6,728 packaged clips decoded. A delayed choice reproduced the switch in simulation. The original incident has no confirmed cause. Test [Leda recovery](solo-voice-playtest.md#in-the-game) on a slow connection. If the indicator turns gold, note the prompt, mode and whether replay restores Leda.
+One player reported a card read by the browser voice. The original incident has no confirmed cause. On 26 December, all 6,728 pre-correction clips decoded locally. Two slow clips at the halfway check and a brief pause during decoding each reproduced avoidable fallback in Chromium. The [player tests](../scripts/voice/player.test.mjs) cover recovery within 2.4 seconds. Missing recordings or sustained interruptions can still trigger whole-card browser speech.
+
+Check [Leda recovery](solo-voice-playtest.md#in-the-game) on a slow connection. Return from the background both during the same question and after a new question arrives. Only the new one should start on a fresh party update. If the indicator turns gold, note the mode, connection conditions and whether Replay restores Leda.
 
 | Check | Expected result |
 | --- | --- |

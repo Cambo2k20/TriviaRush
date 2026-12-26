@@ -4,6 +4,11 @@
   #partyDialog:is([data-phase="pick"], [data-phase="question"], [data-phase="reveal"]) {
     scroll-padding-top: 3.2rem;
   }
+  /* Apply both paddings with the sticky strip's margins, even under reduced motion. */
+  #partyDialog:is([data-phase="pick"], [data-phase="question"], [data-phase="reveal"]) #partyStage,
+  #partyDialog:is([data-phase="pick"], [data-phase="question"], [data-phase="reveal"]) .party-head {
+    transition-property: none;
+  }
   #partyDialog:is([data-phase="pick"], [data-phase="question"], [data-phase="reveal"]) #partyStage {
     gap: 8px;
     padding-block: 0 12px;
@@ -146,7 +151,8 @@
 /* Result, decision, then optional detail. Let the whole card scroll, including
    any delayed XP, save retry controls, and the full answer review link. */
 @media (max-width: 759px), (max-height: 500px) and (pointer: coarse) {
-  #partyDialog[data-phase="final"] #partyStage { gap: 10px; padding: 12px; }
+  /* On rejoin the rematch button must start at its final tap position. */
+  #partyDialog[data-phase="final"] #partyStage { transition-property: none; gap: 10px; padding: 12px; }
   #partyDialog[data-phase="final"] #partyStage .pr-body { gap: 10px; margin: 0; }
   #partyDialog[data-phase="final"] .pr-time { font-size: 1rem; padding: 6px 8px; }
   #partyDialog[data-phase="final"] .pr-kicker { letter-spacing: .06em; }

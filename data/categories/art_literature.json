@@ -191,11 +191,11 @@
   [
     "art_literature-022",
     "easy",
-    "A traditional Japanese haiku is arranged in how many lines?",
+    "How many lines does a haiku in English typically have?",
     "Three",
     "Four",
     "Five",
-    "british_library"
+    "r5e_art_literature_022"
   ],
   [
     "art_literature-023",
@@ -416,11 +416,11 @@
   [
     "art_literature-033",
     "medium",
-    "Who painted The Kiss completed in 1907–08?",
+    "Who painted The Kiss in Vienna’s Belvedere collection?",
     "Gustav Klimt",
     "Egon Schiele",
     "Edvard Munch",
-    "met_collection"
+    "r5e_art_literature_033"
   ],
   [
     "art_literature-034",

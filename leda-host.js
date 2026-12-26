@@ -99,6 +99,7 @@
 
   async function read() {
     if (!enabled || !current || document.hidden) return;
+    current.deferred = false;
     const ticket = generation;
     const lines = content === "question" ? current.lines.slice(0,1) : current.lines;
     unlock();
@@ -120,10 +121,16 @@
   function show(mode, turn, prompt, options) {
     const lines = [prompt, ...options];
     const key = JSON.stringify([mode, turn, lines]);
-    if (current?.key === key) return;
     const samePrompt = current?.mode === mode && current.turn === turn && current.lines[0] === prompt;
-    current = { key, lines, mode, turn };
-    if (content === "question" && samePrompt) return;
+    if (current?.key === key || (content === "question" && samePrompt)) {
+      // Keep the latest choices for Replay. Only a fresh visible update
+      // can automatically start a card first received in the background.
+      current.key = key;
+      current.lines = lines;
+      if (current.deferred) void read();
+      return;
+    }
+    current = { key, lines, mode, turn, deferred: document.hidden };
     silence();
     void read();
   }

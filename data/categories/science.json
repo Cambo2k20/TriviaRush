@@ -515,11 +515,11 @@
   [
     "science-058",
     "medium",
-    "Approximately how many particles are in one mole?",
-    "6.022 × 10^23",
-    "9.81 × 10^2",
-    "3.00 × 10^8",
-    "rsc_periodic"
+    "In scientific notation, what is the exponent of Avogadro’s number?",
+    "23",
+    "21",
+    "25",
+    "r5e_science_058"
   ],
   [
     "science-059",
@@ -758,11 +758,11 @@
   [
     "science-085",
     "hard",
-    "Which type of cell division produces gametes?",
+    "Which type of cell division halves the chromosome count as human gametes form?",
     "Meiosis",
     "Mitosis",
     "Binary fission",
-    "genome"
+    "r5e_science_085"
   ],
   [
     "science-086",

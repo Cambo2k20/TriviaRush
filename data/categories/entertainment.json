@@ -623,11 +623,11 @@
   [
     "entertainment-080",
     "medium",
-    "A common blues progression spans how many bars?",
+    "How many bars are in the most common blues form?",
     "Twelve",
     "Eight",
     "Ten",
-    "loc_entertainment"
+    "r5e_entertainment_080"
   ],
   [
     "entertainment-115",
@@ -695,11 +695,11 @@
   [
     "entertainment-122",
     "medium",
-    "Which musician recorded the jazz album Kind of Blue?",
+    "Who led the recording sessions for the 1959 jazz album Kind of Blue?",
     "Miles Davis",
     "John Coltrane",
     "Thelonious Monk",
-    "loc_entertainment"
+    "r5e_entertainment_122"
   ],
   [
     "entertainment-123",
