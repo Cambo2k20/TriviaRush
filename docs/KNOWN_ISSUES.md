@@ -15,7 +15,9 @@ Test account changes with two accounts on the same device. Repeat the Discord ch
 
 ## Reliability review · R5e
 
-The [defect register](qa-r5e.md) covers stale Climb tallies, expired lobby votes, title controls after a rematch vote and captain keyboard focus. All four reproduced in isolation on 26 December. Repeat the [three-evening checklist](r5e-playtest.md) in Discord before drawing conclusions about player behaviour or goal payments.
+[Candidate #114](https://github.com/Cambo2k20/TriviaRush/pull/114) includes fixes for [QA01–QA04](qa-r5e.md). Run `npm run test:r5e` and confirm the Climb tally, lobby vote, title controls and keyboard focus during the [three-evening Discord playtest](r5e-playtest.md). Keep goal payments off.
+
+**Small-screen check.** At 320 × 640, Windows Chrome 159 reported a covered Account button in the guest view on both main `21d113f` and the original test build `c9693d8`. The same check passed in Chromium 151 and on GitHub. Recheck the button on a small phone and distinguish any physical overlap from browser emulation.
 
 ## Gameplay trade-offs
 

@@ -17,7 +17,7 @@ The rewards roadmap uses R1 to R6 to distinguish it from the earlier numbered re
 | R3 | [Category XP in Discord games and 80 mastery titles](GAME_DESIGN.md#category-mastery) | [Delivered](https://github.com/Cambo2k20/TriviaRush/pull/103) · [Discord checks](KNOWN_ISSUES.md#verify-in-discord) |
 | R4 | [Shop and collection with 12 permanent cosmetics](GAME_DESIGN.md#shop-and-collection) | [Delivered](https://github.com/Cambo2k20/TriviaRush/pull/104) with [spending enabled](wallet.md#r4-rollout) |
 | R5a–d | [20 achievement titles and three rotating goals](achievements.md) | [Preview release](https://github.com/Cambo2k20/TriviaRush/pull/109). Tracking enabled. Goal payments off. |
-| R5e | Three evenings of [playtesting](achievements.md#playtest) with friends | Pending. Decide on bonus payments separately. |
+| R5e | Three evenings of [playtesting](r5e-playtest.md) with friends | [Party fixes in review](qa-r5e.md). Discord sessions pending. Decide on bonus payments separately. |
 | R6 | Shop expansion, sponsored trophies and optional reputation messages | Proposed |
 
 Initial playtest feedback was positive on 26 December. The R5e trial covers the new goals separately. Keep all scoring rules and all three Climb lifelines independent of a player's wallet.

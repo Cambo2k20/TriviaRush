@@ -2,9 +2,13 @@
 
 **26 December 2026 · [main 21d113f](https://github.com/Cambo2k20/TriviaRush/commit/21d113fd817e13ddeccd07ee9cadf72df6929e8d)** · [Rules](GAME_DESIGN.md) · [R5e checklist](r5e-playtest.md) · [Integration board](https://github.com/Cambo2k20/TriviaRush/issues/110)
 
-**Keep goals in preview.** Address the Climb tally and expired lobby vote before interpreting rematches or banking choices. Both can change what the group decides to do. Four defects reproduced in isolation. No scoring, early answer disclosure or duplicate debit failure reproduced in the cases below. Genuine Discord sessions and physical device checks remain open.
+**Candidate [#114](https://github.com/Cambo2k20/TriviaRush/pull/114)** includes all four fixes. The original diagnostics failed on [c9693d8](https://github.com/Cambo2k20/TriviaRush/commit/c9693d8f9b7b538357340eb0272b7327fab82a07) and passed together in a local simulation with the fixes. Real Discord and physical device checks remain open. Keep goal payments off.
 
-## Prioritised defects
+- [#116](https://github.com/Cambo2k20/TriviaRush/pull/116) updates the tally when presence changes and checks lobby membership through to game start. Apply the [forward migration](../supabase/migrations/20261226041000_party_lobby_eligibility.sql) before the client on an authorised rollout.
+- [#115](https://github.com/Cambo2k20/TriviaRush/pull/115) separates rematch controls from title saves in both modes.
+- [#117](https://github.com/Cambo2k20/TriviaRush/pull/117) keeps focus on a valid captain action during a refresh. The [eligibility suite](../scripts/party-eligibility-test.mjs) also checks this during a disconnect and return.
+
+## Original findings on 21d113f
 
 Priority is the suggested order of work. High means a wrong live decision or blocked group. Medium means a broken action with a workaround. Low means a recoverable interaction problem. No evidence of player data loss or a production incident was collected.
 
@@ -57,13 +61,13 @@ Existing coverage was reviewed before adding tests. The new [series and handover
 | Risk | Coverage and observed result |
 | --- | --- |
 | Simultaneous answers and retries | Two independent PostgreSQL connections with confirmed lock contention. Conflicting taps kept one choice and one input. Five further pairs of overlapping answers retained both results. Concurrent votes produced one fresh start and one settled finish per player. |
-| Disconnect, expiry and host migration | Existing [party](../scripts/party-rush-test.mjs) and [rematch](../scripts/party-rematch-test.mjs) tests exercise bounded grace, old-device rejection, deliberate exits, duplicate and stale votes, expiry, 2–0 and 2–1 session totals. New Climb test restores the old captain's choice on another device without reclaiming command. QA01 and QA02 remain open. |
+| Disconnect, expiry and host migration | Existing [party](../scripts/party-rush-test.mjs) and [rematch](../scripts/party-rematch-test.mjs) tests exercise bounded grace, old-device rejection, deliberate exits, duplicate and stale votes, expiry, 2–0 and 2–1 session totals. New Climb test restores the old captain's choice on another device without reclaiming command. The candidate covers QA01 and QA02 in `npm run test:r5e`. |
 | Account changes and spectators | Delayed final delivered after changing accounts left the new player without the old receipt, host actions or unlocks. Late watchers received no XP, goal board, coins or premature choices, including seat 17. Tested synthetic identities and stubbed Edge requests. |
 | Question rotation and visibility | No ID repeated within any measured series. Locked choices stayed private until reveal. [Previous coverage](../scripts/party-rush-test.mjs) exercises reserved deals, unused spares, exhausted categories and separate servers. This cannot detect every pair of similar facts. |
 | Scoring and rematches | Recomputed each perfect hit from server milliseconds, fastest and streak. Six hits gave 100 category XP, 72 coins on the first UTC win and 47 on later same-day wins. Six wrong submissions gave 20 coins and zero XP. Session wins, accuracy and best streak survived repeated votes. |
 | The Climb | Rotation after a silent drop, swap and stale retry, 50/50, protected miss and bank at 100. Four contributors each earned 10 coins with personal XP of 30, 10, 0 and 10. [Existing checks](../scripts/wallet-party-rewards-test.mjs) cover all banks, checkpoints, losses and summit. |
 | Shop, claims and R5 | Native races exercised a two-tab Mint purchase, overspend, concurrent credits, independent first wins and Daily claims, titles and removal. Five straight wins tested Perfect Timing, On a Roll, Quick off the Mark and Public Enemy No. 1. The new preview tests assert no paid goal claims and check that the day’s rotation advances. Existing [goal tests](../scripts/daily-goals-test.mjs) include simulated trial logic in disposable fixtures. |
-| Controls and layout | Local Chromium with fictional replies, 320 × 640, 390 × 844, 704 × 320, 1024 × 576 and 1280 × 800 for the targeted UI checks. The mobile suite also covers 390 × 704, enlarged text, simulated insets, tap locks, long answers, keyboard, shop closure and PiP. QA03 and QA04 remain open. |
+| Controls and layout | Local Chromium with fictional replies, 320 × 640, 390 × 844, 704 × 320, 1024 × 576 and 1280 × 800 for the targeted UI checks. The mobile suite also covers 390 × 704, enlarged text, simulated insets, tap locks, long answers, keyboard, shop closure and PiP. Check QA03 and QA04 again in Discord. |
 
 ### Repeated games
 
@@ -84,12 +88,12 @@ Use Node 22 at the repository root. Install with `npm ci`. The database tests us
 
 | Command | Purpose |
 | --- | --- |
-| `npm test` | Main suite, including the short R5e series and account response checks |
+| `npm test` | Main suite, including `test:r5e`, the short R5e series and account response checks |
 | `R5E_SOAK=1 npm run test:baseline` | Extended 20 / 20 / 5 / 5 race sequence in PGlite, plus a four-player Climb. Runtime differs from the native measurements. |
 | `npm run test:solo-cron` | Docker PostgreSQL with scheduled jobs, lock contention and purchase races |
 | `npm run test:edge` | Authentication, membership and privacy with stubbed network calls |
 | `npm run test:lobby` and `node scripts/voice/check-layout.mjs` | Browser layouts, interruptions and local playback |
-| `node --test scripts/r5e-diagnostics.mjs` | Four open defect reproductions. This separate command exits non-zero on the assessed revision. Each assertion describes the desired behaviour. |
-| `node --test --test-name-pattern=QA03 scripts/r5e-diagnostics.mjs` | Verify one owner's fix. Substitute the corresponding ID, then move the passing case into required CI coverage. |
+| `npm run test:r5e` | Run the four original diagnostics and seven lobby and Climb eligibility tests in isolation. |
+| `node --test --test-name-pattern=QA03 scripts/r5e-diagnostics.mjs` | Run a single diagnostic. Substitute the corresponding ID. |
 
 Run the [integration comparison](integration.md#automated-checks) against the exact main revision. Recheck both lobby games after any fix touching shared party routing, stage rendering or account state. Do not edit historical migrations.

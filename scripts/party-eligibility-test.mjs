@@ -107,12 +107,21 @@ scenario("QA01 · presence-only changes remove and restore live suggestions, wit
     const tally = i => find(".pr-option:nth-child(" + (i+1) + ") .cl-tally")?.textContent || "";
     const rowPick = seat => doc.querySelector('#partyPlayers [data-seat="'+seat+'"] b')?.textContent;
     assert.deepEqual([tally(right), tally(wrong)], ["2 picks", "1 pick"]);
+    // QA01 + QA04: a presence change redraws the tally without changing the captain's decision.
+    find("[data-party=swap]").click();
+    const checkConfirmation = () => {
+      assert.equal(doc.activeElement, find("[data-party=confirm]"));
+      assert.equal(doc.activeElement.disabled, false);
+    };
+    checkConfirmation();
     respond(dropped); poll();
     await until(() => doc.querySelectorAll("#partyPlayers .away").length === 2);
     assert.deepEqual([tally(right), tally(wrong), rowPick(bState.me), rowPick(cState.me)], ["", "1 pick", "", ""]);
+    checkConfirmation();
     respond(await call(a)); poll();
     await until(() => tally(right) === "1 pick");
     assert.deepEqual([tally(right), tally(wrong)], ["1 pick", "1 pick"]);
+    checkConfirmation();
     // Explicit leave + join restores the same playing seat and selection.
     b.client = randomUUID();
     await call(b, "join");

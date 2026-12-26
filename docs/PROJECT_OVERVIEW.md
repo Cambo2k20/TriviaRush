@@ -63,6 +63,7 @@ Use Node.js 22 to match [CI](../.github/workflows/verify.yml). Run commands from
 | Install pinned dependencies and run the main suite | `npm ci` followed by `npm test` |
 | Check committed migration history against main and guard private files | `npm run test:integration -- <full-main-SHA>` |
 | Exercise migrations with PGlite | `npm run test:baseline` |
+| Recheck party eligibility, Climb tallies, rematch controls and keyboard focus | `npm run test:r5e` (also runs in `npm test`) · [QA01–QA04](qa-r5e.md) |
 | Check browser flows and the distribution boundary | `npm run test:frontend` and `npm run test:cloudflare` |
 | Exercise real scheduled Solo settlement with Docker | `npm run test:solo-cron` |
 | Check Edge Functions with stubbed network calls | `npm run test:edge` |
