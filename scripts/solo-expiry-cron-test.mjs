@@ -6,6 +6,7 @@ import { testAchievementConcurrency } from "./achievement-titles-test.mjs";
 import { testDailyGoalConcurrency } from "./daily-goals-test.mjs";
 import { testCoinShopConcurrency } from "./coin-shop-test.mjs";
 import { testMasteryConcurrency } from "./mastery-concurrency-test.mjs";
+import { testPartyConcurrency } from "./party-concurrency-test.mjs";
 import { testWalletConcurrency } from "./wallet-concurrency-test.mjs";
 
 const root = resolve(import.meta.dirname, "..");
@@ -39,6 +40,7 @@ try {
     client.stdin.on("error", reject);
     client.stdin.end(input);
   });
+  await testPartyConcurrency(query);
   await testWalletConcurrency(query);
   await testMasteryConcurrency(query);
   await testCoinShopConcurrency(query);

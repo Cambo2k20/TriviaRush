@@ -104,7 +104,8 @@ async function integration() {
     let reply = {me:1,host:1,picker:1,number:9,players:names,phase:"final",step:"first",mode:"rush",
       server_now:"2026-12-26T19:00:00Z",best_of_three:true,rematch:{total:2,ready:0},achievements:result,
       reward:{pending:false,total:25,items:[{reason:"rush_finish",amount:20},{reason:"goal_play",amount:5}]}};
-    const party = w.createPartyRush({getContext:()=>({sdk,user:player}),mastery,request:async()=>ok(reply)});
+    let pending;
+    const party = w.createPartyRush({getContext:()=>({sdk,user:player}),mastery,request:async()=>pending ?? ok(reply)});
     party.open();
     const stage=get("partyStage");
     const find=s=>stage.querySelector(s);
@@ -140,6 +141,28 @@ async function integration() {
     await wait(0);
     assert.ok(!find(".new-award") && get("accountMastery").hidden);
     party.reset(false);
+
+    // A final response can arrive after a different account has joined.
+    // Neither the previous player's receipt nor unlocks may return.
+    let release;
+    pending = new Promise(resolve => { release = resolve; });
+    party.open();
+    await until(() => get("partyDialog").open);
+    const oldResult = reply;
+    party.reset(false);
+    player.id = "second";
+    mastery.setAvailable(true, player.id);
+    pending = null;
+    reply = {...reply, step:"second", me:2, reward:undefined, achievements:undefined};
+    party.open();
+    await until(() => find("[data-party=again]"));
+    release(ok(oldResult));
+    await wait(0);
+    assert.ok(!find(".wallet-result") && !find(".achievement-result"));
+    assert.doesNotMatch(stage.textContent, /No Assistance|Daily goal/);
+    assert.ok(!find("[data-party=back]"), "The new account is not the host");
+    party.reset(false);
+    mastery.setAvailable(false);
     next={error:{code:"PGRST202"}};
     open();
     await until(()=>!get("masteryEditor").hidden);
