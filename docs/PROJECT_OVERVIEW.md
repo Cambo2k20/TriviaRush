@@ -54,11 +54,14 @@ See [the changelog](CHANGELOG.md) for release history and [the roadmap](ROADMAP.
 
 ## Development and release
 
+For parallel work, check the [integration board](https://github.com/Cambo2k20/TriviaRush/issues/110) and follow the [branch, handover and combined release guide](integration.md). Each task has its own worktree. The designated integration chat coordinates approved releases.
+
 Use Node.js 22 to match [CI](../.github/workflows/verify.yml). Run commands from the repository root.
 
 | Goal | Command |
 | --- | --- |
 | Install pinned dependencies and run the main suite | `npm ci` followed by `npm test` |
+| Check committed migration history against main and guard private files | `npm run test:integration -- <full-main-SHA>` |
 | Exercise migrations with PGlite | `npm run test:baseline` |
 | Check browser flows and the distribution boundary | `npm run test:frontend` and `npm run test:cloudflare` |
 | Exercise real scheduled Solo settlement with Docker | `npm run test:solo-cron` |

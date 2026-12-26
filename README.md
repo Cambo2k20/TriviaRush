@@ -6,6 +6,8 @@ Trivia Rush is a browser-based trivia game with 15 controlled question categorie
 
 Start with the [project overview](docs/PROJECT_OVERVIEW.md) for the game, code map and test commands.
 
+For parallel development, check the [integration board](https://github.com/Cambo2k20/TriviaRush/issues/110) and follow the [handover and release guide](docs/integration.md).
+
 - **Planning** · [Roadmap](docs/ROADMAP.md) · [Decisions](docs/DECISIONS.md) · [Changelog](docs/CHANGELOG.md)
 - **Gameplay and presentation** · [Game design](docs/GAME_DESIGN.md) · [Design system](docs/DESIGN_SYSTEM.md)
 - **Quality** · [Question standards](docs/QUESTION_STANDARDS.md) · [Known issues](docs/KNOWN_ISSUES.md)
