@@ -24,7 +24,7 @@ These are current rules. Changing them would affect how friends compare scores o
 
 ## Verify in Discord
 
-Check the [M0 to M4 mobile layouts](MOBILE_FRAME.md#checks-on-phones) on iPhone and Android. Try voting in a four-player party, returning to Solo, changing category and starting a round. Confirm that the Activity controls clear the game header in both orientations and the keyboard leaves the focused action reachable. On a small phone, try the last answer, Bank and all three lifelines, then vote for a rematch while rewards load. Browser fixtures can reproduce covered controls but cannot measure Discord’s native overlays.
+Initial mobile playtest feedback was positive. For device-specific coverage, check the [M0 to M4 mobile layouts](MOBILE_FRAME.md#checks-on-phones) on iPhone and Android. Try voting in a four-player party, returning to Solo, changing category and starting a round. Confirm that the Activity controls clear the game header in both orientations and the keyboard leaves the focused action reachable. On a small phone, try the last answer, Bank and all three lifelines, then vote for a rematch while rewards load. Browser fixtures can reproduce covered controls but cannot measure Discord’s native overlays.
 
 Verify [R5](achievements.md#playtest) with two and four friends in Discord. On the smallest phone, reveal a title and a goal together. Try Play again before expanding the details. Reconnect, change accounts and confirm progress stays private. Check that the equipped title replaces the old one on other devices. Verify the preview leaves existing coin amounts intact.
 

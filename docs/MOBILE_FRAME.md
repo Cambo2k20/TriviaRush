@@ -64,7 +64,7 @@ Use 48 px above and 34 px below as simulated Discord insets. At 320 × 640, 390 
 
 ## Checks on phones
 
-**Physical device checks are pending.** M0 to M4 have browser coverage with simulated insets. Verify the deployed Activity on iOS and Android using the checks below. Use test accounts and redact identifiers, balances and names.
+**26 December 2026.** The initial playtest received positive feedback. Device models, orientations and individual scenarios were not recorded. M0 to M4 have browser coverage with simulated insets. Verify the deployed Activity on iOS and Android using the checks below. Use test accounts and redact identifiers, balances and names.
 
 | Scenario | Record and verify |
 | --- | --- |

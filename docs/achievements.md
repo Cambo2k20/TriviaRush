@@ -35,7 +35,7 @@ Open **Account → Titles & goals** with a permanent profile. The collection hol
 | Jack of All Trades | Reach level 3 in each of the original 16 categories. |
 | Walking Wikipedia | Reach level 5 in each of the original 16 categories. |
 
-The last two titles recognise saved levels, using the fixed list in the [catalogue migration](../supabase/migrations/20261226005349_achievement_titles.sql). Future categories cannot replace any of those 16. Other counters start with newly tracked games. No automatic equip, historical match bonuses or replay of old results.
+The last two titles recognise saved levels, using the fixed list in the [catalogue migration](../supabase/migrations/20261226015136_achievement_titles.sql). Future categories cannot replace any of those 16. Other counters start with newly tracked games. No automatic equip, historical match bonuses or replay of old results.
 
 ## Daily goals
 
@@ -55,6 +55,8 @@ A finish can complete multiple goals. Each slot counts once per profile per UTC 
 - Private server events retain counts and outcomes. Title unlocks and goal claims are unique. The existing wallet job retries failures in order. A delayed payment keeps the amount reserved at completion. Reading results never awards extra progress.
 
 ## Rollout
+
+On 26 December 2026 the four migrations were applied to production in order. Tracking is enabled for new games. The launch check found 20 achievements, 80 mastery titles, no wallet discrepancies and no bonus start date. The sequence below is for fresh installations and release verification.
 
 1. Verify the current [mobile checks](MOBILE_FRAME.md#checks-on-phones) and the R1–R4 playtest in Discord. Use a disposable database for rehearsals. Run `npm test`, `npm run test:solo-cron`, `npm run test:edge`, `npm run test:lobby` and `node scripts/voice/check-layout.mjs`.
 2. On release approval, follow [README steps 35–38](../README.md#database-deployment) after R4. Install events, titles, preview goals and the final results integration in order. The last migration enables tracking for new games. Existing games keep their original rules. Publish the client after the database. No new Edge Function or cron schedule is needed.

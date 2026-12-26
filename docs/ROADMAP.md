@@ -15,12 +15,12 @@ The rewards roadmap uses R1 to R6 to distinguish it from the earlier numbered re
 | R2a | [Finish, accuracy, first-win and Daily payments](GAME_DESIGN.md#rush-coins) with private receipts | [Delivered](https://github.com/Cambo2k20/TriviaRush/pull/101), earnings live for new games |
 | R2b | [The Climb](GAME_DESIGN.md#the-climb) banking, checkpoints and summit rewards for each eligible player | [Delivered](https://github.com/Cambo2k20/TriviaRush/pull/101), earnings live for new games |
 | R3 | [Category XP in Discord games and 80 mastery titles](GAME_DESIGN.md#category-mastery) | [Delivered](https://github.com/Cambo2k20/TriviaRush/pull/103) · [Discord checks](KNOWN_ISSUES.md#verify-in-discord) |
-| R4 | [Shop and collection with 12 permanent cosmetics](GAME_DESIGN.md#shop-and-collection) | Implemented · [spending starts paused](wallet.md#r4-rollout) |
-| R5a–d | [20 achievement titles and three rotating goals](achievements.md) | Implemented for review. Bonuses off. Real Discord checks outstanding. |
+| R4 | [Shop and collection with 12 permanent cosmetics](GAME_DESIGN.md#shop-and-collection) | [Delivered](https://github.com/Cambo2k20/TriviaRush/pull/104) with [spending enabled](wallet.md#r4-rollout) |
+| R5a–d | [20 achievement titles and three rotating goals](achievements.md) | [Preview release](https://github.com/Cambo2k20/TriviaRush/pull/109). Tracking enabled. Goal payments off. |
 | R5e | Three evenings of [playtesting](achievements.md#playtest) with friends | Pending. Decide on bonus payments separately. |
 | R6 | Shop expansion, sponsored trophies and optional reputation messages | Proposed |
 
-The first playtest covers R1 to R4 together. Keep all scoring rules and all three Climb lifelines independent of a player's wallet.
+Initial playtest feedback was positive on 26 December. The R5e trial covers the new goals separately. Keep all scoring rules and all three Climb lifelines independent of a player's wallet.
 
 ## Delivered
 
@@ -54,7 +54,7 @@ Phase numbers have been reused. The second independent assessment called its soc
 
 - Verify the [frame, party lobby and Solo home](MOBILE_FRAME.md#checks-on-phones) in Discord on iPhone and Android. Browser checks cover simulated insets and test accounts.
 - **[M4 · Play and results](MOBILE_FRAME.md#m4--play-and-results)** has browser coverage. Check long questions, captain controls and the order of rematch and reward details on the two phones before signing off.
-- **M5 · Discord playtest and rollout** covers testing with friends and the remaining release checks.
+- **M5 · Discord playtest and rollout** received positive initial feedback. Record the devices and scenarios covered on the next pass.
 
 ## What party history covers
 

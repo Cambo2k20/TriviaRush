@@ -172,10 +172,10 @@ Apply only missing migrations from `supabase/migrations/` in timestamp order. Th
 32. `20261225071843_party_mastery.sql` records personal grades in new Discord games and awards category XP at the finish. Active games keep their original rules until a new start.
 33. `20261225071847_mastery_display.sql` adds private result summaries and visible titles to party views. Publish the client after all three migrations. R3 needs no change to the coin switch, Edge Functions or historical XP.
 34. `20261225074614_coin_shop.sql` installs the catalogue, receipts, collection, lobby visibility and shop controls. Apply before publishing the client. Spending starts paused. Existing earnings, titles and Edge Functions are unchanged.
-35. `20261226005347_achievement_events.sql` adds private completion tracking. It starts off.
-36. `20261226005349_achievement_titles.sql` adds 20 titles and recognises saved category levels.
-37. `20261226005350_daily_goals.sql` adds preview goals and the separate bonus switch.
-38. `20261226005352_achievement_results.sql` enables tracking for new games and private results. Follow the [R5 rollout](docs/achievements.md#rollout) before publishing the client.
+35. `20261226015131_achievement_events.sql` adds private completion tracking. It starts off.
+36. `20261226015136_achievement_titles.sql` adds 20 titles and recognises saved category levels.
+37. `20261226015140_daily_goals.sql` adds preview goals and the separate bonus switch.
+38. `20261226015144_achievement_results.sql` enables tracking for new games and private results. Follow the [R5 rollout](docs/achievements.md#rollout) before publishing the client.
 
 For lobby updates, publish the frontend after the database changes. Relaunch open Discord Activities to load the new lobby. Use `supabase/seed.sql` only when setting up a fresh local database.
 
