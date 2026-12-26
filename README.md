@@ -178,6 +178,7 @@ Apply only missing migrations from `supabase/migrations/` in timestamp order. Th
 36. `20261226015136_achievement_titles.sql` adds 20 titles and recognises saved category levels.
 37. `20261226015140_daily_goals.sql` adds preview goals and the separate bonus switch.
 38. `20261226015144_achievement_results.sql` enables tracking for new games and private results. Follow the [R5 rollout](docs/achievements.md#rollout) before publishing the client.
+39. `20261226041000_party_lobby_eligibility.sql` aligns lobby membership, ballots, readiness, host and roster freeze. Apply before publishing the matching QA01/QA02 client. No switches or Edge Function changes. Run `node --test scripts/party-eligibility-test.mjs` on a disposable local database.
 
 For lobby updates, publish the frontend after the database changes. Relaunch open Discord Activities to load the new lobby. Use `supabase/seed.sql` only when setting up a fresh local database.
 
