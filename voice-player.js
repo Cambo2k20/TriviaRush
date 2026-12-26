@@ -18,7 +18,7 @@ function createSoloVoicePlayer({ audio, destination, load, status, timeout = 240
 
   // Keep the first request alive if it is merely slow. A single fresh copy
   // can rescue a stalled last clip without downloading the whole card again.
-  async function clip(file, signal, isLast) {
+  function clip(file, signal) {
     async function decode(refresh) {
       if (signal.aborted || document.hidden) throw new Error("Reading cancelled");
       const bytes = await load(prefix + file, signal, refresh);
@@ -26,28 +26,60 @@ function createSoloVoicePlayer({ audio, destination, load, status, timeout = 240
       return audio.decodeAudioData(bytes);
     }
 
-    let timer;
+    let retry;
     const first = decode(false);
     const backup = new Promise((resolve, reject) => {
       let started = false;
-      function retry() {
+      retry = () => {
         if (started) return;
         started = true;
         resolve(decode(true));
-      }
-      timer = setTimeout(() => {
-        if (isLast()) retry();
-      }, timeout / 2);
+      };
       first.catch(error => {
         if (signal.aborted || document.hidden || error?.retryable === false) reject(error);
         else retry();
       });
     });
-    try {
-      return await Promise.any([first, backup]);
-    } finally {
-      clearTimeout(timer);
+    return { ready: Promise.any([first, backup]), retry };
+  }
+
+  async function prepare(files, signal) {
+    const resumed = audio.resume();
+    const pending = new Set(files.map(file => clip(file, signal)));
+    // The last outstanding clip can emerge *after* the halfway check.
+    // Never issue a second wave of requests on a slow connection.
+    let halfway = false;
+    function retryLast() {
+      if (halfway && pending.size === 1) {
+        const [last] = pending;
+        last.retry();
+      }
     }
+    const midpoint = setTimeout(() => {
+      halfway = true;
+      retryLast();
+    }, timeout / 2);
+    signal.addEventListener("abort", () => clearTimeout(midpoint), { once: true });
+    const clips = Array.from(pending, async request => {
+      const buffer = await request.ready;
+      pending.delete(request);
+      retryLast();
+      return buffer;
+    });
+    const [, ...buffers] = await Promise.all([resumed, ...clips]);
+
+    // A call can interrupt output while the MP3s decode. Give the existing
+    // context the rest of this reading's deadline to recover, without taking
+    // over the mixer's state handler or starting a new clock.
+    const paused = () => audio.state === "suspended" || audio.state === "interrupted";
+    if (!signal.aborted && paused()) {
+      await new Promise(resolve => {
+        audio.addEventListener("statechange", () => {
+          if (!paused()) resolve();
+        }, { signal });
+      });
+    }
+    return buffers;
   }
 
   async function play(question, fallback, rate = 1) {
@@ -62,15 +94,11 @@ function createSoloVoicePlayer({ audio, destination, load, status, timeout = 240
       if (!audio || !Array.isArray(files) || files.length < 1 || files.length > 4 ||
           !files.every(name => /^[a-f0-9]{64}\.mp3$/.test(name))) throw new Error("No voice pack");
       status("loading");
-      let pending = files.length;
-      const ready = Promise.all([audio.resume(), ...files.map(async file => {
-        const buffer = await clip(file, controller.signal, () => pending === 1);
-        pending--;
-        return buffer;
-      })]);
-      const [, ...buffers] = await Promise.race([ready, new Promise((_, reject) => {
+      const deadline = new Promise((_, reject) => {
         timer = setTimeout(() => reject(new Error("Audio timeout")), timeout);
-      })]);
+        controller.signal.addEventListener("abort", () => reject(new Error("Reading cancelled")), { once: true });
+      });
+      const buffers = await Promise.race([prepare(files, controller.signal), deadline]);
       if (current !== generation || document.hidden) return;
       if (audio.state !== "running") throw new Error("Audio paused");
       const start = audio.currentTime + 0.015;
