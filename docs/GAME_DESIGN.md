@@ -47,7 +47,7 @@ Friends see your chosen styles beside your alias in the party lobby. Your collec
 
 ## Achievements and goals
 
-Open **Account → Titles & goals** to switch between **Mastery** and **Achievements**. You can wear one title from either collection. An unlock never changes what you wear. Your result shows the first new achievement with an Equip button. Expand the list to see any others.
+Open **Account → Titles & goals** to switch between **Mastery** and **Achievements**. You can wear one title from either collection. An unlock never changes what you wear. Your result shows **Equip title** for the first new achievement. Expand the list to see the others. In Party Rush and The Climb you can still equip a title after choosing **Play again** or **Cancel rematch** while the result is open.
 
 The [20 achievements](achievements.md#titles) recognise Climb decisions, multiplayer races and personal milestones. Today’s [three goals](achievements.md#daily-goals) reset at midnight UTC. The first two can be completed alone. The third encourages playing together in a Discord lobby. Goals begin in preview. A later bonus trial can add up to 25 Rush Coins per day across all servers. Neither titles nor goals change scores, checkpoints or lifelines.
 
