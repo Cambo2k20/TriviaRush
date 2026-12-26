@@ -35,18 +35,26 @@ const until = async test => {
 };
 
 if (process.argv.includes("--browser")) await browserChecks();
-else await integration();
+else {
+  await integration();
+  for (const mode of ["rush", "climb"]) await rematchTitles(mode);
+}
 
-async function integration() {
+function achievementWindow() {
   const {window:w} = new JSDOM(html, {url:"https://example.test/", runScripts:"outside-only",pretendToBeVisual:true});
-  const get = id => w.document.getElementById(id);
-  const player = {id:"test", is_anonymous:false};
-  const sdk = {guildId:"guild",instanceId:"room", commands:{}};
   w.scrollTo = () => {};
   w.HTMLDialogElement.prototype.showModal ??= function () { this.open = true; };
   w.HTMLDialogElement.prototype.close ??= function () { this.open = false; };
+  for (const name of scripts) w.eval(readFileSync(name+".js","utf8"));
+  return w;
+}
+
+async function integration() {
+  const w = achievementWindow();
+  const get = id => w.document.getElementById(id);
+  const player = {id:"test", is_anonymous:false};
+  const sdk = {guildId:"guild",instanceId:"room", commands:{}};
   try {
-    for (const name of scripts) w.eval(readFileSync(name+".js","utf8"));
     const writes = [];
     let next = ok(inventory);
     const mastery = w.createMasteryTitles({
@@ -146,6 +154,119 @@ async function integration() {
     assert.equal(get("masteryName").textContent,"Researcher");
     assert.ok(get("titleModes").hidden && !goal.childElementCount);
     console.log("PASS title switching, locked previews, progress, privacy, votes, retries and fallback");
+  } finally { w.close(); }
+}
+
+// Use the real party and title controllers. Hold the two RPCs independently so
+// a vote, withdrawal or retry can finish on either side of a title save.
+async function rematchTitles(mode) {
+  const w = achievementWindow();
+  try {
+    const user = { id:"first" }, sdk = { guildId:"guild", instanceId:"room", commands:{} };
+    const players = ["A","B"].map((name,i) => ({ seat:i+1, name, playing:true, online:true,
+      rank:i+1, hits:5, score:900-i, stats:{}, rounds_won:2-i }));
+    const climb = mode === "climb" ? { result:"bank", points:100, suggestions:{},
+      ladder:[10,20,50,100,250,500,1000,2000,5000,10000,50000,100000], checkpoints:[4,8] } : null;
+    const data = { mode, climb, players, me:1, host:1, picker:1, phase:"final", step:"first",
+      number:climb ? 5 : 9, best_of_three:!climb, server_now:"2026-12-26T19:00:00Z",
+      rematch:{total:2,ready:0,mine:false}, achievements:result };
+    const votes = [], saves = [];
+    const hold = (queue, id) => {
+      const pending = Promise.withResolvers();
+      queue.push({ id, ...pending });
+      return pending.promise;
+    };
+    const onlyRequest = (queue, id) => {
+      assert.deepEqual(queue.map(request => request.id),[id]);
+      return queue.shift();
+    };
+    const mastery = w.createMasteryTitles({ readAll:async () => ok(inventory), equipAll:id => hold(saves,id) });
+    const party = w.createPartyRush({ getContext:() => ({sdk,user}), mastery,
+      request:({p_action}) => ["v2:join","v2:view"].includes(p_action)
+        ? ok(structuredClone(data)) : hold(votes,p_action) });
+    const find = selector => w.document.querySelector("#partyStage " + selector);
+    const action = kind => find('[data-party="' + kind + '"]');
+    mastery.setAvailable(true,user.id);
+    party.open();
+    await until(() => find(".new-award button"));
+    const first = find(".new-award button"), more = find(".new-awards details");
+    const second = more.querySelector("button");
+    more.open = find(".goal-board").open = true;
+    const checkCard = () => {
+      assert.ok(first.isConnected && second.isConnected && more.open && find(".goal-board").open);
+      assert.ok(!first.disabled && !second.disabled, mode + " title controls belong to the title save");
+    };
+    const vote = kind => {
+      const button = action(kind);
+      button.click();
+      button.click();
+      assert.ok(button.disabled && action("back").disabled);
+      checkCard();
+      return onlyRequest(votes,"v2:"+kind);
+    };
+    const [initial, expanded] = result.titles;
+    const confirm = title => onlyRequest(saves,title.id).resolve(ok({...inventory,equippedId:title.id}));
+
+    const again = vote("again");
+    data.rematch = {total:2,ready:1,mine:true};
+    again.resolve(ok(structuredClone(data)));
+    await until(() => action("withdraw"));
+    checkCard();
+    first.click();
+    first.click();
+    second.click();
+    const cancel = vote("withdraw");
+    data.rematch = {total:2,ready:0,mine:false};
+    cancel.resolve(ok(structuredClone(data)));
+    await until(() => action("again"));
+    checkCard();
+    assert.equal(find(".award-status").textContent,"Saving title.");
+    assert.ok([first,second].every(b => b.getAttribute("aria-disabled") === "true"));
+    second.click();
+    confirm(initial);
+    await until(() => first.textContent === "Equipped");
+
+    // A lost vote reply leaves the existing result on screen until the next read.
+    vote("again").reject(new Error("offline"));
+    await until(() => w.document.getElementById("partyConnection").textContent === "Reconnecting");
+    checkCard();
+    first.click();
+    second.click();
+    onlyRequest(saves,expanded.id).resolve({error:{code:"PT403"}});
+    await until(() => find(".award-status").textContent.includes("confirm"));
+    w.document.querySelector("#partyNotice [data-party=retry]").click();
+    await until(() => !action("again").disabled);
+    checkCard();
+    second.click();
+    confirm(expanded);
+    await until(() => second.textContent === "Equipped");
+    assert.equal(first.textContent,"Equip title");
+
+    // An old reply must neither confirm nor unlock the new player's pending save.
+    first.click();
+    const oldSave = onlyRequest(saves,initial.id);
+    party.reset(false);
+    mastery.setAvailable(false);
+    user.id = "second";
+    mastery.setAvailable(true,user.id);
+    data.step = "second";
+    data.me = 2;
+    data.achievements = {titles:[expanded]};
+    data.deadline = data.server_now;
+    party.open();
+    await until(() => find(".new-award button"));
+    const next = find(".new-award button");
+    assert.ok(action("again").disabled && !next.disabled, "Only the vote expires at the deadline");
+    assert.ok(!second.isConnected && !find(".new-awards details"));
+    next.click();
+    oldSave.resolve(ok({...inventory,equippedId:initial.id}));
+    await wait(0);
+    next.click();
+    assert.equal(find(".award-status").textContent,"Saving title.");
+    confirm(expanded);
+    await until(() => next.textContent === "Equipped");
+    party.reset(false);
+    console.log("PASS " + mode + " rematch, withdrawal, retry and independent title saves across accounts");
   } finally { w.close(); }
 }
 

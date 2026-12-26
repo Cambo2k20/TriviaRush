@@ -706,7 +706,7 @@
       clock.classList.toggle("urgent",n<=4 && ["pick","question"].includes(s.data.phase));
       const count = stage.querySelector(".pr-countdown");
       if (count && count.textContent!==String(n)) count.textContent = n ? String(n) : "Go!";
-      if (!remaining) stage.querySelectorAll("button").forEach(b=>{b.disabled=true;});
+      if (!remaining) buttonsToLock(s).forEach(b=>{b.disabled=true;});
     }
     function queue(s, delay) {
       clearTimeout(s.poll);
@@ -763,6 +763,11 @@
       queue(s, data.deadline ? Math.min(delay,Math.max(65,s.end-performance.now()+12)) : delay);
     }
 
+    // Votes and the final countdown share a lock. The reused title card owns its save state.
+    function buttonsToLock(s) {
+      return stage.querySelectorAll(s.data?.phase === "final" ? "button[data-party]" : "button");
+    }
+
     async function send(s, kind, choice, interactive=false) {
       if (!live(s) || s.pending) return;
       if (["answer","suggest","lock","swap","bank"].includes(kind)) window.TriviaRushVoice?.stop("party");
@@ -777,7 +782,7 @@
       s.pending = kind!=="view";
       if (s.pending) {
         if (["lobby","final"].includes(s.data?.phase)) s.pendingFocus = document.activeElement?.dataset;
-        stage.querySelectorAll("button").forEach(b=>{if (!b.closest("#partyStandings")) b.disabled=true;});
+        buttonsToLock(s).forEach(b=>{if (!b.closest("#partyStandings")) b.disabled=true;});
         s.stageKey="";
         if (kind==="answer") {
           stage.querySelectorAll(".pr-option")[choice]?.classList.add("selected");
