@@ -29,6 +29,12 @@ Use the existing CSS variables. The party dialog has its own palette scoped to `
 
 | Surface | What the player should see |
 | --- | --- |
+| Match rewards | Show one private receipt by the result with the confirmed amount and reasons. Keep Play again available immediately. Explain a zero award or show Rewards pending. Suppress the receipt if the server omits it. Keep it out of roster rows, standings and share text. |
+| Climb coins | Below the game values, show coins for the current question, banking now and the protected amount. Show the same per-player bank quote at confirmation. The server supplies the figures. Keep all three lifelines reachable. |
+| Account | Signed-in players can expand **Rush Coins** in their own player card. Show the confirmed balance, pending rewards and recent signed amounts. Keep the balance blank during loading or an error. Clear the display when closed or on an account change. |
+| Shop and collection | Show the private coin balance beside Shop in the lobby. Keep the current alias preview and confirmation controls visible while browsing. Label price, ownership, equipped styles and shortfalls in words. Retain the default look when an asset is missing. Close on match start and keep answer colours unchanged. |
+| Achievements and goals | In **Account → Titles & goals**, keep daily progress collapsible above the two title tabs. Show progress as text as well as a bar. Label preview and pending states. On final results keep Play again above the first unlock and collapse extra titles and goal details. Never take focus away from rematch. |
+| Mastery titles | In Account, give each category one list of five tiers. Preview locked names, label the equipped title and show the XP needed. Use a single line below the alias when space allows. Keep questions and reveals clear. Show new unlocks above the private, expandable XP breakdown so rematch stays within reach. |
 | Lobby | Both mode cards, votes, their own selection, the host and the ready count. State why Start is unavailable. |
 | Party Rush question | Round number, question within the round, difficulty, A/B/C options, countdown and connected answer count. Show **Locking in…** while saving and **Locked in** after acceptance. Hide choices from other players. |
 | Reveal | Mark the correct answer with a tick. Identify the player's own pick and mark a wrong pick with a cross. Show times and awards only when the server releases them. |
@@ -52,12 +58,41 @@ Keep keyboard focus visible. Use native buttons and dialogs, announce meaningful
 | Area | Files |
 | --- | --- |
 | Shared shell and navigation | [unified-shell.css](../unified-shell.css), [mode-navigation.css](../mode-navigation.css) |
-| Home and friends | [home-redesign.css](../home-redesign.css), [social-redesign.css](../social-redesign.css) |
+| Achievement progress, goal board and unlocks | [achievement-ui.js](../achievement-ui.js), [achievement-ui.css](../achievement-ui.css), [mastery-ui.js](../mastery-ui.js) |
+| Cosmetic previews, collection and lobby styles | [shop.js](../shop.js), [shop.css](../shop.css), [cosmetics.js](../cosmetics.js), [cosmetics.css](../cosmetics.css) |
+| Private wallet in Account | [wallet-ui.js](../wallet-ui.js), [wallet-ui.css](../wallet-ui.css) |
+| Home and friends | [home-redesign.css](../home-redesign.css), [mobile-solo.css](../mobile-solo.css), [social-redesign.css](../social-redesign.css) |
 | Questions, streak and review | [styles.css](../styles.css), [round-feedback.css](../round-feedback.css) |
 | Party and Daily | [party-rush.css](../party-rush.css), [party-competition.css](../party-competition.css), [party-collection.css](../party-collection.css), [daily-server.css](../daily-server.css) |
+| Mobile play and results | [mobile-play.css](../mobile-play.css), [mode-navigation.js](../mode-navigation.js) |
+| Mobile lobby | [party-lobby.css](../party-lobby.css), [party-rush.js](../party-rush.js), [party-social.js](../party-social.js) |
 | Discord layout and final overrides | [discord-layout.js](../discord-layout.js), [discord-responsive.css](../discord-responsive.css) |
 
-At 980 px and wider, Home uses a full-width All categories button above four rows of four topics. Stack each topic icon above its label. Family Guy uses a mint retro television with a question mark. On phones, keep the two-column picker, level and progress bar. Star Wars uses gold crossed sabres. At 760 px and wider, the ranking list and footer share one scroll area. The party dialog compacts at 820 px wide or 680 px high and stacks the roster below the stage at 710 px wide or less. Respect safe-area insets. Picture-in-picture asks the player to expand while existing timers continue.
+At 980 px and wider, Home uses a full-width All categories button above four rows of four topics. Stack each topic icon above its label. Family Guy uses a mint retro television with a question mark. On phones, keep the two-column picker, level and progress bar. Star Wars uses gold crossed sabres. At 760 px and wider, the ranking list and footer share one scroll area. The party dialog compacts at 820 px wide or 680 px high and stacks the in-game standings below the stage at 710 px wide or less. Respect safe-area insets. Picture-in-picture asks the player to expand while existing timers continue.
+
+### Mobile frame · M0 and M1
+
+Below 760 px, reserve Discord’s reported insets once. Keep the compact header, one-tap **Leda** and **Sound** above the scrolling page. Put **Lounge** inside Sound. Keep the microphone for answering separate. The bottom row contains **Home**, **Rankings**, **Alerts** and **Account**. Use the actual row height, including the bottom inset, and keep 44 × 44 px targets. Hide zero counts, guest alerts and the dock during play. Preserve the wide layout on rotation.
+
+See the [mobile baseline and device checks](MOBILE_FRAME.md) for the three portrait sizes, the short landscape case and the procedure for comparing the latest rewards build.
+
+### Mobile party lobby · M2
+
+At 710 px and below, put the two vote cards, one line of rules, ready count and up to four seats above Start or the waiting message. Place the last winner and score, history, personal stats and full rules below the action. Keep the existing Shop control beside the heading and show Invite when Discord offers it.
+
+Use one roster and one set of social controls. Keep seats in their original order within the preview. Let a player open their row in one tap, or expand the entire party. Preserve the open menu, focus and scroll during vote updates. Return the roster to its normal position for wider windows, detail panels and active play. Leave match standings and answer visibility to their existing renderers.
+
+### Mobile Solo home · M3
+
+Below 760 px, show **Solo**, **Party** and **Duels** when a server party is available. Keep the fallback party cards until the shared navigation can open that room. Keep Daily in one place below Start. Omit unavailable server actions on phones. Wider layouts keep **Online** and their existing entry cards.
+
+Show the category, level, personal goal, accuracy and streak above **Start 60-second round**. Allow long category labels to wrap. Keep two columns in the picker and return focus to its toggle after selection or Escape. Show one score for the selected category. Clear it immediately on account or topic changes. Keep the heading neutral while loading or after a failed read. Show **Set your first score** only after a successful read without a record.
+
+### Mobile play and results · M4
+
+Keep the clock visible when a long card scrolls. Wrap the question and all choices. Reserve space for answer keys, player picks and the Climb coin preview. Give answers, lifelines, bank and lock controls at least 44 CSS pixels of height. Show only information relevant to the live decision. The shop and player titles stay outside the timed question.
+
+Show the outcome and next action before private rewards. Keep the score save warning and retry beside the Solo replay action. Preserve the server's rematch count and the host's return control. Use one set of controls in the same visual and keyboard order. See the [mobile checks](MOBILE_FRAME.md#m4--play-and-results).
 
 ## Visual regression checks
 

@@ -19,6 +19,7 @@ supabase/
 *.sql
 
 README.md
+AGENTS.md
 
 .env
 .env.*
@@ -31,6 +32,5 @@ wrangler.jsonc
 wrangler.toml
 .assetsignore
 .agents/
-AGENTS.md
 *.trivia-draft.json
 TriviaRush-Category-Studio*.html

@@ -13,9 +13,76 @@ Scores, attempts and deadlines belong to the server. A reconnect resumes the ser
 | Live duel | 2 | Beat an opponent playing at the same time | 30, 60 or 90 seconds |
 | Turn-based challenge | 2 | Beat an opponent playing separately | 30, 60 or 90 seconds per turn |
 
+## Rush Coins
+
+Open **Account → Rush Coins** on a permanent account to see a private balance, pending rewards and the ten latest transactions. Guests have no wallet. The R2 rules below apply to new games started with [earnings enabled](wallet.md#r2-rollout). The current game keeps the rules it started with, even through a reconnect. Earlier games pay nothing retrospectively.
+
+| Mode | Coins for a qualifying finish | Participation |
+| --- | --- | --- |
+| Multiplayer Party Rush | 20 plus 2 per correct answer, 15 for a win and 25 for the first win of the UTC day | Answer at least 3 of 6 or 5 of 9. A shared first with a positive score counts. A zero draw has no win bonus. |
+| Daily challenge | 30 plus 20 for 5/5 | Answer at least 3 of 5. The first eligible finished pack pays once per account per UTC day across servers. All packs retain their scores. |
+| Live or turn-based duel | 20 to the winner on score | Both players must answer at least half their own dealt cards, rounded up. Draws, forfeits, cancelled and expired invitations pay nothing. |
+| Timed Solo | 10 | Submit three or more answers. The private voice playtest pays nothing. |
+| Solo Party Rush | 10 | Answer at least 5 of 9. |
+| Solo or team Climb | 0–150 per eligible player | Suggest an answer or take a captain action, including banking or using a lifeline. Voice discussion alone cannot be detected. |
+
+A wrong answer counts towards participation. A pass or timeout does not. A duel counts a final displayed question left unanswered, excluding undealt cards. Spectators, late arrivals and players who choose to leave early receive no coins. Network loss alone preserves accepted actions. A rematch starts fresh.
+
+A five-hit Party Rush win pays **70** on the first win of the day and **45** thereafter. A five-hit finish outside first place pays **30**. Over five matches with two wins on the same day that gives **205 coins**. Without a win it gives **150**. Coins never change points, XP, records, lifelines or timers.
+
+## Shop and collection
+
+Open **Shop** next to the lobby balance or from **Account → Rush Coins**. Preview a style on your alias, check the price and remaining balance, then confirm. With 205 coins you can buy Mint and keep 5. If the price changes, review the new quote before confirming again.
+
+| Slot | Styles and prices in Rush Coins |
+| --- | --- |
+| Name colour | Mint 200, Coral 200, Violet 250, Gold 300 |
+| Profile banner | Midnight 400, Aurora 550, Galaxy 800 |
+| Nameplate | Neon Rush 500, Arcade 650 |
+| Avatar frame | Bronze 500, Royal Gold 750, Starlight 1,000 |
+
+Purchases stay with the account. Choose **Equip now** or open **Collection** later. Wear one style in each slot together with your chosen title. Switching styles and restoring each default are free. You can still wear an item if it leaves the shop or spending is paused.
+
+Friends see your chosen styles beside your alias in the party lobby. Your collection, purchases and balance stay private. A new game closes the shop. Cosmetics leave questions, scores, lifelines, XP and titles unchanged.
+
+## Achievements and goals
+
+Open **Account → Titles & goals** to switch between **Mastery** and **Achievements**. You can wear one title from either collection. An unlock never changes what you wear. Your result shows the first new achievement with an Equip button. Expand the list to see any others.
+
+The [20 achievements](achievements.md#titles) recognise Climb decisions, multiplayer races and personal milestones. Today’s [three goals](achievements.md#daily-goals) reset at midnight UTC. The first two can be completed alone. The third encourages playing together in a Discord lobby. Goals begin in preview. A later bonus trial can add up to 25 Rush Coins per day across all servers. Neither titles nor goals change scores, checkpoints or lifelines.
+
+## Category mastery
+
+Open **Account → Titles & goals → Mastery** on a permanent account. Pick a category to preview, equip or remove a title. Nothing is equipped automatically. The collection stays private. A worn title appears under a visible alias in the party lobby, round standings, results, session table and weekly server standings. A block in either direction hides the title.
+
+Each category has five permanent titles. Reaching a tier also grants any earlier titles. The database uses the saved level and XP thresholds. A returning level 7 Star Wars player can choose any of the first four titles below.
+
+| Level | Total category XP | Star Wars |
+| --- | ---: | --- |
+| 2 | 100 | Youngling |
+| 3 | 300 | Padawan |
+| 5 | 1,000 | Jedi Knight |
+| 7 | 2,100 | Jedi Master |
+| 10 | 4,500 | Grand Master |
+
+Correct easy, medium and hard answers earn **10, 15 and 25** XP respectively in the card’s category. Timed Solo and duels keep their usual rules. New solo and multiplayer Discord games settle personal grades once at the finish.
+
+- **Party Rush** credits each submitted answer. A perfect three-question round earns 50 XP. Speed and round wins have no effect.
+- **The Climb** grades each player's selection at the first decision on each step, including the deadline. A correct suggestion earns XP even when the captain locks a different answer. Swapping before the decision discards the old suggestions. Second Chance cannot replace a grade or earn a second award. Banking credits earlier decisions only.
+- **Participation** requires an accepted selection. A wrong selection earns zero and counts towards category accuracy. Skipping a selection adds no attempt. Watching, joining late or leaving early earns nothing. A disconnect preserves accepted selections.
+- **Results** show your category XP and new titles privately. Expand the total to see each category. Party activity has a separate counter from Solo and duels. Distinct question coverage still uses timed Solo and duel answers. Daily challenges and global XP are unchanged.
+
+## Choosing a mode on a phone
+
+**Solo** starts a 60-second round with the selected category. Tap the category, then a topic to change it. The personal best and top three follow that choice. The nine-question solo version of Party Rush still starts from the party lobby.
+
+**Duels** includes friends, history, live duels and turn-based challenges. In a server Activity, signed-in players can open **Daily server challenge** below Start. After viewing an attempt, its label can offer to resume or show results. Opening Daily always checks the current server state. A new day or account clears the previous label.
+
 ## Shared Discord lobby
 
-After sign-in and any recovery prompt, players in the same server Activity enter one lobby. The first eligible player hosts. The host can change when someone leaves or loses connection. **Other modes** returns to the regular menu. **Discord party** opens the lobby again.
+After sign-in and any recovery prompt, players in the same server Activity enter one lobby. The first eligible player hosts. The host can change when someone leaves or loses connection. **Other modes** returns to the regular menu. On phones, **Party** reopens the same room. On wider screens, choose **Discord party**.
+
+On phones, **Up next** shows the server’s current choice. A tick marks your own vote. The first four cards prioritise you, the host and the first Party Rush picker. Tap a card or **View party** for the complete list, full names, titles and player actions. The extra count includes anyone watching. The ready count only includes players taking part.
 
 - Each connected, ready player can change their vote until the host starts. The mode with more votes wins. The host's vote breaks a tie. Without a deciding vote, Party Rush wins.
 - **Sit out** makes a player a spectator. Late arrivals watch until the next game. A host with one ready seat can start a solo run. If the number of players changes the format before the server starts, the lobby refreshes for a new selection.
@@ -44,7 +111,7 @@ Among otherwise equal choices, the game favours a different answer and different
 
 Open **Party history** in the lobby to revisit completed multiplayer games you played in this server. Results appear newest first, five at a time. Starting a game returns the group to play.
 
-Party Rush saves places, questions played, round wins, scores, correct answer totals, best streaks and awards. The Climb saves the team, ending, questions cleared, points and lifelines used. A player who started and later disconnected keeps their result if the game finishes. Spectators and unfinished games have no entry. Party results award no XP and leave Solo and duel rankings unchanged.
+Party Rush saves places, questions played, round wins, scores, correct answer totals, best streaks and awards. The Climb saves the team, ending, questions cleared, points and lifelines used. A player who started and later disconnected keeps their result if the game finishes. Spectators and unfinished games have no entry. Party results can award [category XP](#category-mastery). They leave global XP and Solo and duel rankings unchanged.
 
 **Copy result** appears for participants at the final and in saved games. Party Rush shares the player's place, round wins where recorded, correct answers and points. The Climb shares the team ending, progress and points. The summary omits names, identifiers, questions and answers. The player decides where to paste it.
 
@@ -92,22 +159,24 @@ Champion goes to first place with a positive score. Other awards cover fastest c
 
 Players discuss the question and may change their suggestions. The rotating captain selects an answer and locks it, banks the team's current prize or uses a shared lifeline. If the captain drops out, another connected player can take over. The host and captain can be different people.
 
-| Step | Difficulty | Playing for | Safe after a correct answer |
-| ---: | --- | ---: | ---: |
-| 1 | Easy | 10 | 0 |
-| 2 | Easy | 20 | 0 |
-| 3 | Easy | 50 | 0 |
-| **4** | Easy | **100** | **100** |
-| 5 | Medium | 250 | 100 |
-| 6 | Medium | 500 | 100 |
-| 7 | Medium | 1,000 | 100 |
-| **8** | Medium | **2,000** | **2,000** |
-| 9 | Hard | 5,000 | 2,000 |
-| 10 | Hard | 10,000 | 2,000 |
-| 11 | Hard | 50,000 | 2,000 |
-| **12** | Hard | **100,000** | Summit |
+| Step | Difficulty | Playing for | Safe after a correct answer | Coins for banking or reaching the summit |
+| ---: | --- | ---: | ---: | ---: |
+| 1 | Easy | 10 | 0 | 2 |
+| 2 | Easy | 20 | 0 | 4 |
+| 3 | Easy | 50 | 0 | 7 |
+| **4** | Easy | **100** | **100** | 10 |
+| 5 | Medium | 250 | 100 | 15 |
+| 6 | Medium | 500 | 100 | 20 |
+| 7 | Medium | 1,000 | 100 | 30 |
+| **8** | Medium | **2,000** | **2,000** | 40 |
+| 9 | Hard | 5,000 | 2,000 | 50 |
+| 10 | Hard | 10,000 | 2,000 | 65 |
+| 11 | Hard | 50,000 | 2,000 | 85 |
+| **12** | Hard | **100,000** | Summit | 150 |
 
 Each correct answer replaces the team total. After clearing step 10 the captain can bank **10,000**. An unprotected miss at step 11 ends the game with **2,000**. Clearing step 12 finishes with **100,000**.
+
+The final prize step pays once. A terminal miss on questions 1–4 pays zero, 5–8 pays 10, and 9–12 pays 40. After clearing step 11, each qualifying player can receive 85 for a bank, 150 at the summit or 40 on a miss. Four eligible teammates reaching the summit earn 150 each. Using a lifeline or taking a protected Second Chance retry never settles a game.
 
 At zero, the captain's selected answer counts. Without one, the unique leading suggestion among connected teammates counts. A tie or no selection counts as a miss. The correct answer appears for two seconds before the next step or the final result.
 
@@ -151,7 +220,7 @@ The [private voice playtest](solo-voice-playtest.md) uses ten fixed prompts with
 
 In Solo, both duel formats, Party Rush, The Climb and the daily challenge, **Sound** lets each player mute Leda, read just the question or include the choices. Playback speeds are 1×, 1.1× and 1.2×. **Replay question** restarts only the current reading. Selecting an answer, passing, using voice input or leaving the card stops speech. A swap changes the prompt. A 50/50 changes the spoken options only when choices are enabled. Party polls and teammate suggestions never restart a reading. No audio setting changes points or time.
 
-**Online → History** covers completed duels for the signed-in player. The All, Live and Turn-based filters and optional opponent number apply to lifetime totals and the match list together. Win rate is wins divided by completed matches including draws. Forfeiting counts as a loss. Cancelled games are excluded. Load five older matches at a time in descending order of finish time, then match ID.
+**Duels → History** on phones and **Online → History** on wider screens cover completed duels for the signed-in player. The All, Live and Turn-based filters and optional opponent number apply to lifetime totals and the match list together. Win rate is wins divided by completed matches including draws. Forfeiting counts as a loss. Cancelled games are excluded. Load five older matches at a time in descending order of finish time, then match ID.
 
 A hit earns 100 plus up to 100 speed points, losing one speed point per complete 60 ms. Multiply by the current streak band and round to the nearest whole point.
 
@@ -163,6 +232,6 @@ A miss or pass earns zero and breaks the streak. In Solo, use A/B/C, 1/2/3 or ta
 
 - **Live duel.** Both players receive the same deck. Cancelling before play starts ends the room. Confirming Leave during play forfeits the match. A lost connection alone does not forfeit. Scores decide at the deadline and equal scores draw.
 - **Turn-based challenge.** The challenger plays first. The invitee has 72 hours from the end of that turn to start their own clock. The target score stays hidden until both turns finish.
-- **Review and progression.** The private review shows the player's submitted answers, misses first. If the available answer order conflicts with the recorded grade, the review labels the original choice unavailable and keeps the grade and points. Eligible Solo and duel answers earn 10, 15 or 25 category XP for easy, medium or hard hits. Global XP also factors in performance. Daily and party points stay separate.
+- **Review and progression.** The private review shows the player's submitted answers, misses first. If the available answer order conflicts with the recorded grade, the review labels the original choice unavailable and keeps the grade and points. [Category mastery](#category-mastery) tracks personal knowledge. Global XP also factors in performance. Daily and party points stay separate.
 
 See [answer handling](../supabase/migrations/20261218011857_gameplay_and_daily_rounds.sql), [duel settlement](../supabase/migrations/20261218003511_recover_games_and_settle_duels.sql) and [turn-based rules](phase-5-turn-based-rollout.md).

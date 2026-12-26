@@ -211,7 +211,7 @@ body.shared-mode-navigation-ready #startScreen > .home-quick-actions {
   display: none !important;
 }
 
-@media (max-width: 1050px) and (min-width: 701px) {
+@media (max-width: 1050px) and (min-width: 760px) {
   body.shared-mode-navigation-ready .topbar,
   body.trivia-shell-ready.shared-mode-navigation-ready .topbar {
     column-gap: 12px;
@@ -234,7 +234,7 @@ body.shared-mode-navigation-ready #startScreen > .home-quick-actions {
   }
 }
 
-@media (min-width: 701px) and (max-height: 620px) {
+@media (min-width: 760px) and (max-height: 620px) {
   body.shared-mode-navigation-ready .topbar,
   body.trivia-shell-ready.shared-mode-navigation-ready .topbar {
     min-height: 112px;
@@ -251,103 +251,119 @@ body.shared-mode-navigation-ready #startScreen > .home-quick-actions {
   }
 }
 
-@media (max-width: 700px) {
-  body.shared-mode-navigation-ready {
-    padding-bottom: calc(76px + env(safe-area-inset-bottom));
+/* Home remains a results shortcut on desktop. On phones the same button
+   is also the way back from Rankings and Online. */
+.mobile-audio, .dock-icon,
+body:not([data-active-screen="resultsScreen"]) .topbar #homeButton,
+.header-actions .notification-badge[hidden] {
+  display: none !important;
+}
+
+@media (max-width: 759px) {
+  /* The app and dock are siblings. The second row includes its own inset,
+     so a taller label or home indicator never covers a scrollable control. */
+  body.trivia-shell-ready.shared-mode-navigation-ready {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    height: var(--frame-height, 100dvh);
+    min-height: 0;
+    padding: var(--safe-top) var(--safe-right) 0 var(--safe-left);
+    overflow: hidden;
   }
 
-  body.shared-mode-navigation-ready .app-shell {
-    padding-bottom: calc(82px + env(safe-area-inset-bottom));
-  }
-
-  body.shared-mode-navigation-ready .topbar,
   body.trivia-shell-ready.shared-mode-navigation-ready .topbar {
     position: sticky;
     top: 0;
     z-index: 60;
     width: 100%;
-    min-height: 132px;
-    padding: 8px 12px 10px;
+    min-height: 0;
+    padding: 5px 12px 8px;
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas:
-      "brand"
-      "mode";
-    justify-items: stretch;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "brand audio" "mode mode";
     align-items: center;
-    gap: 4px;
-    border-bottom: 1px solid rgba(126, 113, 255, 0.22);
-    background: linear-gradient(180deg, rgba(16, 27, 69, 0.98), rgba(10, 19, 51, 0.96));
+    justify-items: stretch;
+    gap: 4px 8px;
+    border-bottom: 1px solid #393e6a;
+    background: linear-gradient(180deg, #101b45, #0a1333);
   }
 
   body.shared-mode-navigation-ready .topbar > .brand {
-    min-height: 48px;
-    display: inline-flex !important;
-    justify-self: center;
-    align-items: center;
-    gap: 11px;
-    color: #f6f7ff;
-    font-size: 1.4rem;
-    letter-spacing: 0.07em;
-    white-space: nowrap;
-    text-decoration: none;
-  }
-
-  body.shared-mode-navigation-ready .topbar > .brand > span:last-child {
-    display: inline !important;
+    min-height: 44px;
+    justify-self: start;
+    gap: 6px;
+    font-size: clamp(.9rem, 4.2vw, 1.1rem);
+    letter-spacing: .04em;
   }
 
   body.shared-mode-navigation-ready .topbar > .brand .brand-bolt {
-    width: 48px;
-    min-width: 48px;
-    height: 48px;
-    flex: 0 0 48px;
+    width: 34px;
+    height: 34px;
+    flex: 0 0 34px;
+  }
+
+  body.shared-mode-navigation-ready .topbar .mobile-audio {
+    grid-area: audio;
+    display: flex !important;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .mobile-audio #soundToggle {
     display: grid;
     place-items: center;
-    font-size: 1.2rem;
+    width: 44px;
+    padding: 0;
+    color: #d7e1ff;
+    border-color: #97b5f24d;
+    background: #a4bcff12;
+  }
+
+  .mobile-audio .header-action-label,
+  body.shared-mode-navigation-ready .home-selection-row :is(#homeHostToggle, [data-solo-music]),
+  body.shared-mode-navigation-ready #resultsScreen [data-solo-music],
+  body.shared-mode-navigation-ready.trivia-game-active .topbar .mobile-audio,
+  body.shared-mode-navigation-ready.trivia-game-active > .header-actions,
+  body.shared-mode-navigation-ready:is([data-active-screen="countdownScreen"], [data-active-screen="duelWaitingScreen"]) > .header-actions {
+    display: none !important;
   }
 
   body.shared-mode-navigation-ready .mode-navigation-bar {
     width: min(100%, 560px);
-    min-height: 60px;
+    min-height: 0;
     margin: 0 auto;
-    padding: 4px 0 0;
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    align-items: center;
-    gap: 9px;
-    border-top: 0;
-    border-bottom: 0;
+    padding: 0;
+    border: 0;
+    justify-content: center;
   }
 
   body.shared-mode-navigation-ready .mode-navigation-label {
-    font-size: 0.76rem;
-    letter-spacing: 0.025em;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 
   body.shared-mode-navigation-ready .mode-navigation {
     width: 100%;
-    margin: 0;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 6px;
-    padding: 4px;
+    gap: 4px;
+    padding: 3px;
     border-radius: 14px;
-    background: rgba(4, 12, 38, 0.68);
+    background: #060f2a;
   }
 
   body.shared-mode-navigation-ready .mode-nav-button,
   body.shared-mode-navigation-ready #modeNavigation #duelButton {
-    width: 100% !important;
-    min-width: 0 !important;
-    height: 50px !important;
-    min-height: 50px !important;
-    padding: 0 12px !important;
-    display: inline-flex !important;
-    flex: 1 1 0 !important;
-    gap: 8px;
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    height: auto;
+    padding: 6px 8px;
+    gap: 7px;
     border-radius: 10px;
-    font-size: 0.94rem !important;
-    line-height: 1 !important;
+    font-size: .94rem;
+    line-height: 1.15;
   }
 
   body.shared-mode-navigation-ready #modeNavigation #duelButton > span,
@@ -355,15 +371,7 @@ body.shared-mode-navigation-ready #startScreen > .home-quick-actions {
     display: inline-grid !important;
     width: auto !important;
     height: auto !important;
-    overflow: visible !important;
-    visibility: visible !important;
-    opacity: 1 !important;
     font-size: inherit !important;
-  }
-
-  body.shared-mode-navigation-ready #modeNavigation #duelButton > span:first-child,
-  body.shared-mode-navigation-ready #modeNavigation .mode-nav-icon {
-    font-size: 1.04rem !important;
   }
 
   body.shared-mode-navigation-ready #startScreen .home-selection-row {
@@ -375,147 +383,90 @@ body.shared-mode-navigation-ready #startScreen > .home-quick-actions {
     display: none !important;
   }
 
-  body.shared-mode-navigation-ready .header-actions,
-  body.trivia-shell-ready.shared-mode-navigation-ready .header-actions {
-    position: fixed !important;
-    z-index: 100;
-    right: 0 !important;
-    bottom: 0 !important;
-    left: 0 !important;
-    width: 100% !important;
-    min-height: calc(68px + env(safe-area-inset-bottom));
-    padding: 7px 8px calc(7px + env(safe-area-inset-bottom));
-    display: flex !important;
-    align-items: stretch !important;
-    justify-content: center !important;
-    gap: 3px !important;
-    border-top: 1px solid rgba(144, 130, 255, 0.34);
-    background: linear-gradient(180deg, rgba(38, 53, 108, 0.98), rgba(24, 34, 78, 0.98));
-    box-shadow: 0 -10px 28px rgba(15, 12, 48, 0.28);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    overflow: visible;
+  body.trivia-shell-ready.shared-mode-navigation-ready > .header-actions {
+    grid-area: 2 / 1;
+    width: 100%;
+    padding: 5px 6px calc(5px + var(--safe-bottom));
+    display: flex;
+    align-items: stretch;
+    justify-content: center;
+    gap: 4px;
+    border-top: 1px solid #37466e;
+    background: #101b39;
   }
 
-  body.shared-mode-navigation-ready .header-actions > * {
+  body.shared-mode-navigation-ready > .header-actions > :not(.mobile-utility-button),
+  body.shared-mode-navigation-ready > .header-actions .header-action-label,
+  body.shared-mode-navigation-ready > .header-actions > button > span:first-child {
     display: none !important;
   }
 
-  body.shared-mode-navigation-ready .header-actions > .mobile-utility-button:not([hidden]) {
-    position: relative !important;
-    inset: auto !important;
-    width: auto !important;
-    min-width: 0 !important;
-    max-width: none !important;
-    height: 54px !important;
-    min-height: 54px !important;
-    padding: 5px 4px !important;
-    display: flex !important;
-    flex: 1 1 0 !important;
-    flex-direction: column !important;
-    align-items: center !important;
-    justify-content: center !important;
-    gap: 4px !important;
-    color: #eef1ff !important;
-    border: 0 !important;
-    border-radius: 10px !important;
-    background: transparent !important;
-    box-shadow: none !important;
-    transform: none !important;
-    opacity: 1;
-    font-size: 0 !important;
+  body.trivia-shell-ready.shared-mode-navigation-ready > .header-actions > .mobile-utility-button:not([hidden]) {
+    position: relative;
+    width: auto;
+    min-width: 0;
+    height: auto;
+    min-height: 50px;
+    padding: 4px 1px;
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    gap: 4px;
+    color: #c3cdeb;
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
+    box-shadow: none;
+    transform: none;
   }
 
-  body.shared-mode-navigation-ready .header-actions > #notificationButton {
-    order: 1;
+  body.trivia-shell-ready.shared-mode-navigation-ready > .header-actions > button[aria-current="page"]:not([hidden]) {
+    color: var(--yellow);
+    background: #253052;
   }
 
-  body.shared-mode-navigation-ready .header-actions > #leaderboardButton {
-    order: 2;
+  .header-actions .dock-icon {
+    display: block !important;
+    width: 21px;
+    height: 21px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.9;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
 
-  body.shared-mode-navigation-ready .header-actions > #accountButton {
-    order: 3;
-  }
-
-  body.shared-mode-navigation-ready .header-actions > #soundToggle {
-    order: 4;
-  }
-
-  body.shared-mode-navigation-ready .header-actions > .mobile-utility-button[hidden] {
-    display: none !important;
-  }
-
-  body.shared-mode-navigation-ready .header-actions > .mobile-utility-button:hover:not(:disabled),
-  body.shared-mode-navigation-ready .header-actions > .mobile-utility-button:focus-visible {
-    color: #fff !important;
-    background: rgba(255, 255, 255, 0.1) !important;
-  }
-
-  body.shared-mode-navigation-ready .header-actions > .mobile-utility-button:disabled {
-    opacity: 0.38 !important;
-  }
-
-  body.shared-mode-navigation-ready .header-actions > .mobile-utility-button > span:first-child {
-    display: inline-grid !important;
-    width: auto !important;
-    height: auto !important;
-    place-items: center;
-    overflow: visible !important;
-    visibility: visible !important;
-    opacity: 1 !important;
-    font-size: 1.15rem !important;
-    line-height: 1 !important;
-  }
-
-  body.shared-mode-navigation-ready .header-actions > .mobile-utility-button > span:not(:first-child):not(.notification-badge) {
-    display: none !important;
-  }
-
-  body.shared-mode-navigation-ready .header-actions > .mobile-utility-button::after {
+  body.shared-mode-navigation-ready > .header-actions > .mobile-utility-button::after {
     content: attr(data-mobile-label);
-    display: block;
-    font-family: "Inter", sans-serif;
-    font-size: 0.64rem;
-    font-weight: 700;
-    line-height: 1;
-    letter-spacing: 0.01em;
-    white-space: nowrap;
+    font: 700 .7rem/1.15 "Inter", sans-serif;
+    white-space: normal;
   }
 
-  body.shared-mode-navigation-ready .header-actions .notification-badge {
-    position: absolute !important;
-    top: 3px !important;
-    right: calc(50% - 20px) !important;
-    min-width: 17px !important;
-    height: 17px !important;
-    padding: 0 4px !important;
-    display: grid !important;
-    font-size: 0.57rem !important;
+  body.shared-mode-navigation-ready .header-actions .notification-badge:not([hidden]) {
+    top: 0;
+    left: calc(50% + 3px);
+    right: auto;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 3px;
+    font-size: .6rem;
   }
 
-  body.shared-mode-navigation-ready footer {
-    margin-bottom: 8px;
-  }
-}
-
-@media (max-width: 360px) {
-  body.shared-mode-navigation-ready .mode-navigation-bar {
-    gap: 7px;
+  body.shared-mode-navigation-ready > .header-actions button:disabled { opacity: .4; }
+  body.shared-mode-navigation-ready :is(.header-actions, .topbar) button:focus-visible {
+    outline: 2px solid var(--cyan);
+    outline-offset: 1px;
   }
 
-  body.shared-mode-navigation-ready .mode-navigation-label {
-    font-size: 0.7rem;
-  }
-
-  body.shared-mode-navigation-ready .header-actions > .mobile-utility-button::after {
-    font-size: 0.57rem;
-  }
-
-  body.shared-mode-navigation-ready .mode-nav-button,
-  body.shared-mode-navigation-ready #modeNavigation #duelButton {
-    padding-inline: 8px !important;
-    font-size: 0.86rem !important;
+  /* Leave room for both switches on the narrowest phones. */
+  @media (max-width: 350px) {
+    body.shared-mode-navigation-ready .topbar > .brand {
+      font-size: .86rem;
+      letter-spacing: 0;
+      gap: 3px;
+    }
+    body.shared-mode-navigation-ready .topbar .mobile-audio { gap: 5px; }
+    .mobile-audio [data-voice-host]:not([hidden]) { padding-inline: 8px; }
   }
 }
 

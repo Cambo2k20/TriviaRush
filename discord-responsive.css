@@ -47,6 +47,7 @@ html[data-discord-layout="pip"] #discordPipNotice p {
 }
 
 html[data-discord-layout="pip"] body .app-shell,
+html[data-discord-layout="pip"] body dialog[open],
 html[data-discord-layout="pip"] body > .header-actions {
   display: none !important;
 }
@@ -1639,15 +1640,42 @@ html[data-discord-layout="pip"] body.trivia-shell-ready #duelGameScreen .questio
     overflow-y: auto;
   }
 
-  body.trivia-shell-ready .topbar {
-    padding-top: calc(8px + var(--safe-top));
-    padding-inline: calc(12px + var(--safe-left)) calc(12px + var(--safe-right));
+  /* Reserve the bar once. The dock takes its natural height in the body
+     grid. Home, Online and Rankings use the remaining row as one scroller. */
+  body.trivia-shell-ready.shared-mode-navigation-ready .app-shell {
+    grid-area: 1 / 1;
+    width: 100%;
+    min-height: 0;
+    height: 100%;
+    padding: 0;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    scroll-padding-block: var(--topbar-space, 0px) 10px;
+  }
+
+  body.trivia-shell-ready.trivia-page-active .app-shell {
+    grid-template-rows: max-content max-content max-content;
+    align-content: start;
+  }
+
+  body.trivia-shell-ready.trivia-page-active .app-shell > .screen.active,
+  body.trivia-shell-ready #startScreen.home-screen-v2 .home-hero-v2 {
+    height: auto;
+    max-height: none;
+    overflow: visible;
+  }
+
+  body.trivia-shell-ready #startScreen.home-screen-v2.active > * {
+    flex-shrink: 0;
+  }
+
+  body.trivia-shell-ready:is(.trivia-game-active, [data-active-screen="duelWaitingScreen"], [data-active-screen="countdownScreen"]) .app-shell {
+    padding-bottom: var(--safe-bottom);
   }
 
   body.trivia-shell-ready #startScreen.home-screen-v2.active {
     height: auto;
     min-height: 0;
-    padding: 18px calc(12px + var(--safe-right)) calc(104px + var(--safe-bottom)) calc(12px + var(--safe-left));
     display: flex;
     flex-direction: column;
     align-items: stretch;
@@ -1890,12 +1918,6 @@ html[data-discord-layout="pip"] body.trivia-shell-ready #duelGameScreen .questio
     overflow: visible;
   }
 
-  body.trivia-shell-ready[data-active-screen="duelGameScreen"] .app-shell,
-  body.trivia-shell-ready[data-active-screen="gameScreen"] .app-shell {
-    height: 100dvh;
-    padding-bottom: calc(80px + var(--safe-bottom));
-  }
-
   body.trivia-shell-ready #duelGameScreen.active,
   body.trivia-shell-ready #gameScreen.active {
     height: 100%;
@@ -1921,12 +1943,8 @@ html[data-discord-layout="pip"] body.trivia-shell-ready #duelGameScreen .questio
 
   body.trivia-shell-ready #resultsScreen.active {
     height: 100%;
-    padding: 12px calc(12px + var(--safe-right)) calc(84px + var(--safe-bottom)) calc(12px + var(--safe-left));
+    padding: 12px;
     overflow: hidden;
-  }
-
-  body.trivia-shell-ready #leaderboardScreen.active {
-    padding-bottom: calc(96px + var(--safe-bottom));
   }
 
   body.trivia-shell-ready #resultsScreen .result-card {
@@ -1963,16 +1981,6 @@ html[data-discord-layout="pip"] body.trivia-shell-ready #duelGameScreen .questio
 
   #resultsScreen .result-actions {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .mobile-footer-navigation,
-  body.shared-mode-navigation-ready .header-actions {
-    padding-bottom: calc(8px + var(--safe-bottom));
-  }
-
-  .home-start-button.mobile-sticky,
-  body.shared-mode-navigation-ready .home-start-button {
-    bottom: calc(10px + var(--safe-bottom));
   }
 }
 
@@ -2334,11 +2342,22 @@ body.trivia-shell-ready #startScreen .home-category-browser {
     width: calc(100% - 20px);
     height: auto;
     max-height: none;
-    margin: 10px auto calc(100px + env(safe-area-inset-bottom));
+    margin: 10px auto;
     padding: 12px;
     border-radius: 16px;
   }
   #startScreen .home-hero-v2 { padding: 14px 0 0; }
+  body.trivia-shell-ready #startScreen .home-hero-v2 > h1 {
+    font-size: clamp(1.55rem, 8.3vw, 2.2rem);
+    line-height: 1.05;
+    overflow-wrap: anywhere;
+  }
+  #startScreen .home-start-button { padding-inline: 12px; }
+  #startScreen .home-start-button > span:first-child { overflow-wrap: anywhere; }
+  body.trivia-shell-ready #startScreen .home-selection-row { margin-bottom: 8px; }
+  #startScreen .home-mastery { min-width: 0; }
+  #startScreen .home-mastery progress { max-width: 100%; }
+  #startScreen #homeSoloStats dt { font-size: .76rem; }
   body.trivia-shell-ready #startScreen .home-category-browser {
     padding: 0 0 12px;
     border: 0;
@@ -2417,4 +2436,79 @@ body.trivia-shell-ready #startScreen .home-category-browser {
     height: max-content;
     overflow: visible;
   }
+}
+
+/* The native dialog layer sits outside the shell. Give it the same safe
+   rectangle, including unequal top and bottom insets and the keyboard. */
+@media (max-width: 759px), (max-height: 500px) {
+  body dialog[open],
+  body :is(#partyDialog, #soundDialog, #dailyServerDialog, #shopDialog)[open] {
+    position: fixed;
+    inset: var(--safe-top) var(--safe-right) calc(var(--safe-bottom) + var(--keyboard-space, 0px)) var(--safe-left);
+    max-width: calc(100% - var(--safe-left) - var(--safe-right) - 2 * var(--frame-gap, 10px));
+    max-height: calc(var(--frame-height, 100dvh) - var(--safe-top) - var(--safe-bottom) - 2 * var(--frame-gap, 10px));
+    margin: auto;
+    overscroll-behavior-y: contain;
+  }
+  #partyDialog[open] { --frame-gap: 8px; }
+  #soundDialog[open] :is(button, select), .mobile-audio :is(button, [data-voice-host]:not([hidden])),
+  #partyDialog[open] .party-head button:not([hidden]), #partyDialog .pr-meta button,
+  #partyDialog .pr-primary, #partyDialog .party-subtle {
+    min-height: 44px;
+  }
+  #soundDialog .mix-close { width: 44px; }
+  #partyDialog .party-head button.mix-lounge { display: none; }
+  #partyDialog .party-head { gap: 7px; padding-block: 6px; }
+  #partyDialog .party-head [data-voice-host] { margin-left: auto; }
+}
+
+/* A rotated phone can be wider than the picker breakpoint. Preserve the
+   two-column game surface and make room for the cutout on either side. */
+@media (min-width: 760px) and (max-height: 500px) and (pointer: coarse) {
+  body.trivia-shell-ready .app-shell {
+    padding: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
+    min-height: 0;
+    height: var(--frame-height, 100dvh);
+  }
+  body.trivia-shell-ready .topbar { padding-inline: var(--activity-inline-pad); }
+  body.shared-mode-navigation-ready.trivia-page-active .topbar {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: "brand utilities audio" "mode mode mode";
+    column-gap: 8px;
+  }
+  body.shared-mode-navigation-ready.trivia-page-active .mobile-audio {
+    display: flex !important;
+    grid-area: audio;
+  }
+  body.shared-mode-navigation-ready #startScreen :is(#homeHostToggle, [data-solo-music]) { display: none; }
+}
+
+@media (max-width: 759px) {
+  body.trivia-shell-ready.shared-mode-navigation-ready:is([data-active-screen="resultsScreen"], [data-active-screen="duelResultsScreen"]) .topbar {
+    grid-template-areas: "brand audio";
+  }
+}
+
+@media (max-width: 759px) and (max-height: 700px) {
+  body.trivia-shell-ready #startScreen .home-category-browser { padding-bottom: 8px; }
+  body.trivia-shell-ready #startScreen .home-hero-v2 { padding-top: 8px; }
+  body.trivia-shell-ready #startScreen .home-selection-row { margin-bottom: 4px; }
+  body.trivia-shell-ready #startScreen .home-hero-v2 > h1 { font-size: min(8vw, 1.85rem); }
+  #startScreen .home-hero-v2 .eyebrow { margin-bottom: 6px; }
+  #startScreen #homeSoloStats:not([hidden]) { padding-block: 6px; margin: 4px 0 10px; }
+}
+
+@media (max-width: 350px) {
+  #startScreen .home-start-button > span[aria-hidden="true"] { display: none; }
+
+  /* Keep the lobby actions in the usable area when text wraps. */
+  #partyDialog[data-phase="lobby"] #partyStage,
+  #partyDialog[data-phase="lobby"] .pr-body { gap: 8px; }
+  #partyDialog[data-phase="lobby"] #partyStage h2 { font-size: clamp(1.55rem, 9vw, 2rem); }
+  #partyDialog[data-phase="lobby"] #partyStage { padding: 10px; }
+  #partyDialog[data-phase="lobby"] .pr-mode { padding: 7px 6px; }
+  #partyDialog[data-phase="lobby"] .pr-mode small { padding-bottom: 9px; }
+  #partyDialog[data-phase="lobby"] .pr-facts { padding-block: 6px; margin-block: 0; }
+  #partyDialog[data-phase="lobby"] .pr-meta button { padding-inline: 7px; }
+  #partyDialog[data-phase="lobby"] .pr-actions button { padding-block: 8px; }
 }

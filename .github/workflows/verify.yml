@@ -26,10 +26,15 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+        with:
+          # PR merge parents include the exact base. Combined builds also need source history.
+          fetch-depth: ${{ startsWith(github.head_ref, 'integration/') && '0' || '2' }}
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
+      - name: Check integration sources, private files and migration history
+        run: npm run test:integration
       - run: npm ci
       - name: Verify content, database, frontend and Cloudflare build
         run: npm test

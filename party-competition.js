@@ -20,9 +20,13 @@
     }
     function updateEntry(root,last) {
       const text = root.querySelector(".pc-last");
-      if (text) text.textContent = last ?
-        (last.names.length>1?"Last winners · ":"Last winner · ")+names(last.names)+" · "+points(last.score) :
-        "Weekly table, records and your stats";
+      if (!text) return;
+      if (!last) {
+        text.textContent = "Weekly table, records and your stats";
+        return;
+      }
+      text.replaceChildren(el("span","pc-winners",(last.names.length>1?"Last winners · ":"Last winner · ")+names(last.names)),
+        el("span","pc-points"," · "+points(last.score)));
     }
     function entry(last) {
       const b = button("","competition","pc-entry");
@@ -82,6 +86,7 @@
           if (p.rank===1 && p.wins) rank.className="pc-first";
           const alias=el("th","",p.name+(p.you?" (you)":""));
           alias.scope="row";
+          if (p.title) alias.append(el("small","pr-title",p.title));
           alias.append(el("small","",number(p.games)+(p.games===1?" game":" games")));
           const difference=p.diff==null?"—":(p.diff>0?"+":"")+number(p.diff);
           const average=p.average==null?"—":p.average.toFixed(2);

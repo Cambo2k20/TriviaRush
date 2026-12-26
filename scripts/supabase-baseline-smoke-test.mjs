@@ -1,3 +1,17 @@
+import { testAchievementUpgrade, testAchievementTitles } from "./achievement-titles-test.mjs";
+import { testDailyGoals } from "./daily-goals-test.mjs";
+import { testAchievementEvents } from "./achievement-events-test.mjs";
+import { testShopUI } from "./shop-ui-test.mjs";
+import { testCoinShopUpgrade, testCoinShop } from "./coin-shop-test.mjs";
+import { testPartyMastery, testPartyMasteryUpgrade } from "./party-mastery-test.mjs";
+import { testMasteryDisplay } from "./mastery-display-test.mjs";
+import { testMasteryUpgrade } from "./mastery-titles-test.mjs";
+import { testRewardUpgrade } from "./wallet-rewards-test.mjs";
+import { testWalletPartyRewards } from "./wallet-party-rewards-test.mjs";
+import { testWalletIndividualRewards } from "./wallet-individual-rewards-test.mjs";
+import { testWalletSettlement } from "./wallet-settlement-test.mjs";
+import { testWalletGameEvents } from "./wallet-game-events-test.mjs";
+import { testWalletStorage } from "./wallet-storage-test.mjs";
 import { prepareHardQuestions, testHardQuestions } from "./hard-questions-test.mjs";
 import { prepareStarWars, testStarWars } from "./star-wars-category-test.mjs";
 import { categoryUpgrade } from "./category-upgrade-test.mjs";
@@ -178,10 +192,22 @@ try {
   const family = categoryUpgrade({ id: "family_guy", label: "Family Guy", sort: 160,
     icon: "retro_tv", colour: "#54E1BD", tiers: [35, 45, 40] });
   let reviewed, starWars, hardQuestions, familyGuy;
-  for (const filename of readdirSync(directory).filter(name => name.endsWith(".sql")).sort()) {
+  const migrations = readdirSync(directory).filter(name => name.endsWith(".sql")).sort();
+  for (const filename of migrations) {
     // PGlite has no background workers. test:solo-cron applies this migration on native PostgreSQL.
     if (filename === "20261128202202_finalise_overdue_solo_runs.sql") continue;
     const sql = readFileSync(resolve(directory, filename), "utf8");
+    if (filename.endsWith("_achievement_titles.sql")) await testAchievementUpgrade(fresh, sql);
+    if (filename.endsWith("_coin_shop.sql")) await testCoinShopUpgrade(fresh, sql);
+    if (filename.endsWith("_mastery_titles.sql")) await testMasteryUpgrade(fresh, sql);
+    if (filename.endsWith("_party_mastery.sql")) await testPartyMasteryUpgrade(fresh, sql);
+    if (filename.endsWith("_wallet_rewards.sql")) {
+      const start = migrations.indexOf(filename);
+      const end = migrations.findIndex(name => name.endsWith("_wallet_results.sql"));
+      assert(end >= start, "Missing R2 result migration");
+      await testRewardUpgrade(fresh, migrations.slice(start, end + 1)
+        .map(name => readFileSync(resolve(directory, name), "utf8")));
+    }
     if (filename.endsWith("_rebalance_question_choices.sql")) {
       await testChoiceMigration(fresh, sql);
     } else if (filename.endsWith("_three_climb_lifelines.sql")) {
@@ -216,6 +242,18 @@ try {
       }
     }
   }
+  await testAchievementTitles(fresh);
+  await testDailyGoals(fresh);
+  await testAchievementEvents(fresh);
+  await testWalletStorage(fresh);
+  await testWalletSettlement(fresh);
+  await testWalletGameEvents(fresh);
+  await testWalletIndividualRewards(fresh);
+  await testWalletPartyRewards(fresh);
+  await testPartyMastery(fresh);
+  await testMasteryDisplay(fresh);
+  await testCoinShop(fresh);
+  await testShopUI(fresh);
   await testMythologyDraw(fresh);
   await testGuestOnboardingAndSoloRecovery(fresh);
   await testSoloQuestionOrder(fresh);

@@ -1,0 +1,195 @@
+/* Only the lobby and the shop preview attach these attributes. All artwork
+   paints inside existing seats, without downloads or additional grid tracks. */
+.rush-swatch {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 38px;
+  flex: none;
+  background: #101b3b;
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 1px #ffffff20;
+  color: #f6f8ff;
+  font: 800 1.3rem/1.1 "Baloo 2", sans-serif;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.rush-swatch .rush-sample-avatar {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  background: linear-gradient(135deg,#8b65f4,#423193);
+  border-radius: 50%;
+  font-size: 1rem;
+}
+.rush-swatch [data-rush-plate] { font: 800 .8rem/1.5 Inter, sans-serif; }
+
+:is(.pr-row-copy, .shop-row, .rush-swatch) [data-rush-colour] { color: var(--rush-ink); }
+[data-rush-colour="mint"] { --rush-ink: #68ffcd; }
+[data-rush-colour="coral"] { --rush-ink: #ffa39a; }
+[data-rush-colour="violet"] { --rush-ink: #ccafff; }
+[data-rush-colour="gold"] { --rush-ink: #ffdb62; }
+
+/* Banners sit behind the text and controls. Leave space for the roster menu. */
+[data-rush-banner] {
+  --rush-sky-x: 87%;
+  position: relative;
+  isolation: isolate;
+}
+.party-row[data-rush-banner] {
+  --rush-sky-x: calc(100% - 84px);
+  text-shadow: 0 1px 2px #071025, 0 0 5px #071025;
+}
+.party-row[data-rush-banner]:has(.ps-toggle) { --rush-sky-x: calc(100% - 126px); }
+.party-row[data-rush-banner]::before { opacity: .75; }
+.party-row[data-rush-banner="galaxy"]::after {
+  top: 31%;
+  opacity: .6;
+  transform: translate(-50%,-50%) rotate(-26deg) scale(.72);
+}
+.shop-row[data-rush-banner] { padding-right: max(56px, 21%); }
+.shop-row[data-rush-banner] .shop-alias { text-shadow: 0 1px 3px #09102a; }
+.rush-swatch[data-rush-banner] { --rush-sky-x: 52%; }
+[data-rush-banner]::before, [data-rush-banner]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+}
+[data-rush-banner]::before {
+  background:
+    radial-gradient(circle at 17px 7px,#fdfbff99 .7px,transparent 1px) 0 0 / 68px 35px,
+    radial-gradient(circle at 4px 22px,#bebcfc90 .65px,transparent 1px) 0 0 / 47px 48px,
+    radial-gradient(circle at 27px 9px,#aaa4ff66 .65px,transparent .9px) 0 0 / 34px 30px,
+    var(--rush-sky);
+  box-shadow: inset 0 0 0 1px #bcd8ff24;
+}
+.party-row.self[data-rush-banner]::before { box-shadow: inset 0 0 0 1px #66efd689; }
+[data-rush-banner="midnight"] {
+  --rush-sky:
+    radial-gradient(circle at calc(var(--rush-sky-x) + 3px) 22%,#253d80 7px,transparent 7.6px),
+    radial-gradient(circle at var(--rush-sky-x) 28%,#deeeff 8px,transparent 8.5px),
+    radial-gradient(ellipse 46% 92% at var(--rush-sky-x) 41%,#3560ac,transparent),
+    linear-gradient(#101b45,#2e4380);
+}
+[data-rush-banner="midnight"]::after {
+  background: linear-gradient(164deg,#24336c 36%,#0d1a3a 37% 63%,#152754 64%);
+  clip-path: polygon(0 75%,11% 49%,20% 82%,31% 63%,46% 89%,58% 69%,63% 77%,
+    73% 56%,78% 68%,85% 41%,94% 73%,100% 60%,100% 100%,0 100%);
+}
+[data-rush-banner="aurora"] {
+  --rush-sky:
+    radial-gradient(ellipse 65% 94% at 31% 100%,transparent 62%,#28dbbb73 69%,#75ffc237 78%,transparent 96%),
+    radial-gradient(ellipse 52% 134% at 82% -60%,transparent 50%,#a38fff7a 61%,#42ecc262 66%,transparent 69%),
+    repeating-linear-gradient(108deg,#87ffd10c 0 1px,transparent 2px 4px),
+    linear-gradient(129deg,#173963,#092949 43%,#205564 80%,#262962);
+}
+[data-rush-banner="aurora"]::after {
+  background: #0f2445;
+  clip-path: polygon(0 84%,10% 71%,27% 90%,41% 83%,58% 93%,78% 75%,86% 86%,100% 63%,100% 100%,0 100%);
+}
+[data-rush-banner="galaxy"] {
+  --rush-sky:
+    radial-gradient(ellipse 55% 81% at 88% 0%,#9c447f88,transparent),
+    radial-gradient(ellipse 65% 90% at 12% 112%,#754fc0,transparent),
+    linear-gradient(148deg,#171942 16%,#482665 51%,#23154f 80%);
+}
+[data-rush-banner="galaxy"]::after {
+  inset: 50% auto auto var(--rush-sky-x);
+  width: 42px;
+  height: 25px;
+  transform: translate(-50%,-50%) rotate(-26deg);
+  background:
+    radial-gradient(ellipse 19px 5px at 50% 0,transparent 79%,#f7c9ff 83% 96%,transparent 101%) center bottom / 100% 50% no-repeat,
+    radial-gradient(circle 11px at 50% 50%,#ffd4ef,#d166da 49%,#793ac0 98%,transparent) center / 100% 100%,
+    radial-gradient(ellipse 20px 5px,transparent 80%,#e49dff 86% 96%,transparent 101%);
+  border-radius: 0;
+}
+
+/* Keep the plate on the alias. Title, status and friend actions retain their
+   original colours. Inset edges preserve the existing two-line row height. */
+[data-rush-plate] {
+  width: fit-content;
+  max-width: 100%;
+  min-width: 0;
+  padding-inline: .48em;
+  text-shadow: 0 1px 2px #080b25;
+}
+[data-rush-plate="neon_rush"] {
+  background: linear-gradient(#1c1744,#241e52) padding-box,
+    linear-gradient(115deg,#56ffda,#8979ff 50%,#ff7ddd) border-box;
+  border-inline: 2px solid transparent;
+  box-shadow: inset 0 1px #76edff, inset 0 -1px #e76df9, 0 0 7px #955dff66;
+  border-radius: .38em;
+}
+[data-rush-plate="arcade"] {
+  position: relative;
+  isolation: isolate;
+  background: linear-gradient(#ffcb6d 48%, #ff775c 49%);
+  clip-path: polygon(0 3px,3px 3px,3px 0,calc(100% - 3px) 0,calc(100% - 3px) 3px,100% 3px,
+    100% calc(100% - 3px),calc(100% - 3px) calc(100% - 3px),calc(100% - 3px) 100%,3px 100%,3px calc(100% - 3px),0 calc(100% - 3px));
+}
+[data-rush-plate="arcade"]::before {
+  content: "";
+  position: absolute;
+  inset: 1px 2px 2px;
+  z-index: -1;
+  clip-path: inherit;
+  background: linear-gradient(#4d2744 45%,#2d1a3f 46%);
+}
+
+/* Punched-out metal rings leave both Discord images and initials visible. */
+span[data-rush-frame] {
+  position: relative;
+  overflow: visible;
+  box-shadow: 0 0 0 2px var(--rush-trim), 0 2px 5px #070c28;
+}
+span[data-rush-frame] img { border-radius: inherit; }
+[data-rush-frame="bronze"] {
+  --rush-trim: #cb8750;
+  --rush-ring: conic-gradient(#c87742,#ffda9e,#9d502e,#eb9d58,#85402a,#ffdfaa,#c87742);
+}
+[data-rush-frame="royal_gold"] {
+  --rush-trim: #efba37;
+  --rush-ring: repeating-conic-gradient(from 10deg,#ffe985,#feb22b 20deg,#fff9b4 38deg,#de8a19 45deg);
+}
+[data-rush-frame="starlight"] {
+  --rush-trim: #bcabff;
+  --rush-ring: conic-gradient(#c1a2ff,#fff,#65eaff,#986ff0,#ffd1f9,#80d2ff,#c1a2ff);
+}
+@supports (mask-image: radial-gradient(white,transparent)) {
+  [data-rush-frame]::after {
+    content: "";
+    position: absolute;
+    inset: -2px;
+    border-radius: 50%;
+    background: var(--rush-ring);
+    mask-image: radial-gradient(closest-side,transparent calc(100% - 3.5px),black calc(100% - 3px));
+    pointer-events: none;
+  }
+}
+:is([data-rush-frame="royal_gold"],[data-rush-frame="starlight"])::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+}
+[data-rush-frame="royal_gold"]::before {
+  top: -5px;
+  width: 14px;
+  height: 9px;
+  left: calc(50% - 7px);
+  background: linear-gradient(135deg,#fff3b1 26%,#ffc029 55%,#fff493);
+  clip-path: polygon(0 20%,29% 45%,50% 0,71% 45%,100% 20%,90% 95%,10% 95%);
+}
+[data-rush-frame="starlight"]::before {
+  top: -4px;
+  right: -3px;
+  width: 14px;
+  height: 14px;
+  background: radial-gradient(white 20%,#a8fcff 49%,#c67ff9);
+  clip-path: polygon(50% 0,62% 36%,100% 50%,62% 63%,50% 100%,38% 63%,0 50%,38% 36%);
+}

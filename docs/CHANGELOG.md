@@ -4,6 +4,49 @@
 
 Selected changes merged into `main`, newest first. Dates follow repository history. Cloudflare builds, database migrations and Edge Function deployments can finish separately. For the full record, see [commit history](https://github.com/Cambo2k20/TriviaRush/commits/main/).
 
+## 26 December 2026
+
+### [R5 · Achievement titles and daily goals](https://github.com/Cambo2k20/TriviaRush/pull/109)
+
+- Added [20 achievements](achievements.md#titles) alongside the 80 category titles. Players can check progress in Account and equip a new title from their own results.
+- Added [three rotating daily goals](achievements.md#daily-goals) in preview. Bonus payments are off. A future paid trial has its own 25-coin daily cap.
+- Added checks for repeat finishes, exits, shared devices, concurrent rewards and phone layouts. The [three-evening playtest](achievements.md#playtest) will check rewards in real Discord sessions.
+
+## 25 December 2026
+
+### Mobile navigation, party lobby, Solo and results
+
+- [M0 and M1 · Frame and controls](https://github.com/Cambo2k20/TriviaRush/pull/105) give the bottom bar its own space, hide empty alerts and put Leda and Sound beside the logo.
+- [M2 · Party lobby](https://github.com/Cambo2k20/TriviaRush/pull/106) shows up to four players alongside the vote and Start. Open **View party** for the complete roster.
+- [M3 · Solo home](https://github.com/Cambo2k20/TriviaRush/pull/107) puts the selected category and personal best above Start. In eligible server Activities, **Party** returns to the same room and **Duels** includes Friends and History. Daily sits above the rankings.
+- [M4 · Play and results](MOBILE_FRAME.md#m4--play-and-results) keeps clocks visible on long questions and places replay controls above private rewards on phones. Captains can cancel a bank or lifeline choice and return to the same control.
+
+These changes use the existing game and rewards services. No migration or change to player data is required. [Physical Discord checks](MOBILE_FRAME.md#checks-on-phones) remain open.
+
+### Rush Coins · R4
+
+- Added the [shop and collection](GAME_DESIGN.md#shop-and-collection) to the lobby and Account. Preview 12 cosmetics and choose what to wear. Other players see only equipped styles in the lobby.
+- A purchase grants a permanent item and debits the wallet together. Retrying the same request returns the receipt. [Spending starts paused](wallet.md#r4-rollout) independently of match earnings.
+
+### Rush Coins · R3
+
+- Added [80 mastery titles](GAME_DESIGN.md#category-mastery) across 16 categories. Existing levels unlock all earned tiers. Players can preview, equip and remove a title in Account.
+- Party Rush and The Climb award personal category XP in solo and group games. Results show the player's breakdown and new unlocks. Copied results omit both.
+
+### Leda playback
+
+- A temporary failure on one recording now gets a second attempt before the game switches to the browser voice. Answering, muting or leaving still stops narration immediately. [Playback checks](solo-voice-playtest.md#in-the-game)
+
+### Rush Coins · R1
+
+- Permanent players can open **Account → Rush Coins** to see their private balance, pending rewards and ten most recent transactions. Each wallet starts at zero. [#98](https://github.com/Cambo2k20/TriviaRush/pull/98)
+- The server records new finishes once per player, including banks and summit wins in The Climb. If a credit fails, the server retries it using the original rules. R1 awards zero coins and leaves scores, XP and earlier games unchanged. [#99](https://github.com/Cambo2k20/TriviaRush/pull/99) · [Wallet checks](wallet.md)
+
+### Rush Coins · R2
+
+- Added [server rewards](GAME_DESIGN.md#rush-coins) for all eight game paths. Players can see their own breakdown when earnings are enabled. The Climb shows what each eligible player can bank, what a miss protects and what the next step pays. [#101](https://github.com/Cambo2k20/TriviaRush/pull/101)
+- After deployment, we [enabled earnings](wallet.md#r2-rollout) for permanent accounts at 06:55 UTC. New games use version 2. Games already in progress keep their original rules. Daily packs and first wins have separate limits across servers. Existing scores, XP and balances stay intact.
+
 ## 23 December 2026
 
 ### Category Builder

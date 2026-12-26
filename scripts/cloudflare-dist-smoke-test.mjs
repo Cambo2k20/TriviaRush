@@ -64,6 +64,7 @@ function isForbiddenDistributionPath(relativePath) {
     "package-lock.json",
     "package.json",
     "README.md",
+    "AGENTS.md",
     "wrangler.json",
     "wrangler.jsonc",
     "wrangler.toml"

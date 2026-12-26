@@ -1,0 +1,153 @@
+#titleModes:not([hidden]) {
+  display: grid;
+  grid-template-columns: 1fr 1.35fr;
+  gap: 3px;
+  margin-top: 10px;
+  padding: 3px;
+  background: #0b102599;
+  border-radius: 15px;
+}
+#titleModes button, :is(#partyDialog, .achievement-result) .new-award button {
+  padding: 6px 8px;
+  min-height: 44px;
+  border: 0;
+  border-radius: 12px;
+  font-size: .84rem;
+  font-weight: 750;
+  line-height: 1.25;
+  cursor: pointer;
+  background: transparent;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+#titleModes small {
+  display: block;
+  font-size: .75rem;
+  margin-top: 1px;
+}
+#titleModes button[aria-pressed=true] {
+  color: var(--cyan);
+  background: #223961;
+  box-shadow: inset 0 0 0 1px #66efd655;
+}
+#achievementDescription { line-height: 1.5; }
+.achievement-result:not([hidden]) {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  text-align: left;
+  overflow-wrap: anywhere;
+  font-size: .88rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.35;
+}
+.achievement-result :is(button,summary):focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+}
+.new-awards, .goal-board {
+  min-width: 0;
+  padding: 0 12px;
+  border-radius: 14px;
+  color: var(--text);
+  background: #10193199;
+  border: 1px solid var(--outline);
+}
+.new-awards {
+  padding-block: 10px;
+  background: linear-gradient(115deg, #223e5e, #182552);
+  border-color: #66efd655;
+}
+.award-kicker {
+  color: var(--pr-mint, var(--cyan));
+  font-size: .72rem;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  font-weight: 750;
+}
+.new-award {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 5px 12px;
+}
+.new-award b {
+  font: 800 1.2rem/1.1 "Baloo 2", sans-serif;
+  flex: 1 1 9rem;
+}
+:is(#partyDialog, .achievement-result) .new-award button {
+  background: var(--pr-mint, var(--cyan));
+  color: var(--bg);
+  padding-inline: 14px;
+}
+:is(#partyDialog, .achievement-result) .new-award button[aria-disabled=true] {
+  background: var(--panel);
+  color: var(--text);
+  cursor: default;
+}
+.new-award + .new-award { margin-top: 8px; }
+.award-status:not(:empty), .goal-date {
+  color: var(--pr-dim, var(--muted));
+  font-size: .8rem;
+}
+.award-status:not(:empty) { margin-top: 5px; }
+.achievement-result summary, #accountMastery .goal-board summary {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0;
+  color: var(--text);
+  font-weight: 700;
+  list-style: none;
+}
+.achievement-result summary::-webkit-details-marker { display: none; }
+.achievement-result summary::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  flex: none;
+  margin: 0 4px 4px auto;
+  border: solid var(--cyan);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.achievement-result .goal-board summary::after { margin-left: 0; }
+.achievement-result details[open] > summary::after,
+#accountMastery .goal-board[open] > summary::after { transform: rotate(225deg); margin-block: 4px 0; }
+.goal-board summary b { margin-left: auto; color: var(--pr-mint, var(--cyan)); white-space: nowrap; }
+.goal-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px 10px;
+  margin: 9px 0 12px;
+  border-top: 1px solid var(--outline);
+  padding-top: 9px;
+  font-size: .84rem;
+}
+.goal-line > :nth-child(even) { text-align: right; }
+.goal-coins { color: var(--pr-gold, var(--yellow)); }
+.goal-line small { font-size: .78rem; color: var(--pr-mint, var(--cyan)); }
+.goal-line progress, #accountMastery .goal-line progress {
+  width: 100%;
+  height: 6px;
+  margin: 0;
+  border: 0;
+  border-radius: 6px;
+  appearance: none;
+  overflow: hidden;
+  background: var(--outline);
+}
+.goal-line progress::-webkit-progress-bar { background: transparent; }
+.goal-line progress::-webkit-progress-value { background: var(--cyan); }
+.goal-line progress::-moz-progress-bar { background: var(--cyan); }
+#dailyAchievements:not([hidden]) { margin-block: 8px; }
+@media (max-width: 375px) {
+  #titleModes button { padding-inline: 3px; font-size: .78rem; }
+  .new-award { margin-top: 5px; }
+  .new-award button { flex-grow: 1; }
+}

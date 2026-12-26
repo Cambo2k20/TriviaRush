@@ -65,7 +65,12 @@ export async function checkProduction(browser) {
           !/^\/(runtime-config|match-audio|sound-controls|voice-player|leda-host|voice-answers|app|home-redesign|unified-shell|mode-navigation|discord-layout)\.js$/.test(path.pathname)) {
         return route.fulfill({ contentType: "application/javascript", body: "" });
       }
-      if (path.pathname.startsWith("/audio/leda/")) clips.push(path.pathname);
+      if (path.pathname.startsWith("/audio/leda/")) {
+        clips.push(path.pathname);
+        // Drop one response for the second question. Chrome should play Leda
+        // using the other three original clips and one successful reload.
+        if (clips.length === 6) return route.fulfill({ status: 503, body: "" });
+      }
       return route.continue();
     });
     await page.goto(url);
@@ -106,7 +111,8 @@ export async function checkProduction(browser) {
       await page.locator('[data-category-id="family_guy"].home-category-card').click();
       assert.equal(await page.locator("#categorySelect").inputValue(), "family_guy");
       assert.equal(await page.locator("#startTitle").textContent(), "Family Guy Rush");
-      assert.ok(await page.locator("#startTitle svg rect").first().isVisible());
+      const visibleIcon = width < 760 ? "#mobileCategoryToggleIcon" : "#startTitle";
+      assert.ok(await page.locator(visibleIcon + " svg rect").first().isVisible());
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       if (width < 760) await page.click("#mobileCategoryToggle");
       await page.locator('[data-category-id="mixed"].home-category-card').click();
@@ -188,7 +194,9 @@ export async function checkProduction(browser) {
     await dialog.locator("button[value=done]").click();
     assert.equal(await button.getAttribute("aria-pressed"), "true");
     await page.waitForSelector('#gameScreen [data-voice-state="playing"]');
-    assert.equal(clips.length, 8);
+    assert.equal(clips.length, 9);
+    assert.equal(clips.slice(4).filter(path => path === clips[5]).length, 2);
+    assert.equal(new Set(clips.slice(4)).size, 4);
     await sound.click();
     await dialog.locator("#ledaContent").selectOption("question");
     await dialog.locator("#ledaSpeed").selectOption("1.2");

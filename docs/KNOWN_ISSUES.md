@@ -2,7 +2,7 @@
 
 [Project overview](PROJECT_OVERVIEW.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md)
 
-**Updated 22 December 2026.** The B and N labels refer to the independent reviews. The second review covered [#69](https://github.com/Cambo2k20/TriviaRush/pull/69). The evidence below comes from the repository. Live Discord checks are listed separately.
+**Updated 26 December 2026.** The B and N labels refer to the independent reviews. The second review covered [#69](https://github.com/Cambo2k20/TriviaRush/pull/69). The evidence below comes from the repository. Live Discord checks are listed separately.
 
 ## Current limitations
 
@@ -24,9 +24,21 @@ These are current rules. Changing them would affect how friends compare scores o
 
 ## Verify in Discord
 
+Initial mobile playtest feedback was positive. For device-specific coverage, check the [M0 to M4 mobile layouts](MOBILE_FRAME.md#checks-on-phones) on iPhone and Android. Try voting in a four-player party, returning to Solo, changing category and starting a round. Confirm that the Activity controls clear the game header in both orientations and the keyboard leaves the focused action reachable. On a small phone, try the last answer, Bank and all three lifelines, then vote for a rematch while rewards load. Browser fixtures can reproduce covered controls but cannot measure Discord’s native overlays.
+
+Verify [R5](achievements.md#playtest) with two and four friends in Discord. On the smallest phone, reveal a title and a goal together. Try Play again before expanding the details. Reconnect, change accounts and confirm progress stays private. Check that the equipped title replaces the old one on other devices. Verify the preview leaves existing coin amounts intact.
+
+Check the [R4 shop](GAME_DESIGN.md#shop-and-collection) with a signed-in player on desktop and mobile in a real Discord call. Open the lobby shop on one device, then start the match from another seat. Check the first question and Play again remain reachable. With spending approved, use 205 earned coins to buy Mint from two tabs. Confirm one debit, 5 left and one owned item after reconnect. Equip it, switch accounts and return. Check the default, all four styles and a long title in a crowded lobby. Verify that neither the balance nor the collection appears in copied results.
+
+Check [R3 mastery](GAME_DESIGN.md#category-mastery) on two devices in a real Activity. Equip an earlier title, check the lobby and weekly standings, then remove it. Verify the title disappears for a blocked player. Suggest the right answer in The Climb while the captain chooses a wrong one. Use Second Chance, reconnect and check that each player sees only their own first decision credited once. Check the rematch button with a long title in picture-in-picture.
+
+Check the R2 payouts with earnings enabled. On desktop and mobile, finish a two-player Rush and a four-player Climb, including a disconnect and a spectator. Compare the bank preview, each participant’s receipt and the Account wallet. Copy a result and confirm the share text omits rewards. Check the smallest landscape layout and picture-in-picture before starting a rematch. Automated coverage is recorded in [wallet checks](wallet.md#r2-rollout).
+
 The first match mix distracted players while answering. Check the game show music in a two-person Party Rush and a four-person Climb on desktop and mobile with voice chat active. Listen through a long final choice, a quiet thinking gap and a full countdown. Check early locks, checkpoint transitions and the summit theme. Confirm urgent ticks skip narration and the captain can hear suggestions. Open Sound, change one player's levels, background the Activity, reconnect and confirm the other players hear no change.
 
 Check Leda in a real voice channel on mobile and desktop. Enable narration for one player only, join late, reconnect, mute and use a Climb swap. Listen for unexpected replays, noisy microphones and interruptions to the call. Browser automation cannot reproduce Discord’s audio routing.
+
+One player reported a card read by the browser voice. The active bank matched the recorded phrases on 25 December and all 6,728 packaged clips decoded. A delayed choice reproduced the switch in simulation. The original incident has no confirmed cause. Test [Leda recovery](solo-voice-playtest.md#in-the-game) on a slow connection. If the indicator turns gold, note the prompt, mode and whether replay restores Leda.
 
 | Check | Expected result |
 | --- | --- |

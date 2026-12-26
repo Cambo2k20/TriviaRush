@@ -1,4 +1,6 @@
 node_modules/
+artifacts/
+*.trivia-draft.json
 dist/
 .env
 .env.*
@@ -7,10 +9,10 @@ dist/
 supabase/.branches/
 supabase/.temp/
 artifacts/solo-voice/
+artifacts/mobile-frame/
 artifacts/studio/
 TriviaRush-Studio*.html
 TriviaRush-Questions*.xlsx
 TriviaRush-Questions*.csv
 artifacts/categories/
-*.trivia-draft.json
 TriviaRush-Category-Studio*.html

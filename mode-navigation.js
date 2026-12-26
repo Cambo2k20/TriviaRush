@@ -27,6 +27,7 @@
     observer: null,
     screens: [],
     soloButton: null,
+    partyButton: null,
     onlineButton: null,
     topbar: null,
     headerActions: null,
@@ -54,6 +55,12 @@
     }
 
     const locked = LOCKED_SCREENS.has(activeId);
+    const current = activeId === "startScreen" ? "homeButton" :
+      activeId === "leaderboardScreen" ? "leaderboardButton" : null;
+    for (const button of state.headerActions.querySelectorAll(".mobile-utility-button")) {
+      if (button.id === current && state.mobileQuery.matches) button.setAttribute("aria-current", "page");
+      else button.removeAttribute("aria-current");
+    }
 
     [
       [state.soloButton, "solo"],
@@ -70,9 +77,8 @@
       }
     });
 
-    if (state.soloButton) {
-      state.soloButton.disabled = locked;
-    }
+    state.soloButton.disabled = locked;
+    if (state.partyButton) state.partyButton.disabled = locked;
   }
 
   function navigateToSolo() {
@@ -99,17 +105,30 @@
   function configureOnlineButton(button) {
     button.classList.add("mode-nav-button", "online-mode-button");
     button.style.setProperty("--mode-accent", "#25e7d1");
-    button.setAttribute("aria-label", "Open Online mode");
+    const mobile = state.mobileQuery.matches;
+    button.setAttribute("aria-label", mobile ? "Duels and friends" : "Open Online mode");
     button.setAttribute("aria-pressed", "false");
 
-    const icon = button.querySelector("span:first-child");
+    const icon = button.querySelector("span");
     if (icon) {
       icon.classList.add("mode-nav-icon");
       icon.textContent = "◉";
     }
 
     const label = document.querySelector("#duelButtonText");
-    if (label) label.textContent = "Online";
+    if (label) label.textContent = mobile ? "Duels" : "Online";
+  }
+
+  function addModeIcon(button, path) {
+    if (!button) return;
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    const shape = document.createElementNS(svg.namespaceURI, "path");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("aria-hidden", "true");
+    svg.classList.add("mode-symbol");
+    shape.setAttribute("d", path);
+    svg.append(shape);
+    button.prepend(svg);
   }
 
   function ensureDesktopLabel(button, label) {
@@ -129,16 +148,53 @@
     ensureDesktopLabel(button, desktopLabel);
   }
 
+  // Move the original controls with their listeners and status text. Reading
+  // and tab order then follow the screen, even after a change of orientation.
+  function placeResultActions(mobile) {
+    const focused = document.activeElement;
+    const solo = document.querySelector("#resultsScreen .result-card");
+    const duel = document.querySelector("#duelResultsScreen .result-card");
+    if (solo) {
+      const overview = solo.querySelector(".result-overview");
+      const xp = solo.querySelector("#resultXp");
+      const actions = [solo.querySelector("#resultMessage"), solo.querySelector("#retrySaveButton"),
+        solo.querySelector(".result-actions")];
+      if (mobile) overview.after(...actions, xp);
+      else {
+        overview.append(xp);
+        solo.append(...actions);
+      }
+    }
+    if (duel) {
+      const actions = duel.querySelector(".result-actions");
+      if (mobile) duel.querySelector(".duel-final-scores").after(actions);
+      else duel.append(actions);
+    }
+    if (focused !== document.activeElement) focused?.focus({ preventScroll: true });
+  }
+
   function placeUtilityDock() {
     if (!state.topbar || !state.headerActions || !state.mobileQuery) return;
+    configureOnlineButton(state.onlineButton);
 
+    // Move the original speaker so that dialogs, preferences and focus keep one owner.
+    const sound = document.getElementById("soundToggle");
+    const audio = state.topbar.querySelector(".mobile-audio");
+    const focused = document.activeElement;
+    const alerts = state.headerActions.querySelector("#notificationButton");
+    const rankings = state.headerActions.querySelector("#leaderboardButton");
     if (state.mobileQuery.matches) {
-      if (state.headerActions.parentElement !== document.body) {
-        document.body.appendChild(state.headerActions);
-      }
-    } else if (state.headerActions.parentElement !== state.topbar) {
-      state.topbar.appendChild(state.headerActions);
+      if (audio && sound) audio.append(sound);
+      // Keep keyboard order equal to the visible order on each surface.
+      if (alerts && rankings) rankings.after(alerts);
+      document.body.appendChild(state.headerActions);
+    } else if (state.headerActions.parentElement === document.body) {
+      if (alerts && rankings) rankings.before(alerts);
+      if (sound) state.headerActions.insertBefore(sound, state.headerActions.querySelector("#hostToggle"));
+      state.topbar.insertBefore(state.headerActions, audio);
     }
+    if (focused !== document.activeElement) focused?.focus({ preventScroll: true });
+    syncControls();
   }
 
   function createModeNavigationBar(navigation) {
@@ -179,26 +235,37 @@
     state.onlineButton = onlineButton;
     state.topbar = topbar;
     state.headerActions = headerActions;
-    state.mobileQuery = window.matchMedia?.("(max-width: 700px)") || {
+    state.mobileQuery = window.matchMedia?.("(max-width: 759px)") || {
       matches: false,
       addEventListener() {}
     };
 
-    configureOnlineButton(onlineButton);
-
+    state.partyButton = document.getElementById("partyModeButton");
+    addModeIcon(state.soloButton, "M14 2 4 14h7l-1 8 10-12h-7Z");
+    addModeIcon(state.partyButton, "M13 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M2 20v-1a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v1 M17 5a3.5 3.5 0 0 1 0 6.5 M19 15q3 1 3 5");
+    addModeIcon(onlineButton, "m3 3 4 1 13 16m-5-1 4-4 M21 3l-4 1-4 5m-4 5-5 6m5-1-4-4");
     const navigation = document.createElement("nav");
     navigation.id = "modeNavigation";
     navigation.className = "mode-navigation";
-    navigation.append(state.soloButton, onlineButton);
+    navigation.append(state.soloButton);
+    if (state.partyButton) navigation.append(state.partyButton);
+    navigation.append(onlineButton);
     topbar.appendChild(createModeNavigationBar(navigation));
 
     configureUtility(document.querySelector("#homeButton"), "Home");
-    configureUtility(document.querySelector("#notificationButton"), "Notifications");
+    configureUtility(document.querySelector("#notificationButton"), "Alerts", "Notifications");
     configureUtility(document.querySelector("#leaderboardButton"), "Rankings", "Leaderboard");
     configureUtility(document.querySelector("#accountButton"), "Account");
     configureUtility(document.querySelector("#soundToggle"), "Sound");
-    state.mobileQuery.addEventListener?.("change", placeUtilityDock);
-    state.mobileQuery.addListener?.(placeUtilityDock);
+    // The dock follows width alone. Keep the mobile replay order when a
+    // short touch display rotates past the desktop navigation breakpoint.
+    const compact = window.matchMedia?.("(max-width: 759px), (max-height: 500px) and (pointer: coarse)") || state.mobileQuery;
+    const placeResults = () => placeResultActions(compact.matches);
+    if (compact.addEventListener) compact.addEventListener("change", placeResults);
+    else compact.addListener?.(placeResults);
+    if (compact.matches) placeResults();
+    if (state.mobileQuery.addEventListener) state.mobileQuery.addEventListener("change", placeUtilityDock);
+    else state.mobileQuery.addListener?.(placeUtilityDock);
 
     state.observer = new MutationObserver(syncControls);
     state.screens.forEach((screen) => {
@@ -210,7 +277,6 @@
 
     document.body.classList.add("shared-mode-navigation-ready");
     placeUtilityDock();
-    syncControls();
   }
 
   if (document.readyState === "loading") {

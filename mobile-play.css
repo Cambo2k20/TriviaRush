@@ -1,0 +1,204 @@
+/* Timed play. Keep the existing scroll owners so Discord's frame, keyboard
+   and insets are each accounted for once. A long question can grow freely. */
+@media (max-width: 759px), (max-height: 500px) and (pointer: coarse) {
+  #partyDialog:is([data-phase="pick"], [data-phase="question"], [data-phase="reveal"]) {
+    scroll-padding-top: 3.2rem;
+  }
+  #partyDialog:is([data-phase="pick"], [data-phase="question"], [data-phase="reveal"]) #partyStage {
+    gap: 8px;
+    padding-block: 0 12px;
+  }
+  #partyDialog:is([data-phase="pick"], [data-phase="question"], [data-phase="reveal"]) .pr-meta {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: #152346;
+    margin-inline: calc(-1 * var(--pr-pad));
+    padding: 5px var(--pr-pad);
+    border-bottom: 1px solid var(--pr-line);
+  }
+  #partyDialog:is([data-phase="question"], [data-phase="reveal"], [data-phase="pick"]) .pr-time { font-variant-numeric: tabular-nums; line-height: 1.15; }
+  #partyDialog:is([data-phase="question"], [data-phase="reveal"]) #partyStage .pr-body {
+    margin-block: 0;
+    gap: 8px;
+  }
+  #partyDialog:is([data-phase="question"], [data-phase="reveal"]) #partyStage h2 {
+    font-size: clamp(1.25rem, 5.6vw, 1.55rem);
+    line-height: 1.12;
+    text-wrap: pretty;
+  }
+  #partyDialog .pr-topic { overflow-wrap: anywhere; }
+  /* Reserve a column before anyone votes. A new tally must never move a
+     teammate's next answer underneath a tap. */
+  #partyDialog:is([data-phase="question"], [data-phase="reveal"]) .pr-option {
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr) 2.3rem;
+    min-height: 48px;
+    gap: 7px;
+    padding: 7px 10px;
+    transform: none;
+  }
+  #partyDialog[data-mode="climb"] .pr-option { grid-template-columns: 28px minmax(0, 1fr) 3.5rem; }
+  #partyDialog .pr-option .pr-key { width: 28px; height: 28px; }
+  #partyDialog .pr-option small { text-align: right; line-height: 1.12; }
+  #partyDialog .cl-strip { padding-block: 5px; line-height: 1.2; }
+  #partyDialog .cl-lifelines button,
+  #partyDialog:is([data-phase="question"], [data-phase="final"]) .pr-actions button {
+    min-height: 44px;
+    overflow-wrap: anywhere;
+    line-height: 1.2;
+  }
+  #partyDialog .cl-lifelines button { padding: 5px 3px; text-wrap: balance; }
+  #partyDialog[data-phase="question"] .pr-actions button { padding: 6px 9px; }
+  #partyDialog #partyStage .pr-body:not(.pr-lobby) .pr-actions button:focus-visible { outline-offset: 1px; }
+
+  /* Daily keeps its schedule on the intro and recap. The clock and
+     category stay together while scrolling through a live question. */
+  #dailyServerDialog:has(#dailyPlay:not([hidden])) { padding: 12px; scroll-padding-top: 4rem; }
+  #dailyServerDialog:has(#dailyPlay:not([hidden])) .daily-schedule { display: none; }
+  #dailyServerDialog header { padding-right: 46px; }
+  #dailyServerDialog:has(#dailyPlay:not([hidden])) header h2 { font-size: 1.3rem; margin: 0 0 6px; }
+  #dailyServerDialog #dailyClose { width: 44px; height: 44px; top: 10px; right: 10px; }
+  #dailyServerDialog header button:not([hidden]) { min-width: 44px; min-height: 44px; }
+  #dailyServerDialog #dailyTrail { margin-block: 8px; }
+  #dailyServerDialog .daily-question-step {
+    position: sticky;
+    top: -12px;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    background: #142139;
+    padding-block: 4px;
+  }
+  #dailyCategory { text-align: center; overflow-wrap: anywhere; }
+  #dailyServerDialog #dailyPrompt { margin-top: 6px; font-size: 1.22rem; }
+  #dailyServerDialog #dailyPrompt:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+  #dailyOptions { margin-top: 10px; gap: 7px; grid-template-columns: minmax(0, 1fr); }
+
+  /* Keep the legal links on the menu and use the available height for play. */
+  body.trivia-shell-ready.trivia-game-active footer { display: none; }
+  body.trivia-shell-ready.trivia-game-active .app-shell { grid-template-rows: auto minmax(0,1fr); }
+  body.trivia-shell-ready.trivia-game-active .app-shell :is(#gameScreen, #duelGameScreen).active {
+    min-height: 0;
+    padding: 10px;
+  }
+  body.trivia-shell-ready.trivia-game-active :is(#gameScreen, #duelGameScreen) .question-card {
+    padding: 12px;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+  body.trivia-shell-ready #gameScreen .question-card { scroll-padding-top: 6rem; }
+  #gameScreen .question-card .game-header {
+    position: sticky;
+    top: -12px;
+    z-index: 2;
+    background: #152145;
+    border-bottom: 1px solid #3a4875;
+    gap: 6px;
+    width: auto;
+    padding: 8px 12px;
+    margin: -12px -12px 0;
+  }
+  #gameScreen .game-header .timer-wrap {
+    width: clamp(64px, 19vw, 84px);
+    height: clamp(64px, 19vw, 84px);
+  }
+  #gameScreen .game-header .timer-value strong { font-size: 1.5rem; }
+  #gameScreen .game-header .timer-value span { font-size: .6rem; margin-top: 1px; }
+  #gameScreen .game-header .hud-stat-group { gap: 4px; }
+  #gameScreen .game-header :is(.score-box, .streak-box) {
+    padding: 0;
+    background: none;
+    border: 0;
+    box-shadow: none;
+  }
+  #gameScreen .game-header :is(.score-box, .streak-box) strong { font-size: 1.4rem; line-height: 1.1; }
+  #gameScreen .game-header .hud-context { min-height: 0; max-width: 100%; gap: 4px; letter-spacing: .02em; }
+  #gameScreen .game-header .category-context-icon { display: none; }
+  #gameScreen .game-header .question-context { flex-wrap: wrap; justify-content: end; }
+  #gameScreen .question-card #questionText, #duelGameScreen .question-card #duelQuestionText {
+    margin: 12px 0;
+    font-size: clamp(1.2rem, 5.2vw, 1.5rem);
+    line-height: 1.15;
+    text-align: left;
+    text-wrap: pretty;
+    overflow-wrap: anywhere;
+  }
+  :is(#gameScreen, #duelGameScreen) .question-card .answer-grid { gap: 8px; grid-template-columns: minmax(0, 1fr); }
+  :is(#gameScreen, #duelGameScreen) .answer-grid .answer-button {
+    min-height: clamp(48px, 7dvh, 60px);
+    padding: 8px 10px 8px 48px;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+    font-weight: 650;
+  }
+  :is(#gameScreen, #duelGameScreen) .question-card .game-actions { margin-top: 10px; gap: 6px; flex-wrap: wrap; }
+  :is(#gameScreen, #duelGameScreen) .question-card .game-actions > button {
+    min-width: 44px;
+    min-height: 44px;
+    padding-block: 6px;
+    font-size: .86rem;
+  }
+  #duelGameScreen .duel-scoreboard .duel-player { min-width: 0; overflow-wrap: anywhere; }
+  #duelGameScreen .question-meta { flex-wrap: wrap; gap: 4px; overflow-wrap: anywhere; }
+}
+
+/* Result, decision, then optional detail. Let the whole card scroll, including
+   any delayed XP, save retry controls, and the full answer review link. */
+@media (max-width: 759px), (max-height: 500px) and (pointer: coarse) {
+  #partyDialog[data-phase="final"] #partyStage { gap: 10px; padding: 12px; }
+  #partyDialog[data-phase="final"] #partyStage .pr-body { gap: 10px; margin: 0; }
+  #partyDialog[data-phase="final"] .pr-time { font-size: 1rem; padding: 6px 8px; }
+  #partyDialog[data-phase="final"] .pr-kicker { letter-spacing: .06em; }
+  #partyDialog[data-phase="final"] .cl-summit { width: 52px; height: 38px; }
+  #partyDialog[data-phase="final"] .pr-rematch { gap: 7px; }
+  #partyDialog[data-phase="final"] .pr-rematch button { font-size: .94rem; gap: 6px; padding: 8px; }
+  #partyDialog[data-phase="final"] .pr-rematch-hint { margin-top: -3px; }
+  #partyDialog[data-phase="final"] .pr-mastery summary { min-height: 44px; overflow-wrap: anywhere; }
+  body.trivia-shell-ready #resultsScreen.active .result-card {
+    height: auto;
+    padding: 14px;
+    gap: 0;
+  }
+  #resultsScreen.active .result-card .result-details { padding: 0; gap: 10px; overflow-wrap: anywhere; }
+  #resultsScreen .result-card .result-actions { justify-self: center; }
+  #resultsScreen .result-actions #playAgainButton { font-size: 1rem; white-space: normal; min-height: 48px; }
+  #resultsScreen .result-card #resultXp { margin: 0; }
+  #resultsScreen #roundDetails summary { min-height: 44px; }
+  #duelResultsScreen.active .result-card .result-actions button { padding-inline: 5px; overflow-wrap: anywhere; }
+  #duelResultsScreen .result-card .wallet-result { width: 100%; }
+}
+
+@media (max-width: 375px), (max-height: 700px) and (max-width: 759px) {
+  #partyDialog:is([data-phase="question"], [data-phase="reveal"]) #partyStage,
+  #partyDialog:is([data-phase="question"], [data-phase="reveal"]) #partyStage .pr-body,
+  #partyDialog:is([data-phase="question"], [data-phase="reveal"]) .pr-options { gap: 6px; }
+  #partyDialog:is([data-phase="question"], [data-phase="reveal"]) .pr-option { min-height: 44px; padding: 5px 7px; }
+  #partyDialog .cl-strip { padding-block: 3px; }
+  #partyDialog .pr-topic { font-size: .82rem; }
+  #partyDialog .cl-lifelines { grid-template-columns: .65fr 1fr 1fr; gap: 5px; }
+  #partyDialog[data-phase="question"] .pr-actions { gap: 6px; }
+  #partyDialog[data-phase="final"] #partyStage h2 { font-size: 1.85rem; }
+  #partyDialog[data-phase="final"] .cl-score { font-size: 1.8rem; }
+}
+
+@media (max-height: 500px) and (pointer: coarse) {
+  body.trivia-shell-ready #duelResultsScreen.active .result-card,
+  body.trivia-shell-ready #resultsScreen.active .result-card { padding-block: 10px; }
+  body.trivia-shell-ready #duelResultsScreen.active .result-card,
+  #resultsScreen.active .result-card .result-details { gap: 6px; }
+  #duelResultsScreen.active .result-card h1,
+  #resultsScreen.active .solo-recap h1 { font-size: 1.8rem; margin: 0; }
+  #duelResultsScreen .duel-final-scores > div { padding-block: 4px; gap: 2px; }
+  #duelResultsScreen .duel-final-scores strong { font-size: 1.35rem; }
+  #gameScreen .game-header .timer-wrap { width: 62px; height: 62px; }
+  #gameScreen .question-card .game-header { padding-block: 5px; }
+  #duelGameScreen .duel-scoreboard { margin-bottom: 6px; }
+  #duelGameScreen .duel-scoreboard :is(.duel-player, .duel-clock) { padding: 4px; }
+  #duelGameScreen .duel-scoreboard strong { font-size: 1.25rem; line-height: 1; }
+  #duelGameScreen .duel-scoreboard :is(span, small) { font-size: .72rem; line-height: 1.1; }
+  #gameScreen .question-card #questionText, #duelGameScreen .question-card #duelQuestionText {
+    font-size: 1.15rem;
+    margin-block: 8px;
+  }
+}

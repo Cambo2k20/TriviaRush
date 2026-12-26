@@ -317,6 +317,7 @@
     startAccuracy: document.querySelector("#startAccuracy"),
     startBestStreak: document.querySelector("#startBestStreak"),
     homeSoloStats: document.querySelector("#homeSoloStats"),
+    mobileSoloGoal: document.querySelector("#mobileSoloGoal"),
     homeStatsStatus: document.querySelector("#homeStatsStatus"),
     homeRanksStatus: document.querySelector("#homeRanksStatus"),
     homeRanksTitle: document.querySelector("#homeRanksTitle"),
@@ -420,6 +421,17 @@
   const playerPrivacy = window.createPlayerPrivacy?.({
     player: () => state.user,
     rpc: (name, params) => supabaseClient.rpc(name, params)
+  });
+  const wallet = window.createRushWallet?.(() => readOptionalRpc("get_my_wallet"));
+  const shop = window.createRushShop?.({
+    rpc: readOptionalRpc,
+    refreshWallet: () => wallet?.refresh()
+  });
+  const mastery = window.createMasteryTitles?.({
+    readAll: () => readOptionalRpc("get_my_titles"),
+    equipAll: id => readOptionalRpc("equip_title", { p_title_id: id }),
+    read: () => readOptionalRpc("get_my_mastery_titles"),
+    equip: id => readOptionalRpc("equip_mastery_title", { p_title_id: id })
   });
   const reviewDialog = document.querySelector("#reviewDialog");
   const reviewList = document.querySelector("#reviewList");
@@ -525,6 +537,7 @@
   });
 
   const party = window.createPartyRush?.({
+    shop, mastery,
     getContext: () => ({ sdk: discordSdk, user: state.user }),
     request: params => readOptionalRpc("party_rush", params),
     history: params => readOptionalRpc("get_party_history", params),
@@ -541,7 +554,7 @@
   });
 
   const dailyServer = window.createDailyServerChallenge?.({
-    renderReview,
+    renderReview, mastery,
     getContext: () => ({ sdk: discordSdk, user: state.user }),
     request: (params) => readOptionalRpc("daily_server_challenge", params),
     verify: verifyServer,
@@ -628,11 +641,15 @@
     clearReview();
     if (reviewDialog.open) reviewDialog.close();
     playerPrivacy?.reset();
+    shop?.setPlayer(null);
+    wallet?.setAvailable(false);
+    mastery?.setAvailable(false);
+    window.renderRushReward?.(document.querySelector("#duelReward"));
     state.discordIdentity = null;
     renderAccountDiscordName();
     state.profile = null;
     state.recoveryMode = false;
-    state.homeBest = null;
+    clearHomeScores();
     if (previousId) {
       if (elements.playerNameDialog.open) elements.playerNameDialog.close();
       if (state.starting || state.runId) {
@@ -991,6 +1008,8 @@
   }
 
   function updateAccountUI() {
+    party?.refreshEntries?.();
+    dailyServer?.refreshEntries?.();
     const isPermanentAccount = Boolean(
       state.user?.email &&
       !state.user?.is_anonymous
@@ -1054,6 +1073,10 @@
       isPermanentAccount &&
       !setupPending &&
       !isRecovery;
+    const canManageRewards = showManage && state.profile?.id === state.user.id;
+    shop?.setPlayer(canManageRewards ? state.user.id : null, playerName);
+    wallet?.setAvailable(canManageRewards);
+    mastery?.setAvailable(canManageRewards, state.user?.id);
 
     if (elements.accountAuthTabs) {
       elements.accountAuthTabs.hidden =
@@ -2537,6 +2560,12 @@
   }
 
   function showScreen(screen) {
+    if (screen === elements.startScreen || !screen.classList.contains("active")) {
+      document.querySelector(".app-shell")?.scrollTo?.({ top: 0, behavior: "instant" });
+      for (const panel of screen.querySelectorAll?.(".result-card, .result-details") || []) {
+        panel.scrollTop = 0;
+      }
+    }
     if (screen !== elements.gameScreen) window.TriviaRushVoice?.stop("solo");
     if (screen !== elements.duelGameScreen) window.TriviaRushVoice?.stop("duel");
     if (reviewDialog.open && !screen.classList.contains("active")) reviewDialog.close();
@@ -2561,7 +2590,7 @@
     if (screen === elements.startScreen) void loadHomeRankings();
 
     document.querySelector(".brand")?.setAttribute("aria-disabled", String(gameIsRunning));
-    if (elements.homeButton) elements.homeButton.hidden = screen !== elements.resultsScreen;
+    if (elements.homeButton) elements.homeButton.hidden = gameIsRunning;
 
     if (elements.leaderboardButton) {
       elements.leaderboardButton.disabled =
@@ -2656,6 +2685,8 @@
     state.savingRunId = null;
     state.saveFailed = false;
     window.dispatchEvent(new Event("trivia-rush:solo-reset"));
+    window.renderRushReward?.(document.querySelector("#soloReward"));
+    mastery?.renderResult?.(document.querySelector("#soloAchievements"));
     state.responseTimes = [];
 
     if (state.pendingQuestionTimer !== null) {
@@ -2813,6 +2844,7 @@
     }
     elements.questionNumber.textContent = String(state.questionIndex);
     elements.questionText.textContent = question.question;
+    elements.questionText.closest?.(".question-card")?.scrollTo?.({ top: 0, behavior: "instant" });
     elements.answerGrid.innerHTML = "";
 
     question.answers.forEach((answer, index) => {
@@ -3159,6 +3191,8 @@
       state.saveFailed = !finalPayload;
       if (finalPayload) {
         state.completedSessionId = finalPayload.session_id || null;
+        window.renderRushReward?.(document.querySelector("#soloReward"), finalPayload.reward);
+        mastery?.renderResult?.(document.querySelector("#soloAchievements"), finalPayload.achievements);
         applyAuthoritativeStats(finalPayload);
         state.leaderboardRows = [];
         void loadHomeRankings();
@@ -3241,23 +3275,37 @@
     snapshot.score = row ? Number(row.high_score) : null;
   }
 
+  // Clear the last score synchronously, even when auth changes away from Home.
+  function clearHomeScores() {
+    ++state.homeRanksRequestId;
+    state.homeBest = null;
+    elements.mobileSoloGoal.textContent = "Solo challenge";
+    elements.homeSoloStats.hidden = true;
+    elements.startHighScore.textContent = "";
+    elements.startAccuracy.textContent = "";
+    elements.startBestStreak.textContent = "";
+    elements.homeRankList.replaceChildren();
+    elements.homeStatsStatus.removeAttribute("data-first-score");
+    elements.homeStatsStatus.textContent = "";
+    elements.homeRanksStatus.textContent = "";
+  }
+
   async function loadHomeRankings() {
     const option = elements.categorySelect.selectedOptions[0];
     if (!option || !elements.startScreen.classList.contains("active")) return;
-    const requestId = ++state.homeRanksRequestId;
-    state.homeBest = null;
+    clearHomeScores();
+    const requestId = state.homeRanksRequestId;
     const userId = state.user?.id;
     const category = soloRankingCategory(option.value);
     const overall = option.value === "mixed";
     const topic = option.textContent;
     elements.homeRanksTitle.textContent = overall ? "Top Solo players" : `Top ${topic} players`;
-    elements.homeRankList.replaceChildren();
-    elements.homeSoloStats.hidden = true;
     elements.homeStatsStatus.textContent = "Loading your stats…";
     elements.homeRanksStatus.textContent = "Loading rankings…";
 
     const [leaders, personal] = await fetchSoloRankings("all", category, 3);
-    if (requestId !== state.homeRanksRequestId || userId !== state.user?.id) return;
+    if (requestId !== state.homeRanksRequestId || userId !== state.user?.id ||
+        elements.categorySelect.value !== option.value) return;
     const rows = (leaders.data || []).slice(0, 3);
     const featuredPlayer = rows.find(row => row.is_current_player);
     const player = featuredPlayer || (Array.isArray(personal.data) ? personal.data[0] : personal.data);
@@ -3266,11 +3314,18 @@
     }
     if (player) {
       elements.startHighScore.textContent = formatLeaderboardInteger(player.high_score);
+      const target = document.createElement("strong");
+      target.textContent = elements.startHighScore.textContent;
+      elements.mobileSoloGoal.replaceChildren("Beat your best of ", target);
       elements.startAccuracy.textContent = formatLeaderboardPercent(player.accuracy_percent);
       elements.startBestStreak.textContent = formatLeaderboardInteger(player.best_streak);
       elements.homeStatsStatus.textContent = "";
       elements.homeSoloStats.hidden = false;
     } else {
+      if (!personal.error) {
+        elements.mobileSoloGoal.textContent = "Set your first score";
+        elements.homeStatsStatus.setAttribute("data-first-score", "");
+      }
       elements.homeStatsStatus.textContent = personal.error ? "Your stats are unavailable."
         : `Play your first ${overall ? "Solo" : topic} round to set a score.`;
     }
@@ -5262,6 +5317,7 @@
     elements.duelCategoryBadge.textContent = question.categoryLabel;
     elements.duelQuestionNumber.textContent = String(question.position);
     elements.duelQuestionText.textContent = question.question;
+    elements.duelQuestionText.closest?.(".question-card")?.scrollTo?.({ top: 0, behavior: "instant" });
     elements.duelFeedback.textContent = "";
     elements.duelFeedback.className = "feedback";
     elements.duelAnswerGrid.replaceChildren();
@@ -5505,6 +5561,8 @@
       matchFormat: data.match_format || "live"
     };
     document.querySelector("#duelReview").hidden = !self.questions_answered;
+    window.renderRushReward?.(document.querySelector("#duelReward"), data.reward);
+    mastery?.renderResult?.(document.querySelector("#duelAchievements"), data.achievements);
     showScreen(elements.duelResultsScreen);
     if (outcome === "win") window.TriviaRushAudio?.cue("round-win");
   }

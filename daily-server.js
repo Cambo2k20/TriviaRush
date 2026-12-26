@@ -1,7 +1,7 @@
 (() => {
   "use strict";
 
-  window.createDailyServerChallenge = function ({ getContext, request, verify, discordName, renderReview }) {
+  window.createDailyServerChallenge = function ({ getContext, request, verify, discordName, renderReview, mastery }) {
     const membership = window.createServerMembership({ getContext, verify });
     const dialog = document.querySelector("#dailyServerDialog");
     const get = id => dialog.querySelector("#daily" + id);
@@ -18,6 +18,30 @@
     let busy = false;
     let rollover;
     let clock;
+    let hintExpiry;
+    const hint = document.getElementById("dailyEntryHint");
+    const defaultHint = hint?.textContent;
+
+    function refreshEntries() {
+      const { sdk, user } = getContext();
+      const enabled = Boolean(sdk?.guildId && user?.id && !user.is_anonymous);
+      for (const entry of document.querySelectorAll("[data-open-daily]")) {
+        entry.toggleAttribute("data-server-ready", enabled);
+      }
+    }
+
+    // A label can reflect a view we have already received. Opening the entry
+    // always asks the server again, including after a reload or a new UTC day.
+    function updateHint(data, remaining) {
+      if (!hint) return;
+      window.clearTimeout(hintExpiry);
+      hint.textContent = defaultHint;
+      if (!(remaining > 0)) return;
+      if (data.status === "complete") hint.textContent = "Completed · View results";
+      else if (data.status === "playing" || data.status === "reveal") hint.textContent = "Resume today’s challenge";
+      else return;
+      hintExpiry = window.setTimeout(() => updateHint(), remaining);
+    }
 
     function clear(keepVoice = false) {
       if (!keepVoice) window.TriviaRushVoice?.stop("daily");
@@ -33,6 +57,8 @@
       get("ShareText").hidden = true;
       get("ShareText").value = "";
       get("Points").textContent = "";
+      window.renderRushReward?.(get("Reward"));
+      mastery?.renderResult?.(get("Achievements"));
       view = null;
       get("Date").textContent = "";
       get("Play").hidden = get("Standings").hidden = get("Result").hidden = recaps.hidden = true;
@@ -51,6 +77,12 @@
       clear();
       if (dialog.open) dialog.close();
       window.TriviaRushAudio?.screen();
+    }
+
+    function resetAccount() {
+      reset();
+      updateHint();
+      refreshEntries();
     }
 
     function showAction(kind, label) {
@@ -180,6 +212,7 @@
       get("Date").dateTime = data.day;
       get("Date").textContent = dayFormat.format(new Date(data.day + "T12:00:00Z"));
       const remaining = Date.parse(data.resets_at) - Date.parse(data.server_now);
+      updateHint(data, remaining);
       rollover = window.setTimeout(() => load("view"), Math.max(1000, remaining + 100));
 
       if (data.timed || data.review?.length) renderTrail(data.review || [], data.question?.position);
@@ -207,7 +240,10 @@
           button.append(letter, document.createTextNode(value));
           options.append(button);
         });
-        if (previous?.question?.position !== q.position) get("Prompt").focus();
+        if (previous?.question?.position !== q.position) {
+          dialog.scrollTop = 0;
+          get("Prompt").focus({ preventScroll: true });
+        }
         if (get("Timer").hidden || get("Timer").textContent !== "0s") {
           window.TriviaRushVoice?.show("daily", [data.day, q.position], q.prompt, q.options);
         }
@@ -216,6 +252,8 @@
 
       if (data.status === "complete") {
         get("Result").hidden = false;
+        window.renderRushReward?.(get("Reward"), data.reward);
+        mastery?.renderResult?.(get("Achievements"), data.achievements);
         get("Score").textContent = `${data.score} / 5`;
         const self = data.board.find(row => row.is_you);
         get("Place").textContent = self ? `#${self.place} on this server` : "";
@@ -335,6 +373,7 @@
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "visible" && dialog.open && view) void load("view");
     });
-    return { reset };
+    refreshEntries();
+    return { reset: resetAccount, refreshEntries };
   };
 })();

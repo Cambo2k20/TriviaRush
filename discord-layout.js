@@ -19,6 +19,16 @@
 
   function updateViewportDensity() {
     const { width, height } = getViewportSize();
+    // A software keyboard can resize only the visual viewport. Do not
+    // reflow the page while the player is magnifying it.
+    const viewport = window.visualViewport;
+    // innerHeight can temporarily include overflowing content while the
+    // mobile page loads. Measure the layout viewport, not the document.
+    const layoutHeight = root.clientHeight || window.innerHeight;
+    const keyboard = viewport && (viewport.scale ?? 1) === 1
+      ? Math.max(0, layoutHeight - height) : 0;
+    root.style.setProperty("--keyboard-space", keyboard + "px");
+    root.style.setProperty("--frame-height", keyboard ? height + "px" : "100dvh");
     let density = "full";
 
     if (width < 760) {
@@ -82,6 +92,14 @@
   root.dataset.discordHost = isDiscordActivity ? "activity" : "browser";
   root.dataset.discordLayout = "focused";
   updateViewportDensity();
+
+  const topbar = document.querySelector(".topbar");
+  if (topbar && window.ResizeObserver) {
+    // Keep the focused row clear of the sticky header after a mode or font change.
+    new ResizeObserver(() => {
+      root.style.setProperty("--topbar-space", topbar.offsetHeight + 8 + "px");
+    }).observe(topbar);
+  }
 
   window.addEventListener("resize", updateViewportDensity, { passive: true });
   window.visualViewport?.addEventListener("resize", updateViewportDensity, { passive: true });

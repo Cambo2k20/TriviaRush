@@ -1,0 +1,123 @@
+#accountWallet {
+  margin-top: 12px;
+  border-top: 1px solid var(--outline);
+  font-size: .88rem;
+  font-variant-numeric: tabular-nums;
+}
+
+#accountWallet summary,
+#walletBalance:not([hidden]),
+#walletTransactions li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+#accountWallet summary {
+  min-height: 44px;
+  padding-top: 8px;
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+}
+
+#accountWallet summary::-webkit-details-marker { display: none; }
+
+#accountWallet summary:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+}
+
+#accountWallet summary::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  margin: 0 4px 4px;
+  border: solid var(--cyan);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+#accountWallet[open] summary::after {
+  margin-block: 4px 0;
+  transform: rotate(225deg);
+}
+
+#accountWallet summary small {
+  margin-left: auto;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+#walletBalance,
+#walletTransactions li {
+  justify-content: space-between;
+  overflow-wrap: anywhere;
+}
+
+#walletBalance strong,
+#walletTransactions b {
+  color: var(--yellow);
+  text-align: right;
+}
+
+#walletStatus,
+#walletTransactions time {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: .8rem;
+  line-height: 1.45;
+}
+
+#walletTransactions {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#walletTransactions li {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--outline);
+}
+
+#walletRefresh:disabled {
+  opacity: .55;
+  cursor: wait;
+}
+
+.wallet-result:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 3px 12px;
+  max-width: 100%;
+  padding: 8px 12px;
+  border: 1px solid #ffd54a38;
+  border-radius: 14px;
+  color: var(--pr-dim, var(--muted));
+  background: #10193199;
+  font-size: .84rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+.wallet-result strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--pr-gold, var(--yellow));
+  font: 800 1.1rem/1.2 "Baloo 2", sans-serif;
+}
+
+.wallet-result svg { flex: none; width: 20px; height: 20px; }
+#dailyReward { margin-block: .5rem .75rem; }
+
+@media (max-width: 375px) and (max-height: 700px) {
+  body.trivia-shell-ready #duelResultsScreen.active .result-card:has(#duelReward:not([hidden])) {
+    gap: 6px;
+  }
+}

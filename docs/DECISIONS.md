@@ -2,7 +2,7 @@
 
 [Project overview](PROJECT_OVERVIEW.md) · [Current rules](GAME_DESIGN.md) · [Proposals](ROADMAP.md)
 
-These decisions describe the project through 23 December 2026. When a choice changes, mark the earlier entry as superseded, link the replacement and explain its effect on existing players.
+These decisions describe the project through 26 December 2026. When a choice changes, mark the earlier entry as superseded, link the replacement and explain its effect on existing players.
 
 ## D01 · Start in the shared Activity lobby
 
@@ -121,7 +121,7 @@ Calculate lifetime duel statistics and pages on the server for the same signed-i
 
 After the ten-card playtest, the owner approved the 1,500-card recording run and public distribution of 4,898 audio clips in [#81](https://github.com/Cambo2k20/TriviaRush/pull/81). The [Star Wars expansion](https://github.com/Cambo2k20/TriviaRush/pull/82) adds 356 approved recordings and reuses eight existing ones. Reuse identical phrases at the tested speed and pitch. Keep the existing per-device opt-in and let each player interrupt narration independently.
 
-Generate privately with a persistent spending record. Only request the visible card in display order. Never ship a catalogue, grading data, credentials or generation tools in the live client. If a clip fails, use browser speech for the full card where supported. Preserve the server clock.
+Generate privately with a persistent spending record. Only request the visible card in display order. Never ship a catalogue, grading data, credentials or generation tools in the live client. Give a temporarily unavailable recording one retry within a shared loading deadline. If the reading still cannot play, use browser speech for the full card where supported. Preserve the server clock.
 
 ## D16 · Mix match audio on each player's device
 
@@ -165,6 +165,54 @@ Only the tool's source belongs in version control. Keep generated answer sheets,
 
 Each Discord question plays a timed instrumental. Use the same deadline as the visible clock to choose the playback position after decoding. Keep at most two timer tracks in the decoded cache. The server can change the step for a lifeline without resetting the deadline. Restart only on a new timer, and keep result sounds separate so early answers, misses and retries always get the appropriate cue.
 
-## D24 · Keep category creation reproducible and drafts private
+## D24 · Keep Rush Coins separate from scores
+
+Use a private wallet per permanent player profile across devices and servers. Scores, rankings, global XP and category XP keep their current meanings. Guests have no wallet. The initial rule version awards nothing and historical games receive no coins. Future cosmetics must leave scoring, timing and lifelines unchanged.
+
+Use the server's transaction history to explain each balance. Repeat requests return the original receipt. Corrections add a linked entry and preserve the earlier one. See [wallet operations](wallet.md).
+
+## D25 · Save one wallet completion per player and game
+
+Pin the current rules when the server starts a run. A run already in progress at rollout stays unversioned and earns nothing. A finish can happen while nobody is watching, so the server records it even if nobody opens the results screen. A reconnect reuses the same run. A rematch gets a new one.
+
+A zero-credit finish is a completion, independent of future reward eligibility. Preserve the original facts if posting fails. Retry in the database and show pending status privately without changing the game result. Only a confirmed credit appears in the balance.
+
+## D26 · Reward participation and keep the Climb decision visible
+
+Apply [earnings](GAME_DESIGN.md#rush-coins) at the existing server finish. Each eligible Climb teammate receives the same amount for the final prize step. A payout never depends on the number of teammates or who opens results. Show protected coins and the bank value while the captain can still act. The app can verify suggestions and captain actions. It cannot measure voice contributions.
+
+A deliberate exit disqualifies that player for the run. A connection change preserves participation. In duels, count the cards each player actually saw, including passes and a last open card. Both players must meet the threshold. Preserve the outcome and ranking regardless of payment.
+
+## D27 · Separate the two UTC rewards and the release switch
+
+A Daily pack and the first multiplayer Rush win have independent claims per profile and UTC day across servers. Reserve the claim on the completion, even while a failed credit awaits retry. Keep the ordinary Rush win payment on later wins. Only the caller sees the breakdown.
+
+Publishing the R2 code leaves earnings off. A database owner can publish a paying ruleset for new games or pause it with an empty ruleset. Earlier rounds and pending credits keep their original rates. Spending has a separate release decision.
+
+## D28 · Personal knowledge in a team game
+
+Award [category XP](GAME_DESIGN.md#category-mastery) from each player's first graded choice. The team can bank, lose or win together while individual suggestions still count. Store grades privately until completion and keep Discord activity separate from existing Solo and duel counts. Games already in progress during rollout cannot supply a complete history, so start capture on the next run.
+
+## D29 · Let players choose what to wear
+
+Recognise saved progress across all five tiers without replaying games. An unlock stays with the profile. The player may wear one title or none. Show only the equipped name to eligible viewers in party screens. Keep XP, collections and unlock announcements out of shared summaries.
+
+## D30 · Spend coins on permanent lobby cosmetics
+
+Let players preview items for free. Ask for confirmation at the displayed price, then let the player decide when to equip. Keep the shop out of timed play and rematch controls. Share only the chosen styles alongside a visible lobby alias. Keep the four defaults free, even during a spending pause.
+
+Use the existing wallet lock for earnings and purchases. A single transaction records the debit and grants ownership. The ledger entry is the receipt. Repeat the same request to recover it after an interrupted connection. Keep [spending](wallet.md#r4-rollout) independent of the earning switch.
+
+## D31 — Reward repeat play without changing match decisions
+
+Recognise verifiable saved levels across the same 16 categories for both breadth achievements. Start match counters on newly tracked games. Keep separate solo and team summit streaks, and distinguish a deliberate exit from losing connection. Use one equipment slot across both title collections. Only the wearer sees unlocks, streaks and goals.
+
+Use one [daily rotation](achievements.md#daily-goals) across servers. Two goals work alone and one encourages multiplayer. Give credit for participation and personal answers so a captain can bank for the group without giving up a summit bonus from a goal. Keep bonuses off during preview. If approved, pay each slot once per UTC day through the existing wallet with a separate ceiling of 25 coins.
+
+## D32 — Coordinate parallel work through GitHub
+
+Separate worktrees protect edits while multiple chats develop features. The [integration board](https://github.com/Cambo2k20/TriviaRush/issues/110) records ownership and tested PR revisions. One [integration chat](integration.md) checks dependencies and tests the combined result before an approved release. This keeps a change to one mode from silently undoing another chat's shared UI or database work.
+
+## D33 · Keep category creation reproducible and drafts private
 
 The repository holds the [creator workflow](../.agents/skills/trivia-rush-category-creator/SKILL.md), shared validation, private playtest generator and Studio editor. Keep unfinished cards, evidence, feedback, playtest files, checkpoints and recording ledgers out of version control. The [builder](category-builder.md) prepares additive changes for review. It has no live write path. A complete draft still requires editorial review. Approvals for speech and publication are separate and specific to the batch.
