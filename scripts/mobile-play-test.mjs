@@ -44,6 +44,8 @@ try {
         level_before:1,level_after:2,unlocked_titles:i?[]:["World Traveller"]}))};
     window.game=window.createPartyRush({getContext,request:async({p_action,p_pick})=>{
       const d=window.state;
+      // Before a question response, lay out the joining dialog in its previous mode.
+      if (p_action==="v2:join" && d.phase==="question") document.querySelector("#partyStage").getBoundingClientRect();
       if (p_action==="v2:view") window.views++;
       else window.actions.push([p_action,p_pick]);
       if (p_action==="v2:answer" || p_action==="v2:suggest") d.mine=p_pick;
@@ -174,6 +176,55 @@ try {
     await at("#dailyOptions button").first().waitFor();
     await settle();
   };
+  // Sample each new strip inside the mutation callback. By the time begin()
+  // finishes waiting for fonts and frames, the initial overflow can be gone.
+  async function checkFirstLayout(width,height,top,bottom,reducedMotion) {
+    await size(width,height,100,top,bottom);
+    const modes=Array.from({length:10},()=>["climb","rush"]).flat();
+    const samples=await page.evaluateHandle(()=>{
+      const dialog=document.querySelector("#partyDialog");
+      const stage=document.querySelector("#partyStage");
+      const layouts=[];
+      let previous;
+      const observer=new MutationObserver(()=>{
+        const strip=stage.querySelector(".pr-meta");
+        if (!strip || strip===previous || dialog.dataset.phase!=="question") return;
+        previous=strip;
+        const box=stage.getBoundingClientRect(), bar=strip.getBoundingClientRect();
+        layouts.push({
+          mode:dialog.dataset.mode, padding:getComputedStyle(stage).paddingInlineStart,
+          margin:getComputedStyle(strip).marginInlineStart,
+          visible:bar.width>0 && bar.height>0, left:bar.left-box.left, right:bar.right-box.right, top:bar.top,
+          stage:stage.scrollWidth-stage.clientWidth, dialog:dialog.scrollWidth-dialog.clientWidth
+        });
+      });
+      observer.observe(stage,{childList:true});
+      return {observer,layouts};
+    });
+    const settledTops=[];
+    for (const mode of modes) {
+      await begin({mode});
+      settledTops.push(await at("#partyStage .pr-meta").evaluate(strip=>strip.getBoundingClientRect().top));
+    }
+    const layouts=await samples.evaluate(({observer,layouts})=>{
+      observer.disconnect();
+      return layouts;
+    });
+    await samples.dispose();
+    const frame=width+"×"+height+" "+reducedMotion;
+    assert.deepEqual(layouts.map(row=>row.mode),modes,"One first layout per question "+frame);
+    const failures=layouts.filter(row=>!row.visible || row.stage || row.dialog || row.left || row.right);
+    assert.equal(failures.length,0,"First question strip "+frame+" "+JSON.stringify(failures.slice(0,2)));
+    assert.deepEqual(layouts.map(row=>row.top),settledTops,"Question strip moved vertically "+frame);
+    console.log("PASS 10 Climb to Rush switches, first layout",frame,browser.version());
+    await reset();
+  }
+  for (const motion of ["no-preference","reduce"]) {
+    await page.emulateMedia({reducedMotion:motion});
+    await checkFirstLayout(390,704,48,34,motion);
+    await checkFirstLayout(320,640,48,34,motion);
+    await checkFirstLayout(844,390,0,20,motion);
+  }
   for (const [width,height] of [[320,640],[390,704],[390,844]]) {
     const suffix=width===320?"":"-"+height;
     await size(width,height);

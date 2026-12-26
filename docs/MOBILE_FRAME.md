@@ -55,6 +55,10 @@ Run `node scripts/mobile-play-test.mjs` or `npm run test:lobby`. Set `MOBILE_PLA
 
 Use 48 px above and 34 px below as simulated Discord insets. At 320 × 640, 390 × 704 and 390 × 844, check the prompt, clock and all three answers with the same Geography question. Hit-test the controls before scrolling. With larger text, long answers or a short landscape frame, scroll to the last action and check the timer again.
 
+**First layout of the timed strip.** At 100% text, the play test alternates The Climb and Party Rush ten times in the same dialog for each motion preference. It covers 390 × 704 and 320 × 640 with 48/34 px insets and 844 × 390 with 0/20 px insets. The fixture measures the joining stage before returning the synthetic response. A mutation observer records each new question strip before fonts or a later frame can mask a shift. Both edges must match the stage exactly, with zero horizontal overflow in the stage and dialog. The top of each strip must match its settled position.
+
+Apply the mobile stage and header padding immediately. Even the short reduced-motion transition can carry 15 px of Climb padding into a Rush strip with −17 px margins. On short screens, the header can also keep 6 px above and below instead of 5 px, shifting the Climb strip down 2 px. Keep button transitions, the sticky clock and vertical scrolling. Verify that the captain can reach the last lifeline, open it and cancel back to the same control.
+
 | Scenario | Expected behaviour |
 | --- | --- |
 | Party Rush | Two immediate choices submit one answer. The next read keeps it locked until the server reveals the answer. |

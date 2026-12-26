@@ -4,6 +4,11 @@
   #partyDialog:is([data-phase="pick"], [data-phase="question"], [data-phase="reveal"]) {
     scroll-padding-top: 3.2rem;
   }
+  /* Apply both paddings with the sticky strip's margins, even under reduced motion. */
+  #partyDialog:is([data-phase="pick"], [data-phase="question"], [data-phase="reveal"]) #partyStage,
+  #partyDialog:is([data-phase="pick"], [data-phase="question"], [data-phase="reveal"]) .party-head {
+    transition-property: none;
+  }
   #partyDialog:is([data-phase="pick"], [data-phase="question"], [data-phase="reveal"]) #partyStage {
     gap: 8px;
     padding-block: 0 12px;
