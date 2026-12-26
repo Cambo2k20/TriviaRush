@@ -74,6 +74,8 @@ At 980 px and wider, Home uses a full-width All categories button above four row
 
 Below 760 px, reserve Discord’s reported insets once. Keep the compact header, one-tap **Leda** and **Sound** above the scrolling page. Put **Lounge** inside Sound. Keep the microphone for answering separate. The bottom row contains **Home**, **Rankings**, **Alerts** and **Account**. Use the actual row height, including the bottom inset, and keep 44 × 44 px targets. Hide zero counts, guest alerts and the dock during play. Preserve the wide layout on rotation.
 
+The scroll area must end at the top of the dock from the first usable frame. Apply its dimensions immediately when the controls move out of the header. Even a short reduced-motion transition can leave the footer intercepting taps until the next frame.
+
 See the [mobile baseline and device checks](MOBILE_FRAME.md) for the three portrait sizes, the short landscape case and the procedure for comparing the latest rewards build.
 
 ### Mobile party lobby · M2

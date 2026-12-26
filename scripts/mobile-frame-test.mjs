@@ -36,7 +36,46 @@ try {
     return route.continue();
   });
   await page.addInitScript(topics => {
-    const user = { id: "player", email: "player@example.test", is_anonymous: location.search === "?guest" };
+    const params = new URLSearchParams(location.search);
+    const user = { id: "player", email: "player@example.test", is_anonymous: params.has("guest") };
+    window.measureTarget = el => {
+      const { left, top, width, height, right, bottom } = el.getBoundingClientRect();
+      const points = [[left + width/2, top + height/2], [left+8, top+8], [right-8, top+8],
+        [left+8, bottom-8], [right-8, bottom-8]].map(point => point.map(Math.round));
+      const misses = [];
+      for (const [x, y] of points) {
+        const hit = document.elementFromPoint(x, y);
+        if (!el.contains(hit)) misses.push([x, y, hit?.id || hit?.localName || "outside"]);
+      }
+      return { width, height, top, bottom, left, right, points, misses };
+    };
+    document.addEventListener("DOMContentLoaded", () => {
+      if (params.has("large")) {
+        const style = document.documentElement.style;
+        style.fontSize = "125%";
+        style.setProperty("--discord-safe-area-inset-top", "48px");
+        style.setProperty("--discord-safe-area-inset-bottom", "34px");
+      }
+      // Resolve the original layout before navigation moves into its own row.
+      // Record the first enabled dock in the browser, before a frame or a
+      // Playwright round trip can hide a transient overlap.
+      const shell = document.querySelector(".app-shell");
+      shell.getBoundingClientRect();
+      const start = document.getElementById("startButton");
+      const observer = new MutationObserver(() => {
+        const dock = document.querySelector("body > .header-actions");
+        if (!dock || start.disabled) return;
+        observer.disconnect();
+        window.firstDock = {
+          shellBottom: shell.getBoundingClientRect().bottom,
+          top: dock.getBoundingClientRect().top,
+          buttons: Object.fromEntries([...dock.querySelectorAll(".mobile-utility-button:not([hidden])")]
+            .map(button => [button.id, window.measureTarget(button)]))
+        };
+      });
+      observer.observe(document.body, { childList: true });
+      observer.observe(start, { attributes: true, attributeFilter: ["disabled"] });
+    }, { capture: true, once: true });
     const ranks = [1, 2, 3].map((rank, i) => ({ leaderboard_rank: rank, display_name: ["Alex", "Sam", "Jo"][i],
       is_current_player: i === 1, high_score: 2667 - 100 * i, accuracy_percent: 69.8, best_streak: 11 }));
     window.unread = 0;
@@ -93,17 +132,13 @@ try {
     }, { top, bottom, percent, left, right });
     await settle();
   }
-  async function checkTarget(selector, min = 44) {
-    const report = await at(selector).evaluate(el => {
-      const { left, top, width, height, right, bottom } = el.getBoundingClientRect();
-      const points = [[left + width/2, top + height/2], [left+8, top+8], [right-8, top+8],
-        [left+8, bottom-8], [right-8, bottom-8]].map(point => point.map(Math.round));
-      return { width, height, top, bottom, left, right, points,
-        uncovered: points.every(([x, y]) => el.contains(document.elementFromPoint(x, y))) };
-    });
-    assert.ok(report.uncovered && report.height >= min && report.width >= min,
+  function assertTarget(selector, report, min = 44) {
+    assert.ok(report && !report.misses.length && report.height >= min && report.width >= min,
       selector + " at " + JSON.stringify(page.viewportSize()) + " " + JSON.stringify(report));
     return report;
+  }
+  async function checkTarget(selector, min = 44) {
+    return assertTarget(selector, await at(selector).evaluate(el => window.measureTarget(el)), min);
   }
   async function snapshot(name) {
     if (capture) await page.screenshot({ path: output + "/" + name + ".png", scale: "css" });
@@ -132,6 +167,29 @@ try {
     assert.equal(hit.click, "startButton", "Tap " + x + "," + y + " " + JSON.stringify(hit));
     assert.equal(hit.scroll, 0);
   }
+  async function firstTap(query, point = 0) {
+    await page.goto(url + "/" + query, { waitUntil: "domcontentloaded" });
+    await at("#startButton:enabled").waitFor();
+    const first = await page.evaluate(() => window.firstDock);
+    assert.ok(first, "Expected the first enabled dock on " + query);
+    const { buttons, shellBottom, top } = first;
+    for (const id of ["accountButton", "homeButton", "leaderboardButton"]) {
+      assertTarget(query + " first #" + id, buttons[id]);
+    }
+    if (query.includes("guest")) assert.equal(buttons.notificationButton, undefined);
+    else assertTarget(query + " first #notificationButton", buttons.notificationButton);
+    assert.ok(shellBottom <= top, JSON.stringify({ query, shellBottom, top }));
+    // Use the recorded pixel. A locator tap could wait for the overlap to pass.
+    await page.touchscreen.tap(...buttons.accountButton.points[point]);
+    assert.ok(await at("#accountDialog[open]").isVisible(), "First Account tap " + query + " point " + point);
+  }
+  // Each tap is the first interaction on a fresh page. Centre, top left, bottom left.
+  for (const point of [0, 1, 3]) await firstTap("?guest", point);
+  for (const query of ["", "?guest&large", "?large"]) await firstTap(query);
+  await page.setViewportSize({ width: 704, height: 320 });
+  for (const query of ["?guest", ""]) await firstTap(query);
+  console.log("PASS first dock hit areas and Account taps on fresh guest and signed-in loads", browser.version());
+  await page.setViewportSize({ width: 320, height: 640 });
   await page.goto(url + "/?guest");
   await at("#startButton:enabled").waitFor();
   const serverEntries = "#partyModeButton:visible,[data-open-daily]:visible,.party-entry:visible";

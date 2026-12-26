@@ -1643,6 +1643,9 @@ html[data-discord-layout="pip"] body.trivia-shell-ready #duelGameScreen .questio
   /* Reserve the bar once. The dock takes its natural height in the body
      grid. Home, Online and Rankings use the remaining row as one scroller. */
   body.trivia-shell-ready.shared-mode-navigation-ready .app-shell {
+    /* Even the reduced-motion transition can keep the old 100vh minimum
+       over the dock for one frame. Size the scroll area immediately. */
+    transition-property: none;
     grid-area: 1 / 1;
     width: 100%;
     min-height: 0;
