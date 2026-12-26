@@ -47,7 +47,7 @@
   transform: rotate(45deg);
 }
 
-#accountMastery[open] summary::after {
+#accountMastery[open] > summary::after {
   margin-block: 4px 0;
   transform: rotate(225deg);
 }
@@ -123,7 +123,7 @@
 #accountMastery progress::-webkit-progress-value { background: var(--cyan); }
 #accountMastery progress::-moz-progress-bar { background: var(--cyan); }
 
-#masteryOptions {
+#masteryOptions:not([hidden]) {
   display: grid;
   gap: 4px;
   min-width: 0;

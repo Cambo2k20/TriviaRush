@@ -428,6 +428,8 @@
     refreshWallet: () => wallet?.refresh()
   });
   const mastery = window.createMasteryTitles?.({
+    readAll: () => readOptionalRpc("get_my_titles"),
+    equipAll: id => readOptionalRpc("equip_title", { p_title_id: id }),
     read: () => readOptionalRpc("get_my_mastery_titles"),
     equip: id => readOptionalRpc("equip_mastery_title", { p_title_id: id })
   });
@@ -535,7 +537,7 @@
   });
 
   const party = window.createPartyRush?.({
-    shop,
+    shop, mastery,
     getContext: () => ({ sdk: discordSdk, user: state.user }),
     request: params => readOptionalRpc("party_rush", params),
     history: params => readOptionalRpc("get_party_history", params),
@@ -552,7 +554,7 @@
   });
 
   const dailyServer = window.createDailyServerChallenge?.({
-    renderReview,
+    renderReview, mastery,
     getContext: () => ({ sdk: discordSdk, user: state.user }),
     request: (params) => readOptionalRpc("daily_server_challenge", params),
     verify: verifyServer,
@@ -2684,6 +2686,7 @@
     state.saveFailed = false;
     window.dispatchEvent(new Event("trivia-rush:solo-reset"));
     window.renderRushReward?.(document.querySelector("#soloReward"));
+    mastery?.renderResult?.(document.querySelector("#soloAchievements"));
     state.responseTimes = [];
 
     if (state.pendingQuestionTimer !== null) {
@@ -3189,6 +3192,7 @@
       if (finalPayload) {
         state.completedSessionId = finalPayload.session_id || null;
         window.renderRushReward?.(document.querySelector("#soloReward"), finalPayload.reward);
+        mastery?.renderResult?.(document.querySelector("#soloAchievements"), finalPayload.achievements);
         applyAuthoritativeStats(finalPayload);
         state.leaderboardRows = [];
         void loadHomeRankings();
@@ -5558,6 +5562,7 @@
     };
     document.querySelector("#duelReview").hidden = !self.questions_answered;
     window.renderRushReward?.(document.querySelector("#duelReward"), data.reward);
+    mastery?.renderResult?.(document.querySelector("#duelAchievements"), data.achievements);
     showScreen(elements.duelResultsScreen);
     if (outcome === "win") window.TriviaRushAudio?.cue("round-win");
   }

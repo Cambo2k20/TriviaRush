@@ -7,6 +7,9 @@
     ["rush_win", "Party Rush win"],
     ["first_win", "First win of the day"],
     ["daily_finish", "Daily challenge"],
+    ["goal_play", "Daily goal · Play"],
+    ["goal_knowledge", "Daily goal · Knowledge"],
+    ["goal_together", "Daily goal · Together"],
     ["daily_perfect", "Perfect 5/5"],
     ["duel_win", "Duel win"],
     ["solo_finish", "Solo finish"]

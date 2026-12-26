@@ -187,7 +187,7 @@
     return panel;
   }
 
-  window.createPartyRush = function ({ getContext, shop, request, history, collection, competition, social, onDuel, notify, verify }) {
+  window.createPartyRush = function ({ getContext, shop, request, history, collection, competition, social, onDuel, notify, verify, mastery }) {
     const $ = id => document.getElementById("party" + id);
     const dialog = $("Dialog"), stage = $("Stage"), list = $("Players");
     if (!dialog) return;
@@ -425,7 +425,7 @@
       const key = JSON.stringify([d.step,d.host,mobile,earlyVote,phase==="lobby" && name(player(d,d.host)),
         d.mine,ready,me.ready,d.picker,player(d,d.picker)?.name,
         d.mode,d.votes,d.vote,d.invite,d.climb?.suggestions,s.confirm,d.rematch,d.next_picker,d.solo,d.solo_stats,
-        d.reward,d.category_xp,d.coin_preview,
+        d.reward,d.category_xp,d.coin_preview,d.achievements,
         player(d,d.next_picker)?.name,d.session?.map(row=>[row, player(d,row.seat)?.name, player(d,row.seat)?.title]),
         phase==="standings" && players.slice(0,3).map(p=>[name(p),p.title])]);
       if (s.stageKey === key) return;
@@ -652,6 +652,17 @@
           if (masteryOpen) body.querySelector(".pr-mastery")?.setAttribute("open","");
         }
         if (!earlyVote) finalActions(d,me,host,body);
+        if (me.playing && d.achievements && mastery?.renderResult) {
+          // Keep an expanded goal board and outstanding equip request through rematch votes.
+          const key = JSON.stringify([d.step,d.achievements]);
+          let slot = stage.querySelector(".achievement-result");
+          if (!slot || s.achievementKey !== key) {
+            slot = el("div","achievement-result");
+            mastery.renderResult(slot,d.achievements);
+          }
+          s.achievementKey = key;
+          if (!slot.hidden) body.append(slot);
+        }
         if (me.playing) body.append(resultControl({
           mode:c?"climb":"rush",players:players.map(p=>({...p,you:p.seat===d.me})),questions:d.number,
           outcome:c?.result,cleared:c?.result==="summit"?12:d.number-1,points:c?.points,solo:d.solo
@@ -667,6 +678,7 @@
       if (me && !me.playing && inGame(d)) kicker.textContent += " · SPECTATING";
       if (shopFocused) stage.querySelector(".shop-entry")?.focus({preventScroll:true});
       if (sessionFocused) stage.querySelector(".pr-session summary")?.focus({preventScroll:true});
+      if (active?.closest(".achievement-result") && active.isConnected) active.focus({preventScroll:true});
       if (masteryFocused) stage.querySelector(".pr-mastery summary")?.focus({preventScroll:true});
       if (soloFocused) stage.querySelector(".pr-solo-stats summary")?.focus({preventScroll:true});
       if (focus?.party && (actions.includes(focus.party) || ["history","competition"].includes(focus.party))) {
