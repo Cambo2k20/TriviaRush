@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 
 // Use the real party RPC for decisions, disconnects and finishes. The only
 // test-only reads of a private card are made outside the authenticated role.
-async function partyFixture(db) {
+export async function partyFixture(db) {
   const one = async (sql, args = []) => (await db.query(sql, args)).rows[0];
   const guild = "971560030821";
   const { rows: people } = await db.query(`

@@ -1,6 +1,7 @@
 (() => {
   "use strict";
 
+  const achievements = window.TriviaRushAchievements;
   const number = value => value.toLocaleString("en-GB");
   const icon = path => `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none"
     stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -23,9 +24,12 @@
       groups.get(title.categoryId).push(title);
     }
     for (const group of groups.values()) group.sort((a, b) => a.level - b.level);
+    const awards = data.achievements ?? [];
+    if (!Array.isArray(awards)) throw new Error("Invalid achievements");
+    if (awards.length) achievements.addToCollection(titles, awards);
     const equipped = titles.get(data.equippedId);
     if (data.equippedId !== null && !equipped?.unlocked) throw new Error("Invalid selection");
-    return { titles, groups, equipped };
+    return { titles, groups, equipped, awards };
   }
 
   function option(title, equipped) {
@@ -43,17 +47,24 @@
     return row;
   }
 
-  window.createMasteryTitles = ({ read, equip }) => {
+  window.createMasteryTitles = ({ read, equip, readAll, equipAll }) => {
+    let combined = !!(achievements && readAll && equipAll);
     const get = id => document.getElementById(id);
     const dialog = get("accountDialog");
     const panel = get("accountMastery");
     panel.innerHTML = `
-      <summary>${medal} Mastery titles <small id="masteryCount"></small></summary>
+      <summary>${medal} ${combined ? "Titles &amp; goals" : "Mastery titles"} <small id="masteryCount"></small></summary>
       <div id="masteryEditor" hidden>
+        <div id="goalSlot"></div>
+        <div id="titleModes" role="group" aria-label="Title type" hidden>
+          <button id="masteryTab" type="button">Mastery<small></small></button>
+          <button id="achievementTab" type="button">Achievements<small></small></button>
+        </div>
         <div class="mastery-picker">
           <div id="masteryTopic" aria-hidden="true"></div>
           <select id="masteryCategory" aria-label="Title category"></select>
         </div>
+        <div id="achievementDescription" hidden></div>
         <div id="masteryProgress"></div>
         <progress aria-hidden="true"></progress>
         <fieldset id="masteryOptions" aria-label="Choose a title to preview"></fieldset>
@@ -74,24 +85,37 @@
     const select = get("masteryCategory");
     const rows = get("masteryOptions");
     const action = get("masteryAction");
+    const modes = get("titleModes");
+    const masteryTab = get("masteryTab");
+    const achievementTab = get("achievementTab");
+    const goals = get("goalSlot");
+    const description = get("achievementDescription");
+    const bar = editor.querySelector(":scope > progress");
     const retry = get("masteryRetry");
     const status = get("masteryStatus");
-    let owner, inventory, preview, saving;
+    let owner, inventory, preview, saving, rollover;
     let request = 0;
 
     function clear() {
       request++;
       inventory = preview = null;
+      window.clearTimeout(rollover);
+      masteryTab.querySelector("small").textContent = achievementTab.querySelector("small").textContent = "";
       editor.hidden = retry.hidden = true;
       select.disabled = rows.disabled = false;
       select.replaceChildren();
+      modes.hidden = description.hidden = true;
+      description.replaceChildren();
+      goals.replaceChildren();
+      rows.hidden = false;
+      select.setAttribute("aria-label", "Title category");
       rows.replaceChildren();
       action.removeAttribute("aria-disabled");
       action.classList.remove("remove");
       action.disabled = false;
       get("masteryTopic").style.removeProperty("--category-accent");
-      panel.querySelector("progress").removeAttribute("value");
-      panel.querySelector("progress").removeAttribute("max");
+      bar.removeAttribute("value");
+      bar.removeAttribute("max");
       for (const id of ["masteryCount", "masteryTopic", "masteryProgress", "masteryCaption",
         "masteryAlias", "masteryName", "masteryAction", "masteryPrivacy", "masteryStatus"]) get(id).replaceChildren();
     }
@@ -112,7 +136,7 @@
         : "Only your equipped title appears beside your name in party games.";
       action.disabled = !title.unlocked;
       action.classList.toggle("remove", active);
-      action.textContent = active ? "Remove" : title.unlocked ? "Equip" :
+      action.textContent = active ? "Remove" : title.unlocked ? "Equip" : title.group ? "Locked" :
         number(Math.max(0, title.requiredXp - title.currentXp)) + " XP to unlock";
       status.textContent = "";
     }
@@ -130,7 +154,6 @@
       select.value = id;
       get("masteryProgress").textContent = `LV ${currentLevel} · ${number(currentXp)} XP · ` +
         (next ? `${number(Math.max(0, next.requiredXp - currentXp))} XP to LV ${next.level}` : "All titles earned");
-      const bar = panel.querySelector("progress");
       bar.max = next?.requiredXp ?? 1;
       bar.value = next ? currentXp : 1;
       const chosen = preferred || group.find(title => title === inventory.equipped) ||
@@ -140,18 +163,95 @@
       showPreview(chosen);
     }
 
-    function render(data, preferredId) {
-      inventory = collection(data);
-      const { groups, titles, equipped } = inventory;
-      const count = items => items.filter(t => t.unlocked).length;
-      get("masteryCount").textContent = `${count(data.titles)} / ${titles.size}`;
+    const count = items => items.filter(t => t.unlocked).length;
+
+    function showAchievement(entry) {
+      select.value = entry.id;
+      get("masteryTopic").textContent = entry.name;
+      description.textContent = entry.description;
+      get("masteryProgress").textContent = entry.group + " · " +
+        (entry.unlocked ? "Unlocked" : number(entry.current) + " / " + number(entry.target));
+      bar.max = entry.target;
+      bar.value = entry.unlocked ? entry.target : entry.current;
+      showPreview(entry);
+    }
+
+    function chooseMode(showAwards, preferred) {
+      const { groups, equipped, awards } = inventory;
+      masteryTab.setAttribute("aria-pressed", String(!showAwards));
+      achievementTab.setAttribute("aria-pressed", String(showAwards));
+      description.hidden = !showAwards;
+      rows.hidden = showAwards;
+      select.setAttribute("aria-label", showAwards ? "Choose an achievement" : "Title category");
+      if (showAwards) {
+        const options = new Map();
+        for (const entry of awards) {
+          if (!options.has(entry.group)) {
+            const section = document.createElement("optgroup");
+            section.label = entry.group;
+            options.set(entry.group, section);
+          }
+          const label = entry === equipped ? "Equipped" : entry.unlocked ? "Unlocked" :
+            entry.current + "/" + entry.target;
+          options.get(entry.group).append(new Option(entry.name + " · " + label, entry.id));
+        }
+        select.replaceChildren(...options.values());
+        rows.replaceChildren();
+        const nearest = awards.filter(t => !t.unlocked)
+          .sort((a, b) => b.current / b.target - a.current / a.target)[0];
+        showAchievement(preferred || awards.find(t => t === equipped) || nearest || awards[0]);
+        return;
+      }
+      const strongest = [...groups.values()].map(items => items[0]).reduce((a, b) =>
+        a.currentXp >= b.currentXp ? a : b);
+      const category = preferred?.categoryId ?? equipped?.categoryId ?? strongest.categoryId;
       select.replaceChildren(...Array.from(groups, ([id, group]) =>
         new Option(`${group[0].categoryName} · ${count(group)}/${group.length}` +
           (equipped?.categoryId === id ? " · Equipped" : ""), id)));
+      showCategory(category, preferred);
+    }
+
+    function render(data, preferredId) {
+      inventory = collection(data);
+      const { awards, titles, equipped } = inventory;
+      get("masteryCount").textContent = count([...titles.values()]) + " / " + titles.size;
+      modes.hidden = !awards.length;
+      masteryTab.querySelector("small").textContent = count(data.titles) + " / " + data.titles.length;
+      achievementTab.querySelector("small").textContent = count(awards) + " / " + awards.length;
+      const summary = achievements?.board(data.goals, true);
+      window.clearTimeout(rollover);
+      if (summary) {
+        summary.open = !!goals.querySelector("[open]");
+        // If Account stays open overnight, request a fresh board. Only the
+        // server chooses today's rotation, eligibility and credit status.
+        rollover = window.setTimeout(() => refresh(), 86401000 - Date.now() % 86400000);
+      }
+      goals.replaceChildren(...(summary ? [summary] : []));
       const preferred = titles.get(preferredId) || equipped;
-      const strongest = data.titles.reduce((a, b) => a.currentXp >= b.currentXp ? a : b);
-      showCategory((preferred || strongest).categoryId, preferred);
+      chooseMode(!!preferred?.group, preferred);
       editor.hidden = false;
+    }
+
+    async function load(current) {
+      if (combined) {
+        const reply = await readAll();
+        if (!current() || reply?.error?.code !== "PGRST202") return reply;
+        // A new client may reach the previous database during rollout.
+        combined = false;
+      }
+      return read();
+    }
+
+    async function saveFromResult(id) {
+      if (!owner || saving || !combined) return;
+      const player = owner;
+      const reply = saving = equipAll(id);
+      try {
+        const result = await reply;
+        if (player === owner) return result;
+      } finally {
+        if (saving === reply) saving = null;
+      }
     }
 
     // A write can finish after closing Account. On a quick reopen, wait for
@@ -159,6 +259,7 @@
     async function refresh(id) {
       if (panel.hidden || !panel.open || !dialog.open || select.disabled) return;
       const write = id !== undefined;
+      const initial = editor.hidden;
       const ticket = ++request;
       const current = () => ticket === request && !panel.hidden && panel.open && dialog.open;
       retry.hidden = true;
@@ -169,7 +270,7 @@
       try {
         if (saving) await saving.catch(() => {});
         if (!current()) return;
-        reply = write ? equip(id) : read();
+        reply = write ? (combined ? equipAll(id) : equip(id)) : load(current);
         if (write) saving = reply;
         const { data, error } = await reply;
         if (!current()) return;
@@ -177,7 +278,7 @@
         if (write && data?.equippedId !== id) throw new Error("Unconfirmed selection");
         render(data, preview?.id);
         if (write) status.textContent = id === null ? "Title removed." : `${preview.name} equipped.`;
-        else if (panel.scrollIntoView && panel.getBoundingClientRect().bottom > dialog.getBoundingClientRect().bottom) {
+        else if (initial && panel.scrollIntoView && panel.getBoundingClientRect().bottom > dialog.getBoundingClientRect().bottom) {
           panel.scrollIntoView({ block: panel.offsetHeight > dialog.clientHeight ? "start" : "center", behavior: "instant" });
         }
       } catch (error) {
@@ -209,7 +310,16 @@
     }).observe(panel, { attributes: true, attributeFilter: ["open"] });
     dialog.addEventListener("close", close);
     window.addEventListener("pagehide", close);
-    select.addEventListener("change", () => showCategory(select.value));
+    masteryTab.addEventListener("click", () => {
+      if (!select.disabled) chooseMode(false);
+    });
+    achievementTab.addEventListener("click", () => {
+      if (!select.disabled) chooseMode(true);
+    });
+    select.addEventListener("change", () => {
+      if (rows.hidden) showAchievement(inventory.titles.get(select.value));
+      else showCategory(select.value);
+    });
     rows.addEventListener("change", event => showPreview(inventory.titles.get(event.target.value)));
     action.addEventListener("click", () => {
       if (preview?.unlocked) void refresh(preview === inventory.equipped ? null : preview.id);
@@ -217,10 +327,14 @@
     retry.addEventListener("click", () => refresh());
 
     return {
+      renderResult(slot, data) {
+        achievements?.result(slot, data, owner && combined ? saveFromResult : null);
+      },
       setAvailable(available, userId) {
         if (!available || owner !== userId) {
           close();
           saving = null;
+          document.querySelectorAll(".achievement-result").forEach(slot => achievements?.result(slot));
         }
         owner = available ? userId : null;
         panel.hidden = !available;

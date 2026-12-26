@@ -49,6 +49,7 @@ export async function testWalletIndividualRewards(db) {
       await play(host, "submit_solo_answer($1,$2,0,gen_random_uuid())", [id, picks.length+1]);
       await check(host, id, "solo", coins);
       const result = await play(host, "finish_solo_game($1)", [id]);
+      assert.equal(!!result.achievements, picks.filter(x => x !== null).length >= 3);
       if (enable) assert.equal(result.reward, undefined);
       else receipt(result, coins, coins ? { solo_finish: 10 } : {}, "solo_minimum");
       await check(host, id, "solo", coins);
@@ -83,6 +84,9 @@ export async function testWalletIndividualRewards(db) {
         state = await action("answer", n, state.question.options.indexOf(questions[n-1].correct_answer));
       }
       assert.equal(state.score, submitted);
+      assert.equal(!!state.achievements, coins > 0);
+      assert.equal(state.achievements?.goals?.payouts, coins > 0 ? false : undefined);
+      assert.doesNotMatch(JSON.stringify(state.board), /achievements/);
       receipt(state, coins, coins === 50 ? { daily_finish: 30, daily_perfect: 20 } : coins ? { daily_finish: 30 } : {},
         submitted >= 3 ? "already_paid" : "participation");
       assert.doesNotMatch(JSON.stringify(state.board), /"reward"|"wallet/);
@@ -147,6 +151,8 @@ export async function testWalletIndividualRewards(db) {
         const result = await state(player);
         assert.equal(result.status, "completed");
         assert.equal(result.opponent.reward, undefined);
+        assert.equal(result.opponent.achievements, undefined);
+        assert.equal(result.achievements?.goals ?? null, null);
         assert.doesNotMatch(JSON.stringify(result), /"wallet_turn_timeout"/);
         receipt(result, winner === player ? 20 : 0, winner === player ? { duel_win: 20 } : {}, "duel");
       }

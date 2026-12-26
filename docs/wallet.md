@@ -82,6 +82,10 @@ For an approved pilot use `select trivia_private.set_earnings_enabled(true);`. T
 
 Run `npm run test:baseline` for the R1 upgrade, payout pause, retry, cross-account checks, both duel formats and the complete Climb ladder. Run `npm run test:solo-cron` for separate PostgreSQL sessions competing for the first Daily and first win. Run `npm run test:frontend` and `npm run test:lobby` for receipts, sharing and layout checks. Use the [Discord pilot checklist](KNOWN_ISSUES.md#verify-in-discord) before a wider release. After activation, confirm the scheduler, pending count and reconciliation using the R1 checks above.
 
+## R5 goal bonuses
+
+Follow the [R5 rollout](achievements.md#rollout) after R4. The owner controls goal payments separately. The three ledger reasons are `goal_play`, `goal_knowledge` and `goal_together`. A preview completion pays zero permanently. The existing wallet retry job also handles delayed achievement events and goal claims. Keep original match and bonus receipts together when reconciling a balance.
+
 ## R4 rollout
 
 Apply the [shop migration](../supabase/migrations/20261225074614_coin_shop.sql) after R3, then publish the client. No Edge Function or scheduled job changes are needed. The initial spending setting is false. Applying the migration again preserves the existing setting, prices and ownership. Never change R2 rates to open the shop.

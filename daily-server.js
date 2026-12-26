@@ -1,7 +1,7 @@
 (() => {
   "use strict";
 
-  window.createDailyServerChallenge = function ({ getContext, request, verify, discordName, renderReview }) {
+  window.createDailyServerChallenge = function ({ getContext, request, verify, discordName, renderReview, mastery }) {
     const membership = window.createServerMembership({ getContext, verify });
     const dialog = document.querySelector("#dailyServerDialog");
     const get = id => dialog.querySelector("#daily" + id);
@@ -58,6 +58,7 @@
       get("ShareText").value = "";
       get("Points").textContent = "";
       window.renderRushReward?.(get("Reward"));
+      mastery?.renderResult?.(get("Achievements"));
       view = null;
       get("Date").textContent = "";
       get("Play").hidden = get("Standings").hidden = get("Result").hidden = recaps.hidden = true;
@@ -252,6 +253,7 @@
       if (data.status === "complete") {
         get("Result").hidden = false;
         window.renderRushReward?.(get("Reward"), data.reward);
+        mastery?.renderResult?.(get("Achievements"), data.achievements);
         get("Score").textContent = `${data.score} / 5`;
         const self = data.board.find(row => row.is_you);
         get("Place").textContent = self ? `#${self.place} on this server` : "";

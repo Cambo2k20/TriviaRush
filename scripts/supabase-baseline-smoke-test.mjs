@@ -1,3 +1,6 @@
+import { testAchievementUpgrade, testAchievementTitles } from "./achievement-titles-test.mjs";
+import { testDailyGoals } from "./daily-goals-test.mjs";
+import { testAchievementEvents } from "./achievement-events-test.mjs";
 import { testShopUI } from "./shop-ui-test.mjs";
 import { testCoinShopUpgrade, testCoinShop } from "./coin-shop-test.mjs";
 import { testPartyMastery, testPartyMasteryUpgrade } from "./party-mastery-test.mjs";
@@ -194,6 +197,7 @@ try {
     // PGlite has no background workers. test:solo-cron applies this migration on native PostgreSQL.
     if (filename === "20261128202202_finalise_overdue_solo_runs.sql") continue;
     const sql = readFileSync(resolve(directory, filename), "utf8");
+    if (filename.endsWith("_achievement_titles.sql")) await testAchievementUpgrade(fresh, sql);
     if (filename.endsWith("_coin_shop.sql")) await testCoinShopUpgrade(fresh, sql);
     if (filename.endsWith("_mastery_titles.sql")) await testMasteryUpgrade(fresh, sql);
     if (filename.endsWith("_party_mastery.sql")) await testPartyMasteryUpgrade(fresh, sql);
@@ -238,6 +242,9 @@ try {
       }
     }
   }
+  await testAchievementTitles(fresh);
+  await testDailyGoals(fresh);
+  await testAchievementEvents(fresh);
   await testWalletStorage(fresh);
   await testWalletSettlement(fresh);
   await testWalletGameEvents(fresh);

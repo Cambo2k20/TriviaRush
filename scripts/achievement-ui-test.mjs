@@ -1,0 +1,243 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { setTimeout as wait } from "node:timers/promises";
+import { JSDOM } from "jsdom";
+
+const html = readFileSync("index.html", "utf8");
+const titles = [2,3,5,7,10].map((level,i) => ({
+  id:"science_" + level, categoryId:"science", categoryName:"Science",
+  name:["Lab Assistant","Researcher","Professor","Mad Scientist","Nobel Laureate"][i], level,
+  unlocked:i < 2, currentXp:330, currentLevel:3, requiredXp:[100,300,1000,2100,4500][i]
+}));
+const achievements = [
+  { id:"ach_summit", group:"The Climb", name:"No Assistance Required",
+    description:"Reach the summit without using a lifeline.", current:1, target:1, unlocked:true },
+  { id:"ach_win", group:"Party Rush", name:"Against All Odds",
+    description:"Finish the first round alone in last place, then win outright.", current:1, target:1, unlocked:true },
+  { id:"ach_all", group:"Personal", name:"Walking Wikipedia",
+    description:"Reach level 5 in all 16 original categories.", current:7, target:16, unlocked:false }
+];
+const goals = { day:"2026-12-26", payouts:true, goals:[
+  { id:"play", label:"Finish one game", current:1, target:1, coins:5, status:"paid" },
+  { id:"knowledge", label:"Answer six correctly", current:3, target:6, coins:10, status:"open" },
+  { id:"together", label:"Play twice with friends", current:2, target:2, coins:10, status:"pending" }
+]};
+const inventory = { titles, achievements, goals, equippedId:"science_3" };
+const result = { titles:achievements.slice(0,2), goals };
+const scripts = ["wallet-ui", "achievement-ui", "mastery-ui", "the-climb", "server-membership", "party-social", "party-competition", "party-rush"];
+const ok = data => ({data, error:null});
+const until = async test => {
+  for (let i = 0; i < 200; i++) {
+    if (test()) return;
+    await wait(5);
+  }
+  assert.fail("Timed out waiting for a simulated achievement response.");
+};
+
+if (process.argv.includes("--browser")) await browserChecks();
+else await integration();
+
+async function integration() {
+  const {window:w} = new JSDOM(html, {url:"https://example.test/", runScripts:"outside-only",pretendToBeVisual:true});
+  const get = id => w.document.getElementById(id);
+  const player = {id:"test", is_anonymous:false};
+  const sdk = {guildId:"guild",instanceId:"room", commands:{}};
+  w.scrollTo = () => {};
+  w.HTMLDialogElement.prototype.showModal ??= function () { this.open = true; };
+  w.HTMLDialogElement.prototype.close ??= function () { this.open = false; };
+  try {
+    for (const name of scripts) w.eval(readFileSync(name+".js","utf8"));
+    const writes = [];
+    let next = ok(inventory);
+    const mastery = w.createMasteryTitles({
+      readAll:async () => next, equipAll:id => new Promise(resolve => writes.push({id,resolve})),
+      read:async () => ok({titles,equippedId:"science_3"}),equip:async id => ok({titles,equippedId:id})
+    });
+    const open = () => {
+      mastery.setAvailable(true,player.id);
+      get("accountDialog").open = get("accountMastery").open = true;
+    };
+    open();
+    await until(() => !get("masteryEditor").hidden);
+    assert.equal(get("masteryCount").textContent,"4 / 8");
+    assert.equal(get("achievementTab").querySelector("small").textContent,"2 / 3");
+    assert.equal(get("masteryName").textContent,"Researcher");
+    assert.equal(get("masteryTab").getAttribute("aria-pressed"),"true");
+    const goal = get("goalSlot");
+    assert.match(goal.textContent,/Daily goals2 \/ 3.*Paid.*3 \/ 6.*Pending/);
+    goal.querySelector("details").open=true;
+    get("achievementTab").click();
+    const select=get("masteryCategory");
+    assert.equal(select.querySelectorAll("optgroup").length,3);
+    assert.equal(get("masteryName").textContent,"Walking Wikipedia");
+    assert.match(get("masteryProgress").textContent,/Personal.*7 \/ 16/);
+    assert.match(get("achievementDescription").textContent,/level 5/);
+    assert.ok(get("masteryAction").disabled);
+    select.value="ach_summit";
+    select.dispatchEvent(new w.Event("change"));
+    get("masteryAction").click();
+    get("masteryAction").click();
+    assert.deepEqual(writes.map(r=>r.id),["ach_summit"]);
+    writes[0].resolve(ok({...inventory,equippedId:"ach_summit"}));
+    await until(() => get("masteryAction").textContent==="Remove");
+    assert.equal(get("masteryName").textContent,"No Assistance Required");
+    assert.ok(goal.querySelector("details").open);
+    get("masteryTab").click();
+    assert.match(get("masteryPrivacy").textContent,/No Assistance Required/);
+    get("masteryAction").click();
+    assert.equal(writes[1].id,"science_3");
+    writes[1].resolve(ok(inventory));
+    await until(()=>get("masteryAction").textContent==="Remove");
+    get("accountMastery").open=false;
+    await until(()=>!goal.childElementCount);
+    get("accountDialog").open=false;
+
+    const solo = get("soloAchievements");
+    mastery.renderResult(solo,{titles:[{id:"safe",name:"<img src=x>"}],goals:{...goals,payouts:false}});
+    assert.ok(!solo.querySelector("img"));
+    assert.match(solo.textContent,/Preview only/);
+    assert.doesNotMatch(solo.textContent,/\+5/);
+    mastery.renderResult(solo,{titles:[null],goals:{goals:[null]}});
+    assert.ok(solo.hidden);
+    const names = ["A","B"].map((name,i)=>({seat:i+1,rank:i+1,name,playing:true,online:true,hits:5,
+      score:900-i,stats:{},rounds_won:2-i}));
+    let reply = {me:1,host:1,picker:1,number:9,players:names,phase:"final",step:"first",mode:"rush",
+      server_now:"2026-12-26T19:00:00Z",best_of_three:true,rematch:{total:2,ready:0},achievements:result,
+      reward:{pending:false,total:25,items:[{reason:"rush_finish",amount:20},{reason:"goal_play",amount:5}]}};
+    const party = w.createPartyRush({getContext:()=>({sdk,user:player}),mastery,request:async()=>ok(reply)});
+    party.open();
+    const stage=get("partyStage");
+    const find=s=>stage.querySelector(s);
+    await until(()=>find(".new-award button"));
+    assert.match(find(".wallet-result").textContent,/25 Rush Coins.*Daily goal.*Play \+5/);
+    assert.doesNotMatch(get("partyPlayers").textContent,/No Assistance|Daily goal/);
+    find(".pr-copy button").click();
+    await until(()=>!find(".pr-copy textarea").hidden);
+    assert.doesNotMatch(find(".pr-copy textarea").value,/No Assistance|Daily goal|Against All Odds/);
+    const equip=find(".new-award button");
+    find(".goal-board").open=true;
+    equip.focus();
+    equip.click();
+    equip.click();
+    assert.equal(writes.length,3);
+    assert.ok(!find("[data-party=again]").disabled);
+    const vote=find("[data-party=again]");
+    reply={...reply,rematch:{total:2,ready:1}};
+    w.document.dispatchEvent(new w.Event("visibilitychange"));
+    await until(()=>!vote.isConnected);
+    assert.ok(equip.isConnected && find(".goal-board").open);
+    assert.equal(w.document.activeElement,equip);
+    writes[2].resolve(ok({...inventory,equippedId:"ach_summit"}));
+    await until(()=>equip.textContent==="Equipped");
+    find(".new-awards details").open=true;
+    find(".new-awards details button").click();
+    writes[3].resolve({error:{code:"PT401",message:"hidden"}});
+    await until(()=>find(".award-status").textContent.includes("confirm"));
+    assert.doesNotMatch(find(".award-status").textContent,/hidden/);
+    equip.click();
+    mastery.setAvailable(false);
+    writes[4].resolve(ok({...inventory,equippedId:"ach_summit"}));
+    await wait(0);
+    assert.ok(!find(".new-award") && get("accountMastery").hidden);
+    party.reset(false);
+    next={error:{code:"PGRST202"}};
+    open();
+    await until(()=>!get("masteryEditor").hidden);
+    assert.equal(get("masteryName").textContent,"Researcher");
+    assert.ok(get("titleModes").hidden && !goal.childElementCount);
+    console.log("PASS title switching, locked previews, progress, privacy, votes, retries and fallback");
+  } finally { w.close(); }
+}
+
+async function browserChecks() {
+  const { chromium } = await import("playwright-core");
+  const browser = await chromium.launch({ channel: "chrome", headless: true });
+  const shots = process.env.ACHIEVEMENT_SHOTS;
+  try {
+    const page = await browser.newPage({ locale: "en-GB", reducedMotion: "reduce", hasTouch:true });
+    page.setDefaultTimeout(6000);
+    const errors=[];
+    page.on("pageerror",e=>errors.push(e.message));
+    await page.route("**/*",route=>{
+      const {pathname} = new URL(route.request().url());
+      if (pathname==="/") return route.fulfill({contentType:"text/html",body:html});
+      if (/^\/(?:[\w-]+\.css|vendor\/fonts\/[\w-]+\.woff2|icons\/[\w-]+\.png)$/.test(pathname) ||
+          scripts.some(name=>pathname==="/"+name+".js")) return route.fulfill({path:pathname.slice(1)});
+      return route.fulfill({contentType:"application/javascript",body:""});
+    });
+    await page.goto("https://example.test/");
+    await page.evaluate(async ({inventory,result})=>{
+      const get=id=>document.getElementById(id);
+      const mastery=window.createMasteryTitles({
+        readAll:async()=>({data:inventory}),
+        equipAll:async id=>({data:{...inventory,equippedId:id}})
+      });
+      get("accountPlayerName").textContent="VeryLongAliasForWrapping";
+      get("accountWallet").hidden=false;
+      get("accountAuthTabs").hidden=get("createAccountForm").hidden=true;
+      mastery.setAvailable(true,"test");
+      window.showAccount=()=>get("accountDialog").showModal();
+      const sdk={ guildId:"guild",instanceId:"game",commands:{} };
+      const players=["Alex","Maya"].map((name,i)=>({seat:i+1,rank:i+1,name,playing:true,online:true,
+        score:900-i,hits:7,stats:{},rounds_won:2-i}));
+      const data={me:1,host:1,picker:1,number:9,players,phase:"final",step:"first",mode:"rush",
+        server_now:"2026-12-26T19:00:00Z",best_of_three:true,rematch:{total:2,ready:0},achievements:result,
+        reward:{pending:false,total:25,items:[{reason:"rush_finish",amount:20},{reason:"goal_play",amount:5}]}};
+      window.party=window.createPartyRush({getContext:()=>({sdk,user:{id:"test",is_anonymous:false}}),
+        mastery,request:async()=>({data})});
+      await document.fonts.ready;
+    },{inventory,result});
+    const shot = async name => {
+      if (shots) await page.screenshot({path:shots+"/"+name+".png"});
+    };
+    const at=s=>page.locator(s);
+    for (const [width,height] of [[390,844],[320,640],[1024,576],[1280,800],[704,320]]) {
+      await page.setViewportSize({width,height});
+      await page.evaluate(()=>window.showAccount());
+      await at("#accountMastery > summary").focus();
+      await page.keyboard.press("Enter");
+      await at("#achievementTab").waitFor();
+      await at("#achievementTab").focus();
+      await page.keyboard.press("Enter");
+      const picker=at("#masteryCategory");
+      await picker.selectOption("ach_summit");
+      await at("#goalSlot summary").tap();
+      await at("#masteryAction").scrollIntoViewIfNeeded();
+      await shot("goals-"+width);
+      assert.ok(await at("#accountDialog, #accountMastery, .goal-line, #titleModes").evaluateAll(nodes=>
+        nodes.every(n=>n.scrollWidth<=n.clientWidth+1)), "Account overflow at "+width);
+      await at("#masteryAction").tap();
+      await page.getByText("No Assistance Required equipped.").waitFor();
+      await page.evaluate(()=>document.getElementById("accountDialog").close());
+      await at("#masteryEditor").waitFor({state:"hidden"});
+      await page.evaluate(()=>window.party.open());
+      const again=at("[data-party=again]");
+      await again.waitFor();
+      const before=await again.boundingBox();
+      if(width<760) assert.ok(before.y>=0 && before.y+before.height<=height,"Rematch out of reach at "+width);
+      await shot("rematch-"+width);
+      const equip=at(".new-award button").first();
+      assert.ok(await equip.evaluate(n => {
+        const { color, backgroundColor } = getComputedStyle(n);
+        const luminance = rgb => rgb.match(/\d+/g).slice(0,3).reduce((sum,v,i) => {
+          const c=v/255;
+          return sum+[.2126,.7152,.0722][i]*(c<=.04045 ? c/12.92 : ((c+.055)/1.055)**2.4);
+        },0);
+        return (luminance(backgroundColor)+.05)/(luminance(color)+.05) >= 4.5;
+      }),"Readable dark text on mint");
+      await equip.tap();
+      await page.getByText("No Assistance Required equipped.").waitFor();
+      await at(".new-awards summary").tap();
+      await at("#partyStage .goal-board summary").tap();
+      await at("#partyStage .goal-line").last().scrollIntoViewIfNeeded();
+      await shot("details-"+width);
+      assert.ok(await at(".new-awards, #partyStage, #partyDialog, #partyStage .goal-board").evaluateAll(nodes=>
+        nodes.every(n=>n.scrollWidth<=n.clientWidth+1)), "Result overflow at "+width);
+      assert.ok(await at(".new-award button").evaluateAll(nodes=>nodes.every(n=>n.clientHeight>=44)));
+      assert.ok(await again.isEnabled());
+      await page.evaluate(()=>window.party.reset(false));
+    }
+    assert.deepEqual(errors,[]);
+    console.log("PASS achievement previews and rematches on phones, landscape and desktop in simulated Chrome");
+  } finally { await browser.close(); }
+}
