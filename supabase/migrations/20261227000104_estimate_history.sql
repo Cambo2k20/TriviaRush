@@ -39,10 +39,10 @@ begin
       result := jsonb_set(result,'{players}',roster);
     end if;
   end if;
-  if result->>'phase'='lobby' then
+  if result->>'phase'='lobby' and result?'solo_stats' and jsonb_array_length(result->'votes')=3 then
     result:=result||jsonb_build_object('solo_stats',coalesce(nullif(result->'solo_stats','null'),'{}')||jsonb_build_object('give_or_take',trivia_private.estimate_personal(guild,null)));
     if result->>'mode'='give_or_take' then result:=result-'next_picker'; end if;
-  elsif result?'players' then
+  elsif result->>'phase'<>'lobby' and result?'players' then
     if result->>'phase'='estimate_final' and result->>'solo'='true' and exists(select from jsonb_array_elements(result->'players') p where p->'seat'=result->'me' and p->>'playing'='true') then
       result:=jsonb_set(result,'{estimation,personal}',coalesce(trivia_private.estimate_personal(guild,(result#>>'{estimation,run_id}')::uuid),'null'));
     end if;
