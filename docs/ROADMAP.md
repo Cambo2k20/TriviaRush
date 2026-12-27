@@ -1,5 +1,9 @@
 # Trivia Rush roadmap
 
+## Private parties · Phase 1 · Awaiting release
+
+Phase 1 adds standalone private rooms with manual code entry. A universal Home, linked identities, shared invite links and joining an existing Discord Activity from the browser remain proposals.
+
 [Project overview](PROJECT_OVERVIEW.md) · [Known issues](KNOWN_ISSUES.md) · [Release history](CHANGELOG.md)
 
 **Last reviewed 26 December 2026.** The [question bank](QUESTION_STANDARDS.md#question-bank) contains 2,000 cards across 16 categories, including 40 hard questions per category. Phase 7A covers historical review accuracy, lobby layout and release checks. Further ideas below are proposals.

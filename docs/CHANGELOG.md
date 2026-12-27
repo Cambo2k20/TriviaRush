@@ -1,5 +1,9 @@
 # Trivia Rush changelog
 
+## Private parties · Phase 1 · Awaiting release
+
+Standalone players can create, join and rejoin private parties in all three lobby games. Discord auto-join and server-only records remain separate. [Migration and tests](private-parties.md).
+
 [Project overview](PROJECT_OVERVIEW.md) · [Game rules](GAME_DESIGN.md) · [Roadmap](ROADMAP.md)
 
 ## R6 · 27 December 2026

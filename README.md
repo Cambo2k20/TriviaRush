@@ -23,6 +23,10 @@ For parallel development, check the [integration board](https://github.com/Cambo
 - Installable PWA with in-app notifications and optional Web Push.
 - Global and category progression are implemented and covered across solo, live-duel and turn-based flows.
 
+## Private parties · awaiting release
+
+On the website or installed web app, choose **Party** and sign in. Create a party or enter a friend’s code. [Room access and testing](docs/private-parties.md) cover the three shared games and the separate Discord path.
+
 ## Rush Coins
 
 Permanent players can open **Account → Rush Coins** for their balance, pending status and ten latest transactions. R2 adds [match rewards](docs/GAME_DESIGN.md#rush-coins) and a private breakdown at the finish. The migrations leave earnings off until the database owner enables them. Game points and XP keep their existing rules. See [wallet operations](docs/wallet.md).
@@ -185,6 +189,7 @@ Apply only missing migrations from `supabase/migrations/` in timestamp order. Th
 43. `20261227000102_party_estimates.sql` connects solo and multiplayer estimates to the shared lobby.
 44. `20261227000103_rush_collection.sql` adds earned portraits, matching cosmetics and atomic purchases.
 45. `20261227000104_estimate_history.sql` connects personal scores, styles and history. Follow the [R6 release steps](docs/r6-release.md) for the client and separately approved private question load. Keep existing player data, wallet settings and Edge Functions.
+46. `20261227083000_private_party_rooms.sql` adds web admission after R6. Apply before the matching client. Follow [private party checks](docs/private-parties.md).
 
 For lobby updates, publish the frontend after the database changes. Relaunch open Discord Activities to load the new lobby. Use `supabase/seed.sql` only when setting up a fresh local database.
 

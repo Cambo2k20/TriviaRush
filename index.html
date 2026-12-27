@@ -37,6 +37,7 @@
   <link rel="stylesheet" href="mobile-play.css?v=3">
   <link rel="stylesheet" href="estimate.css">
   <link rel="stylesheet" href="looks.css">
+  <link rel="stylesheet" href="private-party.css">
   <link rel="stylesheet" href="discord-responsive.css?v=19">
   <script src="r6-config.js"></script>
   <script src="collection-art.js"></script>
@@ -1134,6 +1135,22 @@
     <ol id="reviewList" class="answer-review"></ol>
   </dialog>
 
+  <dialog id="privateParty" aria-labelledby="privateTitle">
+    <form>
+      <header><h2 id="privateTitle">Private party</h2>
+        <button type="button" data-close aria-label="Close private party">×</button>
+      </header>
+      <p>Play Party Rush, The Climb or Give or Take. Anyone with your code can join.</p>
+      <button type="button" data-account hidden>Create an account or sign in</button>
+      <button type="button" value="resume" hidden>Rejoin last party</button>
+      <button type="button" value="create">Create party</button>
+      <label for="privateCode">Have a party code?</label>
+      <input id="privateCode" name="code" placeholder="AB12 CD34 EF56" maxlength="18" autocomplete="off" spellcheck="false">
+      <button type="submit" value="join">Join party</button>
+      <p role="status"></p>
+    </form>
+  </dialog>
+
   <dialog id="partyDialog" aria-label="Discord party">
     <div class="party-shell">
       <header class="party-head">
@@ -1371,10 +1388,11 @@
   <script src="party-history.js?v=7"></script>
   <script src="party-competition.js?v=6"></script>
   <script src="party-social.js?v=3"></script>
-  <script src="party-rush.js?v=27"></script>
+  <script src="private-party.js"></script>
+  <script src="party-rush.js?v=28"></script>
   <script src="estimate.js"></script>
   <script type="module" src="r6-client.js"></script>
-  <script src="app.js?v=67"></script>
+  <script src="app.js?v=68"></script>
   <script src="social-redesign.js?v=8"></script>
   <script src="home-redesign.js?v=10"></script>
   <script src="unified-shell.js?v=1"></script>

@@ -1,0 +1,31 @@
+body.shared-mode-navigation-ready #modeNavigation #partyModeButton[data-private]:not([hidden]) {
+  display:inline-flex; --mode-accent:#b7a1ff;
+}
+@media(min-width:760px) {
+  #modeNavigation:has([data-private]) .mode-symbol {display:none}
+  body.shared-mode-navigation-ready #modeNavigation:has([data-private]) .mode-nav-button {padding-inline:6px}
+}
+#privateParty {
+  width:min(390px,94vw); padding:clamp(16px,5vw,26px); background:#101c39;
+  color:#f6f8ff; border:1px solid #48567b; border-radius:22px;
+  max-height:90dvh; overflow:auto; box-sizing:border-box;
+}
+#privateParty::backdrop {background:#030921cc}
+#privateParty form {display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+#privateParty header {display:flex;align-items:center;justify-content:space-between}
+#privateParty h2 {font-size:1.4rem;margin:0}
+#privateParty p {color:#bdc9e2;margin:0;line-height:1.45}
+#privateParty label {margin-top:6px;font-weight:700}
+#privateParty button,#privateParty input {
+  width:100%; min-height:46px; border:1px solid #51618c; border-radius:12px;
+  padding:10px; font:inherit; font-weight:700; background:#203155;color:white;box-sizing:border-box;
+}
+#privateParty input {text-transform:uppercase;text-align:center;letter-spacing:.1em;background:#09142b;font-size:16px}
+#privateParty [data-close] {width:46px}
+#privateParty [value=create] {background:#ffd339;color:#09142b}
+#privateParty [value=join] {background:#29dfcc;color:#09142b}
+#privateParty button:disabled {opacity:.55}
+#privateParty [hidden],#privateParty [role=status]:empty {display:none}
+#privateParty :focus-visible {outline:2px solid white;outline-offset:2px}
+#partyDialog .private-code {color:#56edde;letter-spacing:.04em;font-weight:700;user-select:all}
+#partyDialog .pr-private {display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}

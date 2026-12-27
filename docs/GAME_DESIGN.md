@@ -1,5 +1,9 @@
 # How Trivia Rush plays
 
+## Private parties · Phase 1 · Awaiting release
+
+From **Party**, sign in and choose **Create party** or enter a code. Play alone or vote with up to 16 ready players. Private rooms use the same three games, late spectators, host transfer and rematch rules as the Activity. Private scores stay separate from Discord server standings. [Details](private-parties.md).
+
 [Project overview](PROJECT_OVERVIEW.md) · [Decisions](DECISIONS.md) · [Possible changes](ROADMAP.md)
 
 Scores, attempts and deadlines belong to the server. A reconnect resumes the server's state.

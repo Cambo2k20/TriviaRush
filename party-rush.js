@@ -188,7 +188,7 @@
     return panel;
   }
 
-  window.createPartyRush = function ({ getContext, shop, request, history, collection, competition, social, onDuel, notify, verify, mastery }) {
+  window.createPartyRush = function ({ getContext, shop, admit, request, history, collection, competition, social, onDuel, notify, verify, mastery }) {
     const $ = id => document.getElementById("party" + id);
     const dialog = $("Dialog"), stage = $("Stage"), list = $("Players");
     if (!dialog) return;
@@ -201,13 +201,21 @@
     const entries = new Map();
     let current = null;
 
+    const rooms = admit && window.createPrivateParty?.({ getContext, admit, enter: room => open(room) });
+
     function available() {
       const { sdk, user } = getContext();
       return Boolean(sdk?.guildId && sdk.instanceId && user?.id && !user.is_anonymous);
     }
     function refreshEntries() {
       const enabled = available();
-      if ($("ModeButton")) $("ModeButton").hidden = !enabled;
+      const modeButton = $("ModeButton");
+      if (modeButton) {
+        const web = Boolean(rooms?.available());
+        modeButton.hidden = !enabled && !web;
+        modeButton.toggleAttribute("data-private",web);
+        modeButton.setAttribute("aria-controls",web ? "privateParty" : "partyDialog");
+      }
       if (!entries.size && !enabled) return;
       document.querySelectorAll("[data-open-daily]").forEach(daily => {
         if (!entries.has(daily)) {
@@ -215,7 +223,7 @@
           const copy = el("span");
           copy.append(el("strong", "", "Discord party"), el("small", "", "Party Rush, The Climb or Give or Take"));
           link.append(el("span", "daily-entry-icon", "ϟ"), copy, el("span", "", "›"));
-          link.addEventListener("click", open);
+          link.addEventListener("click", () => open());
           entries.set(daily, link);
         }
         const link = entries.get(daily);
@@ -225,7 +233,8 @@
     }
     const live = s => {
       const { sdk, user } = getContext();
-      return current === s && dialog.open && s.user === user?.id && s.guild === sdk?.guildId && s.instance === sdk?.instanceId;
+      return current === s && dialog.open && s.user === user?.id &&
+        (s.room ? !!rooms.eligible() : s.guild === sdk?.guildId && s.instance === sdk?.instanceId);
     };
     const params = (s, action, choice) => ({
       p_guild: s.guild, p_instance: s.instance, p_client: s.client,
@@ -246,6 +255,7 @@
       current = null;
       shop?.endLobby();
       membership.reset();
+      rooms?.reset();
       if (s) {
         clearTimeout(s.poll);
         clearInterval(s.timer);
@@ -266,25 +276,26 @@
       refreshEntries();
       if (s) window.TriviaRushAudio?.screen();
     }
-    function open() {
+    function open(room = null) {
       refreshEntries();
-      if (dialog.open || !available()) return;
+      if (dialog.open || !(room ? rooms?.eligible() : available())) return;
+      dialog.setAttribute("aria-label",room ? "Private party" : "Discord party");
       const { sdk, user } = getContext();
       const s = current = {
-        sdk, user: user.id, guild: sdk.guildId, instance: sdk.instanceId, client: crypto.randomUUID(),
+        sdk, room, user: user.id, guild: room?.scope ?? sdk.guildId, instance: room ? "private" : sdk.instanceId, client: crypto.randomUUID(),
         data: null, serial: 0, previewVersion: 0, pending: false, failures: 0, faces: new Map(), rosterKey: "", stageKey: ""
       };
       dialog.dataset.phase = "joining";
       $("Standings").hidden = true;
       $("Connection").textContent = "Connecting";
       $("Leave").textContent = "Other modes";
-      stage.replaceChildren(el("small","pr-kicker","DISCORD PARTY"), el("h2","","Joining the lobby…"),
-        el("p","","Discord may ask you to confirm your server membership."));
+      stage.replaceChildren(el("small","pr-kicker",s.room ? "PRIVATE PARTY" : "DISCORD PARTY"), el("h2","","Joining the lobby…"),
+        el("p","",s.room ? "Connecting to your private party…" : "Discord may ask you to confirm your server membership."));
       dialog.showModal();
       window.TriviaRushAudio?.enter("party");
       s.timer = setInterval(() => tick(s), 90);
       void send(s, "join");
-      watchParticipants(s);
+      if (!room) watchParticipants(s);
     }
 
     // The SDK supplies avatar images locally. A handle is shown only if the
@@ -333,7 +344,7 @@
       $("Count").textContent = lobby ? rows.filter(p => p.ready).length + (compactLobby(d) ? " ready" : " / 16") :
         d.phase === "question" ? connected.filter(p => p.locked).length + " / " + connected.length + " in" :
         playing(d).length + " playing";
-      $("Invite").hidden = !lobby || !s.sdk.commands.openInviteDialog;
+      $("Invite").hidden = !lobby || !!s.room || !s.sdk.commands.openInviteDialog;
       if (d.climb) {
         $("ListTitle").textContent = "Your team";
         $("Count").textContent = connected.length+" playing";
@@ -480,7 +491,7 @@
       if (phase==="lobby") {
         const entry = shop?.lobbyEntry();
         if (entry) header.append(entry);
-        if (!mobile) header.append(historyButton);
+        if (!mobile && !s.room) header.append(historyButton);
       }
       const body = el("div","pr-body");
       const title = text => body.append(el("h2","",text));
@@ -559,22 +570,28 @@
         bar.append(toggle);
         body.append(bar);
         if (invite && mobile) body.append(invite);
-        body.append(standings.entry(s.lastWin));
+        if (s.room) {
+          const code = s.room.code.match(/.{4}/g).join(" ");
+          const copy = button("Copy code", "copy-code", "party-subtle");
+          const line = el("div","pr-private");
+          line.append(el("span","private-code",code),copy);
+          body.prepend(line);
+        } else body.append(standings.entry(s.lastWin));
         const rules = el("details","pr-rules");
         rules.open = rulesOpen;
         rules.append(el("summary","","How to play"));
         if (soloStart) rules.append(el("p","",coop ?
           "Choose an answer and lock it in. At zero your selection counts. Bank your prize or keep climbing. A miss drops you to your last checkpoint, 100 at step 4 or 2,000 at step 8." :
           "You pick every category. Each round goes from easy to medium to hard. Earn 100 points for a correct answer, up to 100 for speed and 50 for every third hit in a streak. Play all nine questions."),
-          el("p","","Solo games count towards your own stats in this server. Friends who join can watch and play in the next lobby."));
+          el("p","",s.room ? "Friends can watch and play in the next lobby." : "Solo games count towards your own stats in this server. Friends who join can watch and play in the next lobby."));
         else rules.append(el("p","","The game with the most votes wins. The host’s vote breaks ties. With no deciding vote, Party Rush starts."),el("p","",coop ?
           "The captain rotates each question. Only the captain can bank points or spend a shared lifeline. A miss drops you to the last checkpoint, 100 after question 4 or 2,000 after question 8. At zero, the captain’s selection counts, then the leading team choice. An unresolved tie or no answer counts as a miss." :
           "When all connected players answer or time runs out, everyone sees the results. Earn 100 for a correct answer, up to 100 for speed, 25 for fastest correct and 50 for every third hit in a streak. No points for a miss or timeout."));
         if (!coop && !soloStart) rules.append(el("p","","Each round goes from easy to medium to hard. Most points in a round wins it. Tied rounds award no win. After three rounds, total points break a tie on rounds won. Equal totals share the result. Picks rotate across games. Players who haven’t picked go first, then whoever picked least recently."));
-        rules.append(el("p","","To avoid repeats, both modes remember when this server last saw each question."));
-        rules.append(el("p","","Verified server members can see Party Rush standings and winners under game aliases. The Climb shows a team record without names. Only participants can open a full result."));
+        if (!s.room) rules.append(el("p","","To avoid repeats, both modes remember when this server last saw each question."));
+        if (!s.room) rules.append(el("p","","Verified server members can see Party Rush standings and winners under game aliases. The Climb shows a team record without names. Only participants can open a full result."));
         const more = el("div","pr-more");
-        if (mobile) more.append(historyButton);
+        if (mobile && !s.room) more.append(historyButton);
         if (d.solo_stats) more.append(soloStats(d.solo_stats,soloOpen));
         if (d.session?.length) more.append(sessionStandings(d,sessionOpen));
         more.append(rules);
@@ -765,7 +782,7 @@
       if (different || s.data?.picker!==data.picker) s.confirm=null;
       s.data=data;
       s.needsConsent=false;
-      membership.renew(data);
+      if (!s.room) membership.renew(data);
       s.failures=0;
 
       const end=performance.now()+Date.parse(data.deadline)-Date.parse(data.server_now)-Math.min(400,latency/2);
@@ -791,7 +808,7 @@
       } else {
         window.TriviaRushVoice?.stop("party");
       }
-      if (data.phase==="lobby" && !s.panel && performance.now()>=s.nextPreview) {
+      if (!s.room && data.phase==="lobby" && !s.panel && performance.now()>=s.nextPreview) {
         s.nextPreview=performance.now()+60000;
         void refreshWinner(s,data.step);
       }
@@ -842,7 +859,7 @@
         const original = params(s,kind,choice);
         let response = await request(original);
         if (!fresh()) return;
-        if (response?.error?.code==="PT403") {
+        if (!s.room && response?.error?.code==="PT403") {
           verifying=true;
           s.pending=true;
           $("Connection").textContent = "Verifying";
@@ -875,11 +892,15 @@
           s.rosterKey="";
           $("Connection").textContent = "Paused";
           roster.reset();
-          stage.replaceChildren(el("small","pr-kicker","DISCORD PARTY"),el("h2","","Party Rush"));
+          stage.replaceChildren(el("small","pr-kicker",s.room ? "PRIVATE PARTY" : "DISCORD PARTY"),el("h2","","Party Rush"));
           list.replaceChildren();
           $("Standings").hidden=true;
           $("Exit").hidden=true;
           $("Leave").textContent="Other modes";
+          if (s.room) {
+            message(code==="PT410" ? "Your seat changed. Rejoin from Party." : "Private party unavailable. Return to Party to try another code.");
+            return;
+          }
           message(code==="PT423" ? "You can’t join this party with your current block settings." :
             code==="PT410" ? "This session ended or you joined from another device." :
             "Verify your Discord server membership to join this party.", verifying || code==="PT403" ? "Verify and join" : "Rejoin party");
@@ -994,7 +1015,9 @@
       } else reset();
     }
     $("ModeButton")?.addEventListener("click", () => {
-      if (document.documentElement.dataset.discordLayout !== "pip" && !document.querySelector("dialog[open]")) open();
+      if (document.documentElement.dataset.discordLayout !== "pip" && !document.querySelector("dialog[open]")) {
+        if (rooms?.available()) rooms.open(); else open();
+      }
     });
     $("Leave").addEventListener("click",askLeave);
     $("Details").addEventListener("click",()=>{
@@ -1033,6 +1056,14 @@
       const b=event.target.closest("button[data-party]");
       if (!b || b.disabled || !current) return;
       const kind=b.dataset.party;
+      if (kind==="copy-code" && current.room) {
+        const s = current;
+        navigator.clipboard?.writeText(s.room.code).then(() => {
+          if (live(s) && b.isConnected) b.textContent = "Copied";
+        }).catch(() => { if (live(s)) message("Select the party code to copy it."); });
+        if (!navigator.clipboard) message("Select the party code to copy it.");
+        return;
+      }
       if (kind==="history" || kind==="competition") return openPanel(current,kind);
       if (kind==="stay") { $("Exit").hidden=true; stage.focus(); return; }
       if (kind==="leave") return reset();

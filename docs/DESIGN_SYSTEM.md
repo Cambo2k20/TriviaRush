@@ -1,5 +1,9 @@
 # Trivia Rush design system
 
+## Private parties · Phase 1 · Awaiting release
+
+Keep Party between Solo and Duels. The web dialog offers sign-in or private room controls. In the shared lobby, show a selectable code and Copy code in place of Discord invitations and server standings. Keep Start, all three votes and the first four seats easy to reach.
+
 [Project overview](PROJECT_OVERVIEW.md) · [Game rules](GAME_DESIGN.md) · [Layout issues](KNOWN_ISSUES.md)
 
 Design for a player who is listening to friends while a clock runs. During a question, the prompt, available answers and time left should be easier to find than the player's rank. During a reveal, give the group a reason to look at the roster.
@@ -39,7 +43,7 @@ Use the existing CSS variables. The party dialog has its own palette scoped to `
 | Shop and collection | Show the private coin balance beside Shop in the lobby. Keep the current alias preview and confirmation controls visible while browsing. Label price, ownership, equipped styles and shortfalls in words. Retain the default look when an asset is missing. Close on match start and keep answer colours unchanged. |
 | Achievements and goals | In **Account → Titles & goals**, keep daily progress collapsible above the two title tabs. Show progress as text as well as a bar. Label preview and pending states. On final results keep Play again above the first unlock and collapse extra titles and goal details. Preserve expanded details and the title save state through rematch votes, withdrawals and retries. Keep rematch available during a save and never take focus away from it. |
 | Mastery titles | In Account, give each category one list of five tiers. Preview locked names, label the equipped title and show the XP needed. Use a single line below the alias when space allows. Keep questions and reveals clear. Show new unlocks above the private, expandable XP breakdown so rematch stays within reach. |
-| Lobby | Both mode cards, votes, their own selection, the host and the ready count. State why Start is unavailable. |
+| Lobby | All three mode cards, votes, their own selection, the host and the ready count. State why Start is unavailable. |
 | Party Rush question | Round number, question within the round, difficulty, A/B/C options, countdown and connected answer count. Show **Locking in…** while saving and **Locked in** after acceptance. Hide choices from other players. |
 | Reveal | Mark the correct answer with a tick. Identify the player's own pick and mark a wrong pick with a cross. Show times and awards only when the server releases them. |
 | The Climb | Keep **Playing for**, **Team** and **Safe** distinct. Teammates suggest. The captain locks in, uses a lifeline or banks. Label captain-only controls and strike through spent lifelines. |
@@ -88,7 +92,7 @@ See the [mobile baseline and device checks](MOBILE_FRAME.md) for the three portr
 
 ### Mobile party lobby · M2
 
-At 710 px and below, put the two vote cards, one line of rules, ready count and up to four seats above Start or the waiting message. Place the last winner and score, history, personal stats and full rules below the action. Keep the existing Shop control beside the heading and show Invite when Discord offers it.
+At 710 px and below, put the three vote cards, one line of rules, ready count and up to four seats above Start or the waiting message. Place the last winner and score, history, personal stats and full rules below the action. Keep the existing Shop control beside the heading and show Invite when Discord offers it.
 
 Use one roster and one set of social controls. Keep seats in their original order within the preview. Let a player open their row in one tap, or expand the entire party. Preserve the open menu, focus and scroll during vote updates. Return the roster to its normal position for wider windows, detail panels and active play. Leave match standings and answer visibility to their existing renderers.
 
