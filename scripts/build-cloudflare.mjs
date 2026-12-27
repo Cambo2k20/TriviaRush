@@ -16,6 +16,13 @@ export const DIST_DIR = path.join(ROOT_DIR, "dist");
 
 const ENTRYPOINTS = [
   "index.html",
+  "wardrobe.html",
+  "wardrobe.js",
+  "wardrobe.css",
+  "r6-player.js",
+  "r6-effects.js",
+  "r6-events.js",
+  "r6-listening.js",
   "terms.html",
   "privacy.html",
   // The Online account prompt loads this from social-rpc-bridge.js at runtime.
@@ -26,6 +33,7 @@ const ENTRYPOINTS = [
 
 const ALLOWLIST_DIRECTORIES = [
   "audio/match",
+  "art",
   "icons",
   "vendor"
 ];

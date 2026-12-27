@@ -9,13 +9,21 @@
     frame: ["bronze", "royal_gold", "starlight"]
   };
 
+  artwork.portrait = (window.R6Config?.portraits || []).map(p => p.id);
+  for (const item of window.rushArt?.goods || []) (artwork[item.slot] ??= []).push(item.id);
+  const demo = (node, slot, id) => window.rushArt?.effect(node, slot, id);
+
   function supports(slot, asset) {
     return typeof slot === "string" && Object.hasOwn(artwork, slot) && artwork[slot].includes(asset);
   }
 
   function set(node, slot, asset) {
     const attribute = "data-rush-" + slot;
-    if (supports(slot, asset)) node.setAttribute(attribute, asset);
+    if (supports(slot, asset)) {
+      node.setAttribute(attribute, asset);
+      if (slot === "portrait") node.dataset.portrait = asset;
+      window.rushArt?.decorate(node, slot, asset);
+    }
     else node.removeAttribute(attribute);
   }
 
@@ -23,6 +31,7 @@
     set(row, "banner", styles?.banner);
     set(alias, "colour", styles?.colour);
     set(alias, "plate", styles?.plate);
+    if (styles?.portrait) set(avatar, "portrait", styles.portrait);
     set(avatar, "frame", styles?.frame);
   }
 
@@ -42,5 +51,5 @@
     return tile;
   }
 
-  window.RushCosmetics = Object.freeze({ supports, apply, swatch });
+  window.RushCosmetics = Object.freeze({ supports, apply, swatch, demo });
 })();

@@ -4,6 +4,10 @@
 
 These decisions describe the project through 26 December 2026. When a choice changes, mark the earlier entry as superseded, link the replacement and explain its effect on existing players.
 
+## R6 · 27 December 2026
+
+Keep the production Discord identity, server membership, privacy and wallet paths for R6. Check both single and multi-item purchases on the server. Treat a confirmed set as one transaction. Publish approved numerical cards separately from source. The mode is available only with at least five active cards.
+
 ## D01 · Start in the shared Activity lobby
 
 **Accepted · [#68](https://github.com/Cambo2k20/TriviaRush/pull/68) and [#69](https://github.com/Cambo2k20/TriviaRush/pull/69)**

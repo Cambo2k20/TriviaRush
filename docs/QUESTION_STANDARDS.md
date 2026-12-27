@@ -4,6 +4,10 @@
 
 A good card has one answer the group can defend after the reveal. A player should have time to read it, consider three plausible choices and tap within a 15-second round.
 
+## R6 · 27 December 2026
+
+Give or Take cards need distinct fact keys, a definition, dated HTTPS evidence, an explanation, consistent precision and an interior answer on a valid linear or logarithmic grid. Verify a full 1,000 points for an exact estimate. Publish only approved cards to the private database. Never ship the bank or solution data in the frontend.
+
 ## Question bank
 
 The R5e correction test preserves the existing keys, answer positions and history. Three older cards have a second verified choice order. The upgrade maps the corrected text into that order without moving the correct position. Tests reject unexpected edits and compare both orders with the fresh install. Check playback against the displayed wording and order, including after a repeated server update. A fallback check alone cannot verify a recording's duration.

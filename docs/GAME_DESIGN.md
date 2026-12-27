@@ -13,6 +13,10 @@ Scores, attempts and deadlines belong to the server. A reconnect resumes the ser
 | Live duel | 2 | Beat an opponent playing at the same time | 30, 60 or 90 seconds |
 | Turn-based challenge | 2 | Beat an opponent playing separately | 30, 60 or 90 seconds per turn |
 
+## R6 · 27 December 2026
+
+Give or Take is the third Discord lobby choice. Play solo for a personal best or with up to 16 players. Lock a guess within 20 seconds. After guesses are shown, reveal the answer, explanation and points. Each of five questions awards up to 1,000 for accuracy. Solo games do not award multiplayer wins. Portraits are earned through milestones or titles. Earn the portrait before buying matching cosmetics with existing coins.
+
 ## Rush Coins
 
 Open **Account → Rush Coins** on a permanent account to see a private balance, pending rewards and the ten latest transactions. Guests have no wallet. The R2 rules below apply to new games started with [earnings enabled](wallet.md#r2-rollout). The current game keeps the rules it started with, even through a reconnect. Earlier games pay nothing retrospectively.

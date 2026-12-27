@@ -2,6 +2,10 @@
 
 [Project overview](PROJECT_OVERVIEW.md) · [Game rules](GAME_DESIGN.md) · [Roadmap](ROADMAP.md)
 
+## R6 · 27 December 2026
+
+R6 adds Give or Take to the shared lobby for one to sixteen players. Shop & style includes 30 earned portraits, 49 matching pieces and the original 12 items. Five forward migrations extend the existing accounts and wallet. The numerical question bank is loaded separately on the server.
+
 ## Release history
 
 ### R5e · Party reliability, mobile controls and question corrections

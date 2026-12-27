@@ -88,6 +88,7 @@
       buttons();
     }
     function close() {
+      window.rushWardrobe?.close();
       session = null;
       if (dialog.open) dialog.close();
       clearDetails();
@@ -101,7 +102,7 @@
     }
     function updateEntry(value) {
       if (!lobby) return;
-      lobby.replaceChildren(mark(), "Shop");
+      lobby.replaceChildren(mark(), "Shop & style");
       if (validAmount(value)) lobby.append(element("strong", "", coins(value)));
       lobby.setAttribute("aria-label", validAmount(value) ? "Shop, " + coins(value) + " Rush Coins" : "Shop");
     }
@@ -117,6 +118,10 @@
       }
     }
     function open(parent) {
+      if (player && parent?.open && window.rushWardrobe && document.documentElement.dataset.discordLayout !== "pip") {
+        window.rushWardrobe.open(parent, refreshEntry);
+        return;
+      }
       if (!player || !parent?.open || dialog.open || document.documentElement.dataset.discordLayout === "pip") return;
       entryRequest++;
       const s = session = { parent, player, collection: false };
@@ -345,7 +350,7 @@
     byId("Close").addEventListener("click", close);
     account.addEventListener("click", () => open(account.closest("dialog")));
     document.getElementById("accountDialog").addEventListener("close", () => {
-      if (session?.parent.id === "accountDialog") close();
+      if (session?.parent.id === "accountDialog" || window.rushWardrobe?.parent()?.id === "accountDialog") close();
     });
     window.addEventListener("pagehide", close);
     document.addEventListener("visibilitychange", () => {
@@ -359,6 +364,7 @@
     }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-discord-layout"] });
 
     function endLobby() {
+      if (window.rushWardrobe?.parent()?.id === "partyDialog") window.rushWardrobe.close();
       if (session?.parent.id === "partyDialog") close();
       lobby?.remove();
       lobby = null;
