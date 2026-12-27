@@ -180,6 +180,11 @@ Apply only missing migrations from `supabase/migrations/` in timestamp order. Th
 38. `20261226015144_achievement_results.sql` enables tracking for new games and private results. Follow the [R5 rollout](docs/achievements.md#rollout) before publishing the client.
 39. `20261226041000_party_lobby_eligibility.sql` aligns lobby membership, ballots, readiness, host and roster freeze. Apply before publishing the matching QA01/QA02 client. No switches or Edge Function changes. `npm run test:r5e` uses disposable local databases.
 40. `20261226060800_reviewed_question_corrections.sql` checks all 16 reviewed cards against the previous or approved values and updates them in place. Keep dealt cards, IDs, correct positions and history. Stop on a mismatch. On an existing installation do not replay the seed. Deploy the matching client and recording packs after both R5e migrations. No Edge Function changes. Leave daily goal payments disabled.
+41. `20261227000100_estimate_rules.sql` adds private card storage, validation and scoring.
+42. `20261227000101_estimate_gameplay.sql` adds server-controlled turns, results and history.
+43. `20261227000102_party_estimates.sql` connects solo and multiplayer estimates to the shared lobby.
+44. `20261227000103_rush_collection.sql` adds earned portraits, matching cosmetics and atomic purchases.
+45. `20261227000104_estimate_history.sql` connects personal scores, styles and history. Follow the [R6 release steps](docs/r6-release.md) for the client and separately approved private question load. Keep existing player data, wallet settings and Edge Functions.
 
 For lobby updates, publish the frontend after the database changes. Relaunch open Discord Activities to load the new lobby. Use `supabase/seed.sql` only when setting up a fresh local database.
 
