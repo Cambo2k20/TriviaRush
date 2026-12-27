@@ -35,7 +35,12 @@
   <link rel="stylesheet" href="sound-controls.css?v=3">
   <link rel="stylesheet" href="mobile-solo.css?v=1">
   <link rel="stylesheet" href="mobile-play.css?v=3">
+  <link rel="stylesheet" href="estimate.css">
+  <link rel="stylesheet" href="looks.css">
   <link rel="stylesheet" href="discord-responsive.css?v=19">
+  <script src="r6-config.js"></script>
+  <script src="collection-art.js"></script>
+  <script src="collection-parent.js"></script>
 </head>
 <body>
   <audio id="soloMusic" preload="none" loop>
@@ -1296,6 +1301,53 @@
       <button class="primary-button" value="done">Done</button>
     </form>
   </dialog>
+<dialog id="numeric" aria-label="Give or Take"><div class="gt" id="give"><header class="gt-nav">
+<div class="gt-logo"><img src="/icons/trivia-rush-header-logo.png" alt="">TRIVIA <b>RUSH</b></div>
+<button class="mute">Sound on</button><button id="out">Leave</button></header>
+<div role="status" id="recover" hidden>Reconnecting…</div>
+<main id="show" tabindex="-1" data-entry="field" data-wait="cards" aria-label="Give or Take"></main>
+<div id="announce" class="gt-sr" role="status" aria-atomic="true"></div>
+<dialog id="inspect" aria-label="Player details"></dialog>
+<dialog id="quit"><div class="gt-dialog-head"><h2>Leave this game?</h2></div><p>Your seat will leave the game.</p><button id="stay">Keep playing</button> <button id="leave">Leave game</button></dialog>
+</div></dialog>
+<template id="gt-scenery"><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" viewBox="0 0 680 220" preserveAspectRatio="xMaxYMid slice">
+<defs>
+  <linearGradient id="dusk" x2=".1" y2="1">
+    <stop stop-color="#1c3067"/><stop offset=".37" stop-color="#4651af"/><stop offset=".7" stop-color="#a865ae"/><stop offset="1" stop-color="#f09a96"/>
+  </linearGradient>
+  <radialGradient id="glow"><stop stop-color="#ffb384"/><stop offset="1" stop-color="#ff847a" stop-opacity="0"/></radialGradient>
+  <linearGradient id="sun" x2="0" y2="1"><stop stop-color="#fff1ad"/><stop offset="1" stop-color="#ffad6d"/></linearGradient>
+  <linearGradient id="peak" x1="0" y1="0" x2=".2" y2="1"><stop stop-color="#767edd"/><stop offset="1" stop-color="#233578"/></linearGradient>
+  <linearGradient id="ice" x2=".3" y2="1"><stop stop-color="#fff4ed"/><stop offset="1" stop-color="#98ccff"/></linearGradient>
+  <linearGradient id="mist" x2="0" y2="1"><stop stop-color="#171f4a" stop-opacity="0"/><stop offset="1" stop-color="#111d41"/></linearGradient>
+  <g id="fir"><path d="M0 0l-5 14 3-1-7 12 5-1-9 13 10-2v6h5v-7l10 2-8-13 4 1-6-12 3 1Z"/></g>
+  <g id="grove"><use href="#fir" x="0" y="6"/><use href="#fir" transform="translate(14 12) scale(.85)"/><use href="#fir" transform="translate(27 -6) scale(1.35)"/><use href="#fir" x="44" y="7"/><use href="#fir" x="56" y="15"/></g>
+  <g id="star"><path fill="#fff4d8" d="M0-5 1-1 5 0 1 1 0 5-1 1-5 0-1-1Z"/></g>
+</defs>
+<path fill="url(#dusk)" d="M0 0H680V220H0Z"/>
+<circle cx="545" cy="110" r="161" fill="url(#glow)"/>
+<circle cx="546" cy="106" r="56" fill="url(#sun)"/>
+<g fill="#ffe0d2" opacity=".55"><path d="M526 72h154v-5h-33l-13-4-21 2-11 4h-49Z"/><path d="M566 84h94l-28-2h-53Z"/><path d="M236 82h141l-25-4h-21l-9-4-36 3-9 3Z"/><path d="M264 92h55l-13-2Z"/></g>
+<g fill="#ffffff" opacity=".83">
+<circle cx="300" cy="45" r="1.4"/><circle cx="363" cy="22" r="1"/><circle cx="443" cy="28" r="1.4"/><circle cx="585" cy="39" r="1.2"/><circle cx="280" cy="18" r=".9"/><circle cx="533" cy="23" r="1"/><circle cx="628" cy="25" r="1.4"/><circle cx="498" cy="42" r="1"/>
+<use href="#star" x="326" y="34"/><use href="#star" x="401" y="56"/><use href="#star" x="612" y="45"/><use href="#star" x="479" y="18"/>
+</g>
+<path fill="#7965bc" d="M150 157 280 116 335 132 386 100 407 118 482 129 544 100 564 109 600 93 612 98 660 71 690 79V225H150Z"/>
+<path fill="#5059a7" d="M454 166 528 139 550 134 593 108 606 110 650 86 680 104V220H408Z"/>
+<path fill="#293477" d="M222 174 305 132 328 130 361 93 371 99 400 87 411 90 454 41 466 46 486 71 501 75 530 109 572 138 619 156 650 206H222Z"/>
+<path fill="url(#peak)" d="M172 185 301 134 332 130 361 93 374 103 395 92 410 92 454 41 448 74 457 71 446 97 431 119 424 145 391 173 350 211H172Z"/>
+<path fill="#192c66" d="m454 41 12 5 19 25 17 4 32 37 59 36-69-21-20-24-11-2 12 24-32-31-5-19-18 14 8-23Z"/>
+<path fill="url(#ice)" d="m282 144 45-19 34-32 11 6 29-15 9 4 44-47 12 5 20 25 15 4 32 36-37-26-11-1-17-20-13-6-6 16-22 17 8 3-15 10 2 7-36 26 16-23 9-17-15 12-8-3-23 13 15-18-15 7-5-8-26 28-7 1Z"/>
+<path fill="#ffdfc7" d="m454 41 12 5 20 25 15 4 32 36-32-30-18-5-18-22-9-2-22 17Z"/>
+<path fill="#8eabf2" d="m457 53-6 26 11-11 9 10 6 16-13-14-5 7-6-4-10 13 3-19Z"/>
+<path fill="#3b4f9b" d="m338 176 12-19 21-8 18-24-8 16 23-18-7 15-12 7-8 11Zm75-8 31-45 10-3 13-21-8 31 12-2-33 35Z"/>
+<path fill="#1e3471" d="m0 139 172-10 98-5 135 55 99-24 85-21 23-16 68-20v122H0Z"/>
+<g fill="#182b5c"><use href="#grove" x="305" y="133"/><use href="#grove" x="372" y="157"/><use href="#grove" x="501" y="140"/><use href="#grove" x="562" y="126"/><use href="#grove" x="623" y="108"/></g>
+<path fill="#132551" d="m0 181 301-14 119 17 126-28 134-31v95H0Z"/>
+<g fill="#0e1b3c"><use href="#grove" transform="translate(511 163) scale(1.5)"/><use href="#grove" transform="translate(594 112) scale(2.1)"/><use href="#fir" transform="translate(669 53) scale(3.5)"/><use href="#grove" transform="translate(215 99) scale(2.3)"/><path d="m456 220 65-31 80-26 79-32v89Z"/></g>
+<path d="M0 162H680V220H0Z" fill="url(#mist)"/>
+</svg>
+</template>
   <script src="runtime-config.js?v=1"></script>
   <script src="vendor/supabase.js"></script>
   <script src="social-rpc-bridge.js?v=3"></script>
@@ -1312,15 +1364,17 @@
   <script src="wallet-ui.js?v=4"></script>
   <script src="achievement-ui.js?v=1"></script>
   <script src="mastery-ui.js?v=2"></script>
-  <script src="cosmetics.js?v=1"></script>
-  <script src="shop.js?v=1"></script>
+  <script src="cosmetics.js?v=2"></script>
+  <script src="shop.js?v=2"></script>
   <script src="voice-answers.js?v=1"></script>
   <script src="the-climb.js?v=7"></script>
-  <script src="party-history.js?v=6"></script>
+  <script src="party-history.js?v=7"></script>
   <script src="party-competition.js?v=6"></script>
   <script src="party-social.js?v=3"></script>
-  <script src="party-rush.js?v=26"></script>
-  <script src="app.js?v=66"></script>
+  <script src="party-rush.js?v=27"></script>
+  <script src="estimate.js"></script>
+  <script type="module" src="r6-client.js"></script>
+  <script src="app.js?v=67"></script>
   <script src="social-redesign.js?v=8"></script>
   <script src="home-redesign.js?v=10"></script>
   <script src="unified-shell.js?v=1"></script>

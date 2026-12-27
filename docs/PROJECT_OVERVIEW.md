@@ -6,6 +6,10 @@ Design first for **2–4 friends**, check a group of six, and protect the existi
 
 See [the changelog](CHANGELOG.md) for release history and [the roadmap](ROADMAP.md) for work awaiting release.
 
+## R6 · 27 December 2026
+
+R6 extends the shared Discord Activity with Give or Take and a character collection. The existing party RPC handles numerical play. The new estimate_history and rush_collection calls require an authenticated account. No new Edge Function, service or voice generation is required. See [release notes](r6-release.md).
+
 ## Start here
 
 | If you need to… | Read |

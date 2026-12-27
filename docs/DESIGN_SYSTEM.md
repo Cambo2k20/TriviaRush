@@ -4,6 +4,10 @@
 
 Design for a player who is listening to friends while a clock runs. During a question, the prompt, available answers and time left should be easier to find than the player's rank. During a reveal, give the group a reason to look at the roster.
 
+## R6 · 27 December 2026
+
+R6 uses three choices in the existing lobby. The estimate screen keeps the slider stable between server polls. Characters, My Style, goals and purchases share a separate same-origin view. Load it on demand and close it on account change or match start. Use the original shop in picture-in-picture.
+
 ## Visual language
 
 Use the existing CSS variables. The party dialog has its own palette scoped to `#partyDialog`. [Base styles](../styles.css) and [party styles](../party-rush.css) define these values.

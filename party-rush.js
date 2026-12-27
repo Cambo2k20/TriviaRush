@@ -35,7 +35,7 @@
       if (!result) {
         box.append(el("strong","","No runs yet"),el("small","","Finish a solo game to set your best."));
       } else {
-        box.append(el("strong","",points(result.best)),el("small","",mode==="rush"?"High score":"Best prize"));
+        box.append(el("strong","",points(result.best)),el("small","",mode==="climb"?"Best prize":"High score"));
         const list=el("dl");
         for (const [key,value] of [["Games",result.games],["Average",points(result.average)],...rows(result)]) {
           list.append(el("dt","",key),el("dd","",value));
@@ -46,6 +46,7 @@
     };
     card("Party Rush","rush",r=>[["Correct",r.hits+" / "+(9*r.games)],["Accuracy",r.accuracy+"%"],["Best streak",r.streak]]);
     card("The Climb","climb",c=>[["Highest step",c.cleared+" / 12"],["Summits",c.summits],["Banked",c.banked]]);
+    if(Object.hasOwn(stats,"give_or_take"))card("Give or Take","give_or_take",g=>[["Locked in",g.submitted+" / "+(5*g.games)],["Exact",g.exact],["Bullseyes",g.bullseyes]]);
     panel.append(grid,el("small","","Only you · Solo games in this server. Unanswered questions count towards accuracy."));
     return panel;
   }
@@ -212,7 +213,7 @@
         if (!entries.has(daily)) {
           const link = button("", "join", "daily-entry party-entry");
           const copy = el("span");
-          copy.append(el("strong", "", "Discord party"), el("small", "", "Party Rush or The Climb"));
+          copy.append(el("strong", "", "Discord party"), el("small", "", "Party Rush, The Climb or Give or Take"));
           link.append(el("span", "daily-entry-icon", "ϟ"), copy, el("span", "", "›"));
           link.addEventListener("click", open);
           entries.set(daily, link);
@@ -239,6 +240,7 @@
       if (retry) panel.append(button(retry, "retry"));
     }
     function reset(leave = true) {
+      window.R6?.reset();
       window.TriviaRushVoice?.stop("party");
       const s = current;
       current = null;
@@ -363,7 +365,17 @@
         const copy = el("div","pr-row-copy");
         const alias = el("strong","",name(p));
         if (p.seat===d.me) alias.append(el("span","pr-you"," (you)"));
-        if (lobby && p.cosmetics) window.RushCosmetics?.apply(item, alias, icon, p.cosmetics);
+
+        const style=lobby?p.cosmetics:p.matchLook;
+        if(style){
+          // Keep the numeric rank in competitive play, even with a portrait equipped.
+          if(!icon&&style.portrait){
+            icon=el("span","pr-avatar rushRankFace");
+            icon.setAttribute("aria-hidden","true");
+            item.firstElementChild.prepend(icon);
+          }
+          window.RushCosmetics?.apply(item,alias,icon||document.createElement("span"),style);
+        }
         copy.append(alias);
         if ((lobby || ranked) && p.title) copy.append(el("small","pr-title",p.title));
         let info = lobby ? "Level " + p.level + (p.seat===d.host ? " · Host" : "") :
@@ -496,12 +508,12 @@
           const count = d.votes?.[i] || 0;
           const mode = button("","mode","pr-mode",i);
           mode.disabled = !me.ready;
-          const chosen=soloStart ? Number(coop)===i : d.vote===i;
+          const chosen=soloStart ? d.mode!=="give_or_take" && Number(coop)===i : d.vote===i;
           mode.setAttribute("aria-pressed",String(chosen));
           const mark = el("span","pr-mark");
           mark.setAttribute("aria-hidden","true");
           mark.append(el("span"));
-          const upNext = mobile && !soloStart && Number(coop)===i;
+          const upNext = mobile && !soloStart && d.mode!=="give_or_take" && Number(coop)===i;
           mode.append(mark,el("small","",upNext ? "UP NEXT" : i ? (soloStart?"LADDER":"CO-OP") : "VERSUS"),el("b","",label),
             el("span","pr-votes",soloStart ? (chosen?"✓ Selected":i?"12 steps":"High score") :
               (d.vote===i?"✓ You · ":"")+count+(count===1?" vote":" votes")));
@@ -681,7 +693,9 @@
         if (d.solo && d.solo_stats) body.append(soloStats(d.solo_stats,soloOpen));
         if (!c && !d.solo) body.append(awards(players,d.number));
       }
+      if(phase==="lobby") window.addEstimateVote?.(d,header,body,mobile);
       stage.replaceChildren(header,body);
+      if(phase==="lobby")window.R6?.lobby(d);
       roster.place(mobile);
       if (rosterFocus) active.focus({preventScroll:true});
       if (rulesFocused) stage.querySelector(".pr-rules summary")?.focus({preventScroll:true});
@@ -718,6 +732,7 @@
         if (current===s) reset(false);
         return;
       }
+      if(s.data?.estimation){window.R6?.clock();return;}
       if (!s.data?.deadline) return;
       const remaining = Math.max(0,s.end-performance.now());
       if (!remaining) {
@@ -752,7 +767,10 @@
       s.needsConsent=false;
       membership.renew(data);
       s.failures=0;
-      s.end = performance.now() + Date.parse(data.deadline)-Date.parse(data.server_now)-Math.min(400,latency/2);
+
+      const end=performance.now()+Date.parse(data.deadline)-Date.parse(data.server_now)-Math.min(400,latency/2);
+      const sameDeadline=!different&&previous?.deadline===data.deadline&&Number.isFinite(s.end);
+      s.end=sameDeadline?Math.min(s.end,end):end;
       $("Connection").textContent = "Connected";
       if (!$("Exit").hidden) explainExit(data);
       message("");
@@ -760,8 +778,11 @@
         s.lastWin=null;
         s.nextPreview=0;
       }
+      if(data.estimation){const next=window.R6?.show(s,previous,(kind,pick)=>send(s,kind,pick));queue(s,next);return;}
+      window.R6?.hide();
       drawStage(s,previous);
       drawRoster(s);
+      window.R6?.roster(data);
       window.TriviaRushAudio?.party(previous, data, player(data, data.me), s.end);
       if (data.phase === "question" && data.mine == null && (!data.deadline || s.end > performance.now())) {
         const { prompt, options } = data.question;
@@ -807,7 +828,7 @@
       const serial = ++s.serial;
       const fresh = () => live(s) && s.serial === serial;
       s.pending = kind!=="view";
-      if (s.pending) {
+      if (s.pending && !s.data?.estimation) {
         if (["lobby","final"].includes(s.data?.phase)) s.pendingFocus = document.activeElement?.dataset;
         buttonsToLock(s).forEach(b=>{if (!b.closest("#partyStandings")) b.disabled=true;});
         s.stageKey="";
@@ -841,11 +862,13 @@
         accept(s,response.data,performance.now()-start);
       } catch (error) {
         if (!fresh()) return;
+        if(s.data?.estimation)window.R6?.interrupted();
         const code=error?.code;
         if (verifying || ["PT403","PT410","PT423","22023"].includes(code)) {
           window.TriviaRushVoice?.stop("party");
           window.TriviaRushAudio?.enter("party");
           shop?.endLobby();
+          window.R6?.hide();
           s.data=null;
           s.panel=null;
           s.stageKey="";
@@ -949,7 +972,7 @@
         return {...data,solo_stats:s.data?.solo_stats};
       };
       if (kind==="competition") return standings.open({stage,active,close,load});
-      window.openPartyHistory({
+      window.openPartyHistory({guild:s.guild,
         stage, el, seconds, close, active, resultControl, explainResult, summary:standings.summary({active,load}),
         loadCollection:page=>collection({p_guild:s.guild,p_page:page}),
         load:before=>history({p_guild:s.guild,p_before:before})
@@ -1043,6 +1066,10 @@
       if (!s) return;
       try { await s.sdk.commands.openInviteDialog(); }
       catch { if (live(s)) message("Friends can join from this Activity in Discord."); }
+    });
+    window.addEventListener("online",()=>{
+      const s=current;
+      if(s&&live(s)&&!s.pending&&!s.needsConsent&&(s.data||s.failures))queue(s,0);
     });
     document.addEventListener("visibilitychange",()=>{
       if (current && !document.hidden && current.data && !current.pending) queue(current,0);

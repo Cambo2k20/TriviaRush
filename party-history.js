@@ -17,7 +17,7 @@
     ["comeback","Comeback King","Most places gained","M3 18l7-7 4 4 7-9 M14 6h7v7"]
   ];
 
-  window.openPartyHistory = function ({stage, el, seconds, close, active, load, loadCollection, summary, resultControl, explainResult}) {
+  window.openPartyHistory = function ({guild,stage, el, seconds, close, active, load, loadCollection, summary, resultControl, explainResult}) {
     const panel = el("section","ph-panel");
     const header = el("div","pr-meta");
     const title = el("h2","","Party history");
@@ -203,11 +203,41 @@
         if (request===version) pending=false;
       }
     }
+// A personal history page beside the existing server games and rivalries.
+const estimatePages=[null];
+async function showEstimates(){
+  const ticket=++version;
+  pending=false;data=null;
+  collection.replaceChildren(el('p','ph-empty','Loading your estimates…'));
+  const result=await Promise.resolve(window.triviaRushSupabaseClient.rpc('estimate_history',{p_guild:guild,p_before:estimatePages.at(-1)??null})).catch(()=>null);
+  if(!current()||view!==3||ticket!==version)return;
+  if(!result?.data){
+    collection.replaceChildren(el('p','ph-empty','Could not load your results.'),control('Try again',showEstimates));return;
+  }
+  const {totals,games:rounds,next}=result.data;
+  const summary=el('div','r6-history');
+  summary.append(el('strong','','Give or Take'),el('p','',totals.games+' games · '+totals.wins+' wins · '+totals.exact+' exact guesses'));
+  if(totals.games)summary.append(el('p','','Best across all games · '+points(totals.best_score)));
+  else summary.append(el('p','','Finish a solo or multiplayer game to see your scores here.'));
+  if(result.data.solo)summary.append(el('p','','Solo best · '+points(result.data.solo.best)+' · '+result.data.solo.games+' solo games'));
+  collection.replaceChildren(summary);
+  for(const game of rounds){
+    const row=el('div','r6-history');
+    row.append(el('strong','',(game.player_count===1?'Solo':'#'+game.rank+' of '+game.player_count)+' · '+points(game.total_points)),
+      el('p','',dates.format(new Date(game.completed_at))+' · '+(game.player_count===1?game.submitted_count+' of 5 locked · ':game.closest_count+' closest · ')+game.exact_count+' exact'));
+    collection.append(row);
+  }
+  const nav=el('div','ph-pages');
+  if(estimatePages.length>1)nav.append(control('← Newer',()=>{estimatePages.pop();void showEstimates()}));
+  if(next)nav.append(control('Older →',()=>{estimatePages.push(next);void showEstimates()}));
+  collection.append(nav);
+}
+
     function select(index) {
       view=index;
       [...tabs.children].forEach((b,i)=>b.setAttribute("aria-pressed",String(i===view)));
       games.hidden=view!==0;
-      collection.hidden=view===0;
+      collection.hidden=view===0;if(view===3){void showEstimates();return;}
       if (!view) {
         ++version;
         pending=false;
@@ -217,7 +247,7 @@
       } else if (data) drawCollection();
       else if (!pending) void fetchCollection(page);
     }
-    ["Games","Rivalries","Awards"].forEach((label,index)=>{
+    ["Games","Rivalries","Awards","Give or Take"].forEach((label,index)=>{
       tabs.append(control(label,()=>select(index),""));
     });
     select(0);

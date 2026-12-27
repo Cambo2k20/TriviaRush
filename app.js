@@ -51,18 +51,18 @@
       });
     }
   }
-  
+
   async function initDiscordSdk() {
     if (!isDiscordActivity()) {
       return;
     }
-  
+
     const { DiscordSDK } = window.DiscordEmbeddedApp;
     const clientId = "1527828246291550268";
     discordSdk = new DiscordSDK(clientId);
     await withTimeout(discordSdk.ready(), 10000);
     window.__discordSdk = discordSdk;
-  
+
     return resolveDiscordPlayer();
   }
 
@@ -536,7 +536,7 @@
     signal: AbortSignal.timeout(15000)
   });
 
-  const party = window.createPartyRush?.({
+  const party = window.r6Party = window.createPartyRush?.({
     shop, mastery,
     getContext: () => ({ sdk: discordSdk, user: state.user }),
     request: params => readOptionalRpc("party_rush", params),

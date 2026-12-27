@@ -4,6 +4,10 @@
 
 **Last reviewed 26 December 2026.** The [question bank](QUESTION_STANDARDS.md#question-bank) contains 2,000 cards across 16 categories, including 40 hard questions per category. Phase 7A covers historical review accuracy, lobby layout and release checks. Further ideas below are proposals.
 
+## R6 · 27 December 2026
+
+R6 includes the three-mode lobby, solo and party estimates, character goals, earned portraits and cosmetic sets. Follow up with real Discord device testing and review how often facts repeat for regular groups.
+
 ## Rush Coins, the shop and titles
 
 The rewards roadmap uses R1 to R6 to distinguish it from the earlier numbered releases. Keep activation separate from deployment. See [R2 rollout](wallet.md#r2-rollout).

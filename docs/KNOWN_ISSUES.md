@@ -4,6 +4,10 @@
 
 **Updated 26 December 2026.** The B and N labels refer to the independent reviews. The second review covered [#69](https://github.com/Cambo2k20/TriviaRush/pull/69). The evidence below comes from the repository. Live Discord checks are listed separately.
 
+## R6 · 27 December 2026
+
+The R6 automated release checks use simulated Discord sessions. Verify real invitations, voice-channel reconnects, small Activity windows and the first post-upgrade purchase in Discord. Reopen an older Activity to load the three-mode client.
+
 ## Current limitations
 
 Local Chrome playback completed all 16 corrected cards at normal speed. The longest took about 10.1 seconds. Allow for extra loading time on slow connections. The 22 replacement recordings cover 16 prompts and six choices.
