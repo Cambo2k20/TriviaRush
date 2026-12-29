@@ -1,5 +1,9 @@
 # Trivia Rush decision log
 
+## Private parties · Phase 1 · Awaiting release
+
+Keep one game controller and server state machine. Discord proves membership and selects the Activity instance. Web players present a private code once for a room-specific grant. Never create artificial Discord links or Daily memberships. [Access model](private-parties.md).
+
 [Project overview](PROJECT_OVERVIEW.md) · [Current rules](GAME_DESIGN.md) · [Proposals](ROADMAP.md)
 
 These decisions describe the project through 26 December 2026. When a choice changes, mark the earlier entry as superseded, link the replacement and explain its effect on existing players.

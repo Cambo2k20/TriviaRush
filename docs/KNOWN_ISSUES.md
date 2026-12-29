@@ -1,5 +1,9 @@
 # Trivia Rush known issues
 
+## Private parties · Phase 1 · Awaiting release
+
+Before release, check a real Discord Activity alongside a private game on Safari and an installed web app. Test locking the phone, backgrounding, a second device and switching accounts. A party code stays valid until the room expires. Create a fresh room if the code has been passed on.
+
 [Project overview](PROJECT_OVERVIEW.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md)
 
 **Updated 26 December 2026.** The B and N labels refer to the independent reviews. The second review covered [#69](https://github.com/Cambo2k20/TriviaRush/pull/69). The evidence below comes from the repository. Live Discord checks are listed separately.

@@ -538,7 +538,8 @@
 
   const party = window.r6Party = window.createPartyRush?.({
     shop, mastery,
-    getContext: () => ({ sdk: discordSdk, user: state.user }),
+    getContext: () => ({ sdk: discordSdk, user: state.user, embedded: isDiscordActivity() }),
+    admit: params => readOptionalRpc("private_party", params),
     request: params => readOptionalRpc("party_rush", params),
     history: params => readOptionalRpc("get_party_history", params),
     collection: params => readOptionalRpc("get_party_collection", params),

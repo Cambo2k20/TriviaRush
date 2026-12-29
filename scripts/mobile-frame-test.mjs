@@ -30,7 +30,7 @@ try {
     const req = route.request(), path = new URL(req.url());
     if (path.origin !== url) return route.abort();
     if (req.resourceType() === "script" &&
-        !/^\/(runtime-config|match-audio|sound-controls|voice-player|leda-host|app|home-redesign|unified-shell|mode-navigation|discord-layout|daily-server|server-membership|the-climb|party-(history|competition|social|rush))\.js$/.test(path.pathname)) {
+        !/^\/(private-party|runtime-config|match-audio|sound-controls|voice-player|leda-host|app|home-redesign|unified-shell|mode-navigation|discord-layout|daily-server|server-membership|the-climb|party-(history|competition|social|rush))\.js$/.test(path.pathname)) {
       return route.fulfill({ contentType: "application/javascript", body: "" });
     }
     return route.continue();
@@ -192,14 +192,20 @@ try {
   await page.setViewportSize({ width: 320, height: 640 });
   await page.goto(url + "/?guest");
   await at("#startButton:enabled").waitFor();
-  const serverEntries = "#partyModeButton:visible,[data-open-daily]:visible,.party-entry:visible";
+  const serverEntries = "#partyModeButton:not([data-private]):visible,[data-open-daily]:visible,.party-entry:visible";
   assert.equal(await at(serverEntries).count(), 0, "Guest has no server actions");
   assert.equal(await at("#notificationButton").isVisible(), false);
   await checkTarget("#accountButton");
+  await at("#partyModeButton[data-private]").click();
+  await at("#privateParty [data-account]").click();
+  await at("#accountDialog[open]").waitFor();
   await page.goto(url);
   await at("#startButton:enabled").waitFor();
   await at("#homeSoloStats").waitFor();
   assert.equal(await at(serverEntries).count(), 0, "Web player has no server actions");
+  await at("#partyModeButton[data-private]").click();
+  await at("#privateParty [value=create]").waitFor();
+  await at("#privateParty [data-close]").click();
   // The local party owns this shop. Keep the web session separate from it.
   for (const file of ["cosmetics.js", "shop.js"]) {
     await page.addScriptTag({ content: await readFile(file, "utf8") });

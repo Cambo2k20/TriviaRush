@@ -1,6 +1,10 @@
 # Trivia Rush project overview
 
-Trivia Rush is a quiz game for friends in a Discord voice call. Play alone for a personal best in either lobby mode. With friends, open the same Activity, meet in the lobby and vote for a race or a co-operative game. The browser version also supports Solo and duels.
+## Private parties · Phase 1 · Awaiting release
+
+The standalone browser and installed web app can open private parties from **Party**. The Discord Activity still opens the shared server lobby automatically. See [room access and release checks](private-parties.md).
+
+Trivia Rush is a quiz game for friends in a Discord voice call. Play alone for a personal best in any lobby mode. With friends, open the same Activity, meet in the lobby and vote for a race or a co-operative game. The browser version supports Solo, duels and private parties.
 
 Design first for **2–4 friends**, check a group of six, and protect the existing 16-player limit. A successful evening means a player can join, understand their next action and play another game without organising a new room.
 
