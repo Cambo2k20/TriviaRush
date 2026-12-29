@@ -105,8 +105,7 @@
   function configureOnlineButton(button) {
     button.classList.add("mode-nav-button", "online-mode-button");
     button.style.setProperty("--mode-accent", "#25e7d1");
-    const mobile = state.mobileQuery.matches;
-    button.setAttribute("aria-label", mobile ? "Duels and friends" : "Open Online mode");
+    button.setAttribute("aria-label", "Duels and friends");
     button.setAttribute("aria-pressed", "false");
 
     const icon = button.querySelector("span");
@@ -116,7 +115,7 @@
     }
 
     const label = document.querySelector("#duelButtonText");
-    if (label) label.textContent = mobile ? "Duels" : "Online";
+    if (label) label.textContent = "Duels";
   }
 
   function addModeIcon(button, path) {

@@ -98,7 +98,7 @@ Use one roster and one set of social controls. Keep seats in their original orde
 
 ### Mobile Solo home · M3
 
-Below 760 px, show **Solo**, **Party** and **Duels** when a server party is available. Keep the fallback party cards until the shared navigation can open that room. Keep Daily in one place below Start. Omit unavailable server actions on phones. Wider layouts keep **Online** and their existing entry cards.
+Use **Solo**, **Party** and **Duels** at every width when a party is available. Keep the fallback Discord party cards until the shared navigation can open that room. Below 760 px, show Daily only below Start and omit unavailable server actions.
 
 Show the category, level, personal goal, accuracy and streak above **Start 60-second round**. Allow long category labels to wrap. Keep two columns in the picker and return focus to its toggle after selection or Escape. Show one score for the selected category. Clear it immediately on account or topic changes. Keep the heading neutral while loading or after a failed read. Show **Set your first score** only after a successful read without a record.
 

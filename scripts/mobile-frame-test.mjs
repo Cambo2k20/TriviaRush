@@ -417,6 +417,7 @@ try {
   assert.deepEqual(errors, []);
   console.log("PASS mobile navigation, focus, alerts, sound, PIP and round lock");
   await page.close();
+  await checkSoloHome(browser, url, topics, capture, true);
   await checkSoloHome(browser, url, topics, capture);
 } finally {
   await browser?.close();
