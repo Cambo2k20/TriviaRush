@@ -228,7 +228,7 @@ The [private voice playtest](solo-voice-playtest.md) uses ten fixed prompts with
 
 In Solo, both duel formats, Party Rush, The Climb and the daily challenge, **Sound** lets each player mute Leda, read just the question or include the choices. Playback speeds are 1×, 1.1× and 1.2×. **Replay question** restarts only the current reading. Selecting an answer, passing, using voice input or leaving the card stops speech. A swap changes the prompt. A 50/50 changes the spoken options only when choices are enabled. Party polls and teammate suggestions never restart a reading. No audio setting changes points or time.
 
-**Duels → History** on phones and **Online → History** on wider screens cover completed duels for the signed-in player. The All, Live and Turn-based filters and optional opponent number apply to lifetime totals and the match list together. Win rate is wins divided by completed matches including draws. Forfeiting counts as a loss. Cancelled games are excluded. Load five older matches at a time in descending order of finish time, then match ID.
+**Duels → History** on all screen sizes covers completed duels for the signed-in player. The All, Live and Turn-based filters and optional opponent number apply to lifetime totals and the match list together. Win rate is wins divided by completed matches including draws. Forfeiting counts as a loss. Cancelled games are excluded. Load five older matches at a time in descending order of finish time, then match ID.
 
 A hit earns 100 plus up to 100 speed points, losing one speed point per complete 60 ms. Multiply by the current streak band and round to the nearest whole point.
 

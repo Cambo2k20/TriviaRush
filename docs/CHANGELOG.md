@@ -1,5 +1,9 @@
 # Trivia Rush changelog
 
+## Desktop party navigation · Awaiting release
+
+Discord desktop now uses the same Solo, Party and Duels tabs as phones. Party reopens the existing Activity room. The extra Discord party card disappears when the tab is available. Web private rooms keep their separate entry flow.
+
 ## Private parties · Phase 1 · Awaiting release
 
 Standalone players can create, join and rejoin private parties in all three lobby games. Discord auto-join and server-only records remain separate. [Migration and tests](private-parties.md).

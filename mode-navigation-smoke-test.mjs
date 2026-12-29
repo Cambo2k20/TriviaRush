@@ -120,7 +120,7 @@ const checks = [
   ["mode controls sit to the right of Select Mode", modeNavigationBar?.firstElementChild === modeNavigationLabel && modeNavigationLabel?.nextElementSibling === modeNavigation],
   ["the existing Online button is reused rather than duplicated", modeNavigation?.contains(onlineButton) && document.querySelectorAll("#duelButton").length === 1],
   ["Solo is selected on startup", soloSelectedAtStartup],
-  ["the existing Play friends control is relabelled Online", document.querySelector("#duelButtonText")?.textContent === "Online"],
+  ["the existing Play friends control is relabelled Duels", document.querySelector("#duelButtonText")?.textContent === "Duels"],
   ["Online still uses the existing click handler", existingOnlineHandlerWorked],
   ["Online remains highlighted across the Online screen", onlineSelectedOnSocial],
   ["Solo returns through the existing social Back handler", soloReturnedThroughExistingBack],

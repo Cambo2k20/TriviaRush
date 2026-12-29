@@ -1,29 +1,30 @@
-/* Keep the existing desktop heading, entry cards and launch controls. */
+/* Use the same mode controls on desktop and phones. */
 #partyModeButton, .mode-symbol, .solo-first-tip, #startScreen :is(#startTitle, #mobileSoloGoal)[hidden] { display: none; }
 #startScreen .daily-entry-icon svg {
   width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.8;
   stroke-linejoin: round; stroke-linecap: round;
 }
 
+body.shared-mode-navigation-ready #modeNavigation #partyModeButton:not([hidden]) {
+  display: inline-flex;
+  --mode-accent: #b7a1ff;
+}
+/* Keep the fallback tiles until navigation and the Party command are ready. */
+body.shared-mode-navigation-ready:has(#modeNavigation #partyModeButton:not([hidden])) .party-entry { display: none; }
+body.shared-mode-navigation-ready #modeNavigation :is(#soloModeButton, #duelButton, #partyModeButton) {
+  padding-inline: 4px; gap: 6px; letter-spacing: 0;
+}
+body.shared-mode-navigation-ready #modeNavigation :is(#soloModeButton, #duelButton) > .mode-nav-icon {
+  display: none !important;
+}
+#modeNavigation .mode-symbol {
+  display: block; width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor;
+  stroke-linecap: round; stroke-linejoin: round; stroke-width: 2;
+}
+#modeNavigation .mode-nav-button:focus-visible { outline: 2px solid white; outline-offset: 0; }
+
 @media (max-width: 759px) {
-  body.shared-mode-navigation-ready #modeNavigation #partyModeButton:not([hidden]) {
-    display: inline-flex;
-    --mode-accent: #b7a1ff;
-  }
-  /* Keep the fallback tiles until navigation and the Party command are ready. */
-  body.shared-mode-navigation-ready:has(#modeNavigation #partyModeButton:not([hidden])) .party-entry,
   [data-open-daily]:not([data-server-ready]), #dailyOnlineButton { display: none; }
-  body.shared-mode-navigation-ready #modeNavigation :is(#soloModeButton, #duelButton, #partyModeButton) {
-    padding-inline: 4px; gap: 6px; letter-spacing: 0;
-  }
-  body.shared-mode-navigation-ready #modeNavigation :is(#soloModeButton, #duelButton) > .mode-nav-icon {
-    display: none !important;
-  }
-  #modeNavigation .mode-symbol {
-    display: block; width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor;
-    stroke-linecap: round; stroke-linejoin: round; stroke-width: 2;
-  }
-  #modeNavigation .mode-nav-button:focus-visible { outline: 2px solid white; outline-offset: 0; }
 
   body.trivia-shell-ready #startScreen.home-screen-v2 .home-category-browser {
     padding: 0; border: none;

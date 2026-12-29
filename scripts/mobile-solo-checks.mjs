@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 
 // Serve the built files from localhost. Intercept the entire Activity origin
 // so the real startup, navigation and recovery code run without remote traffic.
-export async function checkSoloHome(browser, url, topics, capture) {
-  const page = await browser.newPage({ viewport: { width: 390, height: 704 }, locale: "en-GB",
-    isMobile: true, deviceScaleFactor: 2, hasTouch: true, reducedMotion: "reduce", serviceWorkers: "block" });
+export async function checkSoloHome(browser, url, topics, capture, desktop = false) {
+  const page = await browser.newPage({ viewport: desktop ? { width: 1784, height: 858 } : { width: 390, height: 704 }, locale: "en-GB",
+    isMobile: !desktop, deviceScaleFactor: desktop ? 1 : 2, hasTouch: !desktop, reducedMotion: "reduce", serviceWorkers: "block" });
   page.setDefaultTimeout(5500);
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
@@ -115,17 +115,40 @@ export async function checkSoloHome(browser, url, topics, capture) {
     await settle();
     if (capture) await page.screenshot({path: "artifacts/mobile-frame/solo-" + name + ".png", scale: "css"});
   };
-  const clear = async selector => {
+  const clear = async (selector, minHeight = 44) => {
     const box = await at(selector).evaluate(el => {
       const r = el.getBoundingClientRect();
-      const y = document.querySelector("body > .header-actions").getBoundingClientRect().top;
+      const y = innerWidth >= 760 ? innerHeight
+        : document.querySelector("body > .header-actions").getBoundingClientRect().top;
       return { height:r.height, width:r.width, bottom:r.bottom, dock:y,
         hit:[[r.x+8,r.y+8],[r.right-8,r.bottom-8],[r.x+r.width/2,r.y+r.height/2]].every(
           ([x,y]) => el.contains(document.elementFromPoint(x,y))) };
     });
-    assert.ok(box.hit && box.height >= 44 && box.width >= 44 && box.bottom <= box.dock, selector + JSON.stringify(box));
+    assert.ok(box.hit && box.height >= minHeight && box.width >= 44 && box.bottom <= box.dock, selector + JSON.stringify(box));
     return Math.round(box.dock-box.bottom);
   };
+  if (desktop) {
+    await page.goto(origin);
+    await visible("#partyDialog [data-party=start]");
+    await at("#partyLeave").click();
+    await visible(start);
+    await shot("desktop-launch");
+    assert.deepEqual(await at("#modeNavigation button:visible").allInnerTexts(),["Solo","Party","Duels"]);
+    assert.equal(await at(".party-entry:visible").count(),0);
+    await at("#duelButton").click();
+    await visible("#socialScreen.active");
+    assert.equal(await at(".party-entry:visible").count(),0);
+    await at(party).click();
+    await visible("#partyDialog [data-party=start]");
+    assert.deepEqual(await page.evaluate(() => window.joins),[["guild","shared"],["guild","shared"]]);
+    await page.goto(origin + "/?dm");
+    await visible("#startButton:enabled");
+    assert.equal(await at(party + ":visible,.party-entry:visible").count(),0);
+    assert.deepEqual(errors, []);
+    await page.close();
+    console.log("PASS simulated desktop launch, Duels, same Discord room and DM");
+    return;
+  }
   await page.goto(origin + "/?dm");
   await visible("#startButton:enabled");
   assert.equal(await at(party + ":visible,[data-open-daily]:visible,.party-entry:visible").count(), 0);
@@ -217,11 +240,20 @@ export async function checkSoloHome(browser, url, topics, capture) {
   await shot("category");
   await clear(start);
   await clear(daily);
-  await page.setViewportSize({width:1024,height:576});
-  await visible("#startTitle");
-  assert.equal(await at("#duelButtonText").innerText(),"Online");
-  assert.equal(await at(party).isVisible(),false);
-  assert.equal(await at("#startScreen .party-entry:visible").count(),1);
+  for (const [width,height] of [[760,720],[1024,576],[1784,858]]) {
+    await page.setViewportSize({width,height});
+    await visible("#startTitle");
+    await settle();
+    assert.deepEqual(await at("#modeNavigation button:visible").allInnerTexts(),["Solo","Party","Duels"]);
+    assert.equal(await at(".party-entry:visible").count(),0);
+    for (const control of ["#soloModeButton",party,"#duelButton"]) await clear(control, 38);
+    await shot("desktop-"+width);
+  }
+  await tap(party);
+  await visible("#partyDialog [data-party=start]");
+  assert.deepEqual(await page.evaluate(() => window.joins),Array(3).fill(["guild","shared"]));
+  await tap("#partyLeave");
+  await visible(start);
   assert.match(await at(start).innerText(),/Marvel Cinematic Universe/);
   await page.setViewportSize({width:320,height:640});
   await visible(goal);
