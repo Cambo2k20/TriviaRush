@@ -9,16 +9,28 @@
   "theme_color": "#111936",
   "icons": [
     {
-      "src": "icons/trivia-rush-192.png",
+      "src": "icons/trivia-rush-192.png?v=2",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
-      "src": "icons/trivia-rush-512.png",
+      "src": "icons/trivia-rush-512.png?v=2",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "icons/trivia-rush-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icons/trivia-rush-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }

@@ -1,5 +1,6 @@
 import { lstat, readdir, readFile } from "node:fs/promises";
 import path from "node:path";
+import { createHash } from "node:crypto";
 import { JSDOM } from "jsdom";
 import { privatePaths } from "./integration/sources.mjs";
 import { bank, plan } from "./voice/pack.mjs";
@@ -103,6 +104,61 @@ async function assertLocalReferencesExist(files) {
   }
 }
 
+async function checkAppBranding() {
+  const manifest = JSON.parse(await readFile(path.join(DIST_DIR, "manifest.webmanifest"), "utf8"));
+  const expected = [
+    ["icons/trivia-rush-192.png?v=2", 192, "any"],
+    ["icons/trivia-rush-512.png?v=2", 512, "any"],
+    ["icons/trivia-rush-maskable-192.png", 192, "maskable"],
+    ["icons/trivia-rush-maskable-512.png", 512, "maskable"]
+  ];
+  assert(manifest.icons.length === expected.length, "Use separate standard and maskable install icons");
+  for (const [src, size, purpose] of expected) {
+    const entry = manifest.icons.find(icon => icon.src === src);
+    assert(entry?.sizes === `${size}x${size}` && entry.type === "image/png" && entry.purpose === purpose,
+      `Missing or invalid manifest icon: ${src}`);
+  }
+
+  // These fingerprints identify the approved Discord artwork and its generated variants.
+  // A deliberate brand change must regenerate the family and update these checks together.
+  const artwork = [
+    ["icons/trivia-rush-discord-original.png", 256, "84a27766e72a1e3659e6cf7afdf6c46ba370237588e0b81600230f7d2f0704ae"],
+    ["icons/trivia-rush-192.png", 192, "11876ea89fff0a6ef207193c907d0c6d92a878a0f86223e87168e090e60e5aff"],
+    ["icons/trivia-rush-512.png", 512, "ee13cd2d25511b9efbd59293edb55819099e253a3d89193af12f06f2e968ac74"],
+    ["icons/apple-touch-icon.png", 180, "ccbff8fe60ad5776a9812ad03714eb0d65b86760327f95d3272fd644d140f81a"],
+    ["icons/trivia-rush-maskable-192.png", 192, "02e1dfa37d6da6102656e9dae372713dca6e413baad18878e6827538fb64d07c"],
+    ["icons/trivia-rush-maskable-512.png", 512, "4e17fef3cf4835fd319212a9d9a7bcce2f630bb89aaf243a297441faa6a2b3e4"]
+  ];
+  for (const [file, size, digest] of artwork) {
+    const png = await readFile(path.join(DIST_DIR, file));
+    assert(png.subarray(0, 8).equals(Buffer.from("89504e470d0a1a0a", "hex"))
+      && png.readUInt32BE(16) === size && png.readUInt32BE(20) === size, `Invalid PNG dimensions: ${file}`);
+    assert(createHash("sha256").update(png).digest("hex") === digest, `Unexpected branding artwork: ${file}`);
+  }
+
+  const favicon = await readFile(path.join(DIST_DIR, "favicon.ico"));
+  assert(createHash("sha256").update(favicon).digest("hex") ===
+    "df0cfde908b84ae8728a9f83fea66f50b200e3e1a216fbc4327a52692e1c03fd", "Unexpected favicon artwork");
+  assert(favicon.readUInt16LE(2) === 1 && favicon.readUInt16LE(4) === 3, "Favicon must contain three icon sizes");
+  const faviconSizes = Array.from({ length: 3 }, (_, i) => [favicon[6 + i * 16], favicon[7 + i * 16]]);
+  assert([16, 32, 48].every(size => faviconSizes.some(([w, h]) => w === size && h === size)),
+    "Favicon must contain 16, 32 and 48 px images");
+
+  for (const file of ["index.html", "terms.html", "privacy.html", "wardrobe.html"]) {
+    const doc = new JSDOM(await readFile(path.join(DIST_DIR, file), "utf8")).window.document;
+    assert(doc.querySelector('link[rel="icon"]')?.getAttribute("href") === "favicon.ico?v=2",
+      `Missing matching favicon in ${file}`);
+    if (file === "index.html") {
+      assert(doc.querySelector('link[rel="manifest"]')?.getAttribute("href") === "manifest.webmanifest?v=2",
+        "Home must link the refreshed manifest");
+      const apple = doc.querySelector('link[rel="apple-touch-icon"]');
+      assert(apple?.getAttribute("href") === "icons/apple-touch-icon.png" && apple.getAttribute("sizes") === "180x180",
+        "Home must link the 180 px Apple Touch Icon");
+    }
+  }
+  console.log("Discord branding verified: original artwork, PWA variants, Apple Touch Icon and favicons.");
+}
+
 async function checkPlayerPolicies() {
   const load = async (file) => new JSDOM(await readFile(path.join(DIST_DIR, file), "utf8")).window.document;
   const home = await load("index.html");
@@ -195,6 +251,7 @@ async function main() {
 
   await assertLocalReferencesExist(files);
   await checkPlayerPolicies();
+  await checkAppBranding();
 
   const wrangler = JSON.parse(await readFile(path.join(ROOT_DIR, "wrangler.jsonc"), "utf8"));
   assert(
