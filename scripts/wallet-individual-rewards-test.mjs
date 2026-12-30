@@ -96,7 +96,14 @@ export async function testWalletIndividualRewards(db) {
     await daily(host, "933322211", 2, 0);
     await daily(host, "933322212", 3, 30);
     await daily(host, "933322213", 5, 0);
+    await daily(guest, "933322211", 2, 0);
     await daily(guest, "933322213", 5, 50);
+    await daily(guest, "933322212", 5, 0);
+    // The first eligible server owns the day, even if the first finish was ineligible.
+    for (const [p, expected] of [[host,0],[guest,1]]) {
+      const state = await play(p, "rush_collection('{}'::jsonb)");
+      assert.equal(state.counts.portrait_solar_eclipse, expected);
+    }
 
     const duel = async (turn, hostPicks, guestPicks, winner, forfeit = false) => {
       const game = turn ? await play(host, "create_turn_challenge('science',30,$1)", [guest.account_number])

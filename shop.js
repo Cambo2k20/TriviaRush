@@ -119,7 +119,12 @@
     }
     function open(parent) {
       if (player && parent?.open && window.rushWardrobe && document.documentElement.dataset.discordLayout !== "pip") {
-        window.rushWardrobe.open(parent, refreshEntry);
+        const owner = player;
+        window.rushWardrobe.open(parent, () => {
+          if (player !== owner) return;
+          refreshWallet();
+          void refreshEntry();
+        });
         return;
       }
       if (!player || !parent?.open || dialog.open || document.documentElement.dataset.discordLayout === "pip") return;
@@ -384,7 +389,11 @@
         const allowed = () => !!owner && player === owner &&
           document.documentElement.dataset.discordLayout !== "pip" &&
           !document.querySelector("#gameScreen.active,#countdownScreen.active,#duelGameScreen.active,#duelWaitingScreen.active,#partyDialog[open],#dailyServerDialog[open]");
-        if (allowed()) window.rushWardrobe?.open(null, () => { refreshWallet(); void refreshEntry(); }, "shop", allowed);
+        if (allowed()) window.rushWardrobe?.open(null, () => {
+          if (player !== owner) return;
+          refreshWallet();
+          void refreshEntry();
+        }, "shop", allowed);
       },
       closeGlobal() { window.rushWardrobe?.closeGlobal(); },
       lobbyEntry() {

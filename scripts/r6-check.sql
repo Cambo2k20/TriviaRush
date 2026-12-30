@@ -14,6 +14,8 @@ perform set_config('request.jwt.claim.sub',p::text,true);
 set local role authenticated;
 r:=public.rush_collection('{}');
 if r->>'balance' is distinct from '0' then raise exception 'Unexpected starting balance'; end if;
+if r->>'spending' is distinct from 'false' or r#>>'{offers,mint}' is distinct from '200' then raise exception 'Expected paused shop and current price'; end if;
+if r->'offers' ? 'answer_effect_tartan_stamp' then raise exception 'Locked item offered'; end if;
 r:=public.rush_collection('{"action":"track","item":"portrait_sir_waddles"}');
 r:=public.rush_collection('{"action":"results"}');
 if r#>>'{tracked,name}' is distinct from 'Sir Waddles' then raise exception 'Missing goal'; end if;
@@ -35,6 +37,10 @@ set local role authenticated;
 begin
  perform public.rush_collection('{"action":"buy","items":["banner_highland_sunset","answer_effect_tartan_stamp"],"total":99}');
  raise exception 'Stale price';
+exception when sqlstate 'PT409' then null; end;
+begin
+ perform public.rush_collection('{"action":"buy","items":["banner_highland_sunset","answer_effect_tartan_stamp"],"prices":{"banner_highland_sunset":50,"answer_effect_tartan_stamp":50},"total":100}');
+ raise exception 'Unexpected item price accepted at the same total';
 exception when sqlstate 'PT409' then null; end;
 r:=public.rush_collection('{"action":"buy","items":["banner_highland_sunset","answer_effect_tartan_stamp"],"total":100}');
 if r->>'balance' is distinct from '2900' then raise exception 'Wrong set price'; end if;

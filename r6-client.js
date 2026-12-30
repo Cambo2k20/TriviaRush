@@ -24,8 +24,10 @@ const sound=createListening(player,{
 bindLifecycle(()=>{sound.suspend();restoring=true;});
 function updatePrefs(){
   for(const btn of numeric.querySelectorAll('.mute')){
-    btn.textContent=mixer.enabled.effects?'Sound on':'Muted';btn.setAttribute('aria-pressed',String(mixer.enabled.effects));
-    btn.onclick=()=>{const next=!mixer.enabled.effects;mixer.setChannel('effects',next);mixer.setChannel('music',next);if(!next)player.stop();updatePrefs()};
+    btn.textContent=mixer.enabled.effects?'FX on':'FX off';
+    btn.setAttribute('aria-label','Sound effects');
+    btn.setAttribute('aria-pressed',String(mixer.enabled.effects));
+    btn.onclick=()=>{const next=!mixer.enabled.effects;mixer.setChannel('effects',next);if(!next)player.stop();updatePrefs()};
   }
 
 }
@@ -74,13 +76,17 @@ function celebrate(d){window.rushWardrobe.results(d);
     const at=document.querySelector('#partyPlayers [data-seat="'+p.seat+'"]');
     const gt=document.querySelector('#gt-roster [data-seat="'+p.seat+'"]');
     const cue=(slot,node,key)=>{
-      const id=[key,p.seat,slot,look[slot]].join('/');
+      const id=[key,p.seat,slot].join('/');
       if(!node||!look[slot]||shown.has(id))return;
       shown.add(id);if(shown.size>256)shown.delete(shown.values().next().value);
       RushCosmetics.demo(node,slot,look[slot]);
     };
     if(d.phase==='lobby')cue('entrance',at,d.step);
-    if(p.seat===d.me&&((d.phase==='estimate_reveal'&&d.estimation.grades?.some(g=>g.seat===d.me&&g.exact))||(d.phase==='reveal'&&p.gain>0)))cue('answer_effect',gt||at,d.step);
+    if(p.seat===d.me&&p.playing&&!document.hidden){
+      if(d.phase==='reveal'&&p.points>0)cue('answer_effect',at,d.step);
+      if(d.phase==='estimate_reveal'&&d.estimation.grades?.some(g=>g.seat===d.me&&g.exact))
+        cue('answer_effect',gt,d.step);
+    }
     if(d.phase==='estimate_final'&&d.estimation.winners.includes(p.seat))cue('victory',document.querySelector('.gt-champ'),d.step);
     if(d.phase==='final'&&p.playing&&p.rank===1)cue('victory',at,d.step);
   }
@@ -114,6 +120,7 @@ function show(s,prev,send){
     }
     if(changed){numeric.scrollTop=0;if(!$('quit').open)$('show').focus({preventScroll:true});}
   }
+  if(receipt.restored && d.phase==='estimate_reveal')shown.add([d.step,d.me,'answer_effect'].join('/'));
   if(!receipt.restored)celebrate(d);
   else window.rushWardrobe?.results(d);
   sound.view(d,{...receipt,start});

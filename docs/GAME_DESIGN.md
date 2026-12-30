@@ -1,5 +1,9 @@
 # How Trivia Rush plays
 
+## R7B · Shop and rewards
+
+Review the current total before confirming a purchase. A price or availability change requires a new confirmation. Pausing purchases still allows players to try on styles. The first eligible server Daily per UTC day counts for Solar Eclipse if perfect. An incomplete or ineligible pack does not use that opportunity. A character announcement stays with its original result. Give or Take’s FX control leaves music and narration unchanged.
+
 ## Dailies · 30 December 2026
 
 A fresh solo launch opens Dailies if an eligible account has a published ranked challenge left. Guests and players with both challenges complete start on Solo. Players can always choose a different mode. Finishing a second challenge leaves the results open. The next launch uses Solo. Practice never changes this choice.

@@ -2,7 +2,7 @@
 (()=>{
  let current=null
  let finalState=null
- const wardrobeUrl=new URL('wardrobe.html',document.currentScript?.src||location.href)
+ const wardrobeUrl=new URL('wardrobe.html?v=2',document.currentScript?.src||location.href)
  const request=args=>Promise.resolve(window.triviaRushSupabaseClient.rpc('rush_collection',{p_args:args}))
  function results(d){
    if(!['estimate_final','final'].includes(d.phase)||!d.players.some(p=>p.seat===d.me&&p.playing)){
@@ -62,7 +62,7 @@
    if(state.data){paint();return}
    state.loading=true
    state.attempts++
-   request({action:'results'}).then(({data})=>{
+   request({action:'results',run:key}).then(({data})=>{
      if(data){state.data=data;paint()}
    }).catch(()=>{}).finally(()=>{state.loading=false})
  }
@@ -101,9 +101,17 @@
    if(!active||active.frame.contentWindow!==source||!active.canOpen())throw Error()
    const pending=!Object.keys(args).length&&active.opening
    active.opening=null
-   const response=await (pending||request(args))
+   let response
+   try{response=await (pending||request(args))}
+   finally{
+     // A lost response can still mean a committed purchase, even if the frame just closed.
+     if(args.action==='buy'){
+       active.refresh()
+       window.dispatchEvent(new Event("trivia-rush:collection-changed"))
+     }
+   }
    if(current!==active||!active.canOpen()||response?.error||!response?.data)throw Error()
-   if(Object.keys(args).length)window.dispatchEvent(new Event("trivia-rush:collection-changed"))
+   if(args.action==="equip"||args.action==="track")window.dispatchEvent(new Event("trivia-rush:collection-changed"))
    return response.data
   }
  }
