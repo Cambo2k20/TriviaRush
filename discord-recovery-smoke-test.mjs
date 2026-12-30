@@ -13,9 +13,9 @@ async function until(predicate, label) {
   throw new Error(`Timed out: ${label}`);
 }
 
-async function fixture({ recovery, mockRpc, previousDuel, speech, party = false, participants = 2, missingLaunch = false, overallBest, mythologyBest, rankUnavailable = false, score = 100, answered = 1, signInFailure, cached = "permanent", missingData = false } = {}) {
+async function fixture({ pageUrl, local = false, recovery, mockRpc, previousDuel, speech, party = false, participants = 2, missingLaunch = false, overallBest, mythologyBest, rankUnavailable = false, score = 100, answered = 1, signInFailure, cached = "permanent", missingData = false } = {}) {
   const dom = new JSDOM(html, {
-    url: `https://1527828246291550268.discordsays.com/${missingLaunch ? "" : "?frame_id=test&instance_id=test&platform=desktop"}`,
+    url: pageUrl ?? `https://1527828246291550268.discordsays.com/${missingLaunch ? "" : "?frame_id=test&instance_id=test&platform=desktop"}`,
     runScripts: "outside-only", pretendToBeVisual: true, virtualConsole: new VirtualConsole()
   });
   const w = dom.window;
@@ -59,7 +59,14 @@ async function fixture({ recovery, mockRpc, previousDuel, speech, party = false,
       return ok({ verified });
     } },
     auth: {
-      onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }),
+      onAuthStateChange(callback) {
+        this.emit = callback;
+        return { data: { subscription: { unsubscribe() {} } } };
+      },
+      resetPasswordForEmail: async (email, { redirectTo }) => {
+        calls.push({ name: "resetPasswordForEmail", email, redirectTo });
+        return ok({});
+      },
       getSession: async () => ok({ session: existing && { user: existing } }),
       verifyOtp: async () => failure === "verify" ? { error: { message: "Invalid token" } } : ok({ user, session: { user } }),
       signInAnonymously: async () => {
@@ -120,6 +127,10 @@ async function fixture({ recovery, mockRpc, previousDuel, speech, party = false,
   w.supabase = { createClient: () => client };
   for (const script of scripts) {
     if (script === "vendor/supabase.js") continue;
+    if (script === "runtime-config.js" && local) {
+      w.TRIVIA_RUSH_CONFIG = { environment: "local", supabaseUrl: "http://127.0.0.1:54321", supabasePublishableKey: "test" };
+      continue;
+    }
     if (script === "vendor/discord-embedded-app-sdk.js" && !missingLaunch) {
       w.DiscordEmbeddedApp = { DiscordSDK: class {
         guildId = party ? "123456789" : null;
@@ -226,9 +237,9 @@ try {
   f.click('footer a[href$="terms.html"]');
   f.click('a[href$="terms.html#contact"]');
   assert.deepEqual(opened, [
-    "https://triviarush.cameron-brown00.workers.dev/privacy.html",
-    "https://triviarush.cameron-brown00.workers.dev/terms.html",
-    "https://triviarush.cameron-brown00.workers.dev/terms.html#contact"
+    "https://playtriviarush.com/privacy.html",
+    "https://playtriviarush.com/terms.html",
+    "https://playtriviarush.com/terms.html#contact"
   ]);
   assert.equal(f.w.location.href, originalUrl, "opening policies must preserve the Activity session");
   f.w.__discordSdk.commands.openExternalLink = async () => { throw new Error("not supported"); };
@@ -452,6 +463,62 @@ try {
 } finally { privacy.dom.window.close(); }
 
 const savedId = "00000000-0000-4000-8000-000000000001";
+{
+  const publicSite = "https://playtriviarush.com/";
+  const duel = { match_id: savedId, room_code: "ROOM1234", match_format: "live", is_host: true, status: "waiting" };
+  for (const [base, target, local = false] of [
+    [undefined, publicSite], // Discord Activity with launch parameters
+    [publicSite, publicSite],
+    ["https://www.playtriviarush.com/index.html", publicSite],
+    ["https://triviarush.cameron-brown00.workers.dev/index.html", publicSite],
+    ["https://preview.example.test/game/", "https://preview.example.test/game/"],
+    ["http://127.0.0.1:9000/", "http://127.0.0.1:9000/", true]
+  ]) {
+    const pageUrl = base && base + "?ref=private#access_token=example";
+    const host = await fixture({ pageUrl, local, recovery: { duel }, mockRpc: name => name === "get_duel_state" ? duel : undefined });
+    try {
+      await until(() => host.active() === "duelWaitingScreen", "invite room");
+      const before = host.w.location.href;
+      let copied;
+      host.w.navigator.clipboard = { writeText: async text => { copied = text; } };
+      host.click("#copyDuelLinkButton");
+      assert.equal(copied, target + "?duel=ROOM1234");
+      assert.equal(host.w.location.href, before);
+    } finally { host.w.close(); }
+
+    const guest = await fixture({ pageUrl, local, cached: "guest", signInFailure: pageUrl ? undefined : "exchange" });
+    try {
+      if (!pageUrl) {
+        guest.click("#continueDiscordGuest");
+        await until(() => !guest.d.querySelector("#startButton").disabled, "Discord guest");
+      }
+      guest.click("#accountButton");
+      guest.click("#showSignInButton");
+      guest.d.querySelector("#signInEmail").value = "player@example.test";
+      guest.click("#forgotPasswordButton");
+      await until(() => guest.d.querySelector("#accountStatus").textContent.includes("Check your email"), "reset request");
+      assert.deepEqual(guest.calls.filter(c => c.name === "resetPasswordForEmail"), [
+        { name: "resetPasswordForEmail", email: "player@example.test", redirectTo: target }
+      ]);
+    } finally { guest.w.close(); }
+  }
+  for (const base of [publicSite, "https://triviarush.cameron-brown00.workers.dev/"]) {
+    const invite = await fixture({ pageUrl: base + "?duel=ROOM1234", cached: "guest" });
+    try {
+      await until(() => invite.active() === "socialScreen", "open existing invite");
+      assert.equal(invite.d.querySelector("#duelRoomCode").value, "ROOM1234");
+    } finally { invite.w.close(); }
+  }
+  const reset = await fixture({ pageUrl: publicSite, cached: "guest" });
+  try {
+    reset.client.auth.emit("PASSWORD_RECOVERY", { user: { id: "reset-user", email: "player@example.test", is_anonymous: false } });
+    await until(() => reset.d.querySelector("#accountDialog").open, "recovery dialog");
+    assert.equal(reset.d.querySelector("#passwordRecoveryForm").hidden, false);
+    assert.match(reset.d.querySelector("#accountStatus").textContent, /Choose a new password/);
+  } finally { reset.w.close(); }
+  console.log("PASS Public invite and recovery URLs, clean private links and password reset form");
+}
+
 for (const keep of [true, false]) {
   const g = await fixture({ recovery: { choose_nickname: true }, previousDuel: { matchId: savedId } });
   try {
