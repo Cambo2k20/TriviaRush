@@ -30,7 +30,7 @@ Keep the production Discord identity, server membership, privacy and wallet path
 
 Friends in one call should be able to open the Activity and find each other without exchanging room codes. A Discord server and Activity instance identify a room. Design for two to four regular players and occasional groups of six. Keep support for up to 16 competitors.
 
-The first arrival can wait or invite a friend. **Other modes** lets them play separately. A ready, connected player can vote. The leading mode wins, the host breaks a tie and Party Rush is the fallback. Only the host starts play. Preserve the vote and the host's ability to leave when changing the lobby.
+The first arrival can wait or invite a friend. **Other modes** lets them play separately. A ready, connected player can vote. Among modes tied for the most votes, the host’s pick wins if it is tied for first. Otherwise Party Rush wins if tied for first. The remaining tie goes to the choice of the earliest joiner who voted for a leader. With no votes, Party Rush wins. Only the host starts play. Preserve the vote and the host's ability to leave when changing the lobby.
 
 ## D02 · Keep two distinct ways to play together
 

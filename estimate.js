@@ -706,7 +706,12 @@ window.EstimateWait=(()=>{
     if(start){start.dataset.pick="2";start.textContent=solo?"Start Give or Take solo":"Start Give or Take";}
     const rules=body.querySelector(".pr-rules");
     if(solo&&rules)rules.innerHTML="<summary>How to play</summary><p>Drag the slider or type a number. Lock your estimate within 20 seconds. Accuracy earns up to 1,000 points per question. Beat your personal best over five questions.</p>";
-    else if(rules)rules.innerHTML="<summary>How to play</summary><p>Drag the slider or type a number. Lock before time runs out. Everyone’s dots appear first, then the answer. Only accuracy counts.</p>";
+    else if(rules){
+      // Keep the lobby's voting rules when Give or Take takes the lead.
+      const voting=rules.querySelector("p");
+      rules.innerHTML="<summary>How to play</summary><p>Drag the slider or type a number. Lock before time runs out. Everyone’s dots appear first, then the answer. Only accuracy counts.</p>";
+      if(voting)rules.querySelector("summary").after(voting);
+    }
   }
 
   function create({root,dialog,announce,send,advance,replay,reviewControls=()=>false,practice=()=>false,art=()=>"",categories}) {
@@ -730,6 +735,29 @@ window.EstimateWait=(()=>{
     const motion=()=>!matchMedia("(prefers-reduced-motion: reduce)").matches;
     const waitingUI=window.EstimateWait.create({root,$,dialog,avatar,palette,escape,icon,say});
     const focusStage=()=>{if(root.contains(document.activeElement))root.focus({preventScroll:true})};
+    const viewport=root.closest("#numeric");
+    function fitQuestion(){
+      if(!viewport)return;
+      const view=window.visualViewport;
+      const h=Math.floor(view?.height??innerHeight);
+      if(!active()||h>510||(view?.scale??1)>1){
+        delete viewport.dataset.fit;
+        return;
+      }
+      viewport.style.setProperty("--gt-height",h+"px");
+      viewport.style.setProperty("--gt-top",(view?.offsetTop??0)+"px");
+      const narrow=innerWidth<480;
+      viewport.dataset.fit=!narrow&&h<195?"tiny":h<(narrow?350:305)?"short":"compact";
+    }
+    function watchViewport(on){
+      if(!viewport)return;
+      const method=on?"addEventListener":"removeEventListener";
+      window[method]("resize",fitQuestion);
+      window.visualViewport?.[method]("resize",fitQuestion);
+      window.visualViewport?.[method]("scroll",fitQuestion);
+      if(on)fitQuestion();
+      else delete viewport.dataset.fit;
+    }
     function clock(){
       if(!room)return;
       const timer=$("time");
@@ -888,7 +916,13 @@ window.EstimateWait=(()=>{
       if(free)$("action").innerHTML='<button class="gt-primary" id="gt-lock">'+icon("lock")+'Lock estimate</button>';
       else if(uncertain)$("action").innerHTML='<button class="gt-primary" id="gt-retry">Check lock status</button>';
       else $("action").innerHTML='<div class="gt-wait">'+icon(locked?"check":"clock")+waiting+'</div>';
-      if($("lock"))$("lock").onclick=lock;
+      if($("lock")){
+        // Let the click submit before a mobile keyboard collapse can move the button.
+        $("lock").onpointerdown=event=>{
+          if(document.activeElement===$("input")&&event.pointerType==="touch")event.preventDefault();
+        };
+        $("lock").onclick=lock;
+      }
       if($("retry"))$("retry").onclick=()=>send({p_action:"v2:view",p_step:room.step});
       sync(locked||document.activeElement!==$("input"));
       if(!watch){
@@ -1026,7 +1060,7 @@ window.EstimateWait=(()=>{
         '<b>#'+s.rank+change+'</b>'+avatar(s.seat)+'<span><b>'+escape(name(s.seat))+(mine(s.seat)?" (you)":"")+'</b><small>'+escape(note)+'</small></span>'+
         '<b>'+num(s.score)+(revealed()?'<small>+'+num(g?.points||0)+'</small>':'')+'</b></button>';
       });
-      const link=revealed()&&/^https:\/\//.test(e.source?.url)?'<p>'+escape(e.explanation)+' <a href="'+escape(e.source.url)+'" rel="noreferrer" target="_blank">'+escape(e.source.title)+' ↗</a></p>':"";
+      const link=revealed()?sourceNote(e):"";
       const heading=group?group.length+" estimates":"Standings";
       dialog.innerHTML='<div class="gt-dialog-head"><h2 id="inspect-title">'+heading+'</h2><button aria-label="Close standings">'+icon("close")+'</button></div>'+
         (revealed()?'<p>Answer · <b>'+escape(format(q,e.answer))+'</b></p>':"")+
@@ -1098,13 +1132,48 @@ window.EstimateWait=(()=>{
       drawPins(true);
       if(dialog.open)inspect(selected);
     }
+    function sourceNote(row,id="gt-reveal-source"){
+      let link="";
+      if(/^https:\/\//i.test(row.source?.url)){
+        try{
+          const url=new URL(row.source.url);
+          if(url.protocol==="https:"&&!url.username&&!url.password){
+            link='<a class="gt-source" id="'+escape(id)+'" href="'+escape(url.href)+'" rel="noopener noreferrer" target="_blank">'+
+              escape(row.source.title||url.hostname)+' ↗</a>';
+          }
+        }catch{/* Keep the explanation even if an old source is malformed. */}
+      }
+      return (row.explanation?'<p>'+escape(row.explanation)+'</p>':"")+link;
+    }
+    function review(){
+      const rows=room.estimation.review;
+      if(!me()?.playing||!rows?.length)return "";
+      const metric=(label,value)=>'<div><dt>'+label+'</dt><dd>'+escape(value)+'</dd></div>';
+      return '<section class="gt-review"><h2 id="gt-review">Review your estimates</h2>'+rows.map(r=>{
+        const delta=Number(r.delta??(r.estimate-r.answer));
+        const gap=r.estimate==null?"—":delta===0?"Exact!":format(r,Math.abs(delta),true)+(delta>0?" over":" under");
+        return '<details><summary id="gt-round-'+escape(r.number)+'"><span>'+escape(r.number)+'. '+escape(r.prompt)+'</span>'+
+          '<b>+'+num(r.points)+' pts</b>'+icon("next")+'</summary><div class="gt-detail"><dl>'+
+          metric("Your estimate",format(r,r.estimate))+metric("Answer",format(r,r.answer))+metric("Difference",gap)+
+          '</dl>'+sourceNote(r,"gt-source-"+r.number)+'</div></details>';
+      }).join("")+'</section>';
+    }
+    function rematch(){
+      const {total,ready,mine:voted}=room.rematch;
+      const waiting=total<2;
+      const action=voted?"Cancel rematch":waiting?"Waiting for a player":"Play again";
+      return '<div class="gt-rematch">'+(me()?.playing?
+        '<button id="gt-again" class="gt-primary"'+(waiting&&!voted?' disabled':'')+'>'+action+
+        (waiting?"":" · "+ready+"/"+total)+'</button>':"Watching")+
+        (room.host===room.me?'<button id="gt-back">Back to lobby</button>':"")+
+        (waiting?'<p>A rematch needs at least two connected players. '+
+          (room.host===room.me?'Wait for someone to rejoin or go back to the lobby.':'The lobby will reopen if nobody rejoins.')+'</p>':"")+'</div>';
+    }
     function soloFinal(){
       const e=room.estimation,score=e.standings[0].score,stats=e.personal;
       const title=!me()?.playing?name(e.standings[0].seat)+" finished":
         score===5000?"Perfect game!":!stats?"Solo complete":stats.previous==null?"First solo score":
         score>stats.previous?"New personal best!":score===stats.previous?"Personal best matched":"Solo complete";
-      const saved=root.querySelector("details")?.open;
-      const focus=document.activeElement.id;
       const locked=e.review.filter(r=>r.estimate!=null).length;
       const metric=(label,value)=>'<div><b>'+escape(value)+'</b><small>'+label+'</small></div>';
       root.innerHTML='<section class="gt-final gt-solo"><div class="gt-champ">'+icon("target")+
@@ -1112,35 +1181,44 @@ window.EstimateWait=(()=>{
         '<div class="gt-rematch">'+(me()?.playing?'<button id="gt-again" class="gt-primary">Play again</button>':'')+
         (room.host===room.me?'<button id="gt-back">Back to lobby</button>':'')+'</div>'+
         (stats?'<div class="gt-record">'+metric("Personal best",num(stats.best))+metric("Average",num(stats.average))+metric("Locked in",locked+" / 5")+'</div>':'')+
-        (e.review.length?'<details '+(saved?"open":"")+'><summary id="gt-review">Review your estimates</summary>'+
-        e.review.map(r=>'<p><b>'+r.number+'. '+escape(r.prompt)+'</b><br>'+escape(format(r,r.estimate))+
-          ' · Answer '+escape(format(r,r.answer))+' · +'+num(r.points)+'</p>').join("")+'</details>':'')+'</section>';
+        review()+'</section>';
       if($("again"))$("again").onclick=()=>send({p_action:"v2:again",p_step:room.step});
       if($("back"))$("back").onclick=()=>send({p_action:"v2:back",p_step:room.step});
-      if(["gt-again","gt-back","gt-review"].includes(focus))document.getElementById(focus)?.focus({preventScroll:true});
       say(title+". "+num(score)+" out of 5,000.");
     }
-    function final(){
+    function final(previous){
+      // Keep the reader's place through rematch votes and changes of host.
+      const same=previous?.phase==="estimate_final"&&previous.me===room.me&&
+        previous.estimation.run_id===room.estimation.run_id;
+      const focus=same&&root.contains(document.activeElement)?document.activeElement:null;
+      const open=same?[...root.querySelectorAll(".gt-review details[open] summary")].map(row=>row.id):[];
+      const scroller=root.closest("#numeric");
+      const top=scroller?.scrollTop;
+      drawFinal();
+      for(const id of open)root.querySelector("#"+id)?.parentElement.setAttribute("open","");
+      if(focus){
+        const target=document.getElementById(focus.id);
+        (target&&!target.disabled?target:root).focus({preventScroll:true});
+      }
+      if(same&&scroller)scroller.scrollTop=top;
+    }
+    function drawFinal(){
       if(room.solo)return soloFinal();
       const e=room.estimation;
       const heading=!e.winners.length?"It’s a draw!":e.winners.length>1?"Shared victory!":mine(e.winners[0])?"You win!":name(e.winners[0])+" wins!";
       const winners=e.winners.map(name).join(" & ");
       const awardLabels={closest_calls:"Closest calls",bullseyes:"Bullseyes"};
-      const saved=root.querySelector("details")?.open;
-      const focus=document.activeElement.id;
       root.innerHTML='<section class="gt-final"><div class="gt-champ">'+icon("crown")+'<div class="gt-overline">Give or Take · Final scores</div><h1>'+escape(heading)+'</h1><b>'+
       (e.winners.length>1?escape(winners)+" · ":"")+num(e.standings[0].score)+' / 5,000 pts</b></div>'+
-      '<div class="gt-rematch">'+(me()?.playing?'<button id="gt-again" class="gt-primary">'+(room.rematch.mine?"Cancel rematch":"Play again")+' · '+room.rematch.ready+'/'+room.rematch.total+'</button>':"Watching")+
-      (room.host===room.me?'<button id="gt-back">Back to lobby</button>':"")+'</div><div class="gt-end-grid"><div><h2>Leaderboard</h2>'+
+      rematch()+'<div class="gt-end-grid"><div><h2>Leaderboard</h2>'+
       e.standings.map(s=>'<div class="gt-line" style="--c:'+palette(s.seat)+'"><b>#'+s.rank+'</b>'+avatar(s.seat)+'<b>'+escape(name(s.seat))+(mine(s.seat)?" (you)":"")+'</b><b>'+num(s.score)+'</b></div>').join("")+
       '</div><div><h2>Awards</h2>'+e.awards.map(a=>'<div class="gt-award">'+icon(a.id==="closest_calls"?"target":"crown")+'<span><small>'+escape(awardLabels[a.id])+' · '+a.count+'</small><b>'+escape(a.seats.map(name).join(" & "))+'</b></span></div>').join("")+
-      (!e.awards.length?"No awards this time":"")+'</div></div><details '+(saved?"open":"")+'><summary id="gt-review">Match review & session wins</summary>'+
-      e.review.map(r=>'<p><b>'+r.number+'. '+escape(r.prompt)+'</b><br>'+escape(format(r,r.estimate))+' · Answer '+escape(format(r,r.answer))+' · +'+num(r.points)+'</p>').join("")+
-      '<p>Session wins · '+e.session.map(s=>escape(name(s.seat))+" "+s.wins).join(" · ")+'</p></details></section>';
+      (!e.awards.length?"No awards this time":"")+'</div></div>'+
+      (e.session.length?'<p>Session wins · '+e.session.map(s=>escape(name(s.seat))+" "+s.wins).join(" · ")+'</p>':"")+
+      review()+'</section>';
       if($("again"))$("again").onclick=()=>send({p_action:room.rematch.mine?"v2:withdraw":"v2:again",p_step:room.step});
       if($("back"))$("back").onclick=()=>send({p_action:"v2:back",p_step:room.step});
-      if(focus==="gt-again"||focus==="gt-review")document.getElementById(focus)?.focus({preventScroll:true});
-      say(heading+" "+room.rematch.ready+" ready");
+      say(heading+" "+(room.rematch.total<2?"A rematch needs at least two players.":room.rematch.ready+" ready"));
     }
     function render(data,style="bounce",landing="spotlight",deadline){
       if(root.dataset.landing!==landing)root.dataset.landing=landing==="snap"?"snap":"spotlight";
@@ -1155,6 +1233,7 @@ window.EstimateWait=(()=>{
       if(changed||reset)waitingUI.reset();
       setting=style;
       room=data;
+      if(changed)watchViewport(active());
       lastClock=null;
       until=Number.isFinite(deadline)?deadline:performance.now()+Date.parse(room.deadline)-Date.parse(room.server_now);
       animationReady=Date.parse(room.server_now)-Date.parse(e.phase_started_at)<450;
@@ -1169,7 +1248,7 @@ window.EstimateWait=(()=>{
         root.classList.toggle("gt-motion",animationReady&&motion()&&(!revealed()||fromGuesses));
       }
       if(!revealed())root.classList.remove("gt-perfect");
-      if(room.phase==="estimate_final"){observer.disconnect();token=null;final();return;}
+      if(room.phase==="estimate_final"){observer.disconnect();token=null;final(previous);return;}
       if(reset||!$("rail")){
         observer.disconnect();entry?.destroy();
         token=e.round_token;q=e.question;axis=scale(q);tick=q.start_tick;
@@ -1190,6 +1269,7 @@ window.EstimateWait=(()=>{
     function clear(){
       cancelDrag();
       waitingUI.reset();
+      watchViewport(false);
       entry?.destroy();entry=null;
       observer.disconnect();dialog.close();dialog.replaceChildren();root.replaceChildren();
       room=null;token=null;selected=null;announce.textContent="";

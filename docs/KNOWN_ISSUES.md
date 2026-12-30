@@ -1,5 +1,9 @@
 # Trivia Rush known issues
 
+## R7C · Device checks
+
+`npm run test:r7c` covers delayed duel responses, final review, membership and access, rematches, voting and a simulated phone keyboard. The shared stage uses the visible viewport. Verify real Discord keyboard resizing, safe areas, source links and a two-account reconnect on iOS and Android separately. Expanding a question does not pause the 30-second result screen.
+
 ## [R7A recovery](r7a.md) · Release candidate
 
 Unsignalled clients can play Rush and The Climb. They need to reopen on the current build for Give or Take. The server timer continues while a screen is unavailable. Verify real Discord cache refresh, reconnect and background recovery on desktop, iPhone and Android before rollout.

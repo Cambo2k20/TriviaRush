@@ -31,7 +31,11 @@ Scores, attempts and deadlines belong to the server. A reconnect resumes the ser
 
 ## R6 · 27 December 2026
 
-Give or Take is the third Discord lobby choice. Play solo for a personal best or with up to 16 players. Lock a guess within 20 seconds. After guesses are shown, reveal the answer, explanation and points. Each of five questions awards up to 1,000 for accuracy. Solo games do not award multiplayer wins. Portraits are earned through milestones or titles. Earn the portrait before buying matching cosmetics with existing coins.
+Give or Take is the third Discord lobby choice. Play solo for a personal best or with up to 16 players. Lock a guess within 20 seconds. After guesses are shown, reveal the answer, explanation and points. Each of five questions awards up to 1,000 for accuracy. Solo games do not award multiplayer wins.
+
+On the 30-second result screen, expand a question to compare your own estimate with the answer and read the explanation and source. Skipped questions show **No estimate**. Review stays open through vote updates and closes when the next game or lobby opens. Spectators can see revealed guesses and final standings. Personal reviews are only for the player who took part. Saved Give or Take history lists your results for that server without the individual estimates.
+
+Portraits are earned through milestones or titles. Earn the portrait before buying matching cosmetics with existing coins.
 
 ## Rush Coins
 
@@ -104,7 +108,7 @@ After sign-in and any recovery prompt, players in the same server Activity enter
 
 On phones, **Up next** shows the server’s current choice. A tick marks your own vote. The first four cards prioritise you, the host and the first Party Rush picker. Tap a card or **View party** for the complete list, full names, titles and player actions. The extra count includes anyone watching. The ready count only includes players taking part.
 
-- Each connected, ready player with a current server membership can change their vote until the host starts. Expired memberships do not count as ready, cast ballots, host or pick the next category. Renewing membership restores eligibility if the seat is still connected, up to 16 ready players. Active-game membership grace still permits an eligible participant to finish that game. The mode with more votes wins. The host's vote breaks a tie. Without a deciding vote, Party Rush wins.
+- Each connected, ready player with a current server membership can change their vote until the host starts. Expired memberships do not count as ready, cast ballots, host or pick the next category. Renewing membership restores eligibility if the seat is still connected, up to 16 ready players. Active-game membership grace still permits an eligible participant to finish that game. The mode with the most votes wins. Among tied leaders, the host’s choice takes priority, then Party Rush, then the choice of the first player in join order who backed a leader. With no votes, Party Rush wins.
 - **Sit out** makes a player a spectator. Late arrivals watch until the next game. A host with one ready seat can start a solo run. If the number of players changes the format before the server starts, the lobby refreshes for a new selection.
 - **Leave** immediately removes the player from the live answer count. A silent connection becomes **Reconnecting** after 16 seconds. Rejoining an active game restores the seat and score.
 - In the lobby, open **•••** on a player's row to add a friend or accept or decline their request. A gold dot marks an incoming request. Escape closes the actions and returns focus to the player. Choose **Challenge** to set the duel format, category and duration. Confirming leaves the party. A live invite offers **Join duel** to the recipient. A turn-based challenge becomes playable after the sender finishes.

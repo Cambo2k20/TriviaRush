@@ -968,3 +968,90 @@ body.gt-page::before,body.gt-page::after { display:none }
 .r6-history{padding:14px;background:#17254a;color:#edf4ff;border:1px solid #344874;border-radius:14px;margin-block:8px}.r6-history p{font-size:.92rem;color:#bed1eb;margin:4px 0 0}
 #partyDialog .ph-tabs{display:flex;flex-wrap:wrap}#partyDialog .ph-tabs button{flex:auto;white-space:nowrap}
 .gt-solo{max-width:760px;margin:auto}.gt-record{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px auto}.gt-record>div{padding:14px 3px;background:#1c2b57;border:1px solid #384c80;border-radius:14px;display:grid;align-content:center;text-align:center}.gt .gt-record b{font-size:clamp(1.2rem,3vw,1.75rem);color:var(--mint);font-weight:800}.gt .gt-record small{font-size:.85rem;color:#cdd9ff;line-height:1.2}.gt-solo .gt-champ>b{font-size:1.35rem}.gt-solo details p{margin-block:12px}
+
+/* Results remain interactive while rematch votes arrive. */
+.gt .gt-rematch p {flex-basis:100%;text-align:center;margin:0}
+.gt-review {margin:20px auto 0;max-width:820px;overflow-wrap:anywhere}
+.gt .gt-review h2 {margin-bottom:12px}
+.gt .gt-review details {margin-bottom:8px;border:1px solid var(--line);border-radius:15px;background:#111f42}
+.gt .gt-review details[open] {border-color:#498692}
+.gt .gt-review summary {display:grid;grid-template-columns:1fr auto 16px;align-items:center;gap:12px;
+  padding:14px;font-size:.96rem;color:#f5f7ff;list-style:none}
+.gt-review summary::-webkit-details-marker {display:none}
+.gt .gt-review summary b {color:var(--gold);white-space:nowrap}
+.gt .gt-review summary svg {color:var(--mint);width:16px;height:16px}
+.gt-review details[open] summary svg {transform:rotate(90deg)}
+.gt-detail {padding:0 14px 8px}
+.gt-detail dl {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0}
+.gt-detail dl>div {padding:10px;background:#1b2c52;border-radius:10px}
+.gt-detail dt {color:var(--dim);font-size:.8rem}
+.gt-detail dd {margin:3px 0 0;font-weight:750}
+.gt-detail dl>div:nth-child(2) dd {color:var(--mint)}
+.gt .gt-detail p {margin:12px 0 0}
+.gt a.gt-source {display:inline-flex;align-items:center;min-height:44px;color:var(--mint);font-size:.9rem;text-decoration:underline}
+@media(max-width:540px){
+  .gt .gt-final {padding:12px 0}
+  .gt .gt-review summary {padding:12px 10px;gap:6px;font-size:.88rem}
+  .gt-detail {padding-inline:10px}
+  .gt-detail dl {grid-template-columns:1fr;gap:4px}
+  .gt-detail dl>div {display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px}
+  .gt-detail dd {margin:0;text-align:right}
+}
+
+/* Use the visible area above a phone keyboard. Keep the clock with the controls. */
+#numeric[data-fit] {top:var(--gt-top);height:var(--gt-height);bottom:auto}
+#numeric[data-fit] .gt {--track:54px;--card:0px;padding-top:env(safe-area-inset-top);
+  padding-inline:max(8px,env(safe-area-inset-left)) max(8px,env(safe-area-inset-right));
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:0 8px}
+#numeric[data-fit] .gt-nav {grid-area:1 / 2;position:static;padding:2px 0;min-height:48px;gap:6px}
+#numeric[data-fit] .gt-nav button {padding-inline:10px}
+#numeric[data-fit] :is(.gt-logo,.gt-mode) {display:none}
+#numeric[data-fit] #show {display:contents}
+#numeric[data-fit] .gt-bar {grid-area:1 / 1;padding:0;min-height:48px}
+#numeric[data-fit] .gt-steps {gap:5px;font-size:.81rem}
+#numeric[data-fit] .gt-clock {min-inline-size:62px;min-height:36px;font-size:1.1rem}
+#numeric[data-fit] :is(.gt-stage,#gt-lower,#recover) {grid-column:1 / -1}
+#numeric[data-fit] .gt-stage {display:grid;grid-template-columns:36% minmax(0,1fr);border-radius:16px}
+#numeric[data-fit] .gt-hero {min-width:0;max-height:calc(var(--gt-height) - 50px);padding:12px;
+  gap:8px;overflow:auto;align-content:safe center}
+#numeric[data-fit] .gt-hero h1 {font-size:clamp(1.1rem,2.7vw,1.5rem);max-width:100%;text-wrap:pretty}
+#numeric[data-fit] .gt-console {padding:6px 24px 8px;align-self:start;min-width:0}
+#numeric[data-fit] .gt-readout {gap:2px}
+#numeric[data-fit] #gt-caption {font-size:.68rem}
+#numeric[data-fit] .gt-answer {gap:6px;--extra:15px;--tip-gap:4px;--text-size:.75rem}
+#numeric[data-fit] .gt-value {height:48px}
+#numeric[data-fit] #show #gt-field {font-size:min(2rem,5.8vw);padding:0 4px 14px}
+#numeric[data-fit] #show .gt-typing #gt-field {padding-bottom:0}
+#numeric[data-fit] #show #gt-field.wide {font-size:min(1.55rem,4.25vw)}
+#numeric[data-fit] #show #gt-field.long {font-size:min(1.28rem,3.7vw)}
+#numeric #show #gt-input {min-height:44px}
+#numeric[data-fit] #gt-rail {height:calc(var(--track) + 44px)}
+#numeric[data-fit] #gt-hint {top:20px;font-size:.75rem}
+#numeric[data-fit] .gt-labels {font-size:.77rem}
+#numeric[data-fit] #gt-action {min-height:46px;margin:3px 0 0}
+#numeric[data-fit] #gt-lock {min-height:46px;padding-inline:8px;font-size:1.1rem}
+#numeric:is([data-fit=short],[data-fit=tiny]) :is(#gt-caption,.gt-subject,.gt-ruler,.gt-base,#gt-range,.gt-labels) {display:none}
+#numeric:is([data-fit=short],[data-fit=tiny]) #gt-rail {height:19px}
+#numeric:is([data-fit=short],[data-fit=tiny]) #show #gt-hint {top:2px}
+#numeric:is([data-fit=short],[data-fit=tiny]) .gt-console {padding:3px 8px}
+#numeric:is([data-fit=short],[data-fit=tiny]) #gt-action {margin-top:0}
+#numeric[data-fit=tiny] .gt-console {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 6px}
+#numeric[data-fit=tiny] .gt-readout {min-width:0}
+#numeric[data-fit=tiny] #gt-action {grid-area:1 / 2}
+#numeric[data-fit=tiny] #gt-lock {width:90px;font-size:1rem}
+#numeric[data-fit=tiny] :is(#gt-invite,#gt-lock svg) {display:none}
+#numeric[data-fit=tiny] #show #gt-field {height:100%;padding-bottom:0}
+#numeric[data-fit=tiny] #gt-rail {grid-column:1 / -1}
+#numeric[data-fit=tiny] .gt-hero {padding-block:5px}
+@media(max-width:479px){
+  #numeric[data-fit] .gt-steps span:last-child,#numeric[data-fit] .gt-clock svg {display:none}
+  #numeric[data-fit] .gt-steps {font-size:.74rem}
+  #numeric[data-fit] .gt-nav button {padding-inline:6px;font-size:.77rem}
+  #numeric[data-fit] .gt-stage {grid-template-columns:1fr}
+  #numeric[data-fit] .gt-hero {max-height:clamp(45px,calc(var(--gt-height) - 307px),116px);padding:7px 10px}
+  #numeric[data-fit] .gt-hero h1 {font-size:1.05rem}
+  #numeric[data-fit] .gt-subject {display:none}
+  #numeric[data-fit] .gt-answer {--extra:14px}
+  #numeric[data-fit] #show #gt-field {font-size:1.72rem}
+  #numeric[data-fit] #show #gt-field.long {font-size:1.08rem}
+}

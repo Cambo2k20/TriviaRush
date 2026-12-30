@@ -30,6 +30,17 @@
   // Discord embeds the game on a proxy host. Open the public documents
   // without passing along the Activity's launch or account parameters.
   if (isDiscordActivity()) {
+    // Reveals and the post-game review are rendered after startup.
+    document.addEventListener("click", async event => {
+      const link = event.target.closest?.("#numeric a.gt-source");
+      if (!link || link.protocol !== "https:" || !discordSdk?.commands?.openExternalLink) return;
+      event.preventDefault();
+      try {
+        await discordSdk.commands.openExternalLink({ url: link.href });
+      } catch {
+        link.textContent = link.href;
+      }
+    });
     for (const link of document.querySelectorAll(".legal-links a")) {
       const url = new URL(link.getAttribute("href"), "https://triviarush.cameron-brown00.workers.dev/");
       link.href = url.href;
@@ -4229,6 +4240,7 @@
   }
 
   function closeSocialScreen() {
+    duelNavigation++;
     const returnScreen = state.socialReturnScreen || elements.startScreen;
     state.socialReturnScreen = null;
     showScreen(returnScreen);
@@ -5007,6 +5019,16 @@
     publish(false);
   }
 
+  // A request may have started on the challenges list, or before the same
+  // match was reopened. Only the latest navigation may replace the screen.
+  let duelNavigation = 0;
+  function beginDuelNavigation() {
+    const request = ++duelNavigation;
+    const account = state.accountVersion;
+    const active = state.activeDuelId;
+    return () => request === duelNavigation && state.accountVersion === account && state.activeDuelId === active;
+  }
+
   async function createDuel() {
     if (!isPermanentAccount()) {
       openSocialScreen();
@@ -5026,14 +5048,14 @@
     const rpcName = matchFormat === "turn_based"
       ? "create_turn_challenge"
       : "create_duel";
-    const version = state.accountVersion;
+    const current = beginDuelNavigation();
     const { data, error } = await supabaseClient.rpc(rpcName, {
       p_category: elements.duelCategorySelect.value,
       p_duration_seconds: Number(elements.duelDurationSelect.value),
       p_invited_account_number: invitedAccount
     });
 
-    if (state.accountVersion !== version) return;
+    if (!current()) return;
     if (error) {
       setSocialStatus(error.message || "The duel could not be created.", true);
       return;
@@ -5065,11 +5087,11 @@
     }
 
     setSocialStatus("Joining duel…");
-    const version = state.accountVersion;
+    const current = beginDuelNavigation();
     const { data, error } = await supabaseClient.rpc("join_duel", {
       p_room_code: code
     });
-    if (state.accountVersion !== version) return;
+    if (!current()) return;
     if (error) {
       setSocialStatus(error.message || "The duel could not be joined.", true);
       return;
@@ -5095,11 +5117,11 @@
       return;
     }
     elements.duelWaitingStatus.textContent = "Preparing your private round…";
-    const version = state.accountVersion;
+    const current = beginDuelNavigation();
     const { data, error } = await supabaseClient.rpc("start_turn_challenge", {
       p_match_id: matchId
     });
-    if (state.accountVersion !== version) return;
+    if (!current()) return;
     if (error) {
       elements.duelWaitingStatus.textContent = error.message || "This challenge could not be started.";
       return;
@@ -5107,36 +5129,28 @@
     enterDuelRoom(data.match_id, "", false, "turn_based");
   }
 
-  async function declineTurnChallenge(matchId = state.activeDuelId) {
-    if (!matchId) {
-      return;
-    }
-    const { error } = await supabaseClient.rpc("decline_turn_challenge", {
-      p_match_id: matchId
-    });
-    if (error) {
-      setSocialStatus(error.message || "This challenge could not be declined.", true);
-      return;
-    }
-    stopDuelRuntime();
-    openSocialScreen();
-    setSocialStatus("Challenge declined.");
+  function declineTurnChallenge(matchId = state.activeDuelId) {
+    return finishTurnChallenge(matchId, "decline");
   }
 
-  async function cancelTurnChallenge(matchId = state.activeDuelId) {
-    if (!matchId) {
-      return;
-    }
-    const { error } = await supabaseClient.rpc("cancel_turn_challenge", {
+  function cancelTurnChallenge(matchId = state.activeDuelId) {
+    return finishTurnChallenge(matchId, "cancel");
+  }
+
+  async function finishTurnChallenge(matchId, action) {
+    if (!matchId || (state.activeDuelId && state.activeDuelId !== matchId)) return;
+    const current = beginDuelNavigation();
+    const declining = action === "decline";
+    const { error } = await readOptionalRpc(declining ? "decline_turn_challenge" : "cancel_turn_challenge", {
       p_match_id: matchId
     });
+    if (!current()) return;
     if (error) {
-      setSocialStatus(error.message || "This challenge could not be cancelled.", true);
+      setSocialStatus(error.message || (declining ? "This challenge could not be declined." : "This challenge could not be cancelled."), true);
       return;
     }
-    stopDuelRuntime();
     openSocialScreen();
-    setSocialStatus("Turn-based challenge cancelled.");
+    setSocialStatus(declining ? "Challenge declined." : "Turn-based challenge cancelled.");
   }
 
   function resetDuelWaitingUI() {
@@ -5630,6 +5644,7 @@
   }
 
   function stopDuelRuntime() {
+    duelNavigation++;
     window.TriviaRushVoice?.stop("duel");
     if (elements.leaveDuelDialog.open) elements.leaveDuelDialog.close();
     if (state.duelPollTimer !== null) {
