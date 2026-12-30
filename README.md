@@ -196,6 +196,7 @@ Apply only missing migrations from `supabase/migrations/` in timestamp order. Th
 50. `20261230150000_daily_hub_practice.sql` adds personal calendar and practice functions and one private practice record per player, date and mode. Apply it after standings and before the updated client. Existing ranked attempts and packs stay in place.
 51. `20261230163500_settle_final_estimates.sql` protects pending fifth estimates and schedules settlement. Verify both jobs in the [R7A rollout](docs/r7a.md).
 52. `20261230163600_party_estimate_capability.sql` checks each ready connection. Let active estimate games finish before this step.
+53. `20261230163700_date_badminton_scoring.sql` dates Sport 064 to the 2026 rules. Back up the row and previous build. Verify the new Leda clip on both delivery paths before applying the guarded update. It preserves the key, answer positions and previously dealt cards.
 
 For lobby updates, publish the frontend after the database changes. Relaunch open Discord Activities to load the new lobby. Use `supabase/seed.sql` only when setting up a fresh local database.
 

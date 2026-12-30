@@ -1,5 +1,9 @@
 # Trivia Rush changelog
 
+## Sport 064 · 30 December 2026
+
+The badminton question now specifies the 2026 rules and the losing score. Leda reads the revised question with the existing choices. The answer, difficulty and historical results stay the same.
+
 ## [R7A recovery](r7a.md) · Release candidate
 
 Added connection checks and limited retries for Give or Take, background settlement after the last lock, and recovery for lost timed Solo answers and Passes. The two migrations must precede the matching client.

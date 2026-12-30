@@ -1,5 +1,11 @@
 # Trivia Rush question standards
 
+## Sport 064 · Scoring by rules year
+
+Keep the 2026 rules year and a losing score of nine in the prompt. This rules out a deuce or a later scoring system. [Badminton Scotland explains the scoring change](https://badmintonscotland.org.uk/uncategorized/adoption-of-the-new-3-x-15-scoring-system-in-scotland/). Keep the same question key, answer order, correct index and historical cards. The matching Leda recording covers the revised prompt. Reuse all three recorded choices.
+
+Run `node scripts/sport-064-test.mjs` to check repeat upgrades, drift rejection and parity with a newly seeded bank.
+
 ## Dailies · 30 December 2026
 
 Each format needs five distinct categories per UTC day. Check ids, normalised prompts and fact keys across the whole schedule, plus semantic overlap with ordinary and Beta questions. Use the [disposable schedule check](daily-hub-foundation.md#verification) before assigning dates. A passing check confirms structure and scoring. Source accuracy and semantic duplication still require editorial review. Keep packs, citations and playable exports in private storage.
