@@ -107,7 +107,9 @@ function show(s,prev,send){
   modal('numeric',true);
   // Repeated polls should never disturb keyboard focus, scroll or a running reveal.
   const changed=old?.step!==d.step;
-  const refresh=changed||d.phase==='estimate_question'||(d.phase==='estimate_final'&&JSON.stringify(d.rematch)!==JSON.stringify(old?.rematch));
+  const finalState=x=>JSON.stringify([x.host,x.me,x.rematch,x.estimation,
+    x.players.map(p=>[p.seat,p.name,p.playing,p.matchLook])]);
+  const refresh=changed||d.phase==='estimate_question'||(d.phase==='estimate_final'&&finalState(d)!==finalState(old));
   if(refresh){
     controller.render(d,'bounce','spotlight',receipt.end);
     // The roster is replaced only when standings change. Decorate each new face once.

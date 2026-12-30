@@ -1,5 +1,9 @@
 # Trivia Rush changelog
 
+## R7C · Duels and Give or Take · 30 December 2026
+
+Late challenge replies leave a newer duel running. Short screens keep the clock, estimate field and lock button together. The lobby explains tied votes across all three games. Give or Take shows when a multiplayer rematch needs another player. Expand any of the five questions on the final screen to review your estimate, answer, difference, points, explanation and source while votes continue. The privacy notice now covers estimates, history, session results and equipped styles.
+
 ## R7B · Rewards and audio · 30 December 2026
 
 Purchases refresh the wallet and use the current offer. Party effects follow confirmed points. Give or Take uses the effects channel independently of music. Character unlocks persist across results and Solar Eclipse follows the first eligible server Daily claim.
