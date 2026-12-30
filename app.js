@@ -576,6 +576,8 @@
   const dailyHub = window.TriviaRushDailyHub?.create({
     getContext: () => ({ user: state.user, profile: state.profile, sdk: discordSdk }),
     request: params => readOptionalRpc("daily_hub_challenge", params),
+    calendar: params => readOptionalRpc("daily_hub_calendar", params),
+    practice: params => readOptionalRpc("daily_hub_practice", params),
     standings: params => readOptionalRpc("daily_hub_standings", params),
     verify: verifyServer,
     showScreen,

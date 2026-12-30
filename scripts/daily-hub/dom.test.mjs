@@ -114,3 +114,58 @@ test("daily front-end uses existing game components, resumes attempts and isolat
     for(const [key,descriptor] of restore)if(descriptor)Object.defineProperty(globalThis,key,descriptor);else delete globalThis[key];
   }
 });
+
+test("calendar handles the first release, UTC year boundary, retry and account changes",async()=>{
+  const dom=new JSDOM(source,{runScripts:"outside-only"});
+  const w=dom.window,$=id=>w.document.getElementById("dh"+id);
+  const tick=()=>new Promise(resolve=>setTimeout(resolve,0));
+  w.HTMLDialogElement.prototype.showModal=function(){this.open=true;};
+  w.HTMLDialogElement.prototype.close=function(){this.open=false;};
+  try{
+    w.eval(readFileSync(resolve(root,"daily-practice.js"),"utf8"));
+    let today="2026-12-30",fail=false,changed=0;
+    const entry={day:"2026-12-31",mode:"trivia",ranked:false,practised:true,score:450,run_no:1};
+    const read=async({p_month})=>fail?{error:true}:{data:{
+      first_day:"2026-12-30",today,month:p_month??today.slice(0,7)+"-01",
+      entries:today>entry.day?[entry]:[]
+    }};
+    const create=reader=>w.TriviaRushPractice.create({
+      today:()=>today,canPlay:()=>true,read:reader,refresh:()=>changed++,play:()=>assert.fail("No run requested")
+    });
+    const calendar=create(read);
+    await calendar.sync();
+    $("ArchiveOpen").click();
+    assert.match($("SelectedDay").textContent,/tomorrow at 00:00 UTC/);
+    assert.equal($("SelectedDay").querySelector("[data-mode]"),null);
+    assert.equal($("Dates").querySelector('[data-date="2026-12-31"]').disabled,true);
+    assert.ok($("Earlier").disabled&&$("Later").disabled);
+    calendar.reset();
+    today="2027-01-01";
+    await calendar.sync();
+    const yesterday=$("Week").querySelector(".dh-practice-mark").closest("button");
+    assert.equal(yesterday.querySelector(".dh-ranked-mark"),null);
+    assert.equal(yesterday.disabled,false);
+    fail=true;
+    yesterday.click();await tick();
+    assert.match($("ArchiveNotice").textContent,/Retry/);
+    fail=false;
+    $("ArchiveNotice").querySelector("button").click();await tick();
+    assert.equal($("MonthTitle").textContent,"December 2026");
+    assert.match($("SelectedDay").textContent,/Last practice · 450 pts/);
+    assert.equal($("SelectedDay").querySelectorAll("[data-mode]").length,1);
+    $("Later").click();await tick();
+    assert.equal($("MonthTitle").textContent,"January 2027");
+    assert.equal($("SelectedDay").querySelector("[data-mode]"),null);
+    calendar.reset();
+    let finish;
+    const pending=create(()=>new Promise(resolve=>{finish=resolve;}));
+    const waiting=pending.sync(entry.day);
+    pending.reset();
+    finish(await read({p_month:null}));
+    await waiting;
+    assert.equal($("Archive").open,false);
+    assert.equal($("Dates").childElementCount,0);
+    assert.equal($("ArchiveOpen").hidden,true);
+    assert.equal(changed,0);
+  }finally{w.close();}
+});

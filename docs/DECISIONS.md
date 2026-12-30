@@ -2,7 +2,9 @@
 
 ## Dailies · 30 December 2026
 
-Use one runtime switch for both challenges. Reuse the game controls with separate server actions for attempts, time and scoring. Never expose a future pack through the game client. Compare completed scores by mode and show the viewer outside the first five. Either completed mode maintains one streak day. Neither awards additional XP or currency.
+Use one runtime switch for both challenges. Reuse the game controls with separate server actions for attempts, time and scoring. Never expose a future pack through the game client. Compare completed scores by mode and show the viewer outside the first five. Either ranked finish maintains one streak day. Neither awards additional XP or currency.
+
+Only ranked finishes affect the streak, daily progress and leaderboards. Use server UTC to open published packs for practice after their day ends. Keep the latest practice run per account, day and mode. A new run replaces that review after completion. Check the run number before accepting a replay or answer so a delayed request cannot change another run.
 
 ## Private parties · Phase 1 · Awaiting release
 

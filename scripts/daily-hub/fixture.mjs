@@ -9,13 +9,13 @@ export const source=readFileSync(resolve(root,"index.html"),"utf8")
 window.TRIVIA_RUSH_CONFIG={dailyHubEnabled:true};
 window.TriviaRushAudio={enabled:{effects:false},setChannel(){}};
 </script><script src="/r6-config.js"></script><script src="/estimate.js"></script>
-<script src="/daily-hub.js"></script><script src="/unified-shell.js"></script><script src="/mode-navigation.js"></script>
+<script src="/daily-practice.js"></script><script src="/daily-hub.js"></script><script src="/unified-shell.js"></script><script src="/mode-navigation.js"></script>
 <script type="module" src="/r6-client.js"></script>
 <script>
 const modes=["trivia","estimate"], records={},calls=[];
 window.testUser={id:"alice",is_anonymous:false};
 window.calls=calls;
-const day="2026-12-30";
+const day=window.fixtureDay||"2026-12-30";
 const question=mode=>mode==="trivia"?{category_id:"science",prompt:"Synthetic trivia fixture: pick B.",options:["A","B","C"]}:
 {category_id:"science",prompt:"Synthetic numerical fixture: estimate the count.",unit:"count",min:"1",max:"101",step:"1",precision:0,scale:"linear",start_tick:50};
 async function request(args){
@@ -46,6 +46,7 @@ function showScreen(target){
 document.addEventListener("trivia-rush:navigate-home",()=>showScreen(document.querySelector("#startScreen")));
 document.getElementById("partyModeButton").hidden=false;
 window.hub=TriviaRushDailyHub.create({getContext:()=>({user:window.testUser,profile:{}}),request,showScreen,category:()=> "Science",
+  ...window.practiceFixture,
   async standings({p_mode:mode,p_scope:scope}){
     const mine=records[window.testUser.id+"/"+mode];
     const complete=mine?.status==="complete";
