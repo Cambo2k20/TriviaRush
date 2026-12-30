@@ -1,5 +1,9 @@
 # Trivia Rush design system
 
+## Dailies · 30 December 2026
+
+Dailies uses the shared header, selected gold mode tab and normal page scrolling. Two challenge cards sit beside a leaderboard on wide screens. On phones the cards stack above progress, the Monday-to-Sunday streak and the board. Preserve the mobile dock's own row. Keep day selectors, demo resets and fictional players out of the game. Use a labelled action and text status on each card so readiness never depends on colour alone.
+
 ## Private parties · Phase 1 · Awaiting release
 
 Keep Party between Solo and Duels. The web dialog offers sign-in or private room controls. In the shared lobby, show a selectable code and Copy code in place of Discord invitations and server standings. Keep Start, all three votes and the first four seats easy to reach.

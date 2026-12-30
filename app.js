@@ -573,6 +573,16 @@
     discordName
   });
 
+  const dailyHub = window.TriviaRushDailyHub?.create({
+    getContext: () => ({ user: state.user, profile: state.profile, sdk: discordSdk }),
+    request: params => readOptionalRpc("daily_hub_challenge", params),
+    standings: params => readOptionalRpc("daily_hub_standings", params),
+    verify: verifyServer,
+    showScreen,
+    category: formatCategory,
+    revealChoices
+  });
+
   // A visible tab owns just its heartbeat. The database determines whether
   // this account is in a timed game, independently of names or invitations.
   let presenceClient, presenceTimer, presenceUser = null;
@@ -649,6 +659,8 @@
     window.TriviaRushVoice?.stop();
     window.TriviaRushAudio?.reset();
     dailyServer?.reset();
+    dailyHub?.reset();
+    if (document.querySelector("#dailyHubScreen.active")) showScreen(elements.startScreen);
     party?.reset();
     clearReview();
     if (reviewDialog.open) reviewDialog.close();
@@ -1023,6 +1035,7 @@
   function updateAccountUI() {
     party?.refreshEntries?.();
     dailyServer?.refreshEntries?.();
+    dailyHub?.refreshEntries?.();
     const isPermanentAccount = Boolean(
       state.user?.email &&
       !state.user?.is_anonymous
@@ -2593,6 +2606,7 @@
       );
     });
 
+    dailyHub?.screenChanged?.(screen);
     const gameIsRunning =
       screen === elements.gameScreen ||
       screen === elements.countdownScreen ||

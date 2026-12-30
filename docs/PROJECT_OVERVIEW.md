@@ -1,5 +1,9 @@
 # Trivia Rush project overview
 
+## Dailies · 30 December 2026
+
+The [Dailies page](daily-hub-foundation.md) sits beside Solo, Party and Duels. It reuses the Solo card and Give or Take stage. Separate packs, attempts and standings keep daily results independent of the ordinary games and Discord server daily.
+
 ## Private parties · Phase 1 · Awaiting release
 
 The standalone browser and installed web app can open private parties from **Party**. The Discord Activity still opens the shared server lobby automatically. See [room access and release checks](private-parties.md).

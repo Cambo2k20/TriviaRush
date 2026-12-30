@@ -48,6 +48,7 @@ export function parseSupabaseStatus(output) {
 export function createRuntimeConfigSource(config) {
   return `window.TRIVIA_RUSH_CONFIG = Object.freeze(${JSON.stringify({
     ...config,
+    dailyHubEnabled: config.dailyHubEnabled === true,
     environment: "local"
   })});\n`;
 }
@@ -98,7 +99,9 @@ async function readAsset(requestPath) {
 export async function startLocalServer({ port = DEFAULT_PORT } = {}) {
   const config = await readLocalSupabaseConfig();
   await buildCloudflareDist();
-  const runtimeConfig = Buffer.from(createRuntimeConfigSource(config));
+  const runtimeConfig = Buffer.from(createRuntimeConfigSource({
+    ...config, dailyHubEnabled: process.env.TRIVIA_RUSH_LOCAL_DAILY_HUB === "1"
+  }));
 
   const server = createServer(async (request, response) => {
     try {

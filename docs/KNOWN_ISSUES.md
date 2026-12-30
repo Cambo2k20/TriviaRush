@@ -1,5 +1,9 @@
 # Trivia Rush known issues
 
+## Dailies · 30 December 2026
+
+Dailies needs current Discord membership for Server scores. The first schedule ends on 28 January 2027 UTC. Empty days show as unavailable. Release checks include simulated sessions. Physical phone and cross-device sign-in checks remain outstanding.
+
 ## Private parties · Phase 1 · Awaiting release
 
 Before release, check a real Discord Activity alongside a private game on Safari and an installed web app. Test locking the phone, backgrounding, a second device and switching accounts. A party code stays valid until the room expires. Create a fresh room if the code has been passed on.

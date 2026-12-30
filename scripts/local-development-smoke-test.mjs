@@ -34,6 +34,8 @@ assert(parsed.supabasePublishableKey === "local-public-key", "Local public key w
 const localSource = createRuntimeConfigSource(parsed);
 assert(localSource.includes('"environment":"local"'), "Injected config is not marked local");
 assert(!localSource.includes("kgdnuzasbeavpqharbpf"), "Local config leaked the production project ref");
+assert(localSource.includes('"dailyHubEnabled":false'), "Local Dailies must be opt-in");
+assert(createRuntimeConfigSource({...parsed,dailyHubEnabled:true}).includes('"dailyHubEnabled":true'), "Isolated local opt-in missing");
 
 const [index, app, runtimeConfig, localSupabaseConfig, gitignore, packageJson] = await Promise.all([
   readFile(path.join(ROOT, "index.html"), "utf8"),
@@ -44,7 +46,7 @@ const [index, app, runtimeConfig, localSupabaseConfig, gitignore, packageJson] =
   readFile(path.join(ROOT, "package.json"), "utf8").then(JSON.parse)
 ]);
 
-assert(index.includes('src="runtime-config.js?v=1"'), "Production page does not load runtime config");
+assert(index.includes('src="runtime-config.js?v=2"'), "Production page does not load runtime config");
 assert(index.indexOf("runtime-config.js") < index.indexOf("app.js"), "Runtime config must load before app.js");
 assert(app.includes("window.TRIVIA_RUSH_CONFIG"), "App does not consume runtime config");
 assert(!app.includes("https://kgdnuzasbeavpqharbpf.supabase.co"), "App still hardcodes production Supabase");
@@ -57,9 +59,18 @@ const localDom = new JSDOM("", { url: "http://127.0.0.1:9000", runScripts: "outs
 localDom.window.eval(runtimeConfig);
 assert(
   localDom.window.TRIVIA_RUSH_CONFIG.environment === "local-unconfigured"
-    && !localDom.window.TRIVIA_RUSH_CONFIG.supabaseUrl,
+    && !localDom.window.TRIVIA_RUSH_CONFIG.supabaseUrl
+    && localDom.window.TRIVIA_RUSH_CONFIG.dailyHubEnabled === false,
   "Generic localhost serving must fail closed instead of using production"
 );
+for (const url of ["https://triviarush.cameron-brown00.workers.dev/", "https://1527828246291550268.discordsays.com/"]) {
+  const hosted = new JSDOM("", { url, runScripts: "outside-only" });
+  hosted.window.eval(runtimeConfig);
+  const config = hosted.window.TRIVIA_RUSH_CONFIG;
+  assert(config.environment === "production" && typeof config.dailyHubEnabled === "boolean", "Invalid Dailies flag on " + url);
+  assert(config.supabaseUrl === "https://kgdnuzasbeavpqharbpf.supabase.co", "Unexpected hosted project");
+  hosted.window.close();
+}
 assert(gitignore.includes("supabase/.branches/"), "Supabase branch state is not ignored");
 assert(gitignore.includes("supabase/.temp/"), "Supabase temporary state is not ignored");
 assert(packageJson.scripts["dev:local"] === "node scripts/serve-local.mjs", "Local server command is missing");
@@ -69,7 +80,7 @@ process.env.TRIVIA_RUSH_LOCAL_SUPABASE_KEY = parsed.supabasePublishableKey;
 const { server, url } = await startLocalServer({ port: 0 });
 try {
   const [configResponse, pageResponse] = await Promise.all([
-    fetch(`${url}/runtime-config.js?v=1`),
+    fetch(`${url}/runtime-config.js?v=2`),
     fetch(`${url}/`)
   ]);
   const servedConfig = await configResponse.text();

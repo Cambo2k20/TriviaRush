@@ -1,5 +1,9 @@
 # Trivia Rush decision log
 
+## Dailies · 30 December 2026
+
+Use one runtime switch for both challenges. Reuse the game controls with separate server actions for attempts, time and scoring. Never expose a future pack through the game client. Compare completed scores by mode and show the viewer outside the first five. Either completed mode maintains one streak day. Neither awards additional XP or currency.
+
 ## Private parties · Phase 1 · Awaiting release
 
 Keep one game controller and server state machine. Discord proves membership and selects the Activity instance. Web players present a private code once for a room-specific grant. Never create artificial Discord links or Daily memberships. [Access model](private-parties.md).

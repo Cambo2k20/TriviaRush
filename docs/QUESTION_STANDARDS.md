@@ -1,5 +1,9 @@
 # Trivia Rush question standards
 
+## Dailies · 30 December 2026
+
+Each format needs five distinct categories per UTC day. Check ids, normalised prompts and fact keys across the whole schedule, plus semantic overlap with ordinary and Beta questions. Use the [disposable schedule check](daily-hub-foundation.md#verification) before assigning dates. A passing check confirms structure and scoring. Source accuracy and semantic duplication still require editorial review. Keep packs, citations and playable exports in private storage.
+
 [Project overview](PROJECT_OVERVIEW.md) · [Game rules](GAME_DESIGN.md) · [Known issues](KNOWN_ISSUES.md)
 
 A good card has one answer the group can defend after the reveal. A player should have time to read it, consider three plausible choices and tap within a 15-second round.

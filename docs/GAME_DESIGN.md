@@ -1,5 +1,9 @@
 # How Trivia Rush plays
 
+## Dailies · 30 December 2026
+
+Each permanent account gets one ranked attempt in each of two five-question challenges per UTC day. Daily Trivia allows 15 seconds and awards up to 120 points per answer. Give or Take allows 20 seconds and awards up to 1,000. A question timer keeps running after you leave. Return to resume or review. Each board compares completed attempts in one mode and shares places on equal points. Completing either challenge maintains one daily streak. Completing both fills the day's progress bar. There are no additional coin or XP awards.
+
 ## Private parties · Phase 1 · Awaiting release
 
 From **Party**, sign in and choose **Create party** or enter a code. Play alone or vote with up to 16 ready players. Private rooms use the same three games, late spectators, host transfer and rematch rules as the Activity. Private scores stay separate from Discord server standings. [Details](private-parties.md).

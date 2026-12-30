@@ -191,6 +191,8 @@ Apply only missing migrations from `supabase/migrations/` in timestamp order. Th
 45. `20261227000104_estimate_history.sql` connects personal scores, styles and history. Follow the [R6 release steps](docs/r6-release.md) for the client and separately approved private question load. Keep existing player data, wallet settings and Edge Functions.
 46. `20261227083000_private_party_rooms.sql` adds web admission after R6. Apply before the matching client. Follow [private party checks](docs/private-parties.md).
 47. `20261230065500_global_player_identity.sql` adds read-only authenticated player card RPCs. Apply before the matching client; existing balances, items, reward rules and Edge Functions remain unchanged.
+48. `20261230103000_daily_hub_foundation.sql` adds empty private packs, account attempts and the authenticated daily challenge function. See [Dailies rollout and recovery](docs/daily-hub-foundation.md).
+49. `20261230123000_daily_hub_standings.sql` adds rankings, personal streak and weekly progress. Load reviewed packs separately before enabling the page. The existing Discord membership function is reused.
 
 For lobby updates, publish the frontend after the database changes. Relaunch open Discord Activities to load the new lobby. Use `supabase/seed.sql` only when setting up a fresh local database.
 

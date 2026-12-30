@@ -40,6 +40,7 @@
   <link rel="stylesheet" href="looks.css">
   <link rel="stylesheet" href="private-party.css?v=2">
   <link rel="stylesheet" href="global-player.css?v=3">
+  <link rel="stylesheet" href="daily-hub.css?v=3">
   <link rel="stylesheet" href="discord-responsive.css?v=21">
   <script src="r6-config.js"></script>
   <script src="collection-art.js"></script>
@@ -235,6 +236,86 @@
           <span>Leaderboard</span>
         </button>
       </nav>
+    </section>
+
+    <section class="screen" id="dailyHubScreen" aria-labelledby="dhHeading">
+      <div class="dh-heading">
+        <div>
+          <p class="dh-eyebrow">Your daily challenges</p>
+          <h1 id="dhHeading" tabindex="-1">Two challenges. <em>Every day.</em></h1>
+          <p id="dhToday"></p>
+        </div>
+        <div class="dh-time"><span>Next reset · UTC</span><strong role="timer" id="dhCountdown">--:--:--</strong></div>
+      </div>
+      <p id="dhNotice" role="status" hidden></p>
+      <div class="dh-layout">
+        <div class="dh-play-area">
+          <div class="dh-grid">
+            <article class="dh-card dh-trivia">
+              <div class="dh-art">
+                <div class="dh-rings"></div><div class="dh-symbol" aria-hidden="true">?</div>
+                <span class="dh-kind">General knowledge</span><span class="dh-state"></span>
+              </div>
+              <div class="dh-copy">
+                <h2>Daily Trivia</h2><p>Put your knowledge to the test across five quick-fire questions.</p>
+                <div class="dh-meta"><span>5 questions</span><span>15 sec each</span></div>
+                <button type="button" class="dh-play" disabled>Play Daily Trivia</button>
+              </div>
+            </article>
+            <article class="dh-card dh-estimate">
+              <div class="dh-art">
+                <div class="dh-rings"></div><div class="dh-target" aria-hidden="true"><span>+</span></div>
+                <span class="dh-kind">Numerical estimation</span><span class="dh-state"></span>
+              </div>
+              <div class="dh-copy">
+                <h2>Give or Take Daily</h2><p>How close can you get? Move the slider or type your estimate.</p>
+                <div class="dh-meta"><span>5 estimates</span><span>20 sec each</span></div>
+                <button type="button" class="dh-play" disabled>Play Give or Take</button>
+              </div>
+            </article>
+          </div>
+          <section class="dh-panel dh-progress" aria-labelledby="dhProgressTitle">
+            <div class="dh-progress-head">
+              <div><h3 id="dhProgressTitle">Today’s progress</h3><p id="dhProgressMessage">Complete both daily challenges.</p></div>
+              <strong id="dhCompleted">0 / 2</strong>
+            </div>
+            <progress id="dhTrack" value="0" max="2" aria-labelledby="dhProgressTitle"></progress>
+            <div class="dh-checks"><span id="dhCheckTrivia"></span><span id="dhCheckEstimate"></span></div>
+          </section>
+          <section class="dh-panel dh-streak" aria-labelledby="dhStreakTitle">
+            <div class="dh-streak-title">
+              <svg aria-hidden="true" viewBox="0 0 32 38" width="33" height="40"><path fill="#ff9554" d="M17 1C24 6 24 13 23 16Q27 14 27 10C38 30 25 37 16 37S-3 28 5 14L6 11Q6 17 10 18C8 10 17 9 17 1Z"/><path fill="#ffdc73" d="M16 18C16 23 10 26 10 30A6 6 0 0 0 22 30Q22 24 16 18Z"/></svg>
+              <div><h3 id="dhStreakTitle">Daily streak</h3><p id="dhStreakMessage">Complete either challenge to keep it going.</p></div>
+            </div>
+            <div id="dhWeek" aria-label="This week"></div>
+          </section>
+          <div class="dh-foot">
+            <p>One ranked attempt per challenge each day. The timer keeps running if you leave a question.</p>
+            <button id="dhLegacy" type="button" hidden>Server daily challenge</button>
+          </div>
+        </div>
+        <aside class="dh-panel dh-board" aria-labelledby="dhBoardTitle">
+          <div class="dh-board-head">
+            <svg aria-hidden="true" viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="#ffce48" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"><path d="M9 7H3q0 10 9 10m11-10h6q0 10-9 10M16 20v6m-6 2h12"/><path fill="#ffce48" d="M9 4h14v8a7 8 0 0 1-14 0z"/></svg>
+            <div><h2 id="dhBoardTitle">Daily leaderboard</h2><p id="dhBoardCaption">Today’s top scores</p></div>
+          </div>
+          <div class="dh-switch" role="group" aria-label="Leaderboard mode">
+            <button type="button" data-dh-mode="trivia" aria-pressed="true">Trivia</button>
+            <button type="button" data-dh-mode="estimate" aria-pressed="false">Give or Take</button>
+          </div>
+          <div class="dh-switch" role="group" aria-label="Leaderboard scope">
+            <button type="button" data-dh-scope="friends" aria-pressed="true">Friends</button>
+            <button type="button" data-dh-scope="server" aria-pressed="false">Server</button>
+            <button type="button" data-dh-scope="global" aria-pressed="false">Global</button>
+          </div>
+          <div class="dh-table-head"><span>Player</span><span>Score</span></div>
+          <div id="dhRanks" aria-live="polite"></div>
+          <div class="dh-board-foot">
+            <p id="dhBoardNote">Everyone gets the same daily questions.</p>
+            <button id="dhRefresh" type="button">Refresh</button>
+          </div>
+        </aside>
+      </div>
     </section>
 
     <section id="countdownScreen" class="screen centered-screen" aria-live="assertive">
@@ -1199,6 +1280,11 @@
     </div>
   </dialog>
 
+  <dialog id="dailyHubDialog" aria-labelledby="dailyHubTitle">
+    <header class="dh-top"><div><p class="eyebrow">DAILY CHALLENGES</p><h1 id="dailyHubTitle">Dailies</h1></div><button type="button" class="secondary-button" id="dhClose" aria-label="Close Dailies">Close</button></header>
+    <div id="dhBody"></div>
+    <p id="dhMessage" role="status" aria-live="polite"></p>
+  </dialog>
   <dialog id="dailyServerDialog" class="daily-dialog" aria-labelledby="dailyTitle">
     <button id="dailyClose" class="dialog-close" type="button" aria-label="Close daily challenge">×</button>
     <header>
@@ -1377,7 +1463,7 @@
 <path d="M0 162H680V220H0Z" fill="url(#mist)"/>
 </svg>
 </template>
-  <script src="runtime-config.js?v=1"></script>
+  <script src="runtime-config.js?v=2"></script>
   <script src="vendor/supabase.js"></script>
   <script src="social-rpc-bridge.js?v=3"></script>
   <script src="progression-ui.js?v=4"></script>
@@ -1389,6 +1475,7 @@
   <script src="voice-player.js?v=5"></script>
   <script src="leda-host.js?v=4"></script>
   <script src="daily-server.js?v=9"></script>
+  <script src="daily-hub.js?v=3"></script>
   <script src="player-privacy.js?v=1"></script>
   <script src="wallet-ui.js?v=5"></script>
   <script src="achievement-ui.js?v=1"></script>
@@ -1402,14 +1489,14 @@
   <script src="party-social.js?v=3"></script>
   <script src="private-party.js"></script>
   <script src="party-rush.js?v=28"></script>
-  <script src="estimate.js"></script>
-  <script type="module" src="r6-client.js"></script>
+  <script src="estimate.js?v=2"></script>
+  <script type="module" src="r6-client.js?v=2"></script>
   <script src="global-player.js?v=2"></script>
-  <script src="app.js?v=69"></script>
+  <script src="app.js?v=70"></script>
   <script src="social-redesign.js?v=9"></script>
   <script src="home-redesign.js?v=10"></script>
-  <script src="unified-shell.js?v=1"></script>
-  <script src="mode-navigation.js?v=9"></script>
+  <script src="unified-shell.js?v=2"></script>
+  <script src="mode-navigation.js?v=11"></script>
   <script src="discord-layout.js?v=3"></script>
 </body>
 </html>
