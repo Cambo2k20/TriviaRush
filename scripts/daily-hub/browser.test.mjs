@@ -39,11 +39,24 @@ test("real Daily Hub, shared Solo card and Give or Take stage (local browser and
     assert.equal(await nav.locator(".dh-nav-status").textContent(),"30 Dec");
     assert.equal(await hub.locator("#dhToday").innerText(),"Wednesday, 30 December 2026");
     async function checkTabs(){
-      for(const width of [320,390,521,760,1024,1440]){
+      for(const width of [320,356,390,521,760,1024,1440]){
         await page.setViewportSize({width,height:840});
+        await nav.waitFor({state:"visible"});
+        await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
         const layout=await nav.evaluate(el=>{
-          const box=el.getBoundingClientRect(),icon=el.querySelector("time").getBoundingClientRect();
-          return icon.width>0&&icon.left>=box.left&&icon.right<=box.right&&el.scrollWidth<=el.clientWidth+1;
+          const row=el.closest("#modeNavigation");
+          const fits=()=>{
+            const box=el.getBoundingClientRect(),icon=el.querySelector("time").getBoundingClientRect();
+            const status=el.querySelector(".dh-nav-status").getBoundingClientRect();
+            return icon.width>0&&icon.left>=box.left&&icon.right<=box.right&&status.right<=box.right&&
+              [...row.querySelectorAll("button")].every(b=>b.scrollWidth<=b.clientWidth+1);
+          };
+          if(!fits())return false;
+          if(innerWidth>356)return true;
+          // Allow for a non-overlay scrollbar, even on headless browsers without one.
+          const previous=row.style.maxWidth;
+          row.style.maxWidth="calc(100% - 17px)";
+          try{return fits();}finally{row.style.maxWidth=previous;}
         });
         assert.ok(layout,"Numbered calendar and status fit at "+width);
       }
