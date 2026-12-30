@@ -76,6 +76,7 @@ try {
   console.log("Solo completion, score, history and earned portrait passed");
 
   if (process.argv.includes("--browser")) {
+    await db.query("update trivia_private.collection_progress set earned=array_append(earned,'portrait_wee_nessie') where player=$1",[player]);
     browser = await chromium.launch({...(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH ? {executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH} : {channel:"chrome"}),headless:true,args:["--mute-audio","--disable-gpu"]});
     for (const [width,height] of [[1050,680],[390,740]]) {
       const page = await browser.newPage({viewport:{width,height},reducedMotion:"reduce"});
@@ -103,6 +104,30 @@ try {
       await page.locator("#partyDialog .shop-entry").click();
       const frame = page.frameLocator("#rushCollection iframe");
       await frame.getByText("Characters",{exact:true}).first().waitFor();
+      const unlocked = ["Sir Waddles","Wee Nessie"];
+      const names = () => frame.locator(".strip .cardName").allTextContents();
+      const order = frame.getByLabel("Character order");
+      const filter = frame.getByLabel("Character filter");
+      const featured = await names();
+      assert.deepEqual(featured.slice(0,3),[...unlocked,"Tartan Terror"]);
+      await frame.locator(".strip .person").first().press("ArrowRight");
+      assert.equal(await frame.locator(".focusBox h2").textContent(),"Wee Nessie");
+      await frame.getByLabel("Find a character").click();
+      assert.deepEqual((await frame.locator("#matches strong").allTextContents()).slice(0,2),unlocked);
+      await frame.getByLabel("Search by name").press("Escape");
+      await order.selectOption("near");
+      assert.deepEqual((await names()).slice(0,2),unlocked);
+      await order.selectOption("name");
+      assert.deepEqual(await names(),[...unlocked,...featured.slice(2).sort((a,b)=>a.localeCompare(b))]);
+      await filter.selectOption("animals");
+      assert.equal((await names())[0],"Sir Waddles");
+      await filter.selectOption("owned");
+      assert.deepEqual(await names(),unlocked);
+      await order.selectOption("featured");
+      await filter.selectOption("locked");
+      assert.deepEqual(await names(),featured.slice(2));
+      await frame.locator('[data-do="tab:style"]').click();
+      assert.deepEqual((await frame.locator(".portraits .cardName").allTextContents()).slice(0,2),unlocked);
       await frame.getByText("Back to game",{exact:false}).first().click();
       await page.locator('#partyDialog [data-party="mode"][data-pick="2"]').click();
       await page.locator('[data-party="start"],[data-party="solo"]').filter({hasText:"Give or Take"}).first().click();
