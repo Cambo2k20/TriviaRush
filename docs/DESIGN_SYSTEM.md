@@ -1,5 +1,9 @@
 # Trivia Rush design system
 
+## R7E · Account progress
+
+Use **Global Level** in the shared header and **Global Lv** in compact lobby rows. Allow XP to wrap below the level on a phone. Keep the category level, XP remaining and next title together under Mastery. The account reward guide opens inline, is keyboard accessible and leaves existing wallet and title controls in place. Group goals name both eligible modes in the account and result views.
+
 ## Dailies · 30 December 2026
 
 Show Dailies before Solo, Party and Duels. The numbered calendar uses the UTC date. A short date gives way to 1/2 after one ranked finish and a green tick after two. On narrow screens keep the day number and hide the extra short date. Keep the full date below the heading. The selected tab retains its usual highlight independently of progress.

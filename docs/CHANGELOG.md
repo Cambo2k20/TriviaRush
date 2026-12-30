@@ -1,5 +1,9 @@
 # Trivia Rush changelog
 
+## R7E · Progression and rewards · 30 December 2026
+
+Open **Account → How rewards work** to compare modes. Group goals name multiplayer Party Rush and team Climb. The header and lobby identify your global level. Mastery shows the next category title and XP still needed. The rules for scoring, participation, XP, coins and goals are unchanged.
+
 ## R7D · Question quality and rotation · 30 December 2026
 
 Give or Take varies later passes through the server’s facts and keeps unopened questions out of play history. The lobby and rematch screens explain when too few facts are free. Seven core questions have more precise citations. Prompts, answers, voice recordings and scoring stay unchanged. The content audit includes the five previously missed broad categories and reports possible repeated facts and option-length clues for review.

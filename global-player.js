@@ -53,7 +53,9 @@
       appearance(profile, alias, data.appearance);
       wallet.textContent = fmt(data.balance);
       const p = data.progression || {};
-      level.textContent = "Level " + fmt(p.level) + " · " + fmt(p.total_xp) + " XP";
+      const xp = document.createElement("span");
+      xp.textContent = fmt(p.total_xp) + " XP";
+      level.replaceChildren("Global Level " + fmt(p.level) + " ", xp);
       meter.hidden = !Number.isFinite(Number(p.progress_percent)) || p.progress_percent == null;
       meter.value = Math.max(0, Math.min(100, Number(p.progress_percent) || 0));
       if (ownAccount) cache.set(ownAccount, { look: data.appearance || {}, until: Date.now() + 30000 });

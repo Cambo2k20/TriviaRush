@@ -147,7 +147,7 @@
       panel.innerHTML = `
         <div class="progression-panel-heading">
           <div>
-            <span class="progression-kicker">GLOBAL PROGRESSION</span>
+            <span class="progression-kicker">GLOBAL LEVEL · SOLO &amp; DUELS</span>
             <h3 id="accountProgressionTitle">Level <span id="accountProgressionLevel">1</span></h3>
           </div>
           <strong id="accountProgressionTotal">0 XP</strong>

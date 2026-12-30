@@ -71,6 +71,12 @@ Purchases stay with the account. Choose **Equip now** or open **Collection** lat
 
 Friends see your chosen styles beside your alias in the party lobby. Your collection, purchases and balance stay private. A new game closes the shop. Cosmetics leave questions, scores, lifelines, XP and titles unchanged.
 
+## Where to check rewards
+
+Open **Account → How rewards work** for the modes, participation rules and awards. **Global Level** in the header and **Global Lv** in the Party lobby refer to the same account level. Timed Solo and Duels earn global XP. **Titles & goals → Mastery** shows your category level and the name and XP requirement of the next title. Category XP stays separate from global XP.
+
+Only multiplayer Party Rush and team Climb advance the group goal. On the day that requires both, play each mode once. Regular Give or Take, the two ranked Dailies and practice do not advance those goals. The server daily challenge has its own rules. See [daily goals](achievements.md#daily-goals) for the complete rotation.
+
 ## Achievements and goals
 
 Open **Account → Titles & goals** to switch between **Mastery** and **Achievements**. You can wear one title from either collection. An unlock never changes what you wear. Your result shows **Equip title** for the first new achievement. Expand the list to see the others. In Party Rush and The Climb you can still equip a title after choosing **Play again** or **Cancel rematch** while the result is open.

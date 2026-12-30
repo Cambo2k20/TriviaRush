@@ -21,6 +21,14 @@
   }
 
   // This is a server snapshot. A result from yesterday may still be open.
+  // Keep historical receipts readable. An unknown or revised goal keeps the
+  // server wording. Progress, eligibility and payments remain server-owned.
+  const groupGoals = new Map([
+    ["Finish two multiplayer lobby games", "Finish two games of multiplayer Party Rush or team Climb"],
+    ["Play a group race and a team Climb", "Finish multiplayer Party Rush and team Climb once each"],
+    ["Answer six in multiplayer lobby games", "Answer six questions in multiplayer Party Rush or team Climb"]
+  ]);
+
   // Never infer a payment from the progress bar or add it to the wallet total.
   function board(data, account = false) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(data?.day) || typeof data.payouts !== "boolean" ||
@@ -44,7 +52,7 @@
       meter.max = g.target;
       meter.value = g.current;
       const state = { complete: "Done", paid: "Paid", pending: "Pending" }[g.status];
-      row.append(el("b", "", g.label), el("b", "goal-coins", data.payouts ? "+" + g.coins : ""),
+      row.append(el("b", "", groupGoals.get(g.label) ?? g.label), el("b", "goal-coins", data.payouts ? "+" + g.coins : ""),
         meter, el("small", "", state || g.current + " / " + g.target));
       details.append(row);
     }

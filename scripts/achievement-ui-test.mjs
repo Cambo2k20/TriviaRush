@@ -71,7 +71,25 @@ async function integration() {
     assert.equal(get("achievementTab").querySelector("small").textContent,"2 / 3");
     assert.equal(get("masteryName").textContent,"Researcher");
     assert.equal(get("masteryTab").getAttribute("aria-pressed"),"true");
+    assert.match(get("masteryProgress").textContent, /Category level 3 .*670 XP to LV 5 · Professor/);
+    const guide = get("rewardGuide");
+    assert.equal(guide.open, false);
+    assert.match(guide.textContent, /Global level.*Timed Solo and Duels/);
+    assert.match(guide.textContent, /multiplayer Party Rush and team Climb/);
+    assert.equal(guide.querySelectorAll("dt").length, 7);
+    for (const label of ["Finish two multiplayer lobby games", "Play a group race and a team Climb",
+                         "Answer six in multiplayer lobby games"]) {
+      const g = {...goals.goals[2], label, status:"open", current:1};
+      for (const account of [true, false]) {
+        const view = w.TriviaRushAchievements.board({...goals, payouts:false, goals:[g]}, account);
+        assert.match(view.textContent, /multiplayer Party Rush.*team Climb/);
+        assert.match(view.textContent, /1 \/ 2/);
+        assert.equal(view.querySelector(".goal-coins").textContent, "");
+        assert.equal(g.label, label);
+      }
+    }
     const goal = get("goalSlot");
+    assert.match(goal.textContent, /Play twice with friends/);
     assert.match(goal.textContent,/Daily goals2 \/ 3.*Paid.*3 \/ 6.*Pending/);
     goal.querySelector("details").open=true;
     get("achievementTab").click();

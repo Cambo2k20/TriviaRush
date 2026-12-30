@@ -165,7 +165,7 @@ try {
   await incoming.focus();
   await page.keyboard.press("Enter");
   await page.evaluate(() => window.updateRoster({ participants:[] }));
-  await page.getByText("Level 20",{exact:true}).waitFor();
+  await page.getByText("Global Lv 20",{exact:true}).waitFor();
   assert.equal(await incoming.getAttribute("aria-expanded"),"true");
   await page.keyboard.press("Escape");
   assert.equal(await incoming.getAttribute("aria-expanded"),"false");
