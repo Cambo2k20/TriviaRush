@@ -1,4 +1,5 @@
 import { testR5e } from "./r5e-reliability-test.mjs";
+import { restoreBadminton, testBadminton } from "./sport-064-test.mjs";
 import { questionSnapshot, restorePriorQuestions, testReviewedCorrections } from "./r5e-question-upgrade-test.mjs";
 import { testAchievementUpgrade, testAchievementTitles } from "./achievement-titles-test.mjs";
 import { testDailyGoals } from "./daily-goals-test.mjs";
@@ -194,7 +195,7 @@ const fresh = await createTestDatabase();
 try {
   const family = categoryUpgrade({ id: "family_guy", label: "Family Guy", sort: 160,
     icon: "retro_tv", colour: "#54E1BD", tiers: [35, 45, 40] });
-  let reviewed, starWars, hardQuestions, familyGuy;
+  let reviewed, starWars, hardQuestions, familyGuy, beforeBadminton;
   const migrations = readdirSync(directory).filter(name => name.endsWith(".sql")).sort();
   for (const filename of migrations) {
     // PGlite has no background workers. test:solo-cron applies this migration on native PostgreSQL.
@@ -231,7 +232,9 @@ try {
     } else if (filename.endsWith("_expand_hard_questions.sql")) {
       await testHardQuestions(fresh, sql, hardQuestions);
     } else if (filename.endsWith("_reviewed_question_corrections.sql")) {
-      await testReviewedCorrections(fresh, sql, expectedQuestions);
+      await testReviewedCorrections(fresh, sql, beforeBadminton);
+    } else if (filename.endsWith("_date_badminton_scoring.sql")) {
+      await testBadminton(fresh, sql, expectedQuestions);
     } else if (filename.endsWith("_phase_7a_review_integrity.sql")) {
       await testReviewUpgrade(fresh, sql);
     } else if (filename.endsWith("_player_privacy.sql")) {
@@ -240,7 +243,8 @@ try {
       await fresh.exec(sql);
       if (filename.endsWith("_remote_schema_baseline.sql")) {
         await fresh.exec(readFileSync(SEED, "utf8"));
-        await restorePriorQuestions(fresh, expectedQuestions);
+        beforeBadminton = await restoreBadminton(fresh, expectedQuestions);
+        await restorePriorQuestions(fresh, beforeBadminton);
         familyGuy = await family.prepare(fresh);
         hardQuestions = await prepareHardQuestions(fresh);
         starWars = await prepareStarWars(fresh);

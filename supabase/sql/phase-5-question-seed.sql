@@ -5616,12 +5616,12 @@ values
     'sport-064',
     'sport',
     'medium',
-    'How many points normally win a badminton game?',
+    'Under standard BWF rules in 2026, how many points won a badminton game if the loser scored nine?',
     '["Fifteen","Twenty-one","Eleven"]'::jsonb,
     1,
-    'International Olympic Committee',
-    'https://olympics.com/ioc/olympic-symbol',
-    '2026-07-17'::date,
+    'Badminton Scotland – Adoption of the new 3×15 scoring system in Scotland',
+    'https://badmintonscotland.org.uk/uncategorized/adoption-of-the-new-3-x-15-scoring-system-in-scotland/',
+    '2026-12-30'::date,
     true
   ),
   (

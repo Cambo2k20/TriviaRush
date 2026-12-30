@@ -569,11 +569,11 @@
   [
     "sport-064",
     "medium",
-    "How many points normally win a badminton game?",
+    "Under standard BWF rules in 2026, how many points won a badminton game if the loser scored nine?",
     "Twenty-one",
     "Fifteen",
     "Eleven",
-    "olympics"
+    "bwf_scoring_2026"
   ],
   [
     "sport-065",

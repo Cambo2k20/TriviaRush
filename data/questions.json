@@ -156,6 +156,7 @@
     "loc_entertainment": {"name": "Library of Congress", "url": "https://www.loc.gov/"},
     "british_library": {"name": "British Library", "url": "https://www.bl.uk/"},
     "ifab": {"name": "The International Football Association Board", "url": "https://www.theifab.com/laws/latest/"},
+    "bwf_scoring_2026": {"name": "Badminton Scotland – Adoption of the new 3×15 scoring system in Scotland", "url": "https://badmintonscotland.org.uk/uncategorized/adoption-of-the-new-3-x-15-scoring-system-in-scotland/", "verified_at": "2026-12-30"},
     "olympics": {"name": "International Olympic Committee", "url": "https://olympics.com/ioc/olympic-symbol"},
     "itf": {"name": "International Tennis Federation", "url": "https://www.itftennis.com/en/about-us/governance/rules-and-regulations/"},
     "fide": {"name": "FIDE Handbook", "url": "https://handbook.fide.com/"},
