@@ -41,6 +41,12 @@ R6 extends the shared Discord Activity with Give or Take and a character collect
 3. A signed-in player in a Discord server joins the room identified by **guild and Activity instance**. [server-membership.js](../server-membership.js) obtains permission and [discord-auth](../supabase/functions/discord-auth/index.ts) verifies the Discord account and guild. The instance ID separates rooms. Voice-channel attendance remains unverified.
 4. The client sends an action to a Supabase database function. The server validates the player, state and deadline, then returns only the information that player may see. The client renders that response and uses server time to display the countdown.
 
+## Public links
+
+[playtriviarush.com](https://playtriviarush.com/) is the public game address. A copied live duel link carries only the room code. Discord Party uses the native invite dialogue. Keep the existing Worker address available for older links and the Discord proxy. Local and preview builds should use their own Auth projects and return addresses.
+
+For production, set the Supabase Auth Site URL to `https://playtriviarush.com/` and allow that exact redirect before releasing the client. Keep existing required redirects. The recovery email must verify the one-time link with Supabase before returning to the game. Check the reset template for a hard-coded destination and test the `PASSWORD_RECOVERY` form. The account creation flow still requests the current page for verification.
+
 ## Where to change things
 
 | Area | Client | Server or data |

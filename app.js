@@ -2,6 +2,7 @@
   "use strict";
 
   const QUESTION_DELAY_MS = 850;
+  const PUBLIC_GAME_URL = "https://playtriviarush.com/";
   const TIMER_CIRCUMFERENCE = 2 * Math.PI * 52;
   const CATEGORY_EMOJI = Object.freeze({
     brain: "🧠",
@@ -42,7 +43,7 @@
       }
     });
     for (const link of document.querySelectorAll(".legal-links a")) {
-      const url = new URL(link.getAttribute("href"), "https://triviarush.cameron-brown00.workers.dev/");
+      const url = new URL(link.getAttribute("href"), PUBLIC_GAME_URL);
       link.href = url.href;
       link.addEventListener("click", async (event) => {
         if (!discordSdk?.commands?.openExternalLink) return;
@@ -1264,12 +1265,23 @@
     }
   }
 
-  function getAuthRedirectUrl() {
+  function getCurrentPageUrl() {
     const redirectUrl =
       new URL(window.location.href);
     redirectUrl.search = "";
     redirectUrl.hash = "";
     return redirectUrl.toString();
+  }
+
+  function getGameLinkBase() {
+    // Only live entry points share a destination. Keep local and preview rooms isolated.
+    const host = window.location.hostname;
+    const publicHost = new URL(PUBLIC_GAME_URL).hostname;
+    if (runtimeConfig.environment === "production" && (
+      isDiscordActivity() || host === publicHost || host === `www.${publicHost}` ||
+      host === "triviarush.cameron-brown00.workers.dev"
+    )) return PUBLIC_GAME_URL;
+    return getCurrentPageUrl();
   }
 
   async function saveProfileUsername(
@@ -1556,7 +1568,7 @@
             },
             {
               emailRedirectTo:
-                getAuthRedirectUrl()
+                getCurrentPageUrl()
             }
           )
         );
@@ -1869,7 +1881,7 @@
               email,
               {
                 redirectTo:
-                  getAuthRedirectUrl()
+                  getGameLinkBase()
               }
             )
         );
@@ -5532,7 +5544,7 @@
 
   async function copyDuelInviteLink() {
     // Discord launch parameters and recovery tokens belong to this tab only.
-    const url = new URL(isDiscordActivity() ? "https://triviarush.cameron-brown00.workers.dev/" : window.location.pathname, window.location.origin);
+    const url = new URL(getGameLinkBase());
     url.searchParams.set("duel", state.activeDuelCode);
     try {
       await navigator.clipboard.writeText(url.toString());
