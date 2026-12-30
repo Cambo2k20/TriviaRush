@@ -2508,14 +2508,15 @@ function progress(i){
  const current=i.mastery?masteryXP[i.category]:counts[i.id];
  return [has(i.id)?target:Math.min(current||0,target),target,i.mastery?"XP":units[i.id]||""];
 }
-function availableCharacters(){
- const by=ordered.filter(p=>filter==="all"||matches(p,filter));
- if(order==="name")return by.sort((a,b)=>a.name.localeCompare(b.name));
- if(order==="near"){
-   const ratio=p=>{const [n,max]=progress(p);return has(p.id)?-1:n/max;};
-   return by.sort((a,b)=>ratio(b)-ratio(a));
- }
- return by;
+function availableCharacters(group="all",sort="featured"){
+ const ratio=p=>{const [n,max]=progress(p);return n/max;};
+ return ordered.filter(p=>matches(p,group)).sort((a,b)=>{
+   const unlocked=has(a.id);
+   if(unlocked!==has(b.id))return unlocked?-1:1;
+   if(sort==="name")return a.name.localeCompare(b.name);
+   if(sort==="near"&&!unlocked)return ratio(b)-ratio(a);
+   return 0;
+ });
 }
 function matches(i,f){
  if(f==="all")return true;
@@ -2699,7 +2700,7 @@ function appTop(){
    <div class="wallet">${cash(balance)}${btn("profile",face(item(worn.portrait),item(worn.frame)),"avatar","My equipped look")}</div></header>`;
 }
 function spotlight(){
- const p=selected(),c=suit(p.id),list=availableCharacters();
+ const p=selected(),c=suit(p.id),list=availableCharacters(filter,order);
  if(!list.length&&!featured)return emptyShelf();
  const t=theme(p),un=has(p.id),remaining=c&&unowned(c);
  const tag=c?c.theme:groups[p.collection];
@@ -2745,9 +2746,10 @@ function selectionSummary(i){
 }
 function shelf(){
  const portraitTab=slot==="portrait",titleTab=slot==="title",active=item(draft[slot]);
- const eligible=portraitTab?ordered:titleTab?titles:[...goods,...DB.basics,...DB.legacy.filter(i=>has(i.id))].filter(i=>i.slot===slot);
- const sorted=eligible.filter(i=>matches(i,styleFilter));
- if(!portraitTab)sorted.sort((a,b)=>Number(has(b.id))-Number(has(a.id))||Number(canBuy(b))-Number(canBuy(a)));
+ const sorted=portraitTab?availableCharacters(styleFilter):
+   (titleTab?titles:[...goods,...DB.basics,...DB.legacy.filter(i=>has(i.id))].filter(i=>i.slot===slot))
+   .filter(i=>matches(i,styleFilter))
+   .sort((a,b)=>Number(has(b.id))-Number(has(a.id))||Number(canBuy(b))-Number(canBuy(a)));
  const options=portraitTab?filters:titleTab?{all:"All",owned:"Owned",locked:"Locked",mastery:"Mastery",awards:"Achievement"}:
    {all:"All",owned:"Owned",available:"Available",locked:"Locked"};
  const reset=btn("clear:"+slot,(portraitTab?portrait(null):ico("x"))+defaultLabel(slot),"gear remove",null,!draft[slot]);
@@ -2891,8 +2893,10 @@ function complete(c){
   <div class="choices">${btn("close","Done","soft")}${btn("tryset:"+c.portrait_id,"Try set","gold")}</div>`,"prize");
 }
 function findList(){
- return tab==="characters"?ordered:tab==="goals"?(goalGroup==="characters"?ordered:goalGroup==="mastery"?mastery:achievements):
-   everything.filter(i=>i.slot===slot&&(!i.legacy||has(i.id)));
+ if(tab==="characters")return availableCharacters("all",order);
+ if(tab==="goals")return goalGroup==="characters"?ordered:goalGroup==="mastery"?mastery:achievements;
+ if(slot==="portrait")return availableCharacters();
+ return everything.filter(i=>i.slot===slot&&(!i.legacy||has(i.id)));
 }
 function searchMatches(){
  const q=$("searchField").value.trim().toLocaleLowerCase("en-GB");
@@ -3039,7 +3043,7 @@ document.addEventListener("change",e=>{
  if(key==="shopFilter")shopFilter=value;
  if(key==="filter"||key==="order"){
    if(key==="filter")filter=value;else order=value;
-   const list=availableCharacters();
+   const list=availableCharacters(filter,order);
    if(list.length)selectPerson(list[0].id);
    document.querySelector(".strip")?.scrollTo(0,0);
  }
@@ -3118,7 +3122,7 @@ function updateAccount(data,initial=false){
  if(initial){
   fresh=new Set(data.discovered||[])
   draft={...worn}
-  chosen=people.find(i=>fresh.has(i.id))?.id||people.find(i=>i.id===worn.portrait)?.id||tId
+  chosen=people.find(i=>fresh.has(i.id))?.id||people.find(i=>i.id===worn.portrait)?.id||availableCharacters()[0].id
   filter="all";order="featured";slot="portrait";scene="profile";focusItem=null;styleFilter="all"
   featured=false;compareWorn=false;shopFilter="all";goalGroup="characters"
   tab=getTab()

@@ -20,6 +20,8 @@ Design for a player who is listening to friends while a clock runs. During a que
 
 R6 uses three choices in the existing lobby. The estimate screen keeps the slider stable between server polls. Characters, My Style, goals and purchases share a separate same-origin view. Load it on demand and close it on account change or match start. Use the original shop in picture-in-picture.
 
+Show unlocked characters before locked ones in the Characters row, character search and My Style. Featured keeps catalogue order within each group. A–Z sorts each group by name. Closest ranks locked characters by progress and keeps unlocked ones in featured order. Open on a new unlock, the equipped character or the first card, in that order.
+
 ## App branding
 
 Use the existing gold stopwatch, white question mark and turquoise speed lines across Discord and web. [Discord's published application icon](../icons/trivia-rush-discord-original.png) is the unmodified 256 × 256 master (application 1527828246291550268, icon hash `ed3f83a2699fc12689f08a483afe54a9`). The transparent [in-game header logo](../icons/trivia-rush-header-logo.png) remains unchanged.
