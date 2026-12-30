@@ -13,7 +13,7 @@ async function until(predicate, label) {
   throw new Error(`Timed out: ${label}`);
 }
 
-async function fixture({ recovery, mockRpc, previousDuel, speech, party = false, missingLaunch = false, overallBest, mythologyBest, rankUnavailable = false, score = 100, answered = 1, signInFailure, cached = "permanent", missingData = false } = {}) {
+async function fixture({ recovery, mockRpc, previousDuel, speech, party = false, participants = 2, missingLaunch = false, overallBest, mythologyBest, rankUnavailable = false, score = 100, answered = 1, signInFailure, cached = "permanent", missingData = false } = {}) {
   const dom = new JSDOM(html, {
     url: `https://1527828246291550268.discordsays.com/${missingLaunch ? "" : "?frame_id=test&instance_id=test&platform=desktop"}`,
     runScripts: "outside-only", pretendToBeVisual: true, virtualConsole: new VirtualConsole()
@@ -127,7 +127,11 @@ async function fixture({ recovery, mockRpc, previousDuel, speech, party = false,
         clientId = "123";
         async ready() { w.testPartySdk=this; }
         async subscribeToLayoutModeUpdatesCompat(handler) { w.changeLayout = handler; }
-        commands = { authorize: async args => { calls.push({ name: "authorize", ...args }); return { code: "test" }; }, setConfig: async () => ({}) };
+        commands = {
+          authorize: async args => { calls.push({ name: "authorize", ...args }); return { code: "test" }; },
+          setConfig: async () => ({}),
+          getActivityInstanceConnectedParticipants: async () => ({participants:Array.from({length:participants},(_,i)=>({id:String(i+1)}))})
+        };
       } };
       continue;
     }
@@ -140,6 +144,61 @@ async function fixture({ recovery, mockRpc, previousDuel, speech, party = false,
   else if (missingData) await until(()=>d.querySelector("#startStatus button"),"question retry");
   else if (!missingLaunch) await until(() => !d.querySelector("#startButton").disabled, "startup");
   return { dom, w, d, client, calls, click, active, restoreExchange: () => { failure = null; }, setMode: (value) => { mode = value; }, resolveOld: () => finishOld?.(ok({ session_id: "old", score: 99999 })) };
+}
+
+{
+  const today="2027-01-01",modes=["trivia","estimate"];
+  const ranked=count=>({today,month:today,first_day:"2026-12-30",entries:[
+    ...modes.map((mode,i)=>({day:today,mode,ranked:i<count})),
+    {day:"2026-12-31",mode:"trivia",ranked:true,practised:true}
+  ]});
+  function dailyResponse(count,name,args){
+    if(name==="daily_hub_calendar")return ranked(count);
+    if(name==="daily_hub_challenge")return {day:today,mode:args.p_mode,server_now:today+"T02:00:00Z",
+      resets_at:"2027-01-02T00:00:00Z",review:[],status:modes.indexOf(args.p_mode)<count?"complete":"ready",points:0};
+    if(name==="daily_hub_standings")return {day:today,mode:args.p_mode,scope:args.p_scope,leaders:[],week:[],streak:0};
+  }
+  for(const count of [0,1,2]){
+    const f=await fixture({party:true,participants:1,mockRpc:(name,args)=>dailyResponse(count,name,args)});
+    try{
+      const {d,click,calls,active}=f;
+      const tab=d.querySelector("#dailyHubModeButton");
+      await until(()=>tab?.dataset.ranked===String(count)&&tab.querySelector("time").dateTime===today,"calendar status");
+      if(count<2)await until(()=>active()==="dailyHubScreen"&&!d.querySelector("#dhArchiveOpen").hidden,"automatic Dailies");
+      await pause(12);
+      assert.equal(active(),count===2?"startScreen":"dailyHubScreen");
+      assert.equal(d.querySelector("#modeNavigation").firstElementChild,tab);
+      assert.equal(d.querySelector("#modeNavigation .is-selected").id,count===2?"soloModeButton":"dailyHubModeButton");
+      assert.equal(tab.querySelector(".dh-nav-status").textContent,["1 Jan","1/2","✓"][count]);
+      assert.equal(tab.querySelector("time").textContent,"1");
+      assert.match(tab.getAttribute("aria-label"),/1 January 2027 UTC/);
+      assert.equal(calls.some(c=>c.name==="party_rush"),false);
+      assert.equal(calls.filter(c=>c.name==="daily_hub_calendar").length,1);
+      assert.ok(calls.filter(c=>c.name==="daily_hub_challenge").every(c=>c.parameters.p_action==="view"));
+      if(count===2)assert.ok(!calls.some(c=>c.name==="daily_hub_challenge"));
+      if(count<2){
+        assert.equal(d.querySelector("#dhToday").dateTime,today);
+        click("#soloModeButton");await pause(5);
+        assert.equal(active(),"startScreen");
+        assert.equal(tab.dataset.ranked,String(count));
+      }
+    }finally{f.w.close();}
+  }
+  let release;
+  const pending=new Promise(resolve=>{release=resolve;});
+  const late=await fixture({party:true,participants:1,mockRpc:(name,args)=>name==="daily_hub_calendar"?pending:dailyResponse(1,name,args)});
+  try{
+    late.click("#soloModeButton");release(ranked(1));
+    await until(()=>late.d.querySelector("#dailyHubModeButton").dataset.ranked==="1","late progress");
+    await pause(10);
+    assert.equal(late.active(),"startScreen");
+    assert.ok(!late.calls.some(c=>c.name==="daily_hub_challenge"));
+  }finally{late.w.close();}
+  for(const response of [null,{...ranked(0),entries:[]}]){
+    const f=await fixture({party:true,participants:1,mockRpc:name=>name==="daily_hub_calendar"?response:undefined});
+    try{await pause(10);assert.equal(f.active(),"startScreen");}finally{f.w.close();}
+  }
+  console.log("PASS Dailies first, UTC date, ranked progress, Solo default, missing packs and delayed choices");
 }
 
 {

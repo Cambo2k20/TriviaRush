@@ -2,6 +2,8 @@
 
 ## Dailies · 30 December 2026
 
+A fresh solo launch opens Dailies if an eligible account has a published ranked challenge left. Guests and players with both challenges complete start on Solo. Players can always choose a different mode. Finishing a second challenge leaves the results open. The next launch uses Solo. Practice never changes this choice.
+
 Each permanent account gets one ranked attempt in each of two five-question challenges per UTC day. Daily Trivia allows 15 seconds and awards up to 120 points per answer. Give or Take allows 20 seconds and awards up to 1,000. A question timer keeps running after you leave. Return to resume or review. Each board compares completed attempts in one mode and shares places on equal points. Completing either ranked challenge maintains one daily streak. Completing both fills the day's progress bar. There are no additional coin or XP awards.
 
 In **Past dailies**, choose a published date before today and practise either mode, even after a ranked finish. The original five questions and timers apply. Resume a practice run or play again after finishing it. The latest practice result is private. Practice cannot use a ranked attempt, earn rewards, repair a missed streak day or change a leaderboard.

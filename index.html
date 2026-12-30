@@ -40,7 +40,7 @@
   <link rel="stylesheet" href="looks.css">
   <link rel="stylesheet" href="private-party.css?v=2">
   <link rel="stylesheet" href="global-player.css?v=3">
-  <link rel="stylesheet" href="daily-hub.css?v=4">
+  <link rel="stylesheet" href="daily-hub.css?v=5">
   <link rel="stylesheet" href="discord-responsive.css?v=22">
   <script src="r6-config.js"></script>
   <script src="collection-art.js"></script>
@@ -243,7 +243,12 @@
         <div>
           <p class="dh-eyebrow">Your daily challenges</p>
           <h1 id="dhHeading" tabindex="-1">Two challenges. <em>Every day.</em></h1>
-          <p id="dhToday"></p>
+          <div class="dh-date-line">
+            <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18M8 15h2m4 0h2"/>
+            </svg>
+            <time id="dhToday"></time>
+          </div>
         </div>
         <div class="dh-time"><span>Next reset · UTC</span><strong role="timer" id="dhCountdown">--:--:--</strong></div>
       </div>
@@ -1504,7 +1509,7 @@
   <script src="leda-host.js?v=4"></script>
   <script src="daily-server.js?v=9"></script>
   <script src="daily-practice.js?v=1"></script>
-  <script src="daily-hub.js?v=4"></script>
+  <script src="daily-hub.js?v=5"></script>
   <script src="player-privacy.js?v=1"></script>
   <script src="wallet-ui.js?v=5"></script>
   <script src="achievement-ui.js?v=1"></script>
@@ -1521,11 +1526,11 @@
   <script src="estimate.js?v=3"></script>
   <script type="module" src="r6-client.js?v=3"></script>
   <script src="global-player.js?v=2"></script>
-  <script src="app.js?v=71"></script>
+  <script src="app.js?v=72"></script>
   <script src="social-redesign.js?v=9"></script>
   <script src="home-redesign.js?v=10"></script>
   <script src="unified-shell.js?v=2"></script>
-  <script src="mode-navigation.js?v=11"></script>
+  <script src="mode-navigation.js?v=12"></script>
   <script src="discord-layout.js?v=3"></script>
 </body>
 </html>

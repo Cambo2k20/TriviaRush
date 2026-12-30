@@ -2,13 +2,15 @@
 
 ## Dailies · 30 December 2026
 
+Dailies is the first mode. On a fresh launch a signed-in player with a ranked challenge left opens the Dailies page. Players who have finished both start on Solo. Invitations, active games and shared Discord sessions take priority.
+
 The [Dailies page](daily-hub-foundation.md) sits beside Solo, Party and Duels. It reuses the Solo card and Give or Take stage. Separate packs, attempts and standings keep daily results independent of the ordinary games and Discord server daily.
 
 Past dailies lets signed-in players revisit earlier published packs. A separate practice record preserves the player's ranked history. Open the calendar from the streak panel.
 
 ## Private parties · Phase 1 · Awaiting release
 
-The standalone browser and installed web app can open private parties from **Party**. The Discord Activity still opens the shared server lobby automatically. See [room access and release checks](private-parties.md).
+The standalone browser and installed web app can open private parties from **Party**. Discord opens the server lobby when other players are already in the Activity. A lone player can choose **Party** to start one. See [room access and release checks](private-parties.md).
 
 Trivia Rush is a quiz game for friends in a Discord voice call. Play alone for a personal best in any lobby mode. With friends, open the same Activity, meet in the lobby and vote for a race or a co-operative game. The browser version supports Solo, duels and private parties.
 

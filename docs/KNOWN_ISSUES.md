@@ -2,6 +2,8 @@
 
 ## Dailies · 30 December 2026
 
+If Discord cannot report participants, open the normal personal default and keep Party available manually. A missing or slow calendar read leaves the startup screen on Solo. Verify physical devices and a real two-player Activity separately from simulated launches.
+
 Dailies needs current Discord membership for Server scores. The first schedule ends on 28 January 2027 UTC. Empty days show as unavailable. Release checks include simulated sessions. Physical phone and cross-device sign-in checks remain outstanding.
 
 The first eligible practice date is 30 December 2026, available from 31 December at 00:00 UTC once the change is deployed. Verify the header in a real Discord Activity and test leaving and resuming practice across devices.

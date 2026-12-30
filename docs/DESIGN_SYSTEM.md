@@ -2,6 +2,8 @@
 
 ## Dailies · 30 December 2026
 
+Show Dailies before Solo, Party and Duels. The numbered calendar uses the UTC date. A short date gives way to 1/2 after one ranked finish and a green tick after two. On narrow screens keep the day number and hide the extra short date. Keep the full date below the heading. The selected tab retains its usual highlight independently of progress.
+
 Dailies uses the shared header, selected gold mode tab and normal page scrolling. Two challenge cards sit beside a leaderboard on wide screens. On phones the cards stack above progress, the Monday-to-Sunday streak and the board. Preserve the mobile dock's own row. Keep the ranked date fixed to server UTC. Keep demo resets and fictional players out of the game. Use a labelled action and text status on each card so readiness never depends on colour alone.
 
 On wider screens, group the profile, XP and coin balance beside the mode tabs. Keep the weekly strip and Past dailies calendar consistent. Show a teal tick for a ranked finish, a purple loop for practice and a gold outline for today. Preserve both marks on the same date. Include text labels for assistive technology and show ranked and practice status separately for each mode.

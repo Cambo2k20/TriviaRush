@@ -2,6 +2,8 @@
 
 ## Dailies · 30 December 2026
 
+Read the existing personal calendar to choose the initial screen without starting a game. Use only today’s published modes and ranked finishes. Preserve direct links, game recovery and manual choices. Use Discord’s participant list only as a hint to open a shared lobby. The server still checks membership before admitting a player.
+
 Use one runtime switch for both challenges. Reuse the game controls with separate server actions for attempts, time and scoring. Never expose a future pack through the game client. Compare completed scores by mode and show the viewer outside the first five. Either ranked finish maintains one streak day. Neither awards additional XP or currency.
 
 Only ranked finishes affect the streak, daily progress and leaderboards. Use server UTC to open published packs for practice after their day ends. Keep the latest practice run per account, day and mode. A new run replaces that review after completion. Check the run number before accepting a replay or answer so a delayed request cannot change another run.

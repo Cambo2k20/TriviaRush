@@ -28,6 +28,8 @@ Both modes support resume, answer reveal and a personal result review. No replay
 
 ## Daily standings and progress
 
+The first mode tab displays a numbered UTC calendar and the date or ranked progress. On a fresh launch the client looks at today’s entries from `daily_hub_calendar`. A scheduled mode with no ranked finish opens the overview. Completed days, missing packs and guest sessions retain Solo. Opening the page does not start an attempt. An invitation, recovered game, manual choice or shared Discord launch takes priority. A late response can update the tab without moving the player. This navigation change is frontend only. To undo it, restore the prior assets and keep all Dailies migrations and records.
+
 The Dailies tab opens a full page inside the game shell. Ready, resume, completed and unavailable states come from the two challenge reads. The header counts down to the next UTC reset using server time. The ranked date is fixed. The calendar opens historical practice only. The server daily keeps its own entry, scoring, rewards and history.
 
 `public.daily_hub_standings(p_mode, p_scope, p_guild_id)` requires a permanent authenticated account. The private implementation filters finished attempts by date and mode, both directions of player blocks and account eligibility. Friends includes the viewer and accepted friends. Global includes eligible players. Server requires a current verified membership for the viewer and each included player. It reuses the existing Discord access flow and never accepts a guild ID alone. People with expired verification reappear after verifying again.

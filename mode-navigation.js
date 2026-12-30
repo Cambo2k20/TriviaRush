@@ -255,9 +255,6 @@
     const navigation = document.createElement("nav");
     navigation.id = "modeNavigation";
     navigation.className = "mode-navigation";
-    navigation.append(state.soloButton);
-    if (state.partyButton) navigation.append(state.partyButton);
-    navigation.append(onlineButton);
     if (window.TriviaRushDailyHub?.enabled()) {
       const daily = document.createElement("button");
       navigation.classList.add("has-dailies");
@@ -265,11 +262,17 @@
       daily.type = "button";
       daily.className = "mode-nav-button";
       daily.setAttribute("aria-controls", "dailyHubScreen");
-      daily.innerHTML = '<svg class="mode-symbol" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18M9 15l2 2 4-4"/></svg><span>Dailies</span>';
+      daily.innerHTML = '<time class="dh-nav-calendar" aria-hidden="true"></time><span>Dailies</span><b class="dh-nav-status" aria-hidden="true"></b>';
       daily.addEventListener("click", () => document.dispatchEvent(new Event("trivia-rush:open-dailies")));
       navigation.append(daily);
     }
+    navigation.append(state.soloButton);
+    if (state.partyButton) navigation.append(state.partyButton);
+    navigation.append(onlineButton);
     topbar.appendChild(createModeNavigationBar(navigation));
+    if (navigation.classList.contains("has-dailies")) {
+      document.dispatchEvent(new Event("trivia-rush:daily-tab-ready"));
+    }
 
     configureUtility(document.querySelector("#homeButton"), "Home");
     configureUtility(document.querySelector("#notificationButton"), "Alerts", "Notifications");

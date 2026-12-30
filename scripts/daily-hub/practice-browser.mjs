@@ -112,6 +112,7 @@ export async function checkPractice(page){
     await go("trivia").waitFor();
     assert.equal(await go("trivia").innerText(),"Resume practice");
     await page.locator("#dhArchiveClose").click();
+    assert.equal(await page.locator("#dailyHubModeButton").getAttribute("data-ranked"),"0","practice cannot update ranked progress");
     assert.equal(await page.evaluate(()=>window.calls.every(c=>c.p_action==="view")),true);
     await page.evaluate(()=>{window.hub.reset();window.testUser={id:"guest",is_anonymous:true};});
     await page.locator("#dailyHubModeButton").click();

@@ -28,7 +28,30 @@
  .dh-question h2{font-size:clamp(1.15rem,5vw,1.7rem);margin:12px 0}
 }
 
-body.shared-mode-navigation-ready #modeNavigation.has-dailies{width:min(100%,520px)}
+body.shared-mode-navigation-ready #modeNavigation.has-dailies{width:min(100%,574px)}
+body.shared-mode-navigation-ready #modeNavigation #dailyHubModeButton{
+  flex:1.58 1 0;gap:8px;letter-spacing:0;
+}
+#dailyHubModeButton .dh-nav-calendar{
+  flex:none;position:relative;display:inline-grid;place-items:center;box-sizing:border-box;
+  width:21px;height:20px;border:1.8px solid currentColor;border-radius:5px;
+  margin-top:2px;padding-top:3px;font:850 11px/1 Inter,sans-serif;letter-spacing:-.04em;
+}
+.dh-nav-calendar::before,.dh-nav-calendar::after{content:"";position:absolute;background:currentColor}
+.dh-nav-calendar::before{height:5px;width:2px;left:3px;top:-4px;border-radius:2px;box-shadow:9px 0 currentColor}
+.dh-nav-calendar::after{height:1.5px;left:0;right:0;top:3px}
+#dailyHubModeButton .dh-nav-status{
+  flex:none;display:inline-grid;place-items:center;min-height:22px;padding:0 7px;
+  color:#eeeaff;background:#ffffff17;border-radius:7px;
+  font:750 12px/1 Inter,sans-serif;letter-spacing:0;font-variant-numeric:tabular-nums;
+}
+#dailyHubModeButton.is-selected .dh-nav-status{color:#332500;background:#643e001c}
+#dailyHubModeButton[data-ranked="1"]:not(.is-selected) .dh-nav-status{color:#83f5e5;background:#0b494a}
+#dailyHubModeButton[data-ranked="2"] .dh-nav-status{
+  width:21px;min-height:21px;padding:0;font-size:14px;font-weight:900;border-radius:50%;
+  background:#56e1ac;color:#0d342b;
+}
+#dailyHubModeButton[data-ranked="2"].is-selected .dh-nav-status{background:#086447;color:white}
 body.shared-mode-navigation-ready #modeNavigation #dailyHubModeButton.is-selected{
   background:linear-gradient(120deg,#ffe668,#ffbd22);
   color:#141d34;
@@ -39,10 +62,20 @@ body.shared-mode-navigation-ready #modeNavigation.has-dailies .mode-nav-button{p
  body.shared-mode-navigation-ready #modeNavigation.has-dailies{width:100%}
  body.shared-mode-navigation-ready #modeNavigation.has-dailies .mode-nav-button{padding-inline:4px;gap:3px;font-size:.84rem}
 }
-@media(max-width:390px){
+@media(max-width:520px), (min-width:760px) and (max-width:899px){
+ body.shared-mode-navigation-ready #modeNavigation #dailyHubModeButton{flex-grow:1.7;gap:5px;padding-inline:3px}
+ #dailyHubModeButton[data-ranked="0"] .dh-nav-status{display:none}
+ #dailyHubModeButton .dh-nav-status{font-size:11px;padding-inline:4px;min-height:19px}
+ #dailyHubModeButton[data-ranked="2"] .dh-nav-status{width:18px;min-height:18px;font-size:12px}
+}
+@media(max-width:453px){
  body.shared-mode-navigation-ready #modeNavigation.has-dailies .mode-nav-button>svg,
  body.shared-mode-navigation-ready #modeNavigation.has-dailies .mode-nav-button>.mode-nav-icon,
  body.shared-mode-navigation-ready #modeNavigation.has-dailies .mode-nav-button>span:first-child:not(:last-child){display:none!important}
+}
+@media(max-width:355px){
+ body.shared-mode-navigation-ready #modeNavigation #dailyHubModeButton{flex-grow:1.94;gap:3px}
+ body.shared-mode-navigation-ready #modeNavigation.has-dailies .mode-nav-button{font-size:.78rem}
 }
 
 /* Keep the two primary actions easy to reach on short screens. */
@@ -120,7 +153,9 @@ body.trivia-shell-ready .app-shell > #dailyHubScreen.active {
 #dailyHubScreen h3{font-size:22px}
 .dh-heading{display:flex;justify-content:space-between;gap:20px;align-items:center;padding:clamp(16px,2.8vh,28px) 0}
 #dailyHubScreen .dh-eyebrow{color:#49e5d4;letter-spacing:.14em;text-transform:uppercase;font-size:11px;font-weight:800;margin-bottom:6px}
-#dailyHubScreen #dhToday{color:var(--dh-sub);font-size:14px;margin-top:5px}
+.dh-date-line{display:flex;align-items:center;gap:8px;margin-top:7px;color:#55e4d0}
+.dh-date-line svg{flex:none}
+#dailyHubScreen #dhToday{color:#e1ebff;font:650 17px/1.3 Inter,sans-serif}
 .dh-time{text-align:right;flex:none}
 .dh-time span,.dh-table-head{display:block;color:var(--dh-sub);font-size:11px;letter-spacing:.08em;font-weight:800;text-transform:uppercase}
 .dh-time strong{font-size:24px;color:#f8e293;font-variant-numeric:tabular-nums}
@@ -291,7 +326,13 @@ body.trivia-shell-ready .app-shell > #dailyHubScreen.active {
   #dailyHubScreen h1{font-size:32px}
   #dailyHubScreen h1 em{display:block}
   #dailyHubScreen .dh-eyebrow{font-size:10px}
-  #dailyHubScreen #dhToday{font-size:12px}
+  .dh-date-line{gap:5px}
+  .dh-date-line svg{height:16px;width:16px}
+  #dailyHubScreen #dhToday{font-size:clamp(13px,3.6vw,16px)}
+  #dailyHubScreen .dh-heading{position:relative}
+  #dailyHubScreen .dh-heading>div:first-child{min-width:0;width:100%}
+  #dailyHubScreen .dh-time{position:absolute;right:0;top:11px}
+  #dailyHubScreen h1{max-width:calc(100% - 102px);font-size:clamp(26px,8vw,32px)}
   .dh-time{padding-top:7px}
   .dh-time span{font-size:9px}
   .dh-time strong{font-size:17px}

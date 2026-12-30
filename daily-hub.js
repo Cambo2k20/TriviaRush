@@ -45,6 +45,85 @@
       }
     };
   }
+  // Keep the tab independent of an open game. Reading the calendar cannot
+  // start an attempt, advance a timer or reveal a card.
+  function createDailyTab({getContext,signedIn,calendar}) {
+    const utcToday=()=>new Date().toISOString().slice(0,10);
+    const account=()=>signedIn()?getContext().user.id:null;
+    let owner=null,day=utcToday(),complete=0,version=0,rollover;
+    let initial=Promise.resolve(false),prefetch=null;
+
+    function render(){
+      const button=document.getElementById("dailyHubModeButton");
+      const icon=button?.querySelector(".dh-nav-calendar");
+      if(!icon)return;
+      const short=new Date(day+"T00:00:00Z").toLocaleDateString("en-GB",{day:"numeric",month:"short",timeZone:"UTC"});
+      icon.dateTime=day;
+      icon.textContent=String(Number(day.slice(-2)));
+      button.dataset.ranked=String(complete);
+      button.querySelector(".dh-nav-status").textContent=complete===2?"✓":complete===1?"1/2":short;
+      const label="Dailies · "+dayLabel(day)+" UTC"+(complete?" · "+complete+" of 2 ranked challenges complete":"");
+      button.title=label;
+      button.setAttribute("aria-label",label);
+    }
+    function schedule(){
+      clearTimeout(rollover);
+      const midnight=Date.parse(utcToday()+"T00:00:00Z")+86400000;
+      rollover=setTimeout(()=>{
+        publish(utcToday(),0);
+        if(owner)void sync();
+      },midnight-Date.now()+100);
+    }
+    function publish(date,count){
+      day=date;complete=count;
+      render();
+      schedule();
+    }
+    function reset(){
+      ++version;
+      owner=null;prefetch=null;
+      initial=Promise.resolve(false);
+      publish(utcToday(),0);
+    }
+    async function sync(launch=false){
+      if(!owner||!calendar)return false;
+      const ticket=++version;
+      try{
+        const response=await calendar({p_month:null});
+        if(ticket!==version||owner!==account())return false;
+        const {data,error}=response;
+        if(error||!Array.isArray(data?.entries)||!/^\d{4}-\d{2}-\d{2}$/.test(data.today))return false;
+        const today=modes.map(mode=>data.entries.find(e=>e.day===data.today&&e.mode===mode))
+          .filter(row=>typeof row?.ranked==="boolean");
+        publish(data.today,today.filter(row=>row.ranked).length);
+        if(launch)prefetch={response,at:performance.now()};
+        return today.some(row=>!row.ranked);
+      }catch{return false;}
+    }
+    function refreshAccount(){
+      const id=account();
+      if(id===owner)return;
+      reset();owner=id;
+      if(owner)initial=sync(true);
+    }
+    function ranked(snapshots){
+      if(!account()||!snapshots.trivia?.day||snapshots.trivia.day!==snapshots.estimate?.day)return;
+      ++version;
+      owner=account();
+      publish(snapshots.trivia.day,modes.filter(mode=>snapshots[mode].status==="complete").length);
+    }
+    function readCalendar(args){
+      const cached=prefetch;
+      prefetch=null;
+      if(args.p_month==null&&cached&&owner===account()&&cached.response.data.today===day&&
+        performance.now()-cached.at<5000)return Promise.resolve(cached.response);
+      return calendar(args);
+    }
+    document.addEventListener("trivia-rush:daily-tab-ready",render);
+    render();schedule();
+    return {reset,refreshAccount,ranked,readCalendar,sync,initial:()=>initial};
+  }
+
   function create({getContext,request,category,revealChoices,showScreen,standings,verify,calendar,practice}) {
     const dialog = document.getElementById("dailyHubDialog");
     if (!dialog || !enabled()) return { reset(){}, refreshEntries(){} };
@@ -53,6 +132,7 @@
     let epoch=0, busy=false, open=false, view=null, timer=null, deadline=0, resetDeadline=0;
     let snapshots={}, resultShown=false;
     const signedIn = () => Boolean(getContext().user?.id && getContext().user.is_anonymous === false && getContext().profile);
+    const tab=createDailyTab({getContext,signedIn,calendar});
     const current = (token,id) => open && token===epoch && id===getContext().user?.id;
     function stopTimer(){clearInterval(timer);timer=null;}
     function closeAll(){
@@ -80,6 +160,7 @@
         && !document.querySelector("dialog[open]");
     }
     function refreshEntries(){
+      tab.refreshAccount();
       const nav=document.getElementById("dailyHubModeButton");
       if(nav)nav.hidden=!enabled();
       if(open && owner!==getContext().user?.id)closeAll();
@@ -129,7 +210,7 @@
     const cards=modes.map(mode=>page.querySelector(".dh-"+mode));
 
     const archive=calendar&&practice&&window.TriviaRushPractice?.create({
-      read:calendar, today:()=>snapshots.trivia?.day,
+      read:tab.readCalendar, today:()=>snapshots.trivia?.day,
       canPlay:()=>overview&&open&&!busy&&signedIn()&&owner===getContext().user?.id,
       refresh:()=>void refresh(),
       play:(mode,action,data)=>void act(mode,action,data)
@@ -296,7 +377,8 @@
       overview=true;
       const guest=!signedIn();
       const date=snapshots.trivia?.day;
-      $("Today").textContent=date?dayLabel(date):"Resets at midnight UTC";
+      $("Today").dateTime=date||new Date().toISOString().slice(0,10);
+      $("Today").textContent=dayLabel($("Today").dateTime);
       notice(guest?"Sign in to play ranked daily challenges on web and Discord.":"");
       for(const [i,mode] of modes.entries()){
         const data=snapshots[mode],card=cards[i],go=card.querySelector("button");
@@ -352,6 +434,7 @@
         snapshots=Object.fromEntries(values.map(({d})=>[d.mode,d]));
         resetDeadline=Math.min(...values.map(x=>x.reset));
         if(!Number.isFinite(resetDeadline))throw Error("Invalid reset time");
+        tab.ranked(snapshots);
         mountOverview(returnDay);
       }catch{
         if(current(token,id))errorScreen("Your existing attempt is safe. Check your connection and refresh.");
@@ -501,7 +584,10 @@
         if(!current(token,id))return;
         const d=response.d;
         deadline=response.deadline;
-        if(!d.practice){snapshots[mode]=d;resetDeadline=response.reset;}
+        if(!d.practice){
+          snapshots[mode]=d;resetDeadline=response.reset;
+          if(d.status==="complete")tab.ranked(snapshots);
+        }
         // A previous-day action returns today’s state, not an answer to the old card.
         if(data&&d.day!==data.day){busy=false;await refresh();return;}
         display(d,action==="answer"&&d.status==="complete"||action==="view"&&data?.status==="playing"&&d.status==="complete");
@@ -524,12 +610,13 @@
       if(index>=0){event.preventDefault();void act("trivia","answer",view,index%3);}
     });
     document.addEventListener("visibilitychange",()=>{
+      if(document.visibilityState==="visible"&&!open)void tab.sync();
       if(document.visibilityState==="visible"&&open&&!busy){
         if(view?.status==="playing")void act(view.mode,"view",view);
         else if(!resultShown&&!view&&!$("Archive").open)void refresh();
       }
     });
-    return {reset:closeAll,refreshEntries,screenChanged};
+    return {reset(){tab.reset();closeAll();},refreshEntries,screenChanged,initialDaily:tab.initial};
   }
   window.TriviaRushDailyHub=Object.freeze({enabled,create,estimateFrame});
 })();
