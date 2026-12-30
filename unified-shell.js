@@ -5,6 +5,7 @@
   // authoritative navigation state owned by app.js.
   const PAGE_SCREENS = new Set([
     "startScreen",
+    "dailyHubScreen",
     "socialScreen",
     "leaderboardScreen"
   ]);

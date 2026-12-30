@@ -1,5 +1,9 @@
 # Trivia Rush changelog
 
+## Dailies · 30 December 2026
+
+Added the full Dailies page, daily results and resumption using the existing Solo and Give or Take controls. Added private pack and attempt storage, server scoring, a UTC streak and Friends, Server and Global boards. Packs are stored separately on the server. The hosted game enables Dailies while local development stays opt-in.
+
 ## Consistent app icons · Awaiting release
 
 The web install icons, Apple Touch Icon and browser favicon now use the original Discord stopwatch and question mark artwork. Android maskable icons use extra navy padding. No changes to gameplay, the Discord application icon or in-game header artwork.

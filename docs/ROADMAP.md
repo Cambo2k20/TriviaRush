@@ -99,3 +99,7 @@ These are planning estimates for a small friend group. They are open to revision
 ### IDEA-002 — shared progression and customisation
 
 Implementation candidate: global player header and wallet, collection access outside Party, equipped cosmetics on ranking/social/duel cards, and refreshed balance after existing authoritative receipts. No new earning rules or catalogue items. Requires review, migration and authorised release; do not mark live before verification. Discord web sign-in remains a separate proposal.
+
+### Dailies · 30 December 2026
+
+The [Dailies page](daily-hub-foundation.md) has a 30-day schedule from 30 December 2026 through 28 January 2027 UTC. Prepare and review the next packs before 29 January. Unscheduled challenges show as unavailable.

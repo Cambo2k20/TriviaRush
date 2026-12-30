@@ -5,7 +5,7 @@ const {categories,portraits}=R6Config;
 const mixer=window.TriviaRushAudio;
 const validPortrait=id=>portraits.some(p=>p.id===id);
 
-let caller,latest,session,restoring=false;
+let caller,latest,session,restoring=false,daily=null;
 const numeric=$('numeric');
 const player=createPlayer(mixer);
 const sound=createListening(player,{
@@ -31,13 +31,20 @@ function updatePrefs(){
 }
 const modal=(id,open)=>{const el=$(id);if(open&&!el.open)el.showModal();if(!open&&el.open)el.close()};
 const controller=EstimateStage.create({root:$('show'),dialog:$('inspect'),announce:$('announce'),categories,
+  reviewControls:()=>Boolean(daily),
+  advance:()=>daily?.advance(),
   art:seat=>{
+    if(daily)return "";
     const participant=latest.players.find(p=>p.seat===seat);
     const look=participant?.matchLook||participant?.cosmetics;
     const frame=rushArt.tint(look?.frame);
     return (validPortrait(look?.portrait)?'data-portrait="'+look.portrait+'"':'')+(frame?' style="border-color:'+frame+';box-shadow:0 0 0 2px '+frame+'66"':'');
   },
   async send({p_action,p_step,p_pick}){
+    if(daily){
+      await daily.action(p_action==='v2:estimate'?'answer':'view',p_pick);
+      return;
+    }
     if(!latest||latest.step!==p_step)return;
     if(p_action==='v2:estimate'){
       if(!session.lock(p_step,p_pick))throw Error('Read the server state');
@@ -49,10 +56,10 @@ const controller=EstimateStage.create({root:$('show'),dialog:$('inspect'),announ
 });
 const frames=$('show');
 frames.addEventListener('input',e=>{
-  if(e.target.id==='gt-range')sound.move(e.target.valueAsNumber/1e6);
+  if(!daily&&e.target.id==='gt-range')sound.move(e.target.valueAsNumber/1e6);
 });
 frames.addEventListener('click',e=>{
-  if(e.target.closest('#gt-plus,#gt-minus')&&$('gt-range'))sound.move($('gt-range').valueAsNumber/1e6);
+  if(!daily&&e.target.closest('#gt-plus,#gt-minus')&&$('gt-range'))sound.move($('gt-range').valueAsNumber/1e6);
 });
 function hide(){
   if(!session)return;
@@ -79,6 +86,7 @@ function celebrate(d){window.rushWardrobe.results(d);
   }
 }
 function show(s,prev,send){
+  if(daily){const previousDaily=daily;hideDaily();previousDaily.interrupt();}
   const d=s.data;
   const start=d.phase==='estimate_question'&&d.number===1&&(prev?.phase==='lobby'||prev?.phase==='estimate_final');
   session??=TriviaRushEstimates.createSession();
@@ -116,10 +124,27 @@ function show(s,prev,send){
   }
   return session.pollDelay();
 }
-window.R6={show,hide,clock:()=>controller.clock(),reset:hide,roster:celebrate,lobby(){},
+// Daily tries use the very same stage and numeric dialog. They never enter the
+// party session or send a party action; only the supplied daily RPC adapter.
+function showDaily(frame,deadline,callbacks){
+  if(session)throw Error("Leave the current game before opening Dailies");
+  daily=callbacks;
+  frames.dataset.daily="true";
+  $('recover').hidden=true;
+  modal('numeric',true);
+  controller.render(frame,'bounce','spotlight',deadline);
+}
+function hideDaily(){
+  if(!daily)return;
+  daily=null;
+  controller.clear();
+  delete frames.dataset.daily;
+  modal('quit',false);modal('numeric',false);
+}
+window.R6={show,hide,showDaily,hideDaily,clock:()=>controller.clock(),reset:hide,roster:celebrate,lobby(){},
   interrupted(){restoring=true;sound.suspend();$('recover').hidden=false;}};
-$('out').onclick=()=>modal('quit',true);
-numeric.addEventListener('cancel',e=>{e.preventDefault();modal('quit',true)});
+$('out').onclick=()=>daily?daily.leave():modal('quit',true);
+numeric.addEventListener('cancel',e=>{e.preventDefault();if(daily)daily.leave();else modal('quit',true)});
 $('leave').onclick=()=>window.r6Party.reset();
 $('stay').onclick=()=>modal('quit',false);
 numeric.addEventListener('beforetoggle',updatePrefs);updatePrefs();
