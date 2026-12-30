@@ -2,6 +2,8 @@
 
 ## Dailies · 30 December 2026
 
+Moved Dailies to the first tab with the UTC date, ranked progress and a larger date on the page. Fresh individual launches open unfinished Dailies, then default to Solo once both are complete. Discord launches with others present still open Party.
+
 Added the full Dailies page, daily results and resumption using the existing Solo and Give or Take controls. Added private pack and attempt storage, server scoring, a UTC streak and Friends, Server and Global boards. Packs are stored separately on the server. The hosted game enables Dailies while local development stays opt-in.
 
 Added Past dailies for both challenges, separate practice results and a calendar showing ranked and practice activity together. The shared player bar now sits beside the mode tabs on wider screens.

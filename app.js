@@ -628,12 +628,42 @@
       elements.timerProgress.style.strokeDashoffset = "0";
     }
 
+    // A delayed launch check must never undo an explicit choice, including
+    // a click on the already selected Solo tab while the account loads.
+    const launch = new AbortController();
+    for (const event of ["pointerdown", "click", "keydown", "input"]) {
+      document.addEventListener(event, () => launch.abort(), { capture: true, signal: launch.signal });
+    }
+    try {
+      await openInitialScreen(discordPlayer, launch.signal);
+    } finally {
+      launch.abort();
+    }
+  }
+
+  async function sharedDiscordLaunch() {
+    if (!discordSdk?.guildId || !discordSdk.instanceId) return false;
+    const commands = discordSdk.commands;
+    const participants = commands?.getActivityInstanceConnectedParticipants || commands?.getInstanceConnectedParticipants;
+    if (!participants) return false;
+    try {
+      // Presence is only a hint for choosing a screen. Party still verifies
+      // membership and joins through its own server-controlled entry point.
+      const connected = await withTimeout(participants.call(commands), 1800);
+      return Array.isArray(connected?.participants) && connected.participants.length > 1;
+    } catch {
+      return false;
+    }
+  }
+
+  async function openInitialScreen(discordPlayer, intent) {
     const version = state.accountVersion;
     const player = discordPlayer || await getBrowserPlayer();
     if (version === state.accountVersion) setPlayer(player);
     await loadPlayerProfile();
     const account = state.accountVersion;
     const recovery = readRecovery();
+    const shared = dailyHub?.initialDaily && isPermanentAccount() ? sharedDiscordLaunch() : null;
     await loadQuestionCategories();
     if (account !== state.accountVersion) return;
     updateAccountUI();
@@ -642,9 +672,24 @@
     if (account !== state.accountVersion || state.starting || state.recoveryMode ||
         !elements.startScreen.classList.contains("active") || document.querySelector("dialog[open]")) return;
     await handleDuelLink(saved);
-    if (account === state.accountVersion && !state.starting && !state.recoveryMode &&
-        elements.startScreen.classList.contains("active") && !document.querySelector("dialog[open]") &&
-        document.documentElement.dataset.discordLayout !== "pip") party?.open();
+    const canDefault = () => !intent.aborted && account === state.accountVersion &&
+      !state.starting && !state.recoveryMode && elements.startScreen.classList.contains("active") &&
+      !document.querySelector("dialog[open]") && document.documentElement.dataset.discordLayout !== "pip";
+    if (!canDefault()) return;
+    if (!dailyHub?.initialDaily) {
+      party?.open();
+      return;
+    }
+    const link = new URL(window.location.href).searchParams;
+    if (!isPermanentAccount() || saved?.solo || saved?.duel ||
+        ["duel", "challenge", "social"].some(key => link.get(key)?.trim())) return;
+    if (await shared) {
+      if (canDefault()) party?.open();
+      return;
+    }
+    if (!saved || !canDefault()) return;
+    const hasRemaining = await withTimeout(dailyHub.initialDaily(), 2000).catch(() => false);
+    if (hasRemaining && canDefault()) document.dispatchEvent(new Event("trivia-rush:open-dailies"));
   }
 
   function setPlayer(user) {
