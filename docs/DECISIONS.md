@@ -1,5 +1,9 @@
 # Trivia Rush decision log
 
+## [R7A recovery](r7a.md) · Release candidate
+
+A v2 request alone cannot distinguish a working Give or Take screen from an older Party client. Check readiness per connection and freeze the eligible roster after any wait. Use the existing server grading transaction for unattended fifths. Resolve uncertain Solo submissions with the same request ID and an authoritative read.
+
 ## Dailies · 30 December 2026
 
 Read the existing personal calendar to choose the initial screen without starting a game. Use only today’s published modes and ranked finishes. Preserve direct links, game recovery and manual choices. Use Discord’s participant list only as a hint to open a shared lobby. The server still checks membership before admitting a player.

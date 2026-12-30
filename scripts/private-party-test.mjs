@@ -32,7 +32,7 @@ try {
   const admit=(i,code=null,key=randomUUID())=>call(i,"public.private_party($1,$2)",[key,code]);
   let room;
   const play=(i,action="join",step=null,pick=null,instance="private",client=clients[i])=>
-    call(i,"public.party_rush($1,$2,$3,$4,$5,$6)",[room.scope,instance,client,"v2:"+action,step,pick]);
+    call(i,"public.party_rush($1,$2,$3,$4,$5,$6)",[room.scope,instance,client,"v2:"+action,step,["join","view"].includes(action)?-701:pick]);
   await assert.rejects(admit(6),/permanent/);
   const key=randomUUID();
   room=await admit(0,null,key);

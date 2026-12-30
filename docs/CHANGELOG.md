@@ -1,5 +1,9 @@
 # Trivia Rush changelog
 
+## [R7A recovery](r7a.md) · Release candidate
+
+Added connection checks and limited retries for Give or Take, background settlement after the last lock, and recovery for lost timed Solo answers and Passes. The two migrations must precede the matching client.
+
 ## Dailies · 30 December 2026
 
 Moved Dailies to the first tab with the UTC date, ranked progress and a larger date on the page. Fresh individual launches open unfinished Dailies, then default to Solo once both are complete. Discord launches with others present still open Party.

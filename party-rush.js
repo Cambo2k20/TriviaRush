@@ -236,9 +236,17 @@
       return current === s && dialog.open && s.user === user?.id &&
         (s.room ? !!rooms.eligible() : s.guild === sdk?.guildId && s.instance === sdk?.instanceId);
     };
+    function estimatesReady() {
+      try {
+        return window.R6?.estimateReady?.()===true && typeof window.R6.show==="function" &&
+          typeof window.R6.hide==="function" && typeof window.R6.clock==="function";
+      } catch { return false; }
+    }
     const params = (s, action, choice) => ({
       p_guild: s.guild, p_instance: s.instance, p_client: s.client,
-      p_action: "v2:"+action, p_step: s.data?.step ?? null, p_pick: choice ?? null
+      p_action: "v2:"+action, p_step: s.data?.step ?? null,
+      // Join and view have no game choice. Older servers ignore this field.
+      p_pick: (action==="join" || action==="view") && estimatesReady() ? -701 : choice ?? null
     });
 
     function message(text, retry) {
@@ -249,7 +257,7 @@
       if (retry) panel.append(button(retry, "retry"));
     }
     function reset(leave = true) {
-      window.R6?.reset();
+      try { window.R6?.reset?.(); } catch { closeEstimateStage(); }
       window.TriviaRushVoice?.stop("party");
       const s = current;
       current = null;
@@ -452,7 +460,7 @@
       s.panel=null;
       const key = JSON.stringify([d.step,d.host,mobile,earlyVote,phase==="lobby" && name(player(d,d.host)),
         d.mine,ready,me.ready,d.picker,player(d,d.picker)?.name,
-        d.mode,d.votes,d.vote,d.invite,d.climb?.suggestions,
+        d.mode,d.votes,d.vote,d.invite,d.climb?.suggestions,phase==="lobby" && estimatesReady(),
         // Keep the displayed card in sync with narration even on a same-step refresh.
         phase==="question" && [d.question.prompt,d.question.options,d.climb?.removed],
         // A presence-only poll can change the Climb tally without changing any stored picks.
@@ -580,6 +588,9 @@
         const rules = el("details","pr-rules");
         rules.open = rulesOpen;
         rules.append(el("summary","","How to play"));
+        if (!estimatesReady() && document.getElementById("numeric")) {
+          rules.append(el("p","","Give or Take hasn’t loaded. Reopen Trivia Rush to try again."));
+        }
         if (soloStart) rules.append(el("p","",coop ?
           "Choose an answer and lock it in. At zero your selection counts. Bank your prize or keep climbing. A miss drops you to your last checkpoint, 100 at step 4 or 2,000 at step 8." :
           "You pick every category. Each round goes from easy to medium to hard. Earn 100 points for a correct answer, up to 100 for speed and 50 for every third hit in a streak. Play all nine questions."),
@@ -710,9 +721,9 @@
         if (d.solo && d.solo_stats) body.append(soloStats(d.solo_stats,soloOpen));
         if (!c && !d.solo) body.append(awards(players,d.number));
       }
-      if(phase==="lobby") window.addEstimateVote?.(d,header,body,mobile);
+      if(phase==="lobby" && estimatesReady()) window.addEstimateVote?.(d,header,body,mobile);
       stage.replaceChildren(header,body);
-      if(phase==="lobby")window.R6?.lobby(d);
+      if(phase==="lobby")window.R6?.lobby?.(d);
       roster.place(mobile);
       if (rosterFocus) active.focus({preventScroll:true});
       if (rulesFocused) stage.querySelector(".pr-rules summary")?.focus({preventScroll:true});
@@ -749,7 +760,14 @@
         if (current===s) reset(false);
         return;
       }
-      if(s.data?.estimation){window.R6?.clock();return;}
+      if (s.estimateProblem) return;
+      if(s.data?.estimation){
+        try {
+          if (!estimatesReady()) throw Error("Stage unavailable");
+          window.R6.clock();
+        } catch { pauseEstimates(s); }
+        return;
+      }
       if (!s.data?.deadline) return;
       const remaining = Math.max(0,s.end-performance.now());
       if (!remaining) {
@@ -768,8 +786,45 @@
       if (!remaining) buttonsToLock(s).forEach(b=>{b.disabled=true;});
     }
     function queue(s, delay) {
+      if (s.estimateProblem) return;
       clearTimeout(s.poll);
       s.poll = setTimeout(() => { if (live(s) && !s.pending) void send(s, s.data?"view":"join"); },delay);
+    }
+
+    function closeEstimateStage() {
+      for (const id of ["inspect","quit","numeric"]) {
+        const panel=document.getElementById(id);
+        if (panel?.open && !document.getElementById("show")?.dataset.daily) panel.close();
+      }
+    }
+
+    function pauseEstimates(s) {
+      if (!live(s)) return;
+      clearTimeout(s.poll);
+      // Invalidate an overlapping view and replace the modal independently of
+      // the failed renderer. Never retransmit an estimate or a rematch vote.
+      ++s.serial;
+      s.pending=false;
+      const failure=s.estimateProblem??={attempt:0};
+      try { window.R6?.hide?.(); } catch { /* the shell owns recovery */ }
+      closeEstimateStage();
+      s.stageKey="";s.rosterKey="";s.confirm=null;
+      $("Connection").textContent="Paused";
+      $("Exit").hidden=true;
+      $("Standings").hidden=true;
+      stage.replaceChildren(el("h2","","Give or Take paused"),
+        el("p","","The game screen couldn’t load. The server clock is still running. Retry or reopen Trivia Rush."));
+      list.replaceChildren();
+      const delay=[1000,2000,4000][failure.attempt++];
+      message(delay ? "Checking for the game screen…" : "Automatic retries stopped.", "Retry");
+      if (delay) s.poll=setTimeout(()=>retryEstimates(s),delay);
+    }
+
+    function retryEstimates(s) {
+      if (!s.estimateProblem || !live(s) || s.pending) return;
+      clearTimeout(s.poll);
+      if (!estimatesReady()) return pauseEstimates(s);
+      void send(s,s.data?"view":"join",null,false,true);
     }
 
     function accept(s,data,latency) {
@@ -795,11 +850,24 @@
         s.lastWin=null;
         s.nextPreview=0;
       }
-      if(data.estimation){const next=window.R6?.show(s,previous,(kind,pick)=>send(s,kind,pick));queue(s,next);return;}
-      window.R6?.hide();
+      if(data.estimation || data.phase?.startsWith("estimate_")){
+        try {
+          if (!data.estimation || !estimatesReady()) return pauseEstimates(s);
+          const next=window.R6.show(s,previous,(kind,pick)=>send(s,kind,pick));
+          if (!Number.isFinite(next) || next<=0) return pauseEstimates(s);
+          s.estimateProblem=null;
+          queue(s,next);
+        } catch { pauseEstimates(s); }
+        return;
+      }
+      s.estimateProblem=null;
+      window.R6?.hide?.();
+      if (data.phase==="lobby" && !estimatesReady() && document.getElementById("numeric")) {
+        $("Connection").textContent="Reopen for Give or Take";
+      }
       drawStage(s,previous);
       drawRoster(s);
-      window.R6?.roster(data);
+      window.R6?.roster?.(data);
       window.TriviaRushAudio?.party(previous, data, player(data, data.me), s.end);
       if (data.phase === "question" && data.mine == null && (!data.deadline || s.end > performance.now())) {
         const { prompt, options } = data.question;
@@ -833,8 +901,8 @@
       return stage.querySelectorAll(s.data?.phase === "final" ? "button[data-party]" : "button");
     }
 
-    async function send(s, kind, choice, interactive=false) {
-      if (!live(s) || s.pending) return;
+    async function send(s, kind, choice, interactive=false, recovery=false) {
+      if (!live(s) || s.pending || (s.estimateProblem && !recovery)) return;
       if (["answer","suggest","lock","swap","bank"].includes(kind)) window.TriviaRushVoice?.stop("party");
       if (kind === "answer" || kind === "lock") {
         window.TriviaRushAudio?.partyLock?.();
@@ -844,7 +912,7 @@
       let start = performance.now();
       const serial = ++s.serial;
       const fresh = () => live(s) && s.serial === serial;
-      s.pending = kind!=="view";
+      s.pending = kind!=="view" || recovery;
       if (s.pending && !s.data?.estimation) {
         if (["lobby","final"].includes(s.data?.phase)) s.pendingFocus = document.activeElement?.dataset;
         buttonsToLock(s).forEach(b=>{if (!b.closest("#partyStandings")) b.disabled=true;});
@@ -879,13 +947,23 @@
         accept(s,response.data,performance.now()-start);
       } catch (error) {
         if (!fresh()) return;
-        if(s.data?.estimation)window.R6?.interrupted();
         const code=error?.code;
+        if (code==="PT410" && error.message?.includes("Give or Take")) {
+          if (!s.data?.estimation) s.data=null;
+          return pauseEstimates(s);
+        }
+        if (recovery && !verifying && !["PT403","PT410","PT423","22023"].includes(code)) {
+          return pauseEstimates(s);
+        }
+        if(s.data?.estimation) {
+          try { window.R6?.interrupted?.(); } catch { return pauseEstimates(s); }
+        }
         if (verifying || ["PT403","PT410","PT423","22023"].includes(code)) {
+          s.estimateProblem=null;
           window.TriviaRushVoice?.stop("party");
           window.TriviaRushAudio?.enter("party");
           shop?.endLobby();
-          window.R6?.hide();
+          try { window.R6?.hide?.(); } catch { closeEstimateStage(); }
           s.data=null;
           s.panel=null;
           s.stageKey="";
@@ -1067,6 +1145,7 @@
       if (kind==="history" || kind==="competition") return openPanel(current,kind);
       if (kind==="stay") { $("Exit").hidden=true; stage.focus(); return; }
       if (kind==="leave") return reset();
+      if (kind==="retry" && current.estimateProblem) return retryEstimates(current);
       if (kind==="retry") return void send(current,current.data?"view":"join",null,current.needsConsent);
       if (kind==="confirm" && current.confirm) {
         const action=current.confirm;
@@ -1097,6 +1176,12 @@
       if (!s) return;
       try { await s.sdk.commands.openInviteDialog(); }
       catch { if (live(s)) message("Friends can join from this Activity in Discord."); }
+    });
+    document.addEventListener("trivia-rush:estimates-ready",()=>{
+      const s=current;
+      if (!s || !live(s) || s.pending || !estimatesReady()) return;
+      if (s.estimateProblem) retryEstimates(s);
+      else if (s.data?.phase==="lobby") queue(s,100);
     });
     window.addEventListener("online",()=>{
       const s=current;

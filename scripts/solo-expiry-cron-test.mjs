@@ -7,6 +7,7 @@ import { testDailyGoalConcurrency } from "./daily-goals-test.mjs";
 import { testCoinShopConcurrency } from "./coin-shop-test.mjs";
 import { testMasteryConcurrency } from "./mastery-concurrency-test.mjs";
 import { testPartyConcurrency } from "./party-concurrency-test.mjs";
+import { unattended, testEstimateConcurrency } from "./r7a/native-test.mjs";
 import { testWalletConcurrency } from "./wallet-concurrency-test.mjs";
 
 const root = resolve(import.meta.dirname, "..");
@@ -16,9 +17,10 @@ const files = [
   "scripts/test-supabase-bootstrap.sql",
   ...migrations.map(name => `supabase/migrations/${name}`),
   "supabase/seed.sql",
-  "scripts/solo-expiry-cron-test.sql"
+  "scripts/r7a/fixtures.sql"
 ];
-const sql = files.map(file => readFileSync(resolve(root, file), "utf8")).join("\n");
+const sql = [...files.map(file => readFileSync(resolve(root, file), "utf8")), unattended,
+  readFileSync(resolve(root,"scripts/solo-expiry-cron-test.sql"),"utf8")].join("\n");
 const container = execFileSync("docker", [
   "run", "--rm", "--detach", "--network", "none", "--user", "postgres", "--tmpfs", "/tmp:mode=1777",
   "--entrypoint", "sh", "public.ecr.aws/supabase/postgres:17.6.1.159", "-ec",
@@ -40,6 +42,7 @@ try {
     client.stdin.on("error", reject);
     client.stdin.end(input);
   });
+  await testEstimateConcurrency(query);
   await testPartyConcurrency(query);
   await testWalletConcurrency(query);
   await testMasteryConcurrency(query);

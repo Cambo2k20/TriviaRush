@@ -1,5 +1,9 @@
 # Trivia Rush roadmap
 
+## [R7A recovery](r7a.md) · Release candidate
+
+Track FIX-001 through FIX-004 and the remaining R7 work in the [main backlog](https://github.com/Cambo2k20/TriviaRush/issues/126). The release still needs integration review and real device verification. The Sport correction is tracked separately as FIX-013.
+
 ## Private parties · Phase 1 · Awaiting release
 
 Phase 1 adds standalone private rooms with manual code entry. A universal Home, linked identities, shared invite links and joining an existing Discord Activity from the browser remain proposals.
