@@ -6,7 +6,7 @@
   background:linear-gradient(110deg,#182847,#141e3a); color:#f4f6ff;
 }
 #globalPlayerProfile, #globalPlayerWallet {
-  min-width:0; color:inherit; border:0; background:transparent; padding:0; text-align:left;
+  min-width:44px; min-height:44px; color:inherit; border:0; background:transparent; padding:0; text-align:left;
   cursor:pointer; font:inherit;
 }
 #globalPlayerProfile { flex:1 1 auto; overflow:hidden; }
@@ -26,8 +26,9 @@
 .rush-player-decoration { min-width:0; max-width:100%; display:inline-block; vertical-align:middle; }
 body.rush-global-player-active .header-actions .global-progression-chip { display:none!important; }
 @media(max-width:759px) {
-  #globalPlayerBar { margin:0; gap:6px; padding:4px 7px; }
+  #globalPlayerBar { margin:0; gap:6px; padding:2px 7px; }
   #globalPlayerProgress { flex-basis:82px; font-size:.65rem; }
+  .rush-player-look { padding:2px; }
   .rush-player-look .rush-player-avatar { width:32px; height:32px; flex-basis:32px; }
   #globalPlayerWallet { font-size:.85rem; }
 }

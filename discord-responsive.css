@@ -2540,3 +2540,22 @@ body.rush-global-player-active.shared-mode-navigation-ready:is([data-active-scre
     grid-template-areas:"brand audio" "identity identity";
   }
 }
+
+/* The shared identity consumes one header row. Retain full touch targets and
+   enough clearance above the fixed dock on short, large-text phone layouts. */
+@media (max-width:759px) and (max-height:760px) {
+  body.rush-global-player-active.trivia-shell-ready #startScreen.home-screen-v2 .home-selection-row {
+    margin-top:6px;
+    padding-bottom:6px;
+  }
+  body.rush-global-player-active.trivia-shell-ready #startScreen.home-screen-v2 .home-hero-v2 > .eyebrow {
+    margin-top:8px;
+    margin-bottom:4px;
+  }
+  body.rush-global-player-active #startScreen .home-personal { margin-block:4px 8px; }
+  body.rush-global-player-active #startScreen [data-open-daily] {
+    min-height:44px;
+    margin-top:7px;
+    padding-block:7px;
+  }
+}

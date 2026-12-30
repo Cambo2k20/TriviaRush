@@ -68,7 +68,7 @@
       lastRead = Date.now();
       try {
         const {data, error} = await rpc("get_my_player_card");
-        if (epoch === version && ticket === serial && !error && data && typeof data === "object") paint(data);
+        if (epoch === version && ticket === serial && !error && data && typeof data === "object" && !Array.isArray(data)) paint(data);
       } catch {} finally {
         if (epoch === version && ticket === serial) {
           inFlight = false;
