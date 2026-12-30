@@ -186,6 +186,8 @@
       if (audio && sound) audio.append(sound);
       // Keep keyboard order equal to the visible order on each surface.
       if (alerts && rankings) rankings.after(alerts);
+      const shop = state.headerActions.querySelector("#globalShopButton");
+      if (rankings && shop) rankings.after(shop);
       document.body.appendChild(state.headerActions);
     } else if (state.headerActions.parentElement === document.body) {
       if (alerts && rankings) rankings.before(alerts);
@@ -254,6 +256,7 @@
     configureUtility(document.querySelector("#homeButton"), "Home");
     configureUtility(document.querySelector("#notificationButton"), "Alerts", "Notifications");
     configureUtility(document.querySelector("#leaderboardButton"), "Rankings", "Leaderboard");
+    configureUtility(document.querySelector("#globalShopButton"), "Shop");
     configureUtility(document.querySelector("#accountButton"), "Account");
     configureUtility(document.querySelector("#soundToggle"), "Sound");
     // The dock follows width alone. Keep the mobile replay order when a

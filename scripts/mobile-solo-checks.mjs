@@ -57,6 +57,11 @@ export async function checkSoloHome(browser, url, topics, capture, desktop = fal
         const now = Date.now();
         const iso = offset => new Date(now + offset).toISOString();
         if (method === "get_question_categories") return ok(topics);
+        if (method === "get_my_player_card") return ok({
+          balance:205, appearance:{title:"Quiz Master",cosmetics:{portrait:"portrait_sir_waddles"}},
+          progression:{level:8,total_xp:2450,progress_percent:68}
+        });
+        if (method === "get_visible_player_looks") return ok({});
         const saved = { run_id: "saved", category_id: "history", ends_at: iso(48000),
           score: 720, questions_answered: 5, correct_answers: 4, streak: 2 };
         if (method === "get_game_recovery") return ok(location.search.includes("saved")
@@ -171,6 +176,8 @@ export async function checkSoloHome(browser, url, topics, capture, desktop = fal
   await tap("#partyLeave");
   await visible(start);
   await at(goal).filter({hasText:"2,567"}).waitFor();
+  await at("#globalPlayerCoins").filter({hasText:"205"}).waitFor();
+  assert.equal(await at("#globalPlayerProfile [data-portrait=portrait_sir_waddles]").count(),1);
   await page.evaluate(topics => {
     window.progress = () => dispatchEvent(new CustomEvent("trivia-rush:category-progression", {detail:{
       categories: topics.map((topic,i) => ({id:topic.category_id, level: 3+i%6, progressPercent: 63,
@@ -191,6 +198,9 @@ export async function checkSoloHome(browser, url, topics, capture, desktop = fal
       assert.deepEqual(await at("#modeNavigation button:visible").allInnerTexts(),["Solo","Party","Duels"]);
       assert.equal(await at(".party-entry:visible").count(),0);
       for (const control of ["#soloModeButton",party,"#duelButton",picker]) await clear(control);
+      await clear("#globalPlayerProfile");
+      await clear("#globalPlayerWallet");
+      assert.ok(await at("#globalShopButton").isVisible());
       const space=await clear(start);
       if (width===320) await at(daily).scrollIntoViewIfNeeded();
       const dailySpace=await clear(daily);
@@ -295,6 +305,8 @@ export async function checkSoloHome(browser, url, topics, capture, desktop = fal
   assert.equal(await at(goal).innerText(),"Solo challenge");
   assert.equal(await at("#startHighScore").textContent(),"");
   assert.equal(await at("#homeRankList li").count(),0);
+  assert.equal(await at("#globalPlayerBar").isVisible(),false);
+  assert.equal(await at("#globalShopButton").isVisible(),false);
   assert.equal(await at(party + ":visible,[data-open-daily]:visible,.party-entry:visible").count(),0);
   assert.doesNotMatch(await at("#dailyEntryHint").textContent(),/Completed/);
   await page.waitForFunction(() => window.pending.length===2);

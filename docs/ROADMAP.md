@@ -95,3 +95,7 @@ These are planning estimates for a small friend group. They are open to revision
 - Play a two-person race and a four-person Climb in Discord. Record any interruptions, repeated prompts or confusing controls.
 - Check the [open issues](KNOWN_ISSUES.md) against the latest code. Prioritise incorrect results or blocked access over new features.
 - Give the selected milestone a name, a short scope and observable completion checks. Move it to **Delivered** after verifying the release.
+
+### IDEA-002 — shared progression and customisation
+
+Implementation candidate: global player header and wallet, collection access outside Party, equipped cosmetics on ranking/social/duel cards, and refreshed balance after existing authoritative receipts. No new earning rules or catalogue items. Requires review, migration and authorised release; do not mark live before verification. Discord web sign-in remains a separate proposal.

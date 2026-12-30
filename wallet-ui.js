@@ -61,6 +61,7 @@
       slot.append(breakdown);
     }
     slot.hidden = false;
+    if (!pending) window.dispatchEvent(new Event("trivia-rush:reward-rendered"));
   };
 
   window.createRushWallet = readWallet => {

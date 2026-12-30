@@ -2,6 +2,7 @@
 (()=>{
  let current=null
  let finalState=null
+ const wardrobeUrl=new URL('wardrobe.html',document.currentScript?.src||location.href)
  const request=args=>Promise.resolve(window.triviaRushSupabaseClient.rpc('rush_collection',{p_args:args}))
  function results(d){
    if(!['estimate_final','final'].includes(d.phase)||!d.players.some(p=>p.seat===d.me&&p.playing)){
@@ -72,33 +73,37 @@
    dialog.close()
    dialog.remove()
    refresh()
+   window.dispatchEvent(new Event("trivia-rush:collection-changed"))
  }
  window.rushWardrobe={
   close,results,
-  open(parent,refresh){
-   if(current||!parent.open)return
+  open(parent,refresh,tab="characters",canOpen=()=>!!parent?.open){
+   if(current||!canOpen())return
    const dialog=document.createElement('dialog')
    dialog.id='rushCollection'
    dialog.setAttribute('aria-label','Rush Collection')
    const frame=document.createElement('iframe')
    frame.title='Characters, My Style and Shop'
-   frame.src=new URL('wardrobe.html',document.currentScript?.src||document.querySelector('script[src$="collection-parent.js"]').src).href
+   frame.src=new URL('#'+tab,wardrobeUrl).href
    dialog.append(frame)
    document.body.append(dialog)
    // Fetch only on demand, in parallel with the frame. Never share reads across openings.
    const opening=request({}).catch(()=>null)
-   current={dialog,frame,refresh,parent,opening}
+   current={dialog,frame,refresh,parent,opening,canOpen}
    dialog.oncancel=e=>{e.preventDefault();close()}
    dialog.showModal()
   },
   parent:()=>current?.parent,
+  isOpen:()=>!!current,
+  closeGlobal:()=>{if(current&&!current.parent)close()},
   async request(args,source){
    const active=current
-   if(!active||active.frame.contentWindow!==source||!active.parent.open)throw Error()
+   if(!active||active.frame.contentWindow!==source||!active.canOpen())throw Error()
    const pending=!Object.keys(args).length&&active.opening
    active.opening=null
    const response=await (pending||request(args))
-   if(current!==active||!active.parent.open||response?.error||!response?.data)throw Error()
+   if(current!==active||!active.canOpen()||response?.error||!response?.data)throw Error()
+   if(Object.keys(args).length)window.dispatchEvent(new Event("trivia-rush:collection-changed"))
    return response.data
   }
  }

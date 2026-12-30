@@ -124,3 +124,7 @@ Show the outcome and next action before private rewards. Keep the score save war
 | 320 × 640 narrow phone | Test long aliases and answers, text wrapping, scrolling and safe exits without horizontal overflow. |
 
 Run `npm run test:frontend` for behaviour and layout assertions. Follow with a rendered check at the affected sizes. A DOM assertion cannot show whether the footer covers a row.
+
+### Shared player identity (IDEA-002)
+
+Signed-in players see their equipped appearance, global XP/level and private Rush Coin balance in a compact shared header. Shop opens the existing collection without joining Party; the wallet opens Account. Hide the header and Shop during timed play and picture-in-picture. Rankings, friends and duel results render only equipped public appearance, with a plain-name fallback. Party retains its existing lobby card, entry point and server-authoritative receipts.

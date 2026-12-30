@@ -2515,3 +2515,47 @@ body.trivia-shell-ready #startScreen .home-category-browser {
   #partyDialog[data-phase="lobby"] .pr-meta button { padding-inline: 7px; }
   #partyDialog[data-phase="lobby"] .pr-actions button { padding-block: 8px; }
 }
+
+/* Shared account card: extend the established header grid without altering guest
+   layouts or moving the mode navigation. Keep these in the final responsive layer. */
+body.rush-global-player-active.shared-mode-navigation-ready .topbar,
+body.rush-global-player-active.trivia-shell-ready.shared-mode-navigation-ready .topbar {
+  grid-template-areas:"brand utilities" "identity identity" "mode mode";
+}
+@media (max-width:759px) {
+  body.rush-global-player-active.trivia-shell-ready.shared-mode-navigation-ready .topbar {
+    grid-template-areas:"brand audio" "identity identity" "mode mode";
+  }
+}
+body.rush-global-player-active.shared-mode-navigation-ready:is([data-active-screen="resultsScreen"],[data-active-screen="duelResultsScreen"]) .topbar {
+  grid-template-areas:"brand utilities" "identity identity";
+}
+@media (min-width:760px) and (max-height:500px) and (pointer:coarse) {
+  body.rush-global-player-active.shared-mode-navigation-ready.trivia-page-active .topbar {
+    grid-template-areas:"brand utilities audio" "identity identity identity" "mode mode mode";
+  }
+}
+@media(max-width:759px) {
+  body.rush-global-player-active.trivia-shell-ready.shared-mode-navigation-ready:is([data-active-screen="resultsScreen"],[data-active-screen="duelResultsScreen"]) .topbar {
+    grid-template-areas:"brand audio" "identity identity";
+  }
+}
+
+/* The shared identity consumes one header row. Retain full touch targets and
+   enough clearance above the fixed dock on short, large-text phone layouts. */
+@media (max-width:759px) and (max-height:760px) {
+  body.rush-global-player-active.trivia-shell-ready #startScreen.home-screen-v2 .home-selection-row {
+    margin-top:6px;
+    padding-bottom:6px;
+  }
+  body.rush-global-player-active.trivia-shell-ready #startScreen.home-screen-v2 .home-hero-v2 > .eyebrow {
+    margin-top:8px;
+    margin-bottom:4px;
+  }
+  body.rush-global-player-active #startScreen .home-personal { margin-block:4px 8px; }
+  body.rush-global-player-active #startScreen [data-open-daily] {
+    min-height:44px;
+    margin-top:7px;
+    padding-block:7px;
+  }
+}

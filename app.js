@@ -427,6 +427,17 @@
     rpc: readOptionalRpc,
     refreshWallet: () => wallet?.refresh()
   });
+  const identity = window.createGlobalPlayerIdentity?.({
+    rpc: readOptionalRpc,
+    openShop: () => shop?.openGlobal(),
+    closeShop: () => shop?.closeGlobal(),
+    openAccount: () => openAccountDialog(),
+    openWallet: () => {
+      openAccountDialog();
+      const section = document.querySelector("#accountWallet");
+      if (section) { section.open = true; section.scrollIntoView?.({block:"nearest"}); }
+    }
+  });
   const mastery = window.createMasteryTitles?.({
     readAll: () => readOptionalRpc("get_my_titles"),
     equipAll: id => readOptionalRpc("equip_title", { p_title_id: id }),
@@ -642,6 +653,7 @@
     clearReview();
     if (reviewDialog.open) reviewDialog.close();
     playerPrivacy?.reset();
+    identity?.reset();
     shop?.setPlayer(null);
     wallet?.setAvailable(false);
     mastery?.setAvailable(false);
@@ -1076,6 +1088,7 @@
       !isRecovery;
     const canManageRewards = showManage && state.profile?.id === state.user.id;
     shop?.setPlayer(canManageRewards ? state.user.id : null, playerName);
+    identity?.setPlayer(canManageRewards ? state.user.id : null, playerName, state.profile?.account_number);
     wallet?.setAvailable(canManageRewards);
     mastery?.setAvailable(canManageRewards, state.user?.id);
 
@@ -2586,6 +2599,7 @@
       screen === elements.duelWaitingScreen ||
       screen === elements.duelGameScreen;
 
+    identity?.sync();
     window.TriviaRushAudio?.screen();
 
     if (screen === elements.startScreen) void loadHomeRankings();
@@ -3343,11 +3357,14 @@
     const score = document.createElement("strong");
     item.classList.toggle("is-player", Boolean(isPlayer));
     rank.textContent = "#" + formatLeaderboardInteger(row.leaderboard_rank);
-    name.textContent = isPlayer ? "You" : row.display_name;
+    const nameText = document.createElement("span");
+    nameText.textContent = isPlayer ? "You" : row.display_name;
+    name.append(nameText);
     appendDiscordName(name, row.discord_identity);
     score.textContent = formatLeaderboardInteger(row.high_score);
     item.append(rank, name, score);
     elements.homeRankList.append(item);
+    identity?.decorate(nameText, isPlayer ? "You" : row.display_name, row.account_number);
   }
 
   async function loadLeaderboard() {
@@ -3800,6 +3817,7 @@
       `;
 
       appendDiscordName(card.querySelector(".leaderboard-podium-player"), row.discord_identity);
+      identity?.decorate(card.querySelector(".leaderboard-player-line strong"), row.display_name, row.account_number);
       fragment.appendChild(card);
     });
 
@@ -3902,6 +3920,7 @@
     `;
 
     appendDiscordName(article.querySelector(".leaderboard-player"), row.discord_identity);
+    identity?.decorate(article.querySelector(".leaderboard-player-line strong"), row.display_name, row.account_number);
     return article;
   }
 
@@ -4427,6 +4446,7 @@
       );
       appendDiscordName(row.querySelector(".social-row-copy"), player.discord_identity);
       elements.duelLeaderboard.appendChild(row);
+      identity?.decorate(row.querySelector(".social-row-copy strong"), `#${player.leaderboard_rank} ${player.display_name}`, player.account_number);
     });
     if (!rows.length) {
       renderEmpty(elements.duelLeaderboard, "No completed duels yet.");
@@ -5555,6 +5575,7 @@
     elements.duelFinalSelfScore.textContent = Number(self.score || 0).toLocaleString();
     elements.duelFinalOpponentName.textContent = opponent.display_name || "Opponent";
     elements.duelFinalOpponentScore.textContent = Number(opponent.score || 0).toLocaleString();
+    identity?.decorate(elements.duelFinalOpponentName, opponent.display_name || "Opponent", opponent.account_number);
     state.rematchSettings = {
       category: data.category_id,
       duration: Number(String(data.game_mode || "duel_60").split("_")[1]),
