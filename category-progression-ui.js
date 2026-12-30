@@ -168,7 +168,7 @@
           </div>
           <strong id="accountCategoryMasteryTotal" class="category-mastery-total">0 XP</strong>
         </div>
-        <p class="category-mastery-copy">Correct answers build a separate level in each category.</p>
+        <p class="category-mastery-copy">Correct answers in Timed Solo, Duels, Party Rush and The Climb build a separate level for each subject.</p>
         <div id="accountCategoryMasteryGrid" class="category-mastery-grid"></div>
       `;
 

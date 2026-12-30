@@ -151,3 +151,21 @@
   .new-award { margin-top: 5px; }
   .new-award button { flex-grow: 1; }
 }
+
+/* Keep the guide available offline and independent of reward receipts. */
+#rewardGuide { margin-top: 10px; border: 1px solid var(--outline); border-radius: 14px; background: #0b162c70; }
+#rewardGuide summary { display: flex; align-items: center; gap: 9px; padding: 11px 12px; min-height: 46px; font-size: .91rem; font-weight: 750; list-style: none; cursor: pointer; }
+#rewardGuide summary::-webkit-details-marker { display: none; }
+#rewardGuide summary svg { flex: none; color: var(--cyan); }
+#rewardGuide summary::after { content: ""; width: 7px; height: 7px; margin: 0 3px 3px auto; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+#rewardGuide[open] summary::after { transform: rotate(225deg); margin-block: 4px 0; }
+#rewardGuide summary:focus-visible { outline: 2px solid var(--yellow); border-radius: 12px; }
+#rewardGuide .reward-rules { padding: 0 14px 14px; text-align: left; font-size: .82rem; line-height: 1.55; color: #c6d4ed; overflow-wrap: anywhere; }
+#rewardGuide .reward-rules p { margin: 0; font: inherit; color: inherit; }
+#rewardGuide .reward-rules p + p { margin-top: 9px; }
+#rewardGuide b { color: var(--cyan); }
+#rewardGuide h3 { color: var(--yellow); font-size: 1.12rem; margin: 14px 0 5px; }
+#rewardGuide dl { margin: 0 0 12px; }
+#rewardGuide dt { border-top: 1px solid var(--outline); font-weight: 750; padding-top: 9px; color: #fff; }
+#rewardGuide dd { margin: 2px 0 10px; }
+#accountMastery #masteryProgress { overflow-wrap: anywhere; }

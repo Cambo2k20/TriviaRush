@@ -39,13 +39,15 @@ The last two titles recognise saved levels, using the fixed list in the [catalog
 
 ## Daily goals
 
+The board shows the qualifying modes on both the account page and game results. Open **Account → How rewards work** for a breakdown by mode. Give or Take, Daily Trivia, Give or Take Daily and past daily practice do not count towards these goals. The Daily in the rules below means the server daily challenge.
+
 The same set rotates for everyone at midnight UTC, starting with A on 26 December 2026. The first two goals work alone. The third uses multiplayer Party Rush or a team Climb. The amounts below apply only during an approved bonus trial.
 
 | Set | Play · 5 coins | Knowledge · 10 coins | Together · 10 coins |
 | --- | --- | --- | --- |
-| A | Finish one game | Give six correct answers | Finish two multiplayer lobby games |
-| B | Answer five questions | Get three right in one game | Finish both a group race and a team Climb |
-| C | Finish two games | Get two medium or hard questions right | Answer six questions in multiplayer lobby games |
+| A | Finish one game | Give six correct answers | Finish two games of multiplayer Party Rush or team Climb |
+| B | Answer five questions | Get three right in one game | Finish multiplayer Party Rush and team Climb once each |
+| C | Finish two games | Get two medium or hard questions right | Answer six questions in multiplayer Party Rush or team Climb |
 
 A finish can complete multiple goals. Each slot counts once per profile per UTC day, across servers and devices. The maximum is 15 coins alone or 25 including multiplayer. Existing Daily and first-win payments are separate. The result shows progress as of that game. Reopen Account for the current day.
 

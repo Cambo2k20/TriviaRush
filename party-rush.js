@@ -397,7 +397,7 @@
         }
         copy.append(alias);
         if ((lobby || ranked) && p.title) copy.append(el("small","pr-title",p.title));
-        let info = lobby ? "Level " + p.level + (p.seat===d.host ? " · Host" : "") :
+        let info = lobby ? "Global Lv " + p.level + (p.seat===d.host ? " · Host" : "") :
           !p.playing ? "Watching" : !p.online ? (p.left ? "Left" : "Reconnecting") : p.hits + " correct";
         if (p.playing && p.online && reveal) info = p.choice == null ? "Time out" :
           labels[p.choice] + " · " + seconds(p.ms) + (p.fastest ? " · Fastest" : "");

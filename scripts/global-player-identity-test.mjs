@@ -22,7 +22,7 @@ const model = w.createGlobalPlayerIdentity({
 assert.equal(d.querySelector("#globalPlayerBar").hidden,true);
 model.setPlayer("a","Cambo",123);
 await tick();
-assert.match(d.querySelector("#globalPlayerLevel").textContent,/Level 7/);
+assert.match(d.querySelector("#globalPlayerLevel").textContent,/Global Level 7 1,050 XP/);
 assert.equal(d.querySelector("#globalPlayerCoins").textContent,"20");
 assert.equal(d.querySelector("#globalPlayerProfile [data-portrait]").dataset.portrait,"portrait_sir_waddles");
 d.querySelector("#globalShopButton").click(); d.querySelector("#globalPlayerWallet").click(); d.querySelector("#globalPlayerProfile").click();

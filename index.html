@@ -16,7 +16,7 @@
   <link rel="stylesheet" href="category-progression-ui.css?v=2">
   <link rel="stylesheet" href="wallet-ui.css?v=2">
   <link rel="stylesheet" href="mastery-ui.css?v=2">
-  <link rel="stylesheet" href="achievement-ui.css?v=1">
+  <link rel="stylesheet" href="achievement-ui.css?v=2">
   <link rel="stylesheet" href="shop.css?v=1">
   <link rel="stylesheet" href="cosmetics.css?v=1">
   <link rel="stylesheet" href="home-redesign.css?v=8">
@@ -39,7 +39,7 @@
   <link rel="stylesheet" href="estimate.css?v=2">
   <link rel="stylesheet" href="looks.css">
   <link rel="stylesheet" href="private-party.css?v=2">
-  <link rel="stylesheet" href="global-player.css?v=3">
+  <link rel="stylesheet" href="global-player.css?v=4">
   <link rel="stylesheet" href="daily-hub.css?v=5">
   <link rel="stylesheet" href="discord-responsive.css?v=22">
   <script src="r6-config.js"></script>
@@ -810,6 +810,35 @@
         <button id="walletRefresh" class="text-button" type="button">Refresh</button>
       </details>
       <details id="accountMastery" hidden></details>
+      <details id="rewardGuide">
+        <summary>
+          <svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.2"/></svg>
+          How rewards work
+        </summary>
+        <div class="reward-rules">
+          <p><b>Global level</b> grows with XP from Timed Solo and Duels. Your Party lobby shows this same account level.</p>
+          <p><b>Category mastery</b> tracks each subject separately. Correct answers earn 10, 15 or 25 category XP on easy, medium or hard questions. Find your next title under Titles &amp; goals.</p>
+          <p><b>Daily goals</b> reset at midnight UTC. Only multiplayer Party Rush and team Climb count towards the group goal. Open Titles &amp; goals for today’s targets.</p>
+          <h3>What counts in each mode?</h3>
+          <dl>
+            <dt>Timed Solo</dt>
+            <dd>Global and category XP. Submit at least three answers to earn 10 coins and progress towards daily goals.</dd>
+            <dt>Live and turn-based Duels</dt>
+            <dd>Global and category XP. A win on score pays 20 coins when both players answer at least half their questions. Duels are outside daily goals.</dd>
+            <dt>Party Rush</dt>
+            <dd>Category XP and daily goals. Answer at least half the questions to qualify. In multiplayer, earn 20 coins plus 2 per correct answer, 15 for a win and 25 for your first win of the UTC day. Playing alone pays 10 for answering at least five of nine.</dd>
+            <dt>The Climb</dt>
+            <dd>Category XP and daily goals. Suggest an answer or take a captain action to qualify. Your first graded choice on each step counts for XP. Bank, reach the summit or fall back to a checkpoint for 0–150 coins per player.</dd>
+            <dt>Server daily challenge</dt>
+            <dd>Submit at least three answers. Your first qualifying finish across servers each UTC day counts towards daily goals and pays 30 coins, plus 20 for a perfect score.</dd>
+            <dt>Daily Trivia and Give or Take Daily</dt>
+            <dd>Ranked games count towards daily results and streaks. Practice stays unranked. These challenges are separate from the server daily, XP, coins and daily goals.</dd>
+            <dt>Regular Give or Take</dt>
+            <dd>Play for scores and personal bests. This mode awards no XP, coins or daily goal progress.</dd>
+          </dl>
+          <p>Use a permanent account and finish the game. Passes and timeouts do not count as submitted answers. Watching or leaving early earns no coins.</p>
+        </div>
+      </details>
     </div>
 
     <button id="privacyButton" type="button" class="secondary-button" aria-haspopup="dialog">Privacy &amp; safety</button>
@@ -1499,8 +1528,8 @@
   <script src="runtime-config.js?v=2"></script>
   <script src="vendor/supabase.js"></script>
   <script src="social-rpc-bridge.js?v=3"></script>
-  <script src="progression-ui.js?v=4"></script>
-  <script src="category-progression-ui.js?v=10"></script>
+  <script src="progression-ui.js?v=5"></script>
+  <script src="category-progression-ui.js?v=11"></script>
   <script src="vendor/discord-embedded-app-sdk.js"></script>
   <script src="server-membership.js?v=1"></script>
   <script src="match-audio.js?v=7"></script>
@@ -1512,8 +1541,8 @@
   <script src="daily-hub.js?v=5"></script>
   <script src="player-privacy.js?v=1"></script>
   <script src="wallet-ui.js?v=5"></script>
-  <script src="achievement-ui.js?v=1"></script>
-  <script src="mastery-ui.js?v=2"></script>
+  <script src="achievement-ui.js?v=2"></script>
+  <script src="mastery-ui.js?v=3"></script>
   <script src="cosmetics.js?v=2"></script>
   <script src="shop.js?v=4"></script>
   <script src="voice-answers.js?v=1"></script>
@@ -1522,10 +1551,10 @@
   <script src="party-competition.js?v=6"></script>
   <script src="party-social.js?v=3"></script>
   <script src="private-party.js"></script>
-  <script src="party-rush.js?v=31"></script>
+  <script src="party-rush.js?v=32"></script>
   <script src="estimate.js?v=4"></script>
   <script type="module" src="r6-client.js?v=6"></script>
-  <script src="global-player.js?v=2"></script>
+  <script src="global-player.js?v=3"></script>
   <script src="app.js?v=75"></script>
   <script src="social-redesign.js?v=9"></script>
   <script src="home-redesign.js?v=10"></script>

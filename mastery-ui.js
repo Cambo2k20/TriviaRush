@@ -152,8 +152,8 @@
       if (symbol) topic.prepend(symbol.cloneNode(true));
       topic.style.setProperty("--category-accent", card?.style.getPropertyValue("--category-accent") || "var(--cyan)");
       select.value = id;
-      get("masteryProgress").textContent = `LV ${currentLevel} · ${number(currentXp)} XP · ` +
-        (next ? `${number(Math.max(0, next.requiredXp - currentXp))} XP to LV ${next.level}` : "All titles earned");
+      get("masteryProgress").textContent = `Category level ${currentLevel} · ${number(currentXp)} XP · ` +
+        (next ? `${number(Math.max(0, next.requiredXp - currentXp))} XP to LV ${next.level} · ${next.name}` : "All titles earned");
       bar.max = next?.requiredXp ?? 1;
       bar.value = next ? currentXp : 1;
       const chosen = preferred || group.find(title => title === inventory.equipped) ||

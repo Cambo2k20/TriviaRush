@@ -1,5 +1,9 @@
 # Trivia Rush known issues
 
+## R7E · Playtesting
+
+Verify that returning players recognise the lobby level as global and can find their next category title. Observe voluntary banking and continuation choices over three evenings with existing rates. Record the step, checkpoint, lifelines, group size and reasons for decisions without player identifiers. Separate terminal misses from protected retries and earlier games from sessions with earnings enabled. A simulated payout comparison cannot establish how players choose. Keep bonus activation and any economy change separate.
+
 ## R7D · Editorial follow-up
 
 The bank scan is automated. Remaining review flags need individual editorial decisions. Recheck direct evidence before signing off a card. The multi-room tests use a disposable database and simulated clients. Measure real server contention separately before changing capacity.
