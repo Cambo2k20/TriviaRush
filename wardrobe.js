@@ -2483,7 +2483,11 @@ let tab,chosen,filter,order,slot,scene,featured,focusItem,styleFilter,shopFilter
 let alias="You",owned,worn,draft,balance,track,fresh,masteryXP,counts;
 const has=id=>!id||owned.has(id);
 const isEquipped=i=>worn[i.slot]===i.id;
-const canBuy=i=>!!i?.price&&has(i.requires_owned_portrait)&&!has(i.id);
+let spending=false;
+const canBuy=i=>spending&&!!i?.price&&has(i.requires_owned_portrait)&&!has(i.id);
+const unavailable=i=>!isGoal(i)&&has(i.requires_owned_portrait)&&!has(i.id)&&!canBuy(i);
+const blocked=()=>spending?"Unavailable":"Purchases paused";
+const blockedButton=()=>'<button type="button" class="soft" disabled>'+blocked()+'</button>';
 const unowned=c=>c.pieces.filter(i=>!has(i.id));
 const cost=list=>list.reduce((s,i)=>s+i.price,0);
 const totalOwned=list=>list.filter(i=>has(i.id)).length;
@@ -2557,11 +2561,12 @@ function chipStatus(i){
   if(isEquipped(i))return "Equipped";
   if(fresh.has(i.id))return "New";
   if(has(i.id))return "Owned";
+  if(unavailable(i))return blocked();
   return !i.price||!has(i.requires_owned_portrait)?"Locked":"Available";
 }
 function indicator(i){
   const status=chipStatus(i);
-  return `<span class="seal ${status}">${status==="New"?"NEW":ico(({Owned:"check",Equipped:"style",Locked:"lock",Available:"shop"})[status])}<span class="sr">${status}</span></span>`;
+  return `<span class="seal ${unavailable(i)?"Locked":status}">${status==="New"?"NEW":ico(({Owned:"check",Equipped:"style",Locked:"lock",Available:"shop"})[status]||"lock")}<span class="sr">${status}</span></span>`;
 }
 function card(p,act="select",chosenId=chosen){
   const c=suit(p.id),active=p.id===chosenId;
@@ -2599,7 +2604,7 @@ function illustration(i){
 }
 function tile(i,act="inspect",mini=false){
   const current=draft[i.slot]===i.id,s=chipStatus(i);
-  const bottom=has(i.id)?`<span class="mint">${s}</span>`:i.price?cash(i.price):"Locked";
+  const bottom=has(i.id)?`<span class="mint">${s}</span>`:unavailable(i)?blocked():i.price?cash(i.price):"Locked";
   return btn(act+":"+i.id,`${illustration(i)}${indicator(i)}${mini?"":`<span class="tileName">${esc(i.name)}</span>
    <span class="tileBottom">${i.rarity?rarity(i):type[i.slot]}${bottom}</span>`}`,
    "gear "+(mini?"mini":""),`${i.name}, ${type[i.slot]}, ${s}${has(i.id)||!i.price?"":", "+i.price+" coins"}`,current);
@@ -2639,12 +2644,14 @@ function simulateScene(look,where,cl=""){
 
 function priceButton(i){
  if(has(i.id))return "";
+ if(unavailable(i))return blockedButton();
  if(!canBuy(i))return btn("reward:"+goalFor(i).id,ico("lock")+" How to earn","soft");
  return btn("buy:"+i.id,"Buy "+cash(i.price),"gold");
 }
 function fullButton(c){
  if(!has(c.portrait_id))return btn("reward:"+c.portrait_id,ico("lock")+" How to earn","soft");
  const left=unowned(c);
+ if(left.some(unavailable))return blockedButton();
  if(left.length)return btn("bundle:"+c.id,"Complete set "+cash(cost(left)),"gold");
  return `<span class="completed">${ico("trophy")} Set complete</span>`;
 }
@@ -2658,6 +2665,7 @@ function lookActions(){
    <small>${esc(item(worn.title)?.name||"Your current look")}</small></div><span class="completed">${ico("check")} Equipped</span></div>`;
  let primary=btn("wear",ico("check")+" Equip look","gold");
  if(compareWorn)primary=btn("compare",ico("eye")+" Show preview","mintBtn");
+ else if(locked&&unavailable(locked))primary=blockedButton();
  else if(locked)primary=btn("reward:"+goalFor(locked).id,ico("lock")+" How to earn","soft");
  else if(needs.length)primary=btn("basket","Buy items "+cash(cost(needs)),"gold");
  return `<div class="wearBar">${btn("changes",ico("layers")+diff.length+(diff.length===1?" change":" changes")+ico("next"),"reviewChanges","Review preview changes")}
@@ -2739,7 +2747,7 @@ function selectionSummary(i){
  const status=chipStatus(i);
  const detail=p&&c?btn("locate:"+i.id,"View set "+packCount(c),"smallLink"):
    isGoal(i)?btn("reward:"+i.id,(has(i.id)?"Goal":"How to earn")+ico("next"),"smallLink"):
-   canBuy(i)?priceButton(i):!has(i.id)?btn("reward:"+i.requires_owned_portrait,ico("lock")+" Unlock","smallLink"):"";
+   canBuy(i)||unavailable(i)?priceButton(i):!has(i.id)?btn("reward:"+i.requires_owned_portrait,ico("lock")+" Unlock","smallLink"):"";
  return `<div class="sampleBox">
    <div class="row"><div class="caption"><strong>${esc(i.name)}</strong><small>${i.rarity?rarity(i):esc(i.group||type[i.slot])} · ${status}</small></div>
    ${detail}${!isGoal(i)?tool("inspect:"+i.id,"info","Inspect "+i.name):""}</div></div>`;
@@ -2830,7 +2838,7 @@ function inspect(i){
    ${simulateScene(trial,sceneSlot[i.slot]||"profile")}
    <div class="row band">${`<strong>${esc(c?.name||"Standalone style")}</strong>${sampleLabel(i)}`}${tool("replay","reset","Replay scene")}</div>
    ${i.brief?`<p>${esc(i.brief)}</p>`:""}
-   ${!has(i.requires_owned_portrait)?`<p class="priceLock">${cash(i.price)} once you earn ${esc(c.name)}.</p>`:""}
+   ${!has(i.requires_owned_portrait)?`<p class="priceLock">Available once you earn ${esc(c.name)}.</p>`:""}
    <div class="choices">${btn("try:"+i.id,ico("style")+" Try in My Style","mintBtn")}${priceButton(i)}</div>`);
 }
 
@@ -2858,12 +2866,23 @@ function reveal(i,added=[]){
    <div class="choices">${btn("try:"+i.id,"Try on","mintBtn")}${c?btn("locate:"+i.id,"View set "+ico("arrow"),"gold"):""}</div>`,
    "prize "+(i.rarity||""));
 }
-function checkout(list){
+async function checkout(list){
+ if(pending||!list.length)return;
+ const oldPrices=list.map(i=>i.price);
+ // Get fresh prices and ownership before displaying any confirmation.
+ queue=[];
+ if(!await save({}))return;
  const open=list.filter(i=>!has(i.id));
- if(!open.length||!open.every(canBuy))return;
+ draw();
+ if(!open.length||!open.every(canBuy)){
+   closeDialog();
+   flash(!open.length?"Already in your collection.":spending?"An item is no longer available. Review your selection.":"Purchases are paused.");
+   return;
+ }
+ const changedQuote=open.length!==list.length||list.some((i,n)=>oldPrices[n]!==i.price);
  queue=open.map(i=>i.id);
  const total=cost(open),left=balance-total,rich=left>=0;
- modal(open.length>1?"Buy "+open.length+" items?":"Buy "+esc(open[0].name)+"?",`<p>Only missing pieces are included. Buying them keeps your current outfit equipped.</p>
+ modal(open.length>1?"Buy "+open.length+" items?":"Buy "+esc(open[0].name)+"?",`<p>${changedQuote?"Prices or ownership changed. Check the new total. ":""}Only missing pieces are included. Buying them keeps your current outfit equipped.</p>
   <div class="bill">${open.map(i=>`<div class="row">${illustration(i)}<strong>${esc(i.name)}</strong>${cash(i.price)}</div>`).join("")}</div>
   <div class="row sum"><strong>Total</strong>${cash(total)}</div><div class="row">Balance ${cash(balance)}</div>
   <div class="row ${rich?"mint":"warn"}">${rich?"After purchase":"Still needed"} ${cash(Math.abs(left))}</div>
@@ -2881,7 +2900,7 @@ function reviewChanges(){
    <div class="changeList">${rows.map(k=>{
      const i=item(draft[k]);
      return `<div class="row">${thumbnail(i)}<div class="caption"><small>${type[k]}</small><strong>${esc(i?.name||defaultLabel(k))}</strong></div>
-       ${!i||has(i.id)?ico("check"):canBuy(i)?cash(i.price):btn("reward:"+goalFor(i).id,ico("lock")+(isGoal(i)?" Earn":" Locked"),"textBtn","See how to earn "+goalFor(i).name)}
+       ${!i||has(i.id)?ico("check"):canBuy(i)?cash(i.price):unavailable(i)?blocked():btn("reward:"+goalFor(i).id,ico("lock")+(isGoal(i)?" Earn":" Locked"),"textBtn","See how to earn "+goalFor(i).name)}
        ${tool("revert:"+k,"reset","Remove change to "+type[k])}</div>`;
    }).join("")}</div>
    <div class="choices">${btn("undo","Discard all","soft")}
@@ -3002,7 +3021,8 @@ function selectCard(i){
 async function pay(){
  const touched=sets.filter(c=>c.pieces.some(i=>queue.includes(i.id)));
  if(!queue.length||pending)return;
- if(!await save({action:"buy",items:queue,total:cost(queue.map(item))}))return;
+ const prices=Object.fromEntries(queue.map(id=>[id,item(id).price]));
+ if(!await save({action:"buy",items:queue,total:cost(queue.map(item)),prices}))return;
  const single=queue.length===1?item(queue[0]):null;
  const msg=single?single.name+" purchased":queue.length+" pieces purchased";
  queue=[];closeDialog();draw();
@@ -3116,6 +3136,11 @@ function updateAccount(data,initial=false){
  owned=new Set(data.owned)
  worn=data.worn
  balance=data.balance
+ spending=data.spending===true
+ for(const i of [...goods,...DB.basics,...DB.legacy]){
+  const price=data.offers?.[i.id]
+  i.price=Number.isSafeInteger(price)&&price>0?price:0
+ }
  track=data.track
  masteryXP=data.xp
  counts=data.counts
@@ -3143,7 +3168,8 @@ async function save(args){
   try{
    updateAccount(await parent.rushWardrobe.request({},window))
    draw()
-   flash("Updated your balance and ownership. Check your selection before retrying.")
+   flash(args.action==="buy"&&args.items.every(has)?"Items already in your collection. Balance refreshed.":
+     !spending?"Purchases are paused.":"Prices or ownership may have changed. Check your selection again.")
   }catch{flash("Could not check your changes. Reopen your collection.")}
   return false
  }finally{

@@ -1,5 +1,9 @@
 # Trivia Rush changelog
 
+## R7B · Rewards and audio · 30 December 2026
+
+Purchases refresh the wallet and use the current offer. Party effects follow confirmed points. Give or Take uses the effects channel independently of music. Character unlocks persist across results and Solar Eclipse follows the first eligible server Daily claim.
+
 ## Sport 064 · 30 December 2026
 
 The badminton question now specifies the 2026 rules and the losing score. Leda reads the revised question with the existing choices. The answer, difficulty and historical results stay the same.

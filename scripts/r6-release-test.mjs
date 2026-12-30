@@ -70,6 +70,17 @@ try {
   assert.equal(result.phase,"estimate_final");
   assert.equal(result.estimation.personal.games,1);
   assert.equal(result.estimation.personal.best,5000);
+  const run = result.estimation.run_id;
+  const readResult = async id => (await rpc("rush_collection",{p_args:{action:"results",run:id}})).data;
+  const earned = await readResult(run);
+  assert.ok(earned.rewards.includes("Sir Waddles"));
+  assert.deepEqual((await readResult(run)).rewards,earned.rewards);
+  assert.deepEqual((await readResult(randomUUID())).rewards,[]);
+  const inventory = (await rpc("rush_collection",{p_args:{}})).data;
+  assert.ok(inventory.owned.includes("portrait_sir_waddles"));
+  assert.deepEqual(inventory.discovered,[]);
+  assert.deepEqual((await readResult(run)).rewards,earned.rewards);
+  console.log("PASS character saved at first result, no repeated unlock and original receipt replay");
   await rpc("estimate_history");
   const profile = (await rpc("rush_collection",{p_args:{action:"equip",changes:{portrait:"portrait_sir_waddles"}}})).data;
   assert.equal(profile.worn.portrait,"portrait_sir_waddles");

@@ -23,6 +23,7 @@
   // Decoded 45-second stereo tracks are large. Keep only the current and next timers.
   const timers = new Map();
   const effects = new Set();
+  let generated;
   const loungePlayer = document.querySelector("#soloMusic");
   let loungeSource;
   let ctx, music, filter, sounds, voice;
@@ -115,6 +116,7 @@
 
   function silenceEffects() {
     generation++;
+    generated?.stop();
     for (const node of effects) node.stop();
     effects.clear();
     if (fanfare) { fanfare = null; mix(); }
@@ -211,6 +213,47 @@
       if (fanfare === node) { fanfare = null; mix(); }
     };
     node.start();
+  }
+
+  function playGenerated(render, { signal, skipSpeech = false } = {}) {
+    if (!ctx || !enabled.effects || hidden || listening || signal?.aborted ||
+        ctx.state !== "running" || (skipSpeech && talking) || generated) return false;
+    let node, trim;
+    const interrupted = () => { if (ctx.state !== "running") stop(); };
+    function release() {
+      if (generated?.stop === stop) generated = null;
+      signal?.removeEventListener("abort", stop);
+      ctx.removeEventListener("statechange", interrupted);
+    }
+    function stop() {
+      if (generated?.stop !== stop) return;
+      release();
+      try {
+        if (ctx.state === "running") {
+          glide(trim.gain, 0, .001);
+          node.stop(ctx.currentTime + .005);
+        } else node.stop();
+      } catch { node.disconnect(); }
+    }
+    try {
+      const sound = render(ctx);
+      if (!sound) return false;
+      node = ctx.createBufferSource();
+      trim = ctx.createGain();
+      node.buffer = sound;
+      node.connect(trim);
+      trim.connect(sounds);
+      node.onended = () => { release(); trim.disconnect(); };
+      generated = { stop, skipSpeech };
+      signal?.addEventListener("abort", stop, { once: true });
+      ctx.addEventListener("statechange", interrupted);
+      node.start();
+      return true;
+    } catch {
+      release();
+      trim?.disconnect();
+      return false;
+    }
   }
 
   function enter(mode, track = "lounge", clock = null) {
@@ -366,9 +409,14 @@
   window.addEventListener("pageshow", () => suspend(document.hidden));
 
   window.TriviaRushAudio = {
+    playGenerated,
     screen, enter, cue, result, party, partyClock, partyLock, daily, countdown, setChannel, level, enabled,
     voiceBus() { return context() ? { audio: ctx, destination: voice } : null; },
-    speaking(value) { talking = value; mix(); },
+    speaking(value) {
+      talking = value;
+      if (talking && generated?.skipSpeech) generated.stop();
+      mix();
+    },
     microphone(value) { listening = value; if (value) silenceEffects(); mix(); },
     reset() {
       document.querySelector("#soundDialog[open]")?.close();
