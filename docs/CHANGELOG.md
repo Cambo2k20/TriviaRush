@@ -1,5 +1,9 @@
 # Trivia Rush changelog
 
+## R7D · Question quality and rotation · 30 December 2026
+
+Give or Take varies later passes through the server’s facts and keeps unopened questions out of play history. The lobby and rematch screens explain when too few facts are free. Seven core questions have more precise citations. Prompts, answers, voice recordings and scoring stay unchanged. The content audit includes the five previously missed broad categories and reports possible repeated facts and option-length clues for review.
+
 ## Public links · 30 December 2026
 
 Copied duel invitations from Discord and the live website use [playtriviarush.com](https://playtriviarush.com/). Discord policy links and the return address for password resets use the same site. Older duel links still open, and the Discord Party invite still opens the native invite dialogue.
