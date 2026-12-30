@@ -12,6 +12,12 @@ Design for a player who is listening to friends while a clock runs. During a que
 
 R6 uses three choices in the existing lobby. The estimate screen keeps the slider stable between server polls. Characters, My Style, goals and purchases share a separate same-origin view. Load it on demand and close it on account change or match start. Use the original shop in picture-in-picture.
 
+## App branding
+
+Use the existing gold stopwatch, white question mark and turquoise speed lines across Discord and web. [Discord's published application icon](../icons/trivia-rush-discord-original.png) is the unmodified 256 × 256 master (application 1527828246291550268, icon hash `ed3f83a2699fc12689f08a483afe54a9`). The transparent [in-game header logo](../icons/trivia-rush-header-logo.png) remains unchanged.
+
+Use full artwork for standard 192/512 px PWA icons, the 180 px Apple Touch Icon and 16/32/48 px favicon. The maskable icons use the same artwork with extra navy padding so platform masks do not clip the symbol. Do not reintroduce the lightning-bolt artwork. When the master changes, regenerate all sizes, update the cache versions and run the Cloudflare distribution check. Existing iOS Home Screen installations may need to be removed and re-added to refresh the OS-cached icon.
+
 ## Visual language
 
 Use the existing CSS variables. The party dialog has its own palette scoped to `#partyDialog`. [Base styles](../styles.css) and [party styles](../party-rush.css) define these values.

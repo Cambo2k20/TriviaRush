@@ -1,5 +1,9 @@
 # Trivia Rush changelog
 
+## Consistent app icons · Awaiting release
+
+The web install icons, Apple Touch Icon and browser favicon now use the original Discord stopwatch and question mark artwork. Android maskable icons use extra navy padding. No changes to gameplay, the Discord application icon or in-game header artwork.
+
 ## Desktop party navigation · Awaiting release
 
 Discord desktop now uses the same Solo, Party and Duels tabs as phones. Party reopens the existing Activity room. The extra Discord party card disappears when the tab is available. Web private rooms keep their separate entry flow.
