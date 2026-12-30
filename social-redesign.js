@@ -601,7 +601,7 @@
     return avatar;
   }
 
-  function createCompactRow({ name, status, statusClass, actionLabel, actionClass, proxyButton, menuItems = [], accentIndex = 0 }) {
+  function createCompactRow({ name, account, status, statusClass, actionLabel, actionClass, proxyButton, menuItems = [], accentIndex = 0 }) {
     const row = document.createElement("article");
     row.className = "social-compact-row";
     row.appendChild(createAvatar(name, accentIndex));
@@ -651,6 +651,7 @@
     }
 
     row.appendChild(controls);
+    window.RushPlayerIdentity?.decorate(strong, name, account);
     return row;
   }
 
@@ -699,7 +700,7 @@
     invitations.forEach((invite, index) => {
       const legacy = findLegacyRow(refs.duelInvitations, invite.host_display_name, invite.host_account_number);
       rows.push(createCompactRow({
-        name: invite.host_display_name,
+        name: invite.host_display_name, account: invite.host_account_number,
         status: "Live room",
         statusClass: "status-live",
         actionLabel: "Join",
@@ -720,7 +721,7 @@
         || (["host_turn", "guest_turn"].includes(challenge.status) && challenge.self_round_status !== "completed");
       const status = isYourTurn ? "Your turn" : "Waiting for opponent";
       rows.push(createCompactRow({
-        name: challenge.opponent_display_name,
+        name: challenge.opponent_display_name, account: challenge.opponent_account_number,
         status,
         statusClass: isYourTurn ? "status-turn" : "status-waiting",
         actionLabel: action?.textContent?.trim() || "View",
@@ -752,7 +753,7 @@
     if (viewState.challengesExpanded) {
       recentClosed.forEach((challenge, index) => {
         rows.push(createCompactRow({
-          name: challenge.opponent_display_name,
+          name: challenge.opponent_display_name, account: challenge.opponent_account_number,
           status: formatClosedStatus(challenge),
           statusClass: "status-cancelled",
           accentIndex: rows.length + index
@@ -795,7 +796,7 @@
       const removeButton = findAction(legacy, ["Remove"]);
       const presence = getFriendPresence(friend);
       refs.friendView.appendChild(createCompactRow({
-        name: friend.display_name,
+        name: friend.display_name, account: friend.account_number,
         status: presence.label,
         statusClass: presence.className,
         actionLabel: "Challenge",
@@ -821,7 +822,7 @@
     incoming.forEach((request, index) => {
       const legacy = findLegacyRow(refs.friendRequests, request.display_name, request.account_number);
       const row = createCompactRow({
-        name: request.display_name,
+        name: request.display_name, account: request.account_number,
         status: `Account #${request.account_number}`,
         statusClass: "status-neutral",
         accentIndex: index
@@ -835,7 +836,7 @@
 
     outgoing.forEach((request, index) => {
       refs.requestView.appendChild(createCompactRow({
-        name: request.display_name,
+        name: request.display_name, account: request.account_number,
         status: "Request sent",
         statusClass: "status-waiting",
         accentIndex: incoming.length + index

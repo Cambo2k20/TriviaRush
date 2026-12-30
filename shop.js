@@ -360,7 +360,7 @@
       else if (current(s) && !s.busy && !s.request && !s.confirming) void read(s);
     });
     new MutationObserver(() => {
-      if (dialog.open && document.documentElement.dataset.discordLayout === "pip") close();
+      if ((dialog.open || window.rushWardrobe?.isOpen()) && document.documentElement.dataset.discordLayout === "pip") close();
     }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-discord-layout"] });
 
     function endLobby() {
@@ -379,6 +379,14 @@
         alias = name || "Player";
         account.hidden = !id;
       },
+      openGlobal() {
+        const owner = player;
+        const allowed = () => !!owner && player === owner &&
+          document.documentElement.dataset.discordLayout !== "pip" &&
+          !document.querySelector("#gameScreen.active,#countdownScreen.active,#duelGameScreen.active,#duelWaitingScreen.active,#partyDialog[open],#dailyServerDialog[open]");
+        if (allowed()) window.rushWardrobe?.open(null, () => { refreshWallet(); void refreshEntry(); }, "shop", allowed);
+      },
+      closeGlobal() { window.rushWardrobe?.closeGlobal(); },
       lobbyEntry() {
         if (!player) return null;
         if (!lobby) {

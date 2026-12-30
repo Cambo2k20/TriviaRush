@@ -190,6 +190,7 @@ Apply only missing migrations from `supabase/migrations/` in timestamp order. Th
 44. `20261227000103_rush_collection.sql` adds earned portraits, matching cosmetics and atomic purchases.
 45. `20261227000104_estimate_history.sql` connects personal scores, styles and history. Follow the [R6 release steps](docs/r6-release.md) for the client and separately approved private question load. Keep existing player data, wallet settings and Edge Functions.
 46. `20261227083000_private_party_rooms.sql` adds web admission after R6. Apply before the matching client. Follow [private party checks](docs/private-parties.md).
+47. `20261230065500_global_player_identity.sql` adds read-only authenticated player card RPCs. Apply before the matching client; existing balances, items, reward rules and Edge Functions remain unchanged.
 
 For lobby updates, publish the frontend after the database changes. Relaunch open Discord Activities to load the new lobby. Use `supabase/seed.sql` only when setting up a fresh local database.
 

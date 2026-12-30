@@ -108,3 +108,7 @@ After spending approval, run `update trivia_private.shop_settings set spending=t
 - **Purchases** use the wallet lock shared with rewards. The server checks ownership, the switch, the current price and the balance. A stale quote requires confirmation again. Retry an uncertain response with the same item, price and request ID. Opening the shop again reads the server’s current collection.
 - **Retirement** uses `available=false` on the catalogue row. Keep the ID, slot and client artwork for owners. Only the selected asset keys can accompany a visible alias in a verified lobby.
 - **Checks** include the [database and native races](../scripts/coin-shop-test.mjs), [Account against migrated SQL](../scripts/shop-ui-test.mjs) and [shop controls in Chrome](../scripts/shop-layout-test.mjs). Run `npm run test:baseline`, `npm run test:solo-cron` and `npm run test:lobby` on disposable fixtures. Follow up with the [Discord pilot](KNOWN_ISSUES.md#verify-in-discord).
+
+### Shared player header
+
+The authenticated `get_my_player_card()` read combines the current player’s balance, existing global progression and equipped appearance. `get_visible_player_looks(bigint[])` reads at most 50 public account numbers at once and returns only equipped cosmetics and title; blocked, deleted, banned and anonymous profiles are excluded. Neither function writes to the ledger or changes earning rules. The client refreshes after confirmed collection changes and existing reward receipts, never increments an estimated balance.
