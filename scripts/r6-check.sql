@@ -47,7 +47,7 @@ if r#>>'{worn,answer_effect}' is distinct from 'answer_effect_tartan_stamp' or r
 
 perform public.estimate_history(g,null);
 
-r:=public.party_rush(g,room,client,'v2:join',null,null);
+r:=public.party_rush(g,room,client,'v2:join',null,-701);
 if jsonb_array_length(r->'votes') is distinct from 3 then raise exception 'No third mode';end if;
 r:=public.party_rush(g,room,client,'v2:mode',(r->>'step')::uuid,2);
 r:=public.party_rush(g,room,client,'v2:solo',(r->>'step')::uuid,2);
@@ -55,7 +55,7 @@ if r->>'phase' is distinct from 'estimate_question' or (r->'estimation')?'answer
 r:=public.party_rush(g,room,client,'v2:estimate',(r->>'step')::uuid,0);
 if r->>'phase' is distinct from 'estimate_guesses' then raise exception 'Solo lock';end if;
 perform set_config('request.jwt.claim.sub',peer::text,true);
-r:=public.party_rush(g,room,gen_random_uuid(),'v2:join',null,null);
+r:=public.party_rush(g,room,gen_random_uuid(),'v2:join',null,-701);
 if jsonb_array_length(r->'players') is distinct from 2 then raise exception 'Late spectator failed';end if;
 raise exception using errcode='ZX099',message='roll back test';
 exception when sqlstate 'ZX099' then null;
@@ -79,11 +79,11 @@ end loop;
 set local role authenticated;
 for i in 1..size loop
 perform set_config('request.jwt.claim.sub',players[i]::text,true);
-r:=public.party_rush(g,room,clients[i],'v2:join',null,null);
+r:=public.party_rush(g,room,clients[i],'v2:join',null,-701);
 r:=public.party_rush(g,room,clients[i],'v2:mode',(r->>'step')::uuid,mode);
 end loop;
 perform set_config('request.jwt.claim.sub',players[1]::text,true);
-r:=public.party_rush(g,room,clients[1],'v2:view',null,null);
+r:=public.party_rush(g,room,clients[1],'v2:view',null,-701);
 if jsonb_array_length(r->'players') is distinct from size then raise exception 'roster';end if;
 r:=public.party_rush(g,room,clients[1],'v2:start',(r->>'step')::uuid,mode);
 if r->>'phase' is null or r->>'phase'='lobby' or (mode=2 and (r->>'phase'<>'estimate_question' or (r->'estimation')?'answer')) then raise exception 'mode %, group %',mode,size;end if;

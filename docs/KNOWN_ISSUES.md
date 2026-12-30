@@ -1,5 +1,9 @@
 # Trivia Rush known issues
 
+## [R7A recovery](r7a.md) · Release candidate
+
+Unsignalled clients can play Rush and The Climb. They need to reopen on the current build for Give or Take. The server timer continues while a screen is unavailable. Verify real Discord cache refresh, reconnect and background recovery on desktop, iPhone and Android before rollout.
+
 ## Dailies · 30 December 2026
 
 If Discord cannot report participants, open the normal personal default and keep Party available manually. A missing or slow calendar read leaves the startup screen on Solo. Verify physical devices and a real two-player Activity separately from simulated launches.

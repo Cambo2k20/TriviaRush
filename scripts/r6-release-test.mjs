@@ -48,7 +48,7 @@ try {
   const client = randomUUID();
   let result;
   const turn = async (action, pick=null) => {
-    result = (await rpc("party_rush",{p_guild:guild,p_instance:"solo",p_client:client,p_action:"v2:"+action,p_pick:pick,p_step:result?.step??null})).data;
+    result = (await rpc("party_rush",{p_guild:guild,p_instance:"solo",p_client:client,p_action:"v2:"+action,p_pick:["join","view"].includes(action)?-701:pick,p_step:result?.step??null})).data;
   };
   const advance = async () => {
     await db.exec("update trivia_private.party_rooms set expires_at=clock_timestamp()-interval '1 second' where instance_id='solo'");
@@ -76,7 +76,7 @@ try {
   console.log("Solo completion, score, history and earned portrait passed");
 
   if (process.argv.includes("--browser")) {
-    browser = await chromium.launch({channel:"chrome",headless:true});
+    browser = await chromium.launch({...(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH ? {executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH} : {channel:"chrome"}),headless:true,args:["--mute-audio","--disable-gpu"]});
     for (const [width,height] of [[1050,680],[390,740]]) {
       const page = await browser.newPage({viewport:{width,height},reducedMotion:"reduce"});
       page.setDefaultTimeout(6500);

@@ -141,10 +141,15 @@ function hideDaily(){
   delete frames.dataset.daily;
   modal('quit',false);modal('numeric',false);
 }
-window.R6={show,hide,showDaily,hideDaily,clock:()=>controller.clock(),reset:hide,roster:celebrate,lobby(){},
-  interrupted(){restoring=true;sound.suspend();$('recover').hidden=false;}};
 $('out').onclick=()=>daily?daily.leave():modal('quit',true);
 numeric.addEventListener('cancel',e=>{e.preventDefault();if(daily)daily.leave();else modal('quit',true)});
 $('leave').onclick=()=>window.r6Party.reset();
 $('stay').onclick=()=>modal('quit',false);
 numeric.addEventListener('beforetoggle',updatePrefs);updatePrefs();
+// Publish support only once the stage, dependencies and controls are usable.
+window.R6={show,hide,showDaily,hideDaily,clock:()=>controller.clock(),reset:hide,roster:celebrate,lobby(){},
+  estimateReady:()=>typeof window.TriviaRushEstimates?.createSession==="function" &&
+    typeof controller.render==="function" && typeof controller.clock==="function" &&
+    Boolean(numeric?.isConnected && frames?.isConnected),
+  interrupted(){restoring=true;sound.suspend();$('recover').hidden=false;}};
+document.dispatchEvent(new window.Event("trivia-rush:estimates-ready"));

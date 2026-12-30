@@ -171,6 +171,7 @@
     starting: false,
     gameEnded: false,
     pendingQuestionTimer: null,
+    soloStep: null,
     hostEnabled: false,
     recognition: null,
     voiceQuestion: null,
@@ -2742,6 +2743,7 @@
   }
 
   function resetGame() {
+    state.soloStep = null;
     state.currentQuestion = null;
     state.questionIndex = 0;
     state.score = 0;
@@ -2852,63 +2854,100 @@
     state.timerFrame = requestAnimationFrame(timerLoop);
   }
 
-  async function nextQuestion() {
-    const runId = state.runId;
-    state.pendingQuestionTimer = null;
+  // A step owns every write, read and delayed callback for one Solo position.
+  // The server's request ID and position guard cover both retries and other tabs.
+  function soloStep(request = null) {
+    const step = { account: state.accountVersion, run: state.runId, request };
+    state.soloStep = step;
+    return step;
+  }
 
-    if (state.remainingMs <= 0) {
+  function currentStep(step) {
+    return state.soloStep === step && step.account === state.accountVersion &&
+      step.run === state.runId && !state.gameEnded;
+  }
+
+  function scheduleQuestion(step, delay) {
+    if (!currentStep(step)) return;
+    clearTimeout(state.pendingQuestionTimer);
+    state.pendingQuestionTimer = window.setTimeout(() => {
+      if (currentStep(step)) void nextQuestion(step);
+    }, Math.max(40, delay));
+  }
+
+  function offerSoloRetry(step, repeatWrite) {
+    if (!currentStep(step)) return;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "secondary-button";
+    button.textContent = repeatWrite ? "Retry " + (step.request.p_selected_index == null ? "Pass" : "answer") : "Check round";
+    button.onclick = () => {
+      if (!currentStep(step) || button.disabled) return;
+      button.disabled = true;
+      if (repeatWrite) void sendSoloStep(step);
+      else void nextQuestion(step);
+    };
+    elements.feedback.className = "feedback wrong";
+    elements.feedback.replaceChildren("Connection interrupted. ", button);
+  }
+
+  async function nextQuestion(step = soloStep(), retry = true) {
+    if (!currentStep(step)) return;
+    state.pendingQuestionTimer = null;
+    if (state.remainingMs <= 0 || serverNowMs() >= state.serverEndsAtMs) {
       void endGame();
       return;
     }
-
     stopRecognition();
     elements.feedback.textContent = "";
     elements.feedback.className = "feedback";
-
-    const { data, error } = await readOptionalRpc(
-      "get_current_solo_question",
-      { p_run_id: state.runId }
-    );
-
-    if (state.gameEnded || state.runId !== runId) {
-      return;
-    }
-
-    if (error) {
-      console.error("Could not load the next question:", error);
-      elements.feedback.textContent = "Connection interrupted — retrying…";
-      elements.feedback.className = "feedback wrong";
-      state.pendingQuestionTimer = window.setTimeout(nextQuestion, 700);
-      return;
-    }
-
-    syncServerClock(data?.server_now);
-
+    let data;
+    try {
+      const result = await withTimeout(supabaseClient.rpc("get_current_solo_question",
+        { p_run_id: step.run }), 2200);
+      if (!result.error) data = result.data;
+    } catch { /* A lost read can be repeated without submitting another choice. */ }
+    if (!currentStep(step)) return;
+    if (data?.run_id && data.run_id !== step.run) data = null;
     if (data?.status === "completed" || data?.status === "expired") {
       void endGame(data);
       return;
     }
-
-    if (data?.status === "waiting") {
-      const delay = Math.max(
-        40,
-        Date.parse(data.available_at) - serverNowMs()
-      );
-      state.pendingQuestionTimer = window.setTimeout(nextQuestion, delay);
+    if (data?.status === "waiting" && Number.isFinite(Date.parse(data.available_at))) {
+      syncSoloClock(data);
+      elements.feedback.textContent = "Answer saved. Next question coming up…";
+      scheduleQuestion(step, Date.parse(data.available_at) - serverNowMs());
       return;
     }
-
-    if (data?.status !== "active" || !data.question) {
-      elements.feedback.textContent = "The next question is unavailable — retrying…";
-      state.pendingQuestionTimer = window.setTimeout(nextQuestion, 700);
+    if (data?.status !== "active" || !data.question ||
+        (step.request && Number(data.question.position) < step.request.p_position)) {
+      if (!retry) return offerSoloRetry(step, false);
+      elements.feedback.textContent = "Checking your round…";
+      state.pendingQuestionTimer = window.setTimeout(() => {
+        if (currentStep(step)) void nextQuestion(step, false);
+      }, 700);
       return;
     }
-
+    syncSoloClock(data);
+    if (serverNowMs() >= state.serverEndsAtMs) return void endGame(data);
     applyAuthoritativeStats(data);
+    if (step.uncertain && Number(data.question.position) === step.request.p_position) {
+      // A timed-out write may still be travelling. Only that exact choice
+      // may be resent until a later position or an authoritative failure.
+      return offerSoloRetry(step, true);
+    }
+    state.soloStep = null;
     setCurrentQuestion(data.question);
     state.locked = false;
-
     renderQuestion();
+  }
+
+  function syncSoloClock(data) {
+    // A delayed reply cannot add time back to this run.
+    const now = serverNowMs();
+    if (Date.parse(data.server_now) > now) syncServerClock(data.server_now);
+    const end = Date.parse(data.ends_at);
+    if (Number.isFinite(end)) state.serverEndsAtMs = Math.min(state.serverEndsAtMs, end);
   }
 
   function renderQuestion() {
@@ -2938,59 +2977,77 @@
     } else if (state.hostEnabled) speakQuestion();
   }
 
+  function passQuestion() {
+    return selectAnswer(null);
+  }
+
   async function selectAnswer(index) {
-    const runId = state.runId;
-    if (
-      state.locked ||
-      !state.currentQuestion ||
-      state.remainingMs <= 0
-    ) {
-      return;
-    }
-
+    if (state.locked || !state.currentQuestion || state.gameEnded || state.remainingMs <= 0) return;
     state.locked = true;
-
     stopRecognition();
     stopSpeaking();
-    window.TriviaRushAudio?.cue("lock", .75);
-
-    const buttons = [
-      ...elements.answerGrid.querySelectorAll(
-        ".answer-button"
-      )
-    ];
-
-    buttons.forEach((button) => {
-      button.disabled = true;
+    if (index !== null) window.TriviaRushAudio?.cue("lock", .75);
+    for (const button of elements.answerGrid.querySelectorAll(".answer-button")) button.disabled = true;
+    const request = Object.freeze({
+      p_run_id: state.runId,
+      p_position: state.currentQuestion.position,
+      p_selected_index: index,
+      p_request_id: createRequestId()
     });
+    await sendSoloStep(soloStep(request));
+  }
 
-    const requestId = createRequestId();
-    const response = await submitAnswerWithRetry(index, requestId);
-
-    if (state.gameEnded || state.runId !== runId) {
-      return;
+  async function sendSoloStep(step) {
+    if (!currentStep(step)) return;
+    const index = step.request.p_selected_index;
+    elements.feedback.textContent = "Checking your answer…";
+    let response;
+    for (let attempt = 0; attempt < 2; attempt++) {
+      if (!currentStep(step)) return;
+      if (serverNowMs() >= state.serverEndsAtMs) return void endGame();
+      try {
+        const result = await withTimeout(supabaseClient.rpc("submit_solo_answer", step.request), 1800);
+        if (!currentStep(step)) return;
+        if (!result.error && result.data) {
+          response = result.data;
+          break;
+        }
+      } catch {
+        if (!currentStep(step)) return;
+        step.uncertain = true;
+      }
+      if (attempt === 0 && state.remainingMs > 500) await wait(250);
+      else break;
     }
-
-    if (!response) {
-      state.locked = false;
-      buttons.forEach((button) => {
-        button.disabled = false;
-      });
-      elements.feedback.textContent = "Your answer could not be sent. Please try again.";
-      elements.feedback.className = "feedback wrong";
-      return;
-    }
-
-    if (response.status === "completed" || response.status === "expired") {
+    if (!currentStep(step)) return;
+    if (response?.run_id && response.run_id !== step.run) response = null;
+    if (response?.status === "completed" || response?.status === "expired") {
       void endGame(response);
       return;
     }
-
-    syncServerClock(response.server_now);
+    // A replay describes the earlier grade even after a second tab has
+    // advanced or finished. Resolve the live position before rendering it.
+    if (response?.status !== "accepted" || response.idempotent_replay ||
+        (response.position != null && Number(response.position) !== step.request.p_position)) {
+      return nextQuestion(step);
+    }
+    syncSoloClock(response);
+    if (serverNowMs() >= state.serverEndsAtMs) return void endGame(response);
     applyAuthoritativeStats(response);
-    const isCorrect = response.is_correct === true;
-
+    const buttons = [...elements.answerGrid.querySelectorAll(".answer-button")];
     revealChoices(buttons, state.currentQuestion.answers, index, response);
+    if (index === null) {
+      elements.feedback.textContent = `Passed — the answer was ${response.correct_answer}.`;
+      elements.feedback.className = "feedback";
+      window.TriviaRushAudio?.cue("lock", .55);
+    } else {
+      showSoloGrade(response);
+    }
+    scheduleQuestion(step, getNextQuestionDelay(response.next_question_at));
+  }
+
+  function showSoloGrade(response) {
+    const isCorrect = response.is_correct === true;
 
     if (isCorrect) {
       elements.feedback.textContent =
@@ -3012,7 +3069,6 @@
         );
       }
     } else {
-      state.streak = 0;
 
       elements.feedback.textContent =
         `The answer was ${response.correct_answer}.`;
@@ -3030,84 +3086,6 @@
         );
       }
     }
-
-    updateHud();
-
-    state.pendingQuestionTimer =
-      window.setTimeout(
-        nextQuestion,
-        getNextQuestionDelay(response.next_question_at)
-      );
-  }
-
-
-  async function passQuestion() {
-    const runId = state.runId;
-    if (state.locked || state.remainingMs <= 0) {
-      return;
-    }
-
-    state.locked = true;
-    stopRecognition();
-    stopSpeaking();
-    const response = await submitAnswerWithRetry(null, createRequestId());
-
-    if (state.gameEnded || state.runId !== runId) {
-      return;
-    }
-
-    if (!response) {
-      state.locked = false;
-      elements.feedback.textContent = "Your pass could not be sent. Please try again.";
-      elements.feedback.className = "feedback wrong";
-      return;
-    }
-
-    if (response.status === "completed" || response.status === "expired") {
-      void endGame(response);
-      return;
-    }
-
-    syncServerClock(response.server_now);
-    applyAuthoritativeStats(response);
-    revealChoices(elements.answerGrid.querySelectorAll(".answer-button"), state.currentQuestion.answers, null, response);
-    elements.feedback.textContent = `Passed — the answer was ${response.correct_answer}.`;
-    elements.feedback.className = "feedback";
-    updateHud();
-    window.TriviaRushAudio?.cue("lock", .55);
-    state.pendingQuestionTimer = window.setTimeout(
-      nextQuestion,
-      getNextQuestionDelay(response.next_question_at)
-    );
-  }
-
-  async function submitAnswerWithRetry(selectedIndex, requestId) {
-    const parameters = {
-      p_run_id: state.runId,
-      p_position: state.currentQuestion.position,
-      p_selected_index: selectedIndex,
-      p_request_id: requestId
-    };
-
-    for (let attempt = 0; attempt < 2; attempt += 1) {
-      const { data, error } = await supabaseClient.rpc(
-        "submit_solo_answer",
-        parameters
-      );
-
-      if (parameters.p_run_id !== state.runId || state.gameEnded) return null;
-
-      if (!error) {
-        return data;
-      }
-
-      console.warn("Could not submit answer:", error);
-      if (attempt === 0 && state.remainingMs > 500) {
-        await wait(250);
-      }
-    }
-
-    return null;
   }
 
   function setCurrentQuestion(question) {
@@ -3175,6 +3153,7 @@
     }
 
     state.gameEnded = true;
+    state.soloStep = null;
 
     if (state.pendingQuestionTimer !== null) {
       window.clearTimeout(

@@ -194,6 +194,8 @@ Apply only missing migrations from `supabase/migrations/` in timestamp order. Th
 48. `20261230103000_daily_hub_foundation.sql` adds empty private packs, account attempts and the authenticated daily challenge function. See [Dailies rollout and recovery](docs/daily-hub-foundation.md).
 49. `20261230123000_daily_hub_standings.sql` adds rankings, personal streak and weekly progress. Load reviewed packs separately before enabling the page. The existing Discord membership function is reused.
 50. `20261230150000_daily_hub_practice.sql` adds personal calendar and practice functions and one private practice record per player, date and mode. Apply it after standings and before the updated client. Existing ranked attempts and packs stay in place.
+51. `20261230163500_settle_final_estimates.sql` protects pending fifth estimates and schedules settlement. Verify both jobs in the [R7A rollout](docs/r7a.md).
+52. `20261230163600_party_estimate_capability.sql` checks each ready connection. Let active estimate games finish before this step.
 
 For lobby updates, publish the frontend after the database changes. Relaunch open Discord Activities to load the new lobby. Use `supabase/seed.sql` only when setting up a fresh local database.
 
