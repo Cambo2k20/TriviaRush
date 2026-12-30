@@ -33,6 +33,8 @@ Scores, attempts and deadlines belong to the server. A reconnect resumes the ser
 
 Give or Take is the third Discord lobby choice. Play solo for a personal best or with up to 16 players. Lock a guess within 20 seconds. After guesses are shown, reveal the answer, explanation and points. Each of five questions awards up to 1,000 for accuracy. Solo games do not award multiplayer wins.
 
+Regular Give or Take keeps a history for each server. It uses unseen facts first, then favours the least played facts and varies the order within older groups. A question counts only once it opens. Active rooms reserve distinct sets of five. If there are too few available, players can choose a different mode or retry after another room finishes. The game never automatically resubmits a failed start. Daily sets have their own schedule.
+
 On the 30-second result screen, expand a question to compare your own estimate with the answer and read the explanation and source. Skipped questions show **No estimate**. Review stays open through vote updates and closes when the next game or lobby opens. Spectators can see revealed guesses and final standings. Personal reviews are only for the player who took part. Saved Give or Take history lists your results for that server without the individual estimates.
 
 Portraits are earned through milestones or titles. Earn the portrait before buying matching cosmetics with existing coins.

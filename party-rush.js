@@ -723,7 +723,10 @@
       }
       if(phase==="lobby" && estimatesReady()) window.addEstimateVote?.(d,header,body,mobile);
       stage.replaceChildren(header,body);
-      if(phase==="lobby")window.R6?.lobby?.(d);
+      if(phase==="lobby") {
+        window.R6?.lobby?.(d);
+        if(s.shortage)showEstimateShortage(s);
+      }
       roster.place(mobile);
       if (rosterFocus) active.focus({preventScroll:true});
       if (rulesFocused) stage.querySelector(".pr-rules summary")?.focus({preventScroll:true});
@@ -836,6 +839,7 @@
       const different = s.data?.step !== data.step;
       if (different || s.data?.picker!==data.picker) s.confirm=null;
       s.data=data;
+      if (different || (data.phase==="lobby" && data.mode!=="give_or_take")) s.shortage=false;
       s.needsConsent=false;
       if (!s.room) membership.renew(data);
       s.failures=0;
@@ -854,6 +858,7 @@
         try {
           if (!data.estimation || !estimatesReady()) return pauseEstimates(s);
           const next=window.R6.show(s,previous,(kind,pick)=>send(s,kind,pick));
+          if (data.phase==="estimate_final") showEstimateShortage(s);
           if (!Number.isFinite(next) || next<=0) return pauseEstimates(s);
           s.estimateProblem=null;
           queue(s,next);
@@ -901,6 +906,29 @@
       return stage.querySelectorAll(s.data?.phase === "final" ? "button[data-party]" : "button");
     }
 
+    // Reservations are temporary. Keep the normal ballot and rematch controls
+    // usable, and never resubmit a start in the background.
+    function showEstimateShortage(s) {
+      const final=s.data?.phase==="estimate_final";
+      const notice=document.getElementById("estimateShortage");
+      const target=final ? document.querySelector("#show .gt-rematch") : stage.querySelector(".pr-actions");
+      if (!s.shortage || !target) {
+        notice?.remove();
+        return;
+      }
+      if (notice?.parentNode===target.parentNode) return;
+      notice?.remove();
+      const hint=el("p",final?"gt-shortage":"pr-brief", "Give or Take needs five free questions. Other games may have reserved them. "+
+        (final ? (s.data.host===s.data.me?"Try again or go back to the lobby to pick another game.":"Try again or choose another game when the lobby reopens.") :
+          "Choose another game or try again in a moment."));
+      hint.id="estimateShortage";
+      hint.setAttribute("role","status");
+      target.before(hint);
+      if (!final) {
+        const start=target.querySelector('[data-party="start"]');
+        if (start) start.textContent="Try Give or Take again";
+      }
+    }
     async function send(s, kind, choice, interactive=false, recovery=false) {
       if (!live(s) || s.pending || (s.estimateProblem && !recovery)) return;
       if (["answer","suggest","lock","swap","bank"].includes(kind)) window.TriviaRushVoice?.stop("party");
@@ -948,6 +976,18 @@
       } catch (error) {
         if (!fresh()) return;
         const code=error?.code;
+        if (code==="PT409" && error.message==="Five distinct estimates are unavailable" &&
+            ["start","solo","again"].includes(kind) && s.data) {
+          s.shortage=true;
+          s.failures=0;
+          $("Connection").textContent="Connected";
+          if (s.data.phase==="lobby") {
+            drawStage(s);
+            drawRoster(s);
+          } else showEstimateShortage(s);
+          queue(s,1600);
+          return;
+        }
         if (code==="PT410" && error.message?.includes("Give or Take")) {
           if (!s.data?.estimation) s.data=null;
           return pauseEstimates(s);

@@ -31,20 +31,12 @@ const OVERLAP_RULES = [
   { category: "harry_potter", pattern: /harry potter|hogwarts|dumbledore|voldemort/i },
   { category: "star_wars", pattern: /\b(?:star wars|skywalker|darth vader|jedi|death star)\b/i },
   { category: "marvel_cinematic_universe", pattern: /marvel cinematic|iron man|tony stark|avengers|thanos/i },
+  { category: "family_guy", pattern: /\b(?:family guy|quahog|stewie griffin|peter griffin)\b/i },
   { category: "mythology", pattern: /mythology|mythological|zeus|odin|\bra\b|\bthor\b/i }
 ];
-const GENERAL_CATEGORIES = new Set([
-  "science",
-  "history",
-  "geography",
-  "sports",
-  "entertainment",
-  "technology",
-  "literature",
-  "art",
-  "nature",
-  "food"
-]);
+// Every active non-specialist category is in scope, including future additions.
+// Keep specialist-to-specialist references out of the broad-category review.
+const SPECIALISTS = new Set(OVERLAP_RULES.map(rule => rule.category));
 
 function normalise(value) {
   return String(value)
@@ -75,7 +67,9 @@ function isBroadSource(url) {
 }
 
 export function auditBank(manifest, load) {
-  const questions = manifest.categories.flatMap((category) => {
+  const active = manifest.categories.filter(c => !c.status || c.status === "active");
+  const general = new Set(active.map(c => c.id).filter(id => !SPECIALISTS.has(id)));
+  const questions = active.flatMap((category) => {
     const records = load(category.id);
     return records.map((record) => ({
       key: record[0],
@@ -109,6 +103,7 @@ export function auditBank(manifest, load) {
 
   const semanticDuplicates = [];
   const inversePairs = [];
+  const repeatedFacts = [];
   for (let leftIndex = 0; leftIndex < questions.length; leftIndex += 1) {
     const left = questions[leftIndex];
     for (let rightIndex = leftIndex + 1; rightIndex < questions.length; rightIndex += 1) {
@@ -117,6 +112,11 @@ export function auditBank(manifest, load) {
       const similarity = sameAnswer ? jaccard(left.questionTokens, right.questionTokens) : 0;
       if (sameAnswer && similarity >= 0.7) {
         semanticDuplicates.push({ left: left.key, right: right.key, similarity });
+      }
+
+      if (sameAnswer && similarity >= 0.25 && similarity < 0.7) {
+        const shared = [...left.questionTokens].filter(t => t.length >= 3 && right.questionTokens.has(t));
+        if (shared.length >= 2) repeatedFacts.push({ left:left.key, right:right.key, shared });
       }
 
       const leftAnswer = left.answerKey;
@@ -141,7 +141,7 @@ export function auditBank(manifest, load) {
     .filter((question) => SENSITIVITY_TERMS.some((pattern) => pattern.test(question.question)))
     .map((question) => question.key);
   const taxonomyOverlap = questions.flatMap((question) =>
-    GENERAL_CATEGORIES.has(question.category) ? OVERLAP_RULES
+    general.has(question.category) ? OVERLAP_RULES
       .filter((rule) => rule.category !== question.category && rule.pattern.test(question.question))
       .map((rule) => ({ key: question.key, current: question.category, candidate: rule.category }))
       : []
@@ -149,6 +149,21 @@ export function auditBank(manifest, load) {
   const broadSources = Object.entries(manifest.sources)
     .filter(([, source]) => isBroadSource(source.url))
     .map(([sourceKey, source]) => ({ source_key: sourceKey, url: source.url }));
+
+  // These are leads for editors, never reasons to delete a valid question.
+  const answerLength = [];
+  const sourceReview = [];
+  for (const q of questions) {
+    const lengths = [q.answer, ...q.distractors].map(a => Array.from(a.trim()).length);
+    const [longest, next] = [...lengths].sort((a,b) => b-a);
+    if (longest >= next*1.5 && longest-next >= 5) {
+      answerLength.push({ key:q.key, lengths, correct_longest:lengths[0]===longest });
+    }
+    const url = manifest.sources[q.sourceKey]?.url;
+    if (!url || isBroadSource(url) || /\/ioc\/olympic-symbol\/?$/.test(new URL(url).pathname)) {
+      sourceReview.push({ key:q.key, reason:!url?"missing":isBroadSource(url)?"homepage":"symbol page" });
+    }
+  }
 
   // Include written numbers and common units, so "Eleven" and "12 yards"
   // are audited just like a year. Ignore model numbers and addresses.
@@ -198,7 +213,8 @@ export function auditBank(manifest, load) {
 
   return {
     questions: questions.length,
-    categories: manifest.categories.length,
+    categories: active.length,
+    broad_categories: [...general],
     frozen_key_hashes: keyHashResults,
     numeric_answer_ranks: { lowest: positions[0], middle: positions[1], highest: positions[2] },
     blockers,
@@ -206,7 +222,10 @@ export function auditBank(manifest, load) {
       ambiguity_flags: ambiguityFlags,
       sensitivity_flags: sensitivityFlags,
       taxonomy_overlap: taxonomyOverlap,
-      broad_sources: broadSources
+      broad_sources: broadSources,
+      source_review: sourceReview,
+      repeated_facts: repeatedFacts,
+      answer_length: answerLength
     }
   };
 }

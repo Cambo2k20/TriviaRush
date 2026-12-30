@@ -1263,9 +1263,9 @@ values
     'The ancient city of Rome was built beside which river?',
     '["Seine","Tiber","Rhine"]'::jsonb,
     1,
-    'British Museum Collection',
-    'https://www.britishmuseum.org/collection',
-    '2026-07-17'::date,
+    'Roma Capitale – The river Tiber',
+    'https://www.turismoroma.it/en/node/45909',
+    '2026-12-30'::date,
     true
   ),
   (
@@ -2979,9 +2979,9 @@ values
     'Which river flows through Rome?',
     '["Tiber","Po","Arno"]'::jsonb,
     0,
-    'United Nations Data',
-    'https://data.un.org/',
-    '2026-07-17'::date,
+    'Roma Capitale – The river Tiber',
+    'https://www.turismoroma.it/en/node/45909',
+    '2026-12-30'::date,
     true
   ),
   (
@@ -4467,9 +4467,9 @@ values
     'Les Misérables the musical is based on a novel by whom?',
     '["Émile Zola","Victor Hugo","Gustave Flaubert"]'::jsonb,
     1,
-    'British Library',
-    'https://www.bl.uk/',
-    '2026-07-17'::date,
+    'Music Theatre International – Les Misérables',
+    'https://www.mtishows.com/news/do-you-hear-people-sing-les-miserables-now-available-licensing',
+    '2026-12-30'::date,
     true
   ),
   (
@@ -5667,9 +5667,9 @@ values
     'What score does a player normally begin with in professional darts legs?',
     '["301","701","501"]'::jsonb,
     2,
-    'International Olympic Committee',
-    'https://olympics.com/ioc/olympic-symbol',
-    '2026-07-17'::date,
+    'PDC – Rules of Darts',
+    'https://www.pdc.tv/play-darts/rules-of-darts',
+    '2026-12-30'::date,
     true
   ),
   (
@@ -11751,9 +11751,9 @@ values
     'Who wrote Les Misérables?',
     '["Alexandre Dumas","Émile Zola","Victor Hugo"]'::jsonb,
     2,
-    'British Library',
-    'https://www.bl.uk/',
-    '2026-07-17'::date,
+    'Penguin Books – Les Misérables',
+    'https://www.penguin.co.uk/books/291037/les-miserables-by-hugo-victor/9780241429631',
+    '2026-12-30'::date,
     true
   ),
   (
@@ -15447,9 +15447,9 @@ values
     'What is the name of the map that shows everyone''s location within Hogwarts, made by Harry''s father and friends?',
     '["The Sorting Hat","The Marauder''s Map","The Goblet of Fire"]'::jsonb,
     1,
-    'Wizarding World',
-    'https://www.wizardingworld.com',
-    '2026-07-17'::date,
+    'Harry Potter Encyclopedia – The Marauder’s Map',
+    'https://www.harrypotter.com/fact-file/objects/the-marauders-map',
+    '2026-12-30'::date,
     true
   ),
   (
@@ -16611,9 +16611,9 @@ values
     'What mechanic do the Avengers use in Endgame to retrieve the Infinity Stones from the past?',
     '["The Time Stone","The Bifrost","The Quantum Realm"]'::jsonb,
     2,
-    'Marvel',
-    'https://www.marvel.com',
-    '2026-07-17'::date,
+    'TIME – Time travel in Avengers Endgame',
+    'https://time.com/5576656/avengers-endgame-time-travel/',
+    '2026-12-30'::date,
     true
   ),
   (

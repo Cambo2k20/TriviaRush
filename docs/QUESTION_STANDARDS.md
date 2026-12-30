@@ -1,5 +1,13 @@
 # Trivia Rush question standards
 
+## R7D · Reviewing core questions
+
+Run `node scripts/audit-question-bank.mjs --output artifacts/question-review.json` from the checkout after creating the local artifacts directory. Keep the report private. The audit covers all active categories. It scans broad topics for references to specialist topics, including Family Guy. Newly added topics enter the broad scan by default until a specialist rule is supplied.
+
+Review source suggestions per card. A home page or an Olympic symbol link needs a check against the exact question. Examine pairs with the same answer and shared wording together. Distinct facts can have the same answer. The length check flags a longest choice at least five characters and 50% longer than the next choice, even when it is a distractor. These are editorial signals. Resolve the independent blocking checks before release.
+
+The R7D review replaced seven citations without changing any spoken text, IDs, answer order or grading. Keep existing dealt cards intact. Approve changed wording separately and check matching Leda audio before publishing it.
+
 ## Sport 064 · Scoring by rules year
 
 Keep the 2026 rules year and a losing score of nine in the prompt. This rules out a deuce or a later scoring system. [Badminton Scotland explains the scoring change](https://badmintonscotland.org.uk/uncategorized/adoption-of-the-new-3-x-15-scoring-system-in-scotland/). Keep the same question key, answer order, correct index and historical cards. The matching Leda recording covers the revised prompt. Reuse all three recorded choices.

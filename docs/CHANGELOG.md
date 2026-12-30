@@ -1,5 +1,9 @@
 # Trivia Rush changelog
 
+## R7D · Question quality and rotation · 30 December 2026
+
+Give or Take varies later passes through the server’s facts and keeps unopened questions out of play history. The lobby and rematch screens explain when too few facts are free. Seven core questions have more precise citations. Prompts, answers, voice recordings and scoring stay unchanged. The content audit includes the five previously missed broad categories and reports possible repeated facts and option-length clues for review.
+
 ## R7C · Duels and Give or Take · 30 December 2026
 
 Late challenge replies leave a newer duel running. Short screens keep the clock, estimate field and lock button together. The lobby explains tied votes across all three games. Give or Take shows when a multiplayer rematch needs another player. Expand any of the five questions on the final screen to review your estimate, answer, difference, points, explanation and source while votes continue. The privacy notice now covers estimates, history, session results and equipped styles.

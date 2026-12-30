@@ -199,6 +199,7 @@ Apply only missing migrations from `supabase/migrations/` in timestamp order. Th
 53. `20261230163700_date_badminton_scoring.sql` dates Sport 064 to the 2026 rules. Back up the row and previous build. Verify the new Leda clip on both delivery paths before applying the guarded update. It preserves the key, answer positions and previously dealt cards.
 54. `20261230184411_r7b_collection_receipts.sql` adds account-scoped character receipts, authoritative shop offers and Solar Eclipse progress from eligible Daily claims. Apply before the collection client. No changes to payouts or historical receipts.
 55. `20261230214520_r7c_estimate_review.sql` returns the caller’s released, graded Give or Take review with differences and explanations. Back up `trivia_private.estimate_final_fields` and the current build. Apply before updating the client. No table, grant, scoring, Edge Function or scheduler changes.
+56. `20261230222433_r7d_rotation_and_question_sources.sql` adds a per-server rotation counter, updates the existing estimate deal and open functions, and corrects seven source records. Back up both functions and affected rows first. Apply as one transaction in a quiet window before the Party client. The earlier client accepts the existing conflict code. No new RPC, grant, Edge Function or job.
 
 For lobby updates, publish the frontend after the database changes. Relaunch open Discord Activities to load the new lobby. Use `supabase/seed.sql` only when setting up a fresh local database.
 
