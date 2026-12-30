@@ -20,7 +20,7 @@ Trivia uses the existing server daily's 100 base points plus up to 20 speed bonu
 
 ## Gameplay integration
 
-The Dailies mode entry is behind `TRIVIA_RUSH_CONFIG.dailyHubEnabled === true` (enabled for production, opt-in for local testing). An authorised isolated local database can be tested with `TRIVIA_RUSH_LOCAL_DAILY_HUB=1 npm run dev:local` after applying both migrations in README order and loading approved private fixtures. The UI adapter clones the original Solo question card, shares its reveal markup logic and sends only daily actions; the standard Solo timer, voice, multiplier and scoring are not reused as authority. Its daily timer reflects the RPC deadline and ends by refreshing the server rather than submitting an invented answer.
+The Dailies mode entry is behind `TRIVIA_RUSH_CONFIG.dailyHubEnabled === true` (enabled for production, opt-in for local testing). An authorised isolated local database can be tested with `TRIVIA_RUSH_LOCAL_DAILY_HUB=1 npm run dev:local` after applying the three Dailies migrations in README order and loading approved private fixtures. The UI adapter clones the original Solo question card, shares its reveal markup logic and sends only daily actions; the standard Solo timer, voice, multiplier and scoring are not reused as authority. Its daily timer reflects the RPC deadline and ends by refreshing the server rather than submitting an invented answer.
 
 Give or Take uses the existing R6 numeric dialog and EstimateStage/EstimateEntry/reveal controls, with one display seat and a separate daily RPC callback. The shared stage is cleared on exit and before switching back to a party. Revealed review records now carry the public question presentation fields so a reveal can resume after reload without leaking future questions. The feature uses the existing sound preference controls, but no new daily narration or paid recordings. Guests are directed to account sign-in; existing server daily access remains unchanged.
 
@@ -28,11 +28,19 @@ Both modes support resume, answer reveal and a personal result review. No replay
 
 ## Daily standings and progress
 
-The Dailies tab opens a full page inside the game shell. Ready, resume, completed and unavailable states come from the two challenge reads. The header counts down to the next UTC reset using server time. No day picker or reset button is present in the integrated page. The server daily keeps its own entry, scoring, rewards and history.
+The Dailies tab opens a full page inside the game shell. Ready, resume, completed and unavailable states come from the two challenge reads. The header counts down to the next UTC reset using server time. The ranked date is fixed. The calendar opens historical practice only. The server daily keeps its own entry, scoring, rewards and history.
 
 `public.daily_hub_standings(p_mode, p_scope, p_guild_id)` requires a permanent authenticated account. The private implementation filters finished attempts by date and mode, both directions of player blocks and account eligibility. Friends includes the viewer and accepted friends. Global includes eligible players. Server requires a current verified membership for the viewer and each included player. It reuses the existing Discord access flow and never accepts a guild ID alone. People with expired verification reappear after verifying again.
 
 The response includes the first five scores plus the viewer's row when outside those five. Tied scores have the same rank. The viewer's Monday-to-Sunday calendar and streak count either completed mode once per UTC date. Yesterday's streak remains visible until the end of today. No personal review, answers or account identifiers appear in board rows.
+
+## Past dailies
+
+The weekly strip and the month view use server dates. A teal tick records a ranked finish, a purple loop records practice activity and a gold outline marks today. The selected date lists both modes independently. Published packs open at the next UTC midnight. No earlier packs are created to populate the calendar.
+
+- `public.daily_hub_calendar(p_month)` returns this player's status by date and mode for a month, including boundary weeks up to today. It returns no questions, source material or future availability.
+- `public.daily_hub_practice(p_mode, p_day, p_action, p_run, p_position, p_pick)` accepts only earlier published packs. Start opens or resumes a personal run. View reconciles a timeout. Answer and next take a position. Replay requires a completed run. All actions after start require the current run number.
+- `trivia_private.daily_hub_practice_runs` stores the latest run per account, date and mode. Starting another run replaces the previous practice review. The ranked tables, streak, boards, sessions and rewards remain independent. Both endpoints require a permanent eligible account.
 
 ## Verification
 
@@ -42,7 +50,7 @@ The response includes the first five scores plus the viewer's row when outside t
 
 ## Deployment and recovery
 
-1. Keep the previous build and source revision available. Apply both additive migrations in README order. They introduce empty, private tables and two authenticated entry points. No Edge Function or rewards switch changes are required.
-2. Validate the complete reviewed schedule against the target banks in a rolled-back transaction. Load the approved pairs in a single statement. Check that each day has exactly two packs and ten cards. Keep drafts, test accounts and previous environment scores out of the release.
+1. Keep the previous build and source revision available. For a fresh installation apply all three additive migrations in README order. For an existing Dailies installation apply only `20261230150000_daily_hub_practice.sql` before serving the new assets. Leave existing packs and ranked attempts in place. No Edge Function or rewards switch changes are required.
+2. For a new schedule, validate the complete reviewed schedule against the target banks in a rolled-back transaction. Load the approved pairs in a single statement. Check that each day has exactly two packs and ten cards. Keep drafts, test accounts and previous environment scores out of the release.
 3. Enable the production runtime flag and verify the served version on the Worker and Discord proxy. Existing sessions may need to relaunch. Future schedules need fresh approval. Continue monitoring real attempts and membership verification.
-4. To restore the previous frontend, redeploy the pre-release assets or use the last good Worker deployment. If later work has shipped, turn off `dailyHubEnabled` and update the runtime asset version instead. Keep the two published migrations, private packs and results. The old frontend has no dependency on the new functions. If an emergency server stop is necessary, revoke execution on the two new RPCs and their two authenticated private handlers in a transaction. Re-enable only those grants after verification. Never undo unrelated play, purchases or account activity to roll back this feature.
+4. To restore the previous frontend, redeploy the pre-release assets or use the last good Worker deployment. If later work has shipped, turn off `dailyHubEnabled` and update the runtime asset version instead. Keep the published migrations, private packs and results. The old frontend has no dependency on the new functions. For a practice-only rollback, restore the previous frontend. If the practice server must also stop, revoke authenticated execution on `daily_hub_calendar`, `daily_hub_practice` and their two private handlers in a transaction. Leave the ranked and standings grants alone. Re-enable only those grants after verification. Never undo unrelated play, purchases or account activity to roll back this feature.

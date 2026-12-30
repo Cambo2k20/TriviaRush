@@ -129,7 +129,7 @@ function show(s,prev,send){
 function showDaily(frame,deadline,callbacks){
   if(session)throw Error("Leave the current game before opening Dailies");
   daily=callbacks;
-  frames.dataset.daily="true";
+  frames.dataset.daily=frame.practice?"practice":"true";
   $('recover').hidden=true;
   modal('numeric',true);
   controller.render(frame,'bounce','spotlight',deadline);

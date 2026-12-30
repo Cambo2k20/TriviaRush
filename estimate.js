@@ -748,7 +748,8 @@ window.EstimateWait=(()=>{
     }
     const categoriesDefault={geography:"Geography",gaming:"Gaming",history:"History",science:"Science"};
     function header(){
-      return '<div class="gt-bar"><div class="gt-mode"><i>'+icon("target")+'</i>'+(root.dataset.daily==='true'?'Daily Give or Take':'Give or Take')+'</div>'+
+      const label=root.dataset.daily==='practice'?'Unranked practice':root.dataset.daily==='true'?'Daily Give or Take':'Give or Take';
+      return '<div class="gt-bar"><div class="gt-mode"><i>'+icon("target")+'</i>'+label+'</div>'+
         '<div class="gt-steps"><span>Question <b>'+room.number+'</b> of 5</span><span aria-hidden="true">'+
         [1,2,3,4,5].map(i=>'<i class="'+(i===room.number?"now":i<room.number?"done":"")+'"></i>').join("")+'</span></div>'+
         '<div class="gt-clock" role="timer">'+icon("clock")+'<b id="gt-time"></b></div></div>';

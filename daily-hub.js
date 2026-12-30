@@ -31,9 +31,9 @@
       seat:1, estimate:last.estimate, delta:last.delta, points:last.points,
       exact:last.exact, bullseye:last.bullseye, closest:false
     };
-    const run = "daily:" + data.mode + ":" + data.day;
+    const run = (data.practice?"practice:"+data.run_no+":":"daily:")+data.mode+":"+data.day;
     return {
-      phase:live ? "estimate_question" : "estimate_reveal", solo:true,
+      phase:live ? "estimate_question" : "estimate_reveal", solo:true, practice:data.practice===true,
       step:run+":"+position+":"+(live?"question":"reveal"), number:position,
       me:1, players:[{seat:1,name:"You",playing:true,online:true,ready:true,locked:!live}],
       deadline:data.deadline || data.server_now, server_now:data.server_now,
@@ -45,7 +45,7 @@
       }
     };
   }
-  function create({getContext,request,category,revealChoices,showScreen,standings,verify}) {
+  function create({getContext,request,category,revealChoices,showScreen,standings,verify,calendar,practice}) {
     const dialog = document.getElementById("dailyHubDialog");
     if (!dialog || !enabled()) return { reset(){}, refreshEntries(){} };
     const body = document.getElementById("dhBody"), status = document.getElementById("dhMessage");
@@ -58,6 +58,7 @@
     function closeAll(){
       epoch++;open=false;busy=false;view=null;snapshots={};resultShown=false;
       membership?.reset();
+      archive?.reset();
       owner=null;scope="friends";boardMode="trivia";
       clearOverview();
       stopTimer();window.R6?.hideDaily?.();
@@ -66,6 +67,8 @@
     }
     function showHub(){
       overview=false;boardRequest++;
+      dialog.classList.remove("dh-practising");
+      dialog.querySelector(".dh-top .eyebrow").textContent="Daily challenges";
       title.textContent="Dailies";closeButton.textContent="Back";closeButton.setAttribute("aria-label","Back to Dailies");
       window.R6?.hideDaily?.();
 
@@ -96,15 +99,22 @@
     async function rpc(mode,action,data,pick){
       const began=performance.now();
       const args={p_mode:mode,p_action:action};
-      if(action!=="view")args.p_day=data.day;
+      const historical=data?.practice===true;
+      if(historical||action!=="view")args.p_day=data.day;
+      if(historical&&data.run_no!=null)args.p_run=data.run_no;
       if(action==="answer"||action==="next")args.p_position=data.position;
       if(action==="answer")args.p_pick=pick;
-      const response=await request(args);
+      const response=await (historical?practice:request)(args);
       if(response?.error||!response?.data)throw Error("Daily request was not confirmed");
       const d=response.data, now=Date.parse(d.server_now);
       const elapsed=performance.now()-began;
       if(d.mode!==mode||!/^\d{4}-\d{2}-\d{2}$/.test(d.day)||!Number.isFinite(now)||
         !["ready","playing","reveal","complete","unavailable"].includes(d.status))throw Error("Invalid daily state");
+      if(historical){
+        if(d.practice!==true||d.day!==data.day||!Number.isInteger(d.run_no)||d.run_no<1||
+           !["playing","reveal","complete"].includes(d.status)||
+           (d.status==="playing"&&!Number.isFinite(Date.parse(d.deadline))))throw Error("Invalid practice state");
+      }else if(d.practice)throw Error("Unexpected practice response");
       return {d,deadline:performance.now()+Date.parse(d.deadline)-now-elapsed,
         reset:performance.now()+Date.parse(d.resets_at)-now-elapsed};
     }
@@ -117,6 +127,13 @@
     let owner=null, overview=false;
     const currentGuild=()=>getContext().sdk?.guildId || null;
     const cards=modes.map(mode=>page.querySelector(".dh-"+mode));
+
+    const archive=calendar&&practice&&window.TriviaRushPractice?.create({
+      read:calendar, today:()=>snapshots.trivia?.day,
+      canPlay:()=>overview&&open&&!busy&&signedIn()&&owner===getContext().user?.id,
+      refresh:()=>void refresh(),
+      play:(mode,action,data)=>void act(mode,action,data)
+    });
 
     function notice(text=""){
       $("Notice").hidden=!text;
@@ -158,6 +175,7 @@
       const week=$("Week");
       week.replaceChildren();
       if(!today||!data)return;
+      if(archive){archive.week(days);return;}
       const cursor=new Date(today+"T00:00:00Z");
       cursor.setUTCDate(cursor.getUTCDate()-(cursor.getUTCDay()+6)%7);
       for(const name of ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"]){
@@ -269,7 +287,7 @@
       notice();
       streak(null);progress();
     }
-    function mountOverview(){
+    function mountOverview(returnDay){
       stopTimer();view=null;resultShown=false;
       window.R6?.hideDaily?.();
       if(dialog.open)dialog.close();
@@ -307,12 +325,14 @@
       progress();
       void loadBoard();
       if(!guest){
+        void archive?.sync(returnDay);
         countdown();
         timer=setInterval(countdown,1000);
       }
     }
-    async function refresh(){
+    async function refresh(returnDay){
       if(!open||busy)return;
+      archive?.reset();
       stopTimer();view=null;resultShown=false;
       if(dialog.open)dialog.close();
       window.R6?.hideDaily?.();
@@ -332,7 +352,7 @@
         snapshots=Object.fromEntries(values.map(({d})=>[d.mode,d]));
         resetDeadline=Math.min(...values.map(x=>x.reset));
         if(!Number.isFinite(resetDeadline))throw Error("Invalid reset time");
-        mountOverview();
+        mountOverview(returnDay);
       }catch{
         if(current(token,id))errorScreen("Your existing attempt is safe. Check your connection and refresh.");
       }finally{if(current(token,id))busy=false;}
@@ -370,8 +390,15 @@
         void act(view.mode,"view",view);
       }
     }
+    function markPractice(data){
+      dialog.classList.add("dh-practising");
+      title.textContent=labels[data.mode];
+      const tag=dialog.querySelector(".dh-top .eyebrow");
+      tag.textContent="Unranked practice · "+dayLabel(data.day);
+    }
     function renderTrivia(data){
       showHub();title.textContent=labels.trivia;closeButton.textContent="Leave";closeButton.setAttribute("aria-label","Back to Dailies");
+      if(data.practice)markPractice(data);
       const template=document.querySelector("#gameScreen .question-card");
       if(!template)throw Error("Solo question card unavailable");
       const card=template.cloneNode(true);card.classList.add("dh-question");
@@ -425,7 +452,7 @@
         window.R6.showDaily(estimateFrame(data),deadline,{
           action:(action,pick)=>act("estimate",action,data,pick),
           advance:()=>data.status==="complete"?result(data):act("estimate","next",data),
-          leave:()=>{epoch++;busy=false;stopTimer();window.R6.hideDaily();view=null;void refresh();},
+          leave:leaveOrClose,
           interrupt:closeAll
         });
       }
@@ -436,9 +463,11 @@
     }
     function result(data){
       stopTimer();showHub();view=data;resultShown=true;
-      boardMode=data.mode;
+      const historical=data.practice===true;
+      if(historical)markPractice(data);
+      else boardMode=data.mode;
       const recap=make("section","dh-result");
-      recap.append(make("p","eyebrow",labels[data.mode]+" · Completed"),make("h2",null,number(data.points)+" points"),
+      recap.append(make("p","eyebrow",historical?"Practice complete":labels[data.mode]+" · Completed"),make("h2",null,number(data.points)+" points"),
         make("p",null,data.mode==="trivia"?(data.correct_count||0)+" of 5 correct":(data.correct_count||0)+(data.correct_count===1?" exact estimate":" exact estimates")+" · Out of 5,000 points"));
       const list=make("ol","dh-review");
       for(const item of data.review){
@@ -451,7 +480,11 @@
         list.append(li);
       }
       const details=make("details");details.append(make("summary",null,"Review your five answers"),list);
-      recap.append(details,button("Back to Dailies",()=>void refresh()));
+      if(historical){
+        recap.append(make("p","dh-unranked","Practice only. Your ranked scores and streak are unchanged."),details,
+          button("Back to calendar",()=>void refresh(data.day)),
+          button("Practise again",()=>void act(data.mode,"replay",data),false));
+      }else recap.append(details,button("Back to Dailies",()=>void refresh()));
       body.replaceChildren(recap);status.textContent="";dialog.scrollTop=0;recap.querySelector("button").focus({preventScroll:true});
     }
     async function act(mode,action,data,pick){
@@ -459,24 +492,29 @@
       if(action==="answer"&&performance.now()>=deadline){return act(mode,"view",data);}
       busy=true;stopTimer();
       if(overview){
-        notice("Opening "+labels[mode]+"…");
-      }else if(mode==="trivia")loading(action==="answer"?"Checking your answer…":"Loading…");
+        archive?.reset();
+        notice("Opening "+(data?.practice?"practice · ":"")+labels[mode]+"…");
+      }else if(mode==="trivia"||resultShown)loading(action==="answer"?"Checking your answer…":"Loading…");
       const token=epoch,id=getContext().user?.id;
       try{
         const response=await rpc(mode,action,data,pick);
         if(!current(token,id))return;
         const d=response.d;
-        snapshots[mode]=d;deadline=response.deadline;resetDeadline=response.reset;
+        deadline=response.deadline;
+        if(!d.practice){snapshots[mode]=d;resetDeadline=response.reset;}
         // A previous-day action returns today’s state, not an answer to the old card.
         if(data&&d.day!==data.day){busy=false;await refresh();return;}
         display(d,action==="answer"&&d.status==="complete"||action==="view"&&data?.status==="playing"&&d.status==="complete");
       }catch{
-        if(current(token,id))errorScreen("The request wasn't confirmed. Refresh to resume from the last saved answer.");
+        if(current(token,id))errorScreen(data?.practice?
+          "Practice couldn’t sync. Reopen Past dailies to resume. Your ranked scores are unchanged.":
+          "The request wasn't confirmed. Refresh to resume from the last saved answer.");
       }finally{if(current(token,id))busy=false;}
     }
     document.addEventListener("trivia-rush:open-dailies",navigate);
     function leaveOrClose(){
-      epoch++;busy=false;stopTimer();view=null;void refresh();
+      const returnDay=view?.practice?view.day:undefined;
+      epoch++;busy=false;stopTimer();view=null;void refresh(returnDay);
     }
     closeButton.onclick=leaveOrClose;
     dialog.addEventListener("cancel",event=>{event.preventDefault();leaveOrClose();});
@@ -488,7 +526,7 @@
     document.addEventListener("visibilitychange",()=>{
       if(document.visibilityState==="visible"&&open&&!busy){
         if(view?.status==="playing")void act(view.mode,"view",view);
-        else if(!resultShown&&!view)void refresh();
+        else if(!resultShown&&!view&&!$("Archive").open)void refresh();
       }
     });
     return {reset:closeAll,refreshEntries,screenChanged};

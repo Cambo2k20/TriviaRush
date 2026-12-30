@@ -3,25 +3,9 @@ import { test } from 'node:test';
 import { PGlite } from '@electric-sql/pglite';
 import { readFileSync, readdirSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
+import {trivia,estimate} from './fixture-cards.mjs';
 
 const read = file => readFileSync(new URL('../../'+file, import.meta.url),'utf8');
-const cats = ['science','history','geography','sport','technology'];
-// All content below is obviously synthetic, in-memory test fixtures only.
-// None of these fixtures is an editorial question or seeds a released pack.
-const trivia = cats.map((category_id,i)=>({
-  id:'daily-trivia-'+String(100001+i),fact_key:'fixture-trivia-'+i,category_id,
-  prompt:'Synthetic Daily Trivia fixture '+i,difficulty:'easy',
-  verified_on:'2026-12-30',source:{title:'Test fixture only',url:'https://example.test/trivia'},
-  options:['Choice A','Choice B','Choice C'],correct_index:i%3
-}));
-const estimate = cats.map((category_id,i)=>({
-  id:'num-'+String(900001+i),revision:1,fact_key:'fixture-estimate-'+i,category_id,
-  difficulty:'medium',prompt:'Synthetic Daily Estimate fixture '+i,
-  unit:'count',precision:0,scale:i%2?'log':'linear',min:'1',max:'101',
-  step:'1',answer:'51',definition:'Test definition never visible before reveal',
-  source:{title:'Synthetic source',url:'https://example.test/estimate'},
-  verified_on:'2026-12-30',explanation:'Private fixture explanation',status:'active',score_version:1
-}));
 
 test('private daily packs, same-day attempts, scoring, expiry and data isolation', async ()=>{
  const db=await PGlite.create();
@@ -181,6 +165,7 @@ test('private daily packs, same-day attempts, scoring, expiry and data isolation
   }
   assert.equal((await board(alice)).streak,3,'a missed day breaks the run');
   assert.equal((await board(bob)).streak,2,'today can still be played');
+  await checkPractice({db,day,alice,bob,guest,insert,board});
   for(let i=0;i<6;i++){
     const id=randomUUID();
     await db.query('insert into auth.users(id) values($1)',[id]);
@@ -197,3 +182,83 @@ test('private daily packs, same-day attempts, scoring, expiry and data isolation
   await assert.rejects(board(alice),{code:'PT403'});
  }finally{await db.close()}
 });
+
+async function checkPractice({db,day,alice,bob,guest,insert,board}){
+ const date=delta=>new Date(Date.parse(day)+delta*86400000).toISOString().slice(0,10);
+ const yesterday=date(-1),missed=date(-3);
+ await insert('trivia',date(1),trivia.map((c,i)=>({...c,id:'daily-trivia-'+(800001+i),
+   fact_key:'practice.future.'+i,prompt:'Synthetic future fixture '+i})));
+ const call=(player,expr,params,role='authenticated')=>db.transaction(async tx=>{
+   await tx.query("select set_config('request.jwt.claim.sub',$1,true)",[player]);
+   await tx.exec('set local role '+role);
+   return (await tx.query('select '+expr+' as d',params)).rows[0].d;
+ });
+ const calendar=(player,month=day,role)=>call(player,'public.daily_hub_calendar($1)',[month],role);
+ const play=(mode,when,action='start',run=null,pos=null,pick=null,player=alice,role)=>
+   call(player,'public.daily_hub_practice($1,$2,$3,$4,$5,$6)',[mode,when,action,run,pos,pick],role);
+ await insert('estimate',missed,estimate.map((c,i)=>({...c,id:'num-'+(777001+i),
+   fact_key:'practice.estimate.'+i,prompt:'Synthetic practice estimate '+i})));
+ const before=async()=>({
+   ranked:(await db.query('select * from trivia_private.daily_hub_attempts order by mode,pack_day,player_id')).rows,
+   streak:(await board(alice)).streak,week:(await board(alice)).week,
+   leaders:(await board(alice,'trivia','global')).leaders,
+   estimate:(await board(alice,'estimate','global')).leaders,
+   sessions:(await db.query('select count(*) from public.game_sessions')).rows,
+   wallet:(await db.query('select count(*) from trivia_private.wallet_entries')).rows
+ });
+ const original=await before();
+ for(const id of [guest,null]){
+   await assert.rejects(calendar(id),{code:'PT403'});
+   await assert.rejects(play('trivia',yesterday,'start',null,null,null,id),{code:'PT403'});
+ }
+ await assert.rejects(calendar(alice,day,'anon'),{code:'42501'});
+ await assert.rejects(play('trivia',yesterday,'start',null,null,null,alice,'anon'),{code:'42501'});
+ await assert.rejects(call(alice,'(select count(*) from trivia_private.daily_hub_practice_runs)',[]),{code:'42501'});
+ for(const when of [null,day,date(1),date(-90)])await assert.rejects(play('trivia',when),{code:'22023'});
+ await assert.rejects(calendar(alice,date(1)),{code:'22023'});
+ const data=await calendar(alice);
+ assert.equal(data.today,day);
+ assert.ok(!data.entries.some(e=>e.day===date(1)),'even a scheduled future pack stays hidden');
+ assert.ok(data.entries.every(e=>e.day<=day&&!('answers' in e)&&!('player_id' in e)));
+ const entry=async(player,when)=>(await calendar(player,when)).entries.find(e=>e.day===when);
+ assert.equal((await entry(alice,yesterday)).ranked,true);
+ assert.equal((await entry(alice,missed)).ranked,false);
+ for(const [mode,when] of [['trivia',yesterday],['estimate',missed]]){
+   const send=(action,n,pick,run=1)=>play(mode,when,action,run,n,pick);
+   let s=await play(mode,when);
+   assert.equal(s.status,'playing');assert.equal(s.run_no,1);assert.equal(s.practice,true);
+   assert.equal(s.day,when);assert.equal(s.review.length,0);
+   assert.equal((await play(mode,when)).deadline,s.deadline,'idempotent start');
+   assert.equal((await entry(alice,when)).in_progress,true);
+   await assert.rejects(send('answer',2,1),{code:'PT409'});
+   await assert.rejects(send('replay'),{code:'PT409'});
+   for(let n=1;n<=5;n++){
+     assert.equal(s.position,n);
+     for(const key of ['correct_index','answer','source','explanation','fact_key','id'])assert.ok(!(key in s.question));
+     const pick=mode==='trivia'?(n-1)%3:50;
+     s=await send('answer',n,pick);
+     assert.equal(s.review.length,n);
+     assert.equal((await send('answer',n,pick)).points,s.points);
+     if(n<5)s=await send('next',n);
+   }
+   assert.equal(s.status,'complete');assert.equal(s.correct_count,5);
+   if(mode==='estimate')assert.equal(s.points,5000);
+   const own=await entry(alice,when);
+   assert.equal(own.practised,true);assert.equal(own.ranked,when===yesterday);
+   assert.equal(own.score,s.points);
+   assert.equal((await entry(bob,when)).practised,false);
+   assert.equal((await entry(bob,when)).score,null);
+   assert.equal((await send('replay')).run_no,2);
+   await assert.rejects(send('replay'),{code:'PT409'});
+   await assert.rejects(send('answer',1,0),{code:'PT409'});
+   assert.equal((await entry(alice,when)).practised,true,'completed practice survives replay');
+   await db.query("update trivia_private.daily_hub_practice_runs set opened_at=now()-interval '45 days' where player_id=$1 and mode=$2",[alice,mode]);
+   const expired=await send('view',null,null,2);
+   assert.equal(expired.status,'reveal');assert.equal(expired.points,0);
+   assert.equal(expired.review.length,1);
+ }
+ assert.deepEqual(await before(),original,'no ranked attempt, streak repair, board, session or wallet change');
+ await db.query("update auth.users set banned_until=now()+interval '10 minutes' where id=$1",[bob]);
+ await assert.rejects(calendar(bob),{code:'PT403'});
+ await db.query('update auth.users set banned_until=null where id=$1',[bob]);
+}

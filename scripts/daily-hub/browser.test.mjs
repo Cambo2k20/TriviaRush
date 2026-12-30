@@ -6,6 +6,7 @@ import {resolve,extname,sep} from "node:path";
 import {chromium} from "playwright-core";
 import {spawnSync} from "node:child_process";
 import {root,source} from "./fixture.mjs";
+import {checkPractice} from "./practice-browser.mjs";
 const usable=path=>existsSync(path)&&spawnSync(path,["--version"],{timeout:5000,windowsHide:true}).status===0;
 const executable=[process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH,"/usr/bin/google-chrome","/usr/bin/chromium"].filter(Boolean).find(usable);
 const available=Boolean(executable);
@@ -21,7 +22,7 @@ test("real Daily Hub, shared Solo card and Give or Take stage (local browser and
   await new Promise(resolve=>server.listen(0,"127.0.0.1",resolve));
   let browser;
   try{
-    browser=await chromium.launch({executablePath:executable,headless:true,args:["--disable-gpu","--disable-background-networking"]});
+    browser=await chromium.launch({executablePath:executable,headless:true,args:["--disable-gpu","--mute-audio","--disable-background-networking"]});
     const page=await browser.newPage({viewport:{width:1440,height:900}});
     page.setDefaultTimeout(5000);
     const errors=[];page.on("pageerror",error=>errors.push(String(error)));
@@ -104,6 +105,7 @@ test("real Daily Hub, shared Solo card and Give or Take stage (local browser and
     const all=await page.evaluate(()=>window.calls);
     assert.equal(all.filter(c=>c.p_action==="start"&&c.account==="alice").length,2);
     assert.equal(all.filter(c=>c.account==="guest").length,0);
+    await checkPractice(page);
     assert.deepEqual(errors,[]);
   }finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}
 });

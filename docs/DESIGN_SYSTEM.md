@@ -2,7 +2,9 @@
 
 ## Dailies · 30 December 2026
 
-Dailies uses the shared header, selected gold mode tab and normal page scrolling. Two challenge cards sit beside a leaderboard on wide screens. On phones the cards stack above progress, the Monday-to-Sunday streak and the board. Preserve the mobile dock's own row. Keep day selectors, demo resets and fictional players out of the game. Use a labelled action and text status on each card so readiness never depends on colour alone.
+Dailies uses the shared header, selected gold mode tab and normal page scrolling. Two challenge cards sit beside a leaderboard on wide screens. On phones the cards stack above progress, the Monday-to-Sunday streak and the board. Preserve the mobile dock's own row. Keep the ranked date fixed to server UTC. Keep demo resets and fictional players out of the game. Use a labelled action and text status on each card so readiness never depends on colour alone.
+
+On wider screens, group the profile, XP and coin balance beside the mode tabs. Keep the weekly strip and Past dailies calendar consistent. Show a teal tick for a ranked finish, a purple loop for practice and a gold outline for today. Preserve both marks on the same date. Include text labels for assistive technology and show ranked and practice status separately for each mode.
 
 ## Private parties · Phase 1 · Awaiting release
 

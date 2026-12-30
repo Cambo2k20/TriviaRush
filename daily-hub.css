@@ -324,3 +324,101 @@ body.trivia-shell-ready .app-shell > #dailyHubScreen.active {
   .dh-copy{padding:10px}
   #dhWeek{gap:3px}
 }
+
+/* Date numbers stay legible alongside independent ranked and practice marks. */
+.dh-week-group{min-width:0}
+#dhWeek button.dh-day{
+  position:relative;flex:1;min-width:0;min-height:46px;padding:0 1px;gap:4px;
+  border:0;background:none;font:600 11px/1.25 Inter;color:#b7c6e1;
+}
+#dhWeek button.dh-day:disabled{opacity:1;cursor:default}
+#dhWeek button.dh-day:enabled:hover i{border-color:#c6abff;background:#463669}
+#dhWeek .dh-day i{height:32px;width:32px;font-size:12px}
+#dhWeek button.dh-day:disabled:not([aria-current]) i{opacity:.54}
+.dh-key{display:flex;align-items:center;gap:15px;justify-content:center;color:#65eccb;font:650 11px/1.35 Inter}
+.dh-key span:nth-child(2){color:#ceb0ff}
+.dh-key span:nth-child(3){color:#ffdb64;border:1px solid;padding:2px 6px;border-radius:6px}
+#dhWeekKey{margin-top:8px}
+.dh-marks{display:flex;gap:2px;justify-content:center;align-items:center}
+#dhWeek .dh-marks{position:absolute;bottom:-4px;right:calc(50% - 16px)}
+.dh-marks b{display:grid;place-items:center;color:#081c25;font:900 11px/1 Inter;width:14px;height:14px;
+  border-radius:50%;box-shadow:0 0 0 1.5px #141f36;background:#63e5c0}
+.dh-marks .dh-practice-mark{background:#c9a7ff;font-size:13px;color:#28174a}
+#dhArchiveOpen,#dhArchive button{
+  display:inline-flex;justify-content:center;align-items:center;gap:8px;color:#e7dcff;
+  min-height:42px;border:1px solid #645394;border-radius:11px;background:#352959;
+  padding:9px 14px;font:700 13px/1.25 Inter;cursor:pointer;
+}
+#dhArchiveOpen:hover,#dhArchive button:not(:disabled):hover{filter:brightness(1.2);border-color:#c5a9ff}
+#dhArchive{
+  padding:clamp(14px,2vw,25px);width:min(850px,96vw);max-height:94dvh;overflow:auto;
+  border:1px solid #445481;border-radius:22px;color:#f5f7ff;
+  background:radial-gradient(ellipse at top right,#38275d,transparent 57%),#121c36;
+  font:500 14px/1.45 Inter,sans-serif;box-shadow:0 18px 86px #02061199;overscroll-behavior:contain;
+}
+#dhArchive:not([open]),#dhArchive [hidden],#dailyHubScreen #dhArchiveOpen[hidden]{display:none!important}
+#dhArchive::backdrop{background:#03071acd;backdrop-filter:blur(6px)}
+#dhArchive :is(h2,h3,h4,p){margin:0}
+#dhArchive :is(h2,h3,h4){font:800 22px/1.15 "Baloo 2",sans-serif;letter-spacing:-.01em}
+#dhArchive h2{font-size:32px}
+#dhArchive button:focus-visible{outline:3px solid #66eadb;outline-offset:2px}
+#dhArchive .dh-eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:#5ce8d7;font-weight:700;margin-bottom:4px}
+.dh-archive-top,.dh-month-nav{display:flex;align-items:center;justify-content:space-between;gap:9px}
+#dhArchive #dhArchiveClose,#dhArchive .dh-month-nav button{background:#ffffff0d;border-color:#ffffff25;color:#f2f3ff}
+#dhArchiveNotice{padding:24px 0}
+#dhArchiveContent{display:grid;grid-template-columns:1.35fr 1fr;gap:20px;margin:17px 0 0;align-items:start}
+#dhArchive .dh-month-nav button{width:39px;min-height:38px;padding:0;font:700 25px/1 Inter}
+#dhArchive button:disabled{cursor:default;opacity:.37}
+.dh-weekdays,#dhDates{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.dh-weekdays{font-size:11px;font-weight:700;text-align:center;color:#aebcda;margin:16px 0 8px}
+#dhArchive .dh-date{
+  flex-direction:column;gap:4px;padding:6px 0;min-width:0;min-height:52px;
+  border-color:#3a4b6c;background:#1c2948;font-size:14px;color:#f5f7ff;font-variant-numeric:tabular-nums;
+}
+#dhDates .dh-marks{min-height:14px}
+#dhArchive .dh-date[aria-pressed=true]{border-color:#ae88ff;background:#45346f;box-shadow:inset 0 0 0 1px #ae88ff}
+#dhArchive .dh-date[aria-current=date]{border-color:#ffda5a;color:#ffda5a;background:#3b3442;box-shadow:none}
+#dhArchive .dh-key{margin-top:15px;flex-wrap:wrap}
+#dhSelectedDay{border:1px solid #443e70;border-radius:16px;background:#101932ca;padding:18px;min-width:0}
+#dhSelectedDay .dh-eyebrow,#dailyHubDialog.dh-practising .dh-top .eyebrow,
+#show[data-daily="practice"] .gt-mode{color:#d0b3ff}
+#dhSelectedDay p:not(.dh-eyebrow),#dhArchive .dh-rules{font-size:13px;color:#becce6;margin-top:6px;line-height:1.5}
+#dhArchive .dh-rules{padding-top:14px;margin-top:17px;border-top:1px solid #ffffff1c}
+#dhArchive .dh-history-mode{padding-top:14px;margin-top:14px;border-top:1px solid #ffffff1c}
+#dhArchive .dh-history-mode h4{font-size:20px}
+#dhArchive #dhSelectedDay p.dh-history-played{color:#d0b3ff}
+#dhArchive .dh-practise{width:100%;background:linear-gradient(115deg,#ceb4ff,#ae8aff);color:#20123f;border:0;margin-top:11px}
+#dhArchive .dh-practice-result{background:transparent;border:0;padding:6px 0;min-height:34px;color:#d5c4ff}
+#dailyHubDialog .dh-unranked{color:#d7bfff;font-weight:650}
+#dailyHubDialog.dh-practising .dh-result>.secondary-button{margin-top:8px;width:100%}
+@media(min-width:1000px){
+  #dailyHubScreen{width:min(1480px,95%);padding-inline:0}
+}
+@media(min-width:961px) and (max-width:1190px), (max-width:840px){
+  .dh-week-group{order:3;width:100%}
+  #dhWeek{width:100%;justify-content:space-between}
+  .dh-streak-title{flex:1;min-width:150px}
+  #dailyHubScreen .dh-streak{row-gap:14px}
+}
+@media(max-width:620px){
+  #dhArchive{border-radius:16px;padding:14px}
+  #dhArchiveContent{grid-template-columns:1fr;gap:14px;margin-top:13px}
+  #dhArchive h2{font-size:26px}
+  #dhArchive h3{font-size:20px}
+  #dhArchive .dh-date{min-height:43px;border-radius:9px;font-size:13px;gap:3px;padding:3px 0}
+  .dh-weekdays,#dhDates{gap:4px}
+  .dh-weekdays{margin:10px 0 6px}
+  #dhArchive .dh-key{gap:10px;margin-top:11px}
+  #dhArchive .dh-month-nav button{min-height:36px}
+  #dhSelectedDay{padding:12px}
+  #dhArchive #dhArchiveClose,#dhArchiveOpen{padding-inline:9px;font-size:12px}
+  #dhWeek{gap:4px}
+  #dhWeek .dh-day i{width:29px;height:29px}
+  #dhArchive .dh-history-mode{margin-top:10px;padding-top:10px}
+  #dhArchive .dh-rules{margin-top:12px;padding-top:11px}
+}
+@media(max-width:405px){
+  #dhArchiveOpen{width:100%;order:4}
+  #dhWeek .dh-marks{right:calc(50% - 15px)}
+  #dhArchive h2{font-size:23px}
+}
