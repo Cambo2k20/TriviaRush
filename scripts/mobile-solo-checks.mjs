@@ -109,7 +109,7 @@ export async function checkSoloHome(browser, url, topics, capture, desktop = fal
   }, topics);
   const at = selector => page.locator(selector);
   const tap = selector => at(selector).tap();
-  const goal = "#mobileSoloGoal", party = "#partyModeButton", daily = "#startScreen [data-open-daily]";
+  const goal = "#mobileSoloGoal", party = "#partyModeButton";
   const picker = "#mobileCategoryToggle", start = "#startButton";
   const visible = selector => at(selector).waitFor();
   const settle = () => page.evaluate(async () => {
@@ -202,9 +202,12 @@ export async function checkSoloHome(browser, url, topics, capture, desktop = fal
       await clear("#globalPlayerWallet");
       assert.ok(await at("#globalShopButton").isVisible());
       const space=await clear(start);
-      if (width===320) await at(daily).scrollIntoViewIfNeeded();
-      const dailySpace=await clear(daily);
-      console.log("PASS Solo",width,height,large?"125%":"100%","Start / Daily clearance",space,dailySpace);
+      assert.equal(await at("#startScreen [data-open-daily]").count(), 0);
+      assert.equal(await at(".home-selection-row").isVisible(), false);
+      if (width === 320) await at("#homeHostToggle").scrollIntoViewIfNeeded();
+      await clear("#homeHostToggle");
+      await clear("#startScreen [data-solo-music]");
+      console.log("PASS Solo",width,height,large?"125%":"100%","Start clearance",space);
     }
   }
   await page.evaluate(() => {
@@ -225,19 +228,19 @@ export async function checkSoloHome(browser, url, topics, capture, desktop = fal
   await tap("#partyLeave");
   await tap("#soloModeButton");
   await visible(start);
-  await tap(daily);
+  // Keep the server challenge smoke test independent of the retired Solo shortcut.
+  const openServerDaily = () => at("#dailyOnlineButton").evaluate(button => button.click());
+  await openServerDaily();
   await tap("#dailyAction");
   await visible("#dailyPlay");
   await tap("#dailyClose");
-  await at("#dailyEntryHint").filter({hasText:"Resume"}).waitFor();
-  await tap(daily);
+  await openServerDaily();
   await visible("#dailyPlay");
   await page.evaluate(() => window.dailyState="complete");
   await tap("#dailyClose");
-  await tap(daily);
+  await openServerDaily();
   await visible("#dailyResult");
   await tap("#dailyClose");
-  assert.match(await at("#dailyEntryHint").innerText(),/Completed/);
   assert.deepEqual(await page.evaluate(() => window.dailyReads),["view","start","view","view"]);
   console.log("PASS simulated Discord, DM, same room, Friends, History, Daily resume and results");
   await tap(picker);
@@ -249,7 +252,7 @@ export async function checkSoloHome(browser, url, topics, capture, desktop = fal
   assert.equal(await at("#homeCategoryProgress").getAttribute("value"),"63");
   await shot("category");
   await clear(start);
-  await clear(daily);
+  await visible("#homeCategoryLevel");
   for (const [width,height] of [[760,720],[1024,576],[1784,858]]) {
     await page.setViewportSize({width,height});
     await visible("#startTitle");
@@ -308,7 +311,7 @@ export async function checkSoloHome(browser, url, topics, capture, desktop = fal
   assert.equal(await at("#globalPlayerBar").isVisible(),false);
   assert.equal(await at("#globalShopButton").isVisible(),false);
   assert.equal(await at(party + ":visible,[data-open-daily]:visible,.party-entry:visible").count(),0);
-  assert.doesNotMatch(await at("#dailyEntryHint").textContent(),/Completed/);
+  assert.equal(await at("#startScreen [data-open-daily]").count(), 0);
   await page.waitForFunction(() => window.pending.length===2);
   await page.evaluate(() => window.previousAccount.forEach(resolve => resolve()));
   await settle();

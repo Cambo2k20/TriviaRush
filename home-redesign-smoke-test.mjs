@@ -66,7 +66,7 @@ const assert = (name, condition) => {
   if (!condition) process.exitCode = 1;
 };
 
-assert("redesign stylesheet linked", html.includes('href="home-redesign.css?v=8"'));
+assert("redesign stylesheet linked", html.includes('href="home-redesign.css?v=9"'));
 assert("redesign runtime linked", /src="home-redesign\.js\?v=\d+"/.test(html));
 assert("mockup hero markup present", Boolean(window.document.querySelector(".home-hero-v2")));
 assert("desktop hero uses the Solo 60-second framing", window.document.querySelector(".home-hero-v2 .eyebrow")?.textContent.replace(/\s+/g, " ").trim() === "SOLO · 60 SECONDS");
@@ -79,7 +79,7 @@ assert("category cards generated from select options", window.document.querySele
 assert("mobile category control is wired to the card grid", window.document.querySelector("#mobileCategoryToggle")?.getAttribute("aria-controls") === "categoryCardGrid");
 assert("home screen activates redesign body state", window.document.body.classList.contains("home-redesign-active"));
 assert("overall summary omits category XP bar", window.document.querySelector("#homeCategoryProgress").hidden);
-assert("All categories shows global level alongside the picker", window.document.querySelector("#homeCategoryTitle")?.textContent === "Choose a category" && window.document.querySelector("#homeCategoryLevel")?.textContent === "Global level 7");
+assert("All categories leaves global level in the player header", window.document.querySelector("#homeCategoryTitle")?.textContent === "Choose a category" && window.document.querySelector("#homeCategoryLevel")?.textContent === "");
 
 window.dispatchEvent(new window.CustomEvent("trivia-rush:category-progression", {
   detail: {

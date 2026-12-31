@@ -43,13 +43,13 @@ Run `node scripts/mobile-frame-test.mjs --capture` to save the local screenshots
 
 The table shows the gap in CSS pixels between the bottom of Start and the top of the dock **before scrolling**. The last column combines 125% text with 48 px above and 34 px below. All runs used the same returning player.
 
-| Viewport | M2 at 100% | M3 at 100% | M3 with larger text and insets |
-| --- | ---: | ---: | ---: |
-| 320 × 640 | 144 | 217 | 79 |
-| 390 × 704 | 164 | 243 | 140 |
-| 390 × 844 | 304 | 383 | 280 |
+| Viewport | Current at 100% | Current with larger text and insets |
+| --- | ---: | ---: |
+| 320 × 640 | 178 | 42 |
+| 390 × 704 | 183 | 60 |
+| 390 × 844 | 303 | 180 |
 
-At 390 × 704 the entire Daily button must also clear the dock before scrolling. At 320 × 640 it must scroll fully into reach. The test checks the centre and two opposite corners of each button.
+Start must clear the dock without scrolling. Check both switches at the centre and two opposite corners. On short phones and in landscape, scroll past Start if needed to reach the switches. Confirm that Solo has no server daily shortcut and that Dailies still opens from the mode bar in eligible sessions.
 
 ## M4 · Play and results
 
@@ -75,7 +75,7 @@ Apply the mobile stage and header padding immediately. Even the short reduced-mo
 | Scenario | Record and verify |
 | --- | --- |
 | First tap | With reduced motion enabled, open a fresh guest session on a small phone. Tap Account immediately at the centre, then near each left corner on separate loads. Confirm Account opens every time. Try Home, Rankings and signed-in Alerts, then scroll to the footer and open How to play. |
-| Solo home | From Other modes, pick a long topic, start once and resume after a reconnect. Check Daily after playing and finishing. Open Duels from a link, then return to the same party. |
+| Solo home | From Other modes, pick a long topic, start once and resume after a reconnect. Check both audio controls against Sound, then open Dailies. Open Duels from a link, then return to the same party. |
 | Party lobby | Check both votes, four names and Start or the host's name on entry. Open a player's actions, change a vote from another seat, then start a game from the host. Confirm that details close and spectators cannot answer. |
 | Timed play | Race with two players. Repeat with a late spectator and a reconnect. In a four-player Climb, change suggestions, rotate captains, try all three lifelines, then bank. Check Leda plays once per card. |
 | Results | Vote, withdraw, then rematch. Compare the copied result to the private receipt, check who can return the party to the lobby and switch accounts during a slow read. |

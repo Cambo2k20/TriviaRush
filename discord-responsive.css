@@ -1337,11 +1337,6 @@ body.trivia-shell-ready .leaderboard-row.podium-row .leaderboard-rank {
     gap: 8px;
   }
 
-  .home-host-toggle {
-    min-width: 0;
-    justify-content: flex-start;
-  }
-
   .home-category-card {
     padding: 10px 12px;
     gap: 10px;
@@ -1492,10 +1487,6 @@ body.trivia-shell-ready .leaderboard-row.podium-row .leaderboard-rank {
     margin-bottom: 4px;
   }
 
-  .home-host-toggle {
-    display: none;
-  }
-
   .home-start-button {
     min-height: 44px;
   }
@@ -1506,7 +1497,7 @@ html[data-discord-layout="grid"] .home-category-browser,
 html[data-discord-layout="grid"] .home-stats-v2,
 html[data-discord-layout="grid"] .home-hero-copy,
 html[data-discord-layout="grid"] .home-start-status,
-html[data-discord-layout="grid"] .home-host-toggle,
+html:is([data-discord-layout="grid"], [data-discord-layout="pip"]) .solo-audio,
 html[data-discord-layout="grid"] body.trivia-shell-ready .header-actions {
   display: none !important;
 }
@@ -2224,19 +2215,48 @@ html[data-discord-layout="grid"] body.trivia-shell-ready[data-active-screen="res
 }
 .home-ranks h2 { margin: 0; font: 700 1.2rem/1.2 "Baloo 2", sans-serif; }
 .home-ranks header > span { white-space: nowrap; }
-.home-ranks ol { margin: 0; padding: 0; list-style: none; }
+.home-ranks ol { margin: 0; padding: 0; list-style: none; display: grid; grid-auto-rows: 1fr; }
 .home-ranks li {
   display: grid;
   grid-template-columns: minmax(3ch, auto) minmax(0, 1fr) auto;
-  align-items: baseline;
-  gap: 10px;
-  padding: 6px 8px;
+  align-items: center;
+  gap: 8px;
+  min-height: clamp(50px, 3.15rem, 72px);
+  padding: 4px 7px;
   border-bottom: 1px solid var(--outline);
   font-size: .86rem;
   font-variant-numeric: tabular-nums;
 }
-.home-ranks li span:first-child { color: var(--muted); }
-.home-ranks li span:nth-child(2) { overflow-wrap: anywhere; }
+.home-ranks li > span:first-child { color: var(--muted); font-size: .94em; }
+.home-ranks li > span:nth-child(2) { min-width: 0; overflow-wrap: anywhere; }
+#homeRankList :is(.solo-rank-name, .rush-player-mini) {
+  --portrait-size: clamp(30px, 2rem, 44px);
+  padding: 5px var(--banner-space, 0px) 5px 6px;
+}
+#homeRankList :is(.solo-rank-name, .rush-player-name) {
+  font: 800 max(15px, .9rem)/1.25 "Baloo 2", sans-serif;
+  letter-spacing: -.025em;
+}
+#homeRankList .solo-rank-name {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#homeRankList .solo-rank-name::before {
+  content: attr(data-initial) / "";
+  display: inline-grid;
+  place-items: center;
+  vertical-align: middle;
+  width: var(--portrait-size);
+  height: var(--portrait-size);
+  margin-right: 10px;
+  border-radius: 50%;
+  background: #30486a;
+  color: #f5f8ff;
+  font: 700 .95em/1 Inter, sans-serif;
+}
+#homeRankList .rush-player-title { font-size: max(11px, .65rem); }
 .home-ranks li.is-player { background: rgba(27, 216, 216, .08); color: var(--cyan); }
 #homeStatsStatus, #homeRanksStatus { margin: 8px 0 12px; color: var(--muted); font-size: .85rem; }
 #homeStatsStatus:empty, #homeRanksStatus:empty { display: none; }
@@ -2254,7 +2274,6 @@ html:is([data-discord-layout="pip"], [data-discord-layout="grid"]) #startScreen 
   #startScreen .home-hero-v2 .eyebrow { display: none; }
   #startScreen .home-hero-v2 h1 { font-size: 1.75rem; margin: 0 0 4px; }
   #startScreen .home-selection-row { justify-content: space-between; gap: 4px; margin: 0 0 6px; }
-  #startScreen .home-host-toggle { flex: 0 0 auto; width: auto; min-height: 28px; font-size: .75rem; }
   #startScreen .home-mastery progress { width: 6rem; }
   #homeSoloStats:not([hidden]) { margin-bottom: 6px; }
   #homeSoloStats div { padding: 4px 8px; }
@@ -2483,7 +2502,13 @@ body.trivia-shell-ready #startScreen .home-category-browser {
     display: flex !important;
     grid-area: audio;
   }
-  body.shared-mode-navigation-ready #startScreen :is(#homeHostToggle, [data-solo-music]) { display: none; }
+  body.shared-mode-navigation-ready[data-active-screen="startScreen"] .mobile-audio [data-voice-host] { display: none !important; }
+}
+@media (min-width: 760px) and (max-height: 500px) {
+  #startScreen .home-hero-v2 { display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; }
+  #startScreen .home-hero-v2 > * { flex: none; }
+  #startScreen .solo-audio { order: 1; margin-top: 8px; }
+  #startScreen .home-ranks { order: 2; }
 }
 
 @media (max-width: 759px) {
@@ -2553,11 +2578,7 @@ body.rush-global-player-active.shared-mode-navigation-ready:is([data-active-scre
     margin-bottom:4px;
   }
   body.rush-global-player-active #startScreen .home-personal { margin-block:4px 8px; }
-  body.rush-global-player-active #startScreen [data-open-daily] {
-    min-height:44px;
-    margin-top:7px;
-    padding-block:7px;
-  }
+
 }
 
 /* Keep the signed-in controls together instead of stretching the player's

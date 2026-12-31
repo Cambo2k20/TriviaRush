@@ -3446,6 +3446,8 @@
     item.classList.toggle("is-player", Boolean(isPlayer));
     rank.textContent = "#" + formatLeaderboardInteger(row.leaderboard_rank);
     const nameText = document.createElement("span");
+    nameText.className = "solo-rank-name";
+    nameText.dataset.initial = Array.from(row.display_name?.trim() || "?")[0].toUpperCase();
     nameText.textContent = isPlayer ? "You" : row.display_name;
     name.append(nameText);
     appendDiscordName(name, row.discord_identity);

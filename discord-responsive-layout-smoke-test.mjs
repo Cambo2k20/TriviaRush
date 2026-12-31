@@ -36,7 +36,7 @@ assert("PIP layout selector exists", styles.includes('data-discord-layout="pip"'
 assert("Discord safe-area variables exist", styles.includes("--discord-safe-area-inset-bottom"));
 assert("short focused layout hides the footer", /max-height:\s*620px[\s\S]*?footer\s*\{\s*display:\s*none/s.test(styles));
 assert("very short landscape compacts the header", /max-height:\s*440px[\s\S]*?\.topbar\s*\{[^}]*padding-block:\s*0/s.test(styles));
-assert("very short landscape removes the optional voice toggle", /max-height:\s*440px[\s\S]*?\.home-host-toggle\s*\{\s*display:\s*none/s.test(styles));
+assert("short landscape keeps audio after Start", /max-height:\s*500px[\s\S]*?\.solo-audio\s*\{\s*order:\s*1/.test(styles));
 assert("mobile removes the nested category scrollbar", /max-width:\s*759px[\s\S]*?\.home-category-grid\s*\{[^}]*overflow:\s*visible/s.test(styles));
 assert("mobile Home reorders stats before voice and start", /#startScreen \.home-stats-v2\s*\{[^}]*order:\s*4/s.test(styles) && /#startScreen \.home-selection-row\s*\{[^}]*order:\s*5/s.test(styles) && /#startScreen \.home-start-button\s*\{[^}]*order:\s*6/s.test(styles));
 assert("mobile Global Level value inherits the full stat size", /#startScreen #homeGlobalLevel\s*\{[^}]*display:\s*inline;[^}]*font:\s*inherit/s.test(styles));

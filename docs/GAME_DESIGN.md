@@ -113,9 +113,9 @@ Correct easy, medium and hard answers earn **10, 15 and 25** XP respectively in 
 
 ## Choosing a mode on a phone
 
-**Solo** starts a 60-second round with the selected category. Tap the category, then a topic to change it. The personal best and top three follow that choice. The nine-question solo version of Party Rush still starts from the party lobby.
+**Solo** starts a 60-second round with the selected category. Tap the category, then a topic to change it. The personal best and top three follow that choice. The Lounge music and Leda host switches use the same device settings as Sound. The nine-question solo version of Party Rush still starts from the party lobby.
 
-**Duels** includes friends, history, live duels and turn-based challenges. In a server Activity, signed-in players can open **Daily server challenge** below Start. After viewing an attempt, its label can offer to resume or show results. Opening Daily always checks the current server state. A new day or account clears the previous label.
+**Duels** includes friends, history, live duels and turn-based challenges. The **Dailies** tab holds the daily games. Eligible server players can also open the server challenge there. Solo has no separate daily shortcut.
 
 ## Shared Discord lobby
 

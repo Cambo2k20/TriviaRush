@@ -217,17 +217,17 @@
         modeButton.setAttribute("aria-controls",web ? "privateParty" : "partyDialog");
       }
       if (!entries.size && !enabled) return;
-      document.querySelectorAll("[data-open-daily]").forEach(daily => {
-        if (!entries.has(daily)) {
+      document.querySelectorAll("[data-party-fallback-anchor]").forEach(anchor => {
+        if (!entries.has(anchor)) {
           const link = button("", "join", "daily-entry party-entry");
           const copy = el("span");
           copy.append(el("strong", "", "Discord party"), el("small", "", "Party Rush, The Climb or Give or Take"));
           link.append(el("span", "daily-entry-icon", "ϟ"), copy, el("span", "", "›"));
           link.addEventListener("click", () => open());
-          entries.set(daily, link);
+          entries.set(anchor, link);
         }
-        const link = entries.get(daily);
-        if (link.nextElementSibling !== daily || !link.parentNode) daily.before(link);
+        const link = entries.get(anchor);
+        if (link.nextElementSibling !== anchor || !link.parentNode) anchor.before(link);
         link.hidden = !enabled;
       });
     }

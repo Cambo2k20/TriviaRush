@@ -298,9 +298,8 @@
       ? `${progression.distinctAnswered} of ${progression.availableQuestions} unique questions answered` : "";
     elements.categoryProgress.hidden = !hasTopic || !progression;
     if (progression) elements.categoryProgress.value = progression.progressPercent;
-    if (selectedId === "mixed") {
-      const level = elements.progressionLevel?.textContent?.trim() || "1";
-      elements.categoryHeadingLevel.textContent = `Global level ${level}`;
+    if (!hasTopic) {
+      elements.categoryHeadingLevel.textContent = "";
       return;
     }
 

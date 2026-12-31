@@ -87,6 +87,14 @@ try {
       const fits = (node, label) => {
         if (node.scrollWidth > node.clientWidth + 1 || node.scrollHeight > node.clientHeight + 1) failures.push(label);
       };
+      if (el("#startScreen [data-open-daily]") || box(".home-selection-row").height) failures.push("duplicate Solo details");
+      for (const toggle of document.querySelectorAll(".solo-audio button")) {
+        fits(toggle, toggle.getAttribute("aria-label"));
+        if (toggle.offsetHeight < 44 || !toggle.querySelector(".home-switch-track").offsetWidth) failures.push("Solo switch");
+      }
+      const rows = [...document.querySelectorAll("#homeRankList li")];
+      if (rows.some(row => Math.abs(row.offsetHeight - rows[0].offsetHeight) > 1)) failures.push("uneven Solo rows");
+      if (!el("#homeRankList .solo-rank-name[data-initial=R]")?.offsetWidth) failures.push("missing rank initial");
       const name = el("#globalPlayerProfile .rush-player-name");
       fits(name, "clipped name");
       fits(el("#globalPlayerProfile"), "clipped banner");

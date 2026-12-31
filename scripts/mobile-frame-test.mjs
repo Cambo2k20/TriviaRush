@@ -233,7 +233,6 @@ try {
       history: async () => ({ data: { games: [] } })
     });
     window.party.reset(false);
-    document.querySelector("#homeCategoryLevel").textContent = "Global level 8";
   });
   for (const [w, h] of sizes) {
     for (const [top, bottom, scale] of [[0, 0, 100], [48, 34, 125]]) {
@@ -245,7 +244,9 @@ try {
         "soloModeButton", "duelButton"]) assert.ok((await checkTarget("#" + button)).bottom <= h - bottom);
       const dock = await at("body > .header-actions").boundingBox();
       await checkTarget("#soundToggle");
-      await checkTarget(".mobile-audio [data-voice-host]");
+      assert.equal(await at(".mobile-audio [data-voice-host]").isVisible(), false);
+      await checkTarget("#homeHostToggle");
+      await checkTarget("#startScreen [data-solo-music]");
       assert.ok(brand.top >= top && brand.top <= top + 10 && dock.y + dock.height <= h);
       assert.ok(start.bottom + 8 <= dock.y && category.bottom <= (await at("#mobileSoloGoal").boundingBox()).y);
       assert.equal(await at("#notificationBadge").isVisible(), false);
@@ -294,10 +295,14 @@ try {
   }
   await resize(844, 390, 12, 16, 100, 36, 20);
   const landscapeStart = await checkTarget("#startButton");
-  const landscapeHost = await checkTarget(".mobile-audio [data-voice-host]");
+  assert.equal(await at(".mobile-audio [data-voice-host]").isVisible(), false);
   await checkTarget("#soundToggle");
-  assert.ok(landscapeStart.left >= 36 && landscapeHost.right <= 844 - 20 && landscapeHost.top >= 12);
+  assert.ok(landscapeStart.left >= 36 && landscapeStart.top >= 12);
   await snapshot("landscape");
+  await at("#homeHostToggle").scrollIntoViewIfNeeded();
+  const landscapeHost = await checkTarget("#homeHostToggle");
+  await checkTarget("#startScreen [data-solo-music]");
+  assert.ok(landscapeHost.right <= 844 - 20 && landscapeHost.top >= 12);
   await resize(390, 704, 48, 34);
   await page.evaluate(() => { window.count = 4; window.party.open(); });
   await at(".shop-entry strong").waitFor();
@@ -336,7 +341,7 @@ try {
   await settle();
   await checkTarget("#startButton");
   console.log("PASS guest restrictions, rotation, shop, insets and simulated keyboard");
-  await at(".mobile-audio [data-voice-host]").tap();
+  await at("#homeHostToggle").tap();
   assert.equal(await at("#hostToggle").getAttribute("aria-pressed"), "true");
   await at("#soundToggle").tap();
   await checkTarget("#soundDialog .mix-close");
@@ -344,7 +349,10 @@ try {
   assert.equal(await at("#soundDialog [data-lounge]").getAttribute("aria-pressed"), "false");
   await at("#soundDialog .mix-close").tap();
   assert.equal(await at("#soundToggle").evaluate(el => el === document.activeElement), true);
-  await at(".mobile-audio [data-voice-host]").tap();
+  await at("#homeHostToggle").tap();
+  assert.equal(await at("#startScreen [data-solo-music]").getAttribute("aria-pressed"), "false");
+  await at("#startScreen [data-solo-music]").tap();
+  assert.equal(await at("#soundDialog [data-lounge]").getAttribute("aria-pressed"), "true");
   for (const count of [1, 100, 0]) {
     await page.evaluate(n => { window.unread = n; window.notify(); }, count);
     await settle();

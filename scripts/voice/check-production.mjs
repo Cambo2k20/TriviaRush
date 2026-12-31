@@ -105,7 +105,7 @@ export async function checkProduction(browser) {
       await starWars.click();
       assert.equal(await page.locator("#categorySelect").inputValue(), "star_wars");
       assert.equal(await page.locator("#startTitle").textContent(), "Star Wars Rush");
-      assert.equal(await page.locator("#homeHostToggle span").first().textContent(), "Leda voice host");
+      assert.equal(await page.locator("#homeHostToggle").getAttribute("aria-label"), "Leda host");
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       if (width < 760) await page.click("#mobileCategoryToggle");
       await page.locator('[data-category-id="family_guy"].home-category-card').click();

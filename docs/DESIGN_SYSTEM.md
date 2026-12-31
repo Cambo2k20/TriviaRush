@@ -8,6 +8,12 @@ Use the same hierarchy in the [header and public player rows](../global-player.c
 
 Below 22rem of phone header space, move the level, XP and progress bar below the profile and wallet. Keep both tap targets at least 44px high. Allow long names to wrap and check Start above the dock with enlarged text and Discord insets. Run `npm run build:cloudflare` and `node scripts/web-lobby-layout.mjs` to compare the header, My Style and Solo rankings after changing or removing a plate. Check the Party seats and shop with `node scripts/shop-layout-test.mjs`.
 
+## Solo controls and rankings
+
+Keep global level in the player header. Show category level, progress and question coverage only after selecting a topic. Pair Lounge music and Leda host in one row with matching switches. Shorten the labels when space is tight. Keep each button at least 44px tall. On short, narrow phones and in short landscape windows put the pair after Start so the dock leaves Start clear.
+
+Use equal-height rows for the top three and the player's separate rank when needed. Align the portraits and initials, keep scores right-aligned and retain the teal highlight on the player's row.
+
 ## Desktop lobbies
 
 [Desktop lobby styles](../desktop-lobby.css) centre the signed-in Solo, Dailies and Duels pages at up to 1,140px on the website and 1,220px in the Discord Activity. The Party voting dialog follows the same margins with a 1,210px maximum. Scope its layout to the lobby phase. Leave games, results, picture in picture and the mobile dock on their existing layouts. Desktop rules require at least 760 × 501 CSS pixels, a fine primary pointer and hover.
@@ -140,9 +146,9 @@ Use one roster and one set of social controls. Keep seats in their original orde
 
 ### Mobile Solo home · M3
 
-Use **Solo**, **Party** and **Duels** at every width when a party is available. Keep the fallback Discord party cards until the shared navigation can open that room. Below 760 px, show Daily only below Start and omit unavailable server actions.
+Use **Solo**, **Party** and **Duels** at every width when a party is available. Keep the fallback Discord party cards until the shared navigation can open that room. Keep daily games in Dailies and omit unavailable server actions.
 
-Show the category, level, personal goal, accuracy and streak above **Start 60-second round**. Allow long category labels to wrap. Keep two columns in the picker and return focus to its toggle after selection or Escape. Show one score for the selected category. Clear it immediately on account or topic changes. Keep the heading neutral while loading or after a failed read. Show **Set your first score** only after a successful read without a record.
+Show the category, any topic level, personal goal, accuracy and streak above **Start 60-second round**. Allow long category labels to wrap. Keep two columns in the picker and return focus to its toggle after selection or Escape. Show one score for the selected category. Clear it immediately on account or topic changes. Keep the heading neutral while loading or after a failed read. Show **Set your first score** only after a successful read without a record.
 
 ### Mobile play and results · M4
 

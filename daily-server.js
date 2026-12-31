@@ -18,9 +18,6 @@
     let busy = false;
     let rollover;
     let clock;
-    let hintExpiry;
-    const hint = document.getElementById("dailyEntryHint");
-    const defaultHint = hint?.textContent;
 
     function refreshEntries() {
       const { sdk, user } = getContext();
@@ -28,19 +25,6 @@
       for (const entry of document.querySelectorAll("[data-open-daily]")) {
         entry.toggleAttribute("data-server-ready", enabled);
       }
-    }
-
-    // A label can reflect a view we have already received. Opening the entry
-    // always asks the server again, including after a reload or a new UTC day.
-    function updateHint(data, remaining) {
-      if (!hint) return;
-      window.clearTimeout(hintExpiry);
-      hint.textContent = defaultHint;
-      if (!(remaining > 0)) return;
-      if (data.status === "complete") hint.textContent = "Completed · View results";
-      else if (data.status === "playing" || data.status === "reveal") hint.textContent = "Resume today’s challenge";
-      else return;
-      hintExpiry = window.setTimeout(() => updateHint(), remaining);
     }
 
     function clear(keepVoice = false, keepMusic = false) {
@@ -81,7 +65,6 @@
 
     function resetAccount() {
       reset();
-      updateHint();
       refreshEntries();
     }
 
@@ -212,7 +195,6 @@
       get("Date").dateTime = data.day;
       get("Date").textContent = dayFormat.format(new Date(data.day + "T12:00:00Z"));
       const remaining = Date.parse(data.resets_at) - Date.parse(data.server_now);
-      updateHint(data, remaining);
       rollover = window.setTimeout(() => load("view"), Math.max(1000, remaining + 100));
 
       if (data.timed || data.review?.length) renderTrail(data.review || [], data.question?.position);
