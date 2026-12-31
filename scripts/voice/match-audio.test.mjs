@@ -218,6 +218,50 @@ test("startup, sign-in, menus, Discord polling and results share one Lounge stre
   assert.equal(lounge.connections, 1);
 });
 
+test("a delayed Lounge start cannot bleed into a game or over a saved mute", async () => {
+  for (const target of ["daily-hub", "estimate", "muted"]) {
+    let release;
+    const { audio, lounge, active } = make({ play: () => new Promise(done => { release = done; }) });
+    if (target === "muted") audio.toggleLounge();
+    else audio.enter(target, "party-rush");
+    release();
+    await flush();
+    assert.ok(lounge.paused);
+    assert.deepEqual(active(), target === "muted" ? [] : ["party-rush"]);
+  }
+});
+
+test("an embedded tap unlocks Lounge once across every menu, with no mid-game restarts", async () => {
+  let blocked = true;
+  const { audio, lounge, document, events, active } = make({gesture:false, play:async () => {
+    if (blocked) throw Object.assign(new Error("Gesture required"), {name:"NotAllowedError"});
+  }});
+  await flush();
+  blocked=false;
+  events.pointerup();
+  await flush();
+  for (const screen of ["dailyHubScreen","startScreen","socialScreen","leaderboardScreen","duelWaitingScreen"]) {
+    document.screen=screen;
+    audio.screen();
+    assert.equal(lounge.paused,false);
+  }
+  assert.equal(lounge.plays,2);
+  audio.party(null,{phase:"standings",step:4});
+  assert.ok(lounge.paused);
+  const q = {status:"playing", day:"2026-12-30", question:{position:1}};
+  audio.daily(null,q);
+  await flush();
+  audio.daily(q,{status:"reveal",day:q.day,review:[{is_correct:true}]});
+  await flush();
+  assert.deepEqual(active(),["party-rush"]);
+  assert.ok(lounge.paused);
+  assert.equal(lounge.plays,2);
+  audio.screen();
+  await flush();
+  assert.equal(lounge.paused,false);
+  assert.equal(lounge.connections,1);
+});
+
 test("Lounge preference survives reload independently of match music and master mute", async () => {
   const { audio, lounge, settings, active } = make();
   audio.toggleLounge();

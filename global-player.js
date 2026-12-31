@@ -166,6 +166,7 @@
         if (renamed || !lastRead) initial();
         sync(); void refresh(renamed);
       },
+      get answerEffect() { return cache.get(ownAccount)?.look?.cosmetics?.answer_effect; },
       reset, sync, refresh, decorate, changed
     };
     window.RushPlayerIdentity = api;

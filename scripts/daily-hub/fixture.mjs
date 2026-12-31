@@ -4,14 +4,23 @@ import {fileURLToPath} from "node:url";
 export const root=resolve(fileURLToPath(new URL("../../",import.meta.url)));
 export const source=readFileSync(resolve(root,"index.html"),"utf8")
   .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,"")
-  .replace(/<audio\b[^>]*>[\s\S]*?<\/audio>/gi,"")
   .replace("</body>",`<script>
 window.TRIVIA_RUSH_CONFIG={dailyHubEnabled:true};
 window.TriviaRushAudio={enabled:{effects:false},setChannel(){}};
-</script><script src="/r6-config.js"></script><script src="/estimate.js"></script>
+</script>
+<script src="/match-audio.js"></script><script src="/sound-controls.js"></script>
+<script src="/voice-player.js"></script><script src="/leda-host.js"></script>
+<script src="/r6-config.js"></script><script src="/estimate.js"></script>
 <script src="/daily-practice.js"></script><script src="/daily-hub.js"></script><script src="/unified-shell.js"></script><script src="/mode-navigation.js"></script>
 <script type="module" src="/r6-client.js"></script>
 <script>
+const host=document.getElementById("hostToggle");
+host.onclick=()=>{
+  const on=host.getAttribute("aria-pressed")!=="true";
+  host.setAttribute("aria-pressed",String(on));
+  window.TriviaRushAudio.setChannel("voice",on);
+  window.TriviaRushVoice.setEnabled(on);
+};
 const modes=["trivia","estimate"], records={},calls=[];
 window.testUser={id:"alice",is_anonymous:false};
 window.calls=calls;
@@ -46,6 +55,7 @@ function showScreen(target){
 document.addEventListener("trivia-rush:navigate-home",()=>showScreen(document.querySelector("#startScreen")));
 document.getElementById("partyModeButton").hidden=false;
 window.hub=TriviaRushDailyHub.create({getContext:()=>({user:window.testUser,profile:{}}),request,showScreen,category:()=> "Science",
+  voiceBase:"/supabase-api/storage/v1/object/public/daily-voice/",
   ...window.practiceFixture,
   async standings({p_mode:mode,p_scope:scope}){
     const mine=records[window.testUser.id+"/"+mode];

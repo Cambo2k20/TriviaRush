@@ -1,5 +1,9 @@
 # Trivia Rush changelog
 
+## Dailies · Audio and feedback · 31 December 2026
+
+Ranked and practice Dailies use the in-game Leda controls and match soundtrack. Trivia reads the visible choices in order. Give or Take reads only the question and uses its regular spotlight, accuracy cues and score animation. Equipped answer effects follow a confirmed correct or exact answer. Leaving, finishing or failing to load returns to Lounge. Give or Take multiplayer also switches tracks for the whole game.
+
 ## R7F · Reliability and performance · 31 December 2026
 
 Added a two-player browser test through a complete Give or Take rematch. The mobile Duel receipt now matches the 20-coin win. Added a [local Party benchmark and verification report](r7f.md). The client, database, rewards and room limits are unchanged.

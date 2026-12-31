@@ -20,6 +20,9 @@
     weekday:"long", day:"numeric", month:"long", year:"numeric", timeZone:"UTC"
   });
 
+  const runKey = data => (data.practice?"practice:"+data.run_no+":":"daily:")+data.mode+":"+data.day;
+  const turnKey = data => runKey(data)+":"+data.position;
+
   // The shared estimate stage receives only data the authenticated daily RPC
   // has released. The one-seat view is presentation, not a party or score engine.
   function estimateFrame(data) {
@@ -31,9 +34,9 @@
       seat:1, estimate:last.estimate, delta:last.delta, points:last.points,
       exact:last.exact, bullseye:last.bullseye, closest:false
     };
-    const run = (data.practice?"practice:"+data.run_no+":":"daily:")+data.mode+":"+data.day;
+    const run = runKey(data);
     return {
-      phase:live ? "estimate_question" : "estimate_reveal", solo:true, practice:data.practice===true,
+      mode:"give_or_take", phase:live ? "estimate_question" : "estimate_reveal", solo:true, practice:data.practice===true,
       step:run+":"+position+":"+(live?"question":"reveal"), number:position,
       me:1, players:[{seat:1,name:"You",playing:true,online:true,ready:true,locked:!live}],
       deadline:data.deadline || data.server_now, server_now:data.server_now,
@@ -124,7 +127,7 @@
     return {reset,refreshAccount,ranked,readCalendar,sync,initial:()=>initial};
   }
 
-  function create({getContext,request,category,revealChoices,showScreen,standings,verify,calendar,practice}) {
+  function create({getContext,request,category,revealChoices,showScreen,standings,verify,calendar,practice,voiceBase}) {
     const dialog = document.getElementById("dailyHubDialog");
     if (!dialog || !enabled()) return { reset(){}, refreshEntries(){} };
     const body = document.getElementById("dhBody"), status = document.getElementById("dhMessage");
@@ -135,7 +138,15 @@
     const tab=createDailyTab({getContext,signedIn,calendar});
     const current = (token,id) => open && token===epoch && id===getContext().user?.id;
     function stopTimer(){clearInterval(timer);timer=null;}
+    let inGame=false;
+    function finishGame(){
+      if(!inGame)return;
+      inGame=false;
+      window.TriviaRushVoice?.stop("daily-hub");
+      window.TriviaRushAudio?.enter?.("menu");
+    }
     function closeAll(){
+      finishGame();
       epoch++;open=false;busy=false;view=null;snapshots={};resultShown=false;
       membership?.reset();
       archive?.reset();
@@ -172,7 +183,7 @@
       for(const b of body.querySelectorAll("button"))b.disabled=true;
     }
     function errorScreen(message){
-      stopTimer();showHub();view=null;
+      finishGame();stopTimer();showHub();view=null;
       body.replaceChildren(make("h2",null,"Couldn’t load your daily"),make("p",null,message),
         button("Refresh Dailies",()=>void refresh()));
       status.textContent="";
@@ -369,6 +380,7 @@
       streak(null);progress();
     }
     function mountOverview(returnDay){
+      finishGame();
       stopTimer();view=null;resultShown=false;
       window.R6?.hideDaily?.();
       if(dialog.open)dialog.close();
@@ -414,6 +426,7 @@
     }
     async function refresh(returnDay){
       if(!open||busy)return;
+      finishGame();
       archive?.reset();
       stopTimer();view=null;resultShown=false;
       if(dialog.open)dialog.close();
@@ -459,13 +472,16 @@
     function clock(){
       if(!view||view.status!=="playing")return;
       const remaining=Math.max(0,deadline-performance.now());
+      const seconds=Math.ceil(remaining/1000);
+      if(seconds<=3)window.TriviaRushAudio?.countdown?.(turnKey(view),seconds,true);
       if(view.mode==="estimate")window.R6?.clock();
       else{
         const value=body.querySelector('[data-dh-id="timerValue"]');
         const ring=body.querySelector('[data-dh-id="timerProgress"]');
-        if(value)value.textContent=String(Math.ceil(remaining/1000));
+        if(value)value.textContent=String(seconds);
         if(ring){const circumference=2*Math.PI*52;ring.style.strokeDasharray=String(circumference);
-          ring.style.strokeDashoffset=String(circumference*(1-Math.min(1,remaining/15000)));}
+          ring.style.strokeDashoffset=String(circumference*(1-Math.min(1,remaining/15000)));
+          ring.style.stroke=seconds<=3?"var(--red)":seconds<=7?"var(--yellow)":"var(--green)";}
       }
       if(remaining<=0&&!busy){
         body.querySelectorAll(".answer-button").forEach(b=>b.disabled=true);
@@ -479,7 +495,7 @@
       const tag=dialog.querySelector(".dh-top .eyebrow");
       tag.textContent="Unranked practice · "+dayLabel(data.day);
     }
-    function renderTrivia(data){
+    function renderTrivia(data,newQuestion,reveal){
       showHub();title.textContent=labels.trivia;closeButton.textContent="Leave";closeButton.setAttribute("aria-label","Back to Dailies");
       if(data.practice)markPractice(data);
       const template=document.querySelector("#gameScreen .question-card");
@@ -491,6 +507,8 @@
       const $=id=>card.querySelector('[data-dh-id="'+id+'"]');
       const live=data.status==="playing", last=live?null:data.review.at(-1);
       const question=live?data.question:last.question;
+      if(newQuestion)card.classList.add("dh-enter");
+      if(reveal)card.classList.add("dh-reveal");
       $("scoreValue").textContent=number(data.points);
       $("categoryBadge").textContent=category(question.category_id);
       $("categoryIcon").hidden=true;
@@ -509,10 +527,12 @@
         b.disabled=!live;grid.append(b);
       });
       const actions=card.querySelector(".game-actions");actions.replaceChildren();
+      $("feedback").className="feedback";
       $("feedback").textContent="";
       if(!live){
         const selected=last.choice==null?null:question.options.indexOf(last.choice);
         revealChoices([...grid.children],question.options,selected,last);
+        $("feedback").classList.add(last.is_correct?"correct":"wrong");
         $("feedback").textContent=(last.is_correct?"Correct!":last.choice==null?"Time’s up.":"Not quite.")+
           " · "+number(last.points)+" points"+(last.explanation?" · "+last.explanation:"");
         actions.append(button(last.position===5?"Results":"Next question",()=>last.position===5?result(data):void act("trivia","next",data)));
@@ -523,29 +543,53 @@
       if(live){card.querySelector("h2").tabIndex=-1;card.querySelector("h2").focus({preventScroll:true});}
       else actions.querySelector("button").focus({preventScroll:true});
     }
-    function display(data,allowFinalReveal=false){
+    function display(data,allowFinalReveal=false,restored=false){
+      const previous=view;
       stopTimer();view=data;resultShown=false;overview=false;boardRequest++;
       notice();
       if(data.status==="ready"||data.status==="unavailable"){mountOverview();return;}
       if(data.status==="complete"&&!allowFinalReveal){result(data);return;}
-      if(data.mode==="trivia")renderTrivia(data);
+      const live=data.status==="playing";
+      const previousTurn=previous?.status==="playing"?turnKey(previous):null;
+      const newQuestion=live&&previousTurn!==turnKey(data)&&deadline>performance.now();
+      const last=live?null:data.review.at(-1);
+      const reveal=!live&&!restored&&!document.hidden&&previousTurn===runKey(data)+":"+last.position;
+      if(data.mode==="trivia")renderTrivia(data,newQuestion,reveal);
       else{
         if(!window.R6?.showDaily)throw Error("Give or Take stage unavailable");
         if(dialog.open)dialog.close();
         window.R6.showDaily(estimateFrame(data),deadline,{
+          newQuestion,reveal,
           action:(action,pick)=>act("estimate",action,data,pick),
           advance:()=>data.status==="complete"?result(data):act("estimate","next",data),
           leave:leaveOrClose,
           interrupt:closeAll
         });
       }
-      if(data.status==="playing"){
+      inGame=true;
+      const mixer=window.TriviaRushAudio, voice=window.TriviaRushVoice;
+      mixer?.enter?.("daily-hub","party-rush");
+      if(live&&deadline>performance.now()){
+        if(newQuestion&&!restored)mixer?.cue?.("question",.6);
+        // Only speak the card returned to this player. Estimates have no spoken answer.
+        voice?.show("daily-hub",turnKey(data),data.question.prompt,data.mode==="trivia"?data.question.options:[],voiceBase);
+      }else{
+        voice?.stop("daily-hub");
+        if(reveal&&data.mode==="trivia")mixer?.result?.(last.is_correct);
+        if(reveal&&(data.mode==="trivia"?last.is_correct:last.exact)){
+          const effect=window.RushPlayerIdentity?.answerEffect;
+          const target=data.mode==="trivia"?body.querySelector(".score-box"):
+            document.querySelector('#gt-roster [data-seat="1"]');
+          if(effect&&target)window.RushCosmetics?.demo?.(target,"answer_effect",effect);
+        }
+      }
+      if(live){
         // Allow a late server response to be reconciled without duplicate writes.
         timer=setInterval(clock,200);
       }
     }
     function result(data){
-      stopTimer();showHub();view=data;resultShown=true;
+      finishGame();stopTimer();showHub();view=data;resultShown=true;
       const historical=data.practice===true;
       if(historical)markPractice(data);
       else boardMode=data.mode;
@@ -570,10 +614,17 @@
       }else recap.append(details,button("Back to Dailies",()=>void refresh()));
       body.replaceChildren(recap);status.textContent="";dialog.scrollTop=0;recap.querySelector("button").focus({preventScroll:true});
     }
-    async function act(mode,action,data,pick){
+    async function act(mode,action,data,pick,restored=false){
       if(!open||busy||!signedIn())return;
       if(action==="answer"&&performance.now()>=deadline){return act(mode,"view",data);}
       busy=true;stopTimer();
+      if(action==="answer"||(view?.status==="playing"&&performance.now()>=deadline)){
+        window.TriviaRushVoice?.stop("daily-hub");
+        if(action==="answer"){
+          window.TriviaRushAudio?.cue?.("lock",.75);
+          if(mode==="trivia")body.querySelector('.answer-button[data-index="'+pick+'"]')?.classList.add("dh-locked");
+        }
+      }
       if(overview){
         archive?.reset();
         notice("Opening "+(data?.practice?"practice · ":"")+labels[mode]+"…");
@@ -590,7 +641,7 @@
         }
         // A previous-day action returns today’s state, not an answer to the old card.
         if(data&&d.day!==data.day){busy=false;await refresh();return;}
-        display(d,action==="answer"&&d.status==="complete"||action==="view"&&data?.status==="playing"&&d.status==="complete");
+        display(d,d.status==="complete"&&(action==="answer"||action==="view"&&data?.status==="playing"),restored);
       }catch{
         if(current(token,id))errorScreen(data?.practice?
           "Practice couldn’t sync. Reopen Past dailies to resume. Your ranked scores are unchanged.":
@@ -612,7 +663,7 @@
     document.addEventListener("visibilitychange",()=>{
       if(document.visibilityState==="visible"&&!open)void tab.sync();
       if(document.visibilityState==="visible"&&open&&!busy){
-        if(view?.status==="playing")void act(view.mode,"view",view);
+        if(view?.status==="playing")void act(view.mode,"view",view,undefined,true);
         else if(!resultShown&&!view&&!$("Archive").open)void refresh();
       }
     });

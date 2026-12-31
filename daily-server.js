@@ -43,9 +43,9 @@
       hintExpiry = window.setTimeout(() => updateHint(), remaining);
     }
 
-    function clear(keepVoice = false) {
+    function clear(keepVoice = false, keepMusic = false) {
       if (!keepVoice) window.TriviaRushVoice?.stop("daily");
-      if (!keepVoice && dialog.open) window.TriviaRushAudio?.enter("daily");
+      if (!keepMusic && dialog.open) window.TriviaRushAudio?.enter("daily");
       window.clearTimeout(rollover);
       window.clearTimeout(clock);
       get("Timer").hidden = get("Trail").hidden = get("Reveal").hidden = true;
@@ -206,7 +206,7 @@
 
     function render(data) {
       const previous = view;
-      clear(data.status === "playing");
+      clear(data.status === "playing", true);
       view = data;
       window.TriviaRushAudio?.daily(previous, data);
       get("Date").dateTime = data.day;

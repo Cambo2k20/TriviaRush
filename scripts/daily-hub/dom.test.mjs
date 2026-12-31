@@ -27,6 +27,9 @@ test("daily front-end uses existing game components, resumes attempts and isolat
   const click=async selector=>{const el=$(selector);assert.ok(el,selector);assert.notEqual(el.disabled,true,selector+" disabled");el.click();await tick();await tick();};
   try{
     w.eval(scripts[0].textContent);
+    const effects=[];
+    w.RushPlayerIdentity={answerEffect:"answer_effect_tartan_stamp"};
+    w.RushCosmetics={demo:(target,slot,id)=>effects.push([target,slot,id])};
     for(const name of ["r6-config.js","estimate.js","daily-hub.js","unified-shell.js","mode-navigation.js"])evalFile(name);
     for(const key of ["R6Config","EstimateStage","TriviaRushEstimates","EstimateReveal"]){
       restore.set(key,Object.getOwnPropertyDescriptor(globalThis,key));
@@ -56,6 +59,8 @@ test("daily front-end uses existing game components, resumes attempts and isolat
       await click(".dh-question .game-actions button");
     }
     assert.equal($(".dh-result h2").textContent,"500 points");
+    assert.equal(effects.length,5);
+    assert.ok(effects.every(([el,slot,id])=>el.matches(".score-box")&&slot==="answer_effect"&&id===w.RushPlayerIdentity.answerEffect));
     await click(".dh-result button");
     assert.equal($(".dh-trivia button").textContent,"View results");
     assert.equal($("#dhStreakTitle").textContent,"1-day streak");
@@ -76,6 +81,8 @@ test("daily front-end uses existing game components, resumes attempts and isolat
     await click("#gt-next");
     for(let i=1;i<5;i++){await click("#gt-lock");await click("#gt-next");}
     assert.equal($(".dh-result h2").textContent,"5,000 points");
+    assert.equal(effects.length,10,"reopening the first estimate reveal does not replay an effect");
+    assert.ok(effects.slice(5).every(([el])=>el.dataset.seat==="1"));
     await click(".dh-result button");
     assert.equal($(".dh-estimate button").textContent,"View results");
     assert.equal($("#dhStreakTitle").textContent,"1-day streak");

@@ -156,6 +156,8 @@
         }
         fadeIn();
         await loungePlayer.play();
+        // A delayed autoplay grant can arrive after the first game has started.
+        if (hidden || song !== "lounge" || !loungeOn()) loungePlayer.pause();
       } catch (err) {
         if (pending === token) {
           // Autoplay can be blocked even when the Web Audio context is running.
@@ -273,7 +275,7 @@
   }
 
   function screen() {
-    if (document.querySelector("#partyDialog[open], #dailyServerDialog[open]")) return;
+    if (document.querySelector("#partyDialog[open], #dailyServerDialog[open], #numeric[open], #dailyHubDialog[open]")) return;
     const id = document.querySelector(".screen.active")?.id;
     if (id === "gameScreen" || id === "countdownScreen") enter("solo", "party-rush");
     else if (id === "duelGameScreen") enter("duel", "party-rush");
@@ -329,7 +331,7 @@
       }
     } else {
       if (phase === "lobby" && previous?.phase === "final") silenceEffects();
-      enter("party");
+      enter("party", phase === "standings" ? null : "lounge");
     }
     if (previous?.step === data.step) return;
     if (phase === "question") {
@@ -366,7 +368,7 @@
 
   function daily(before, data) {
     const active = data?.status === "playing";
-    enter("daily", active ? "party-rush" : "lounge");
+    enter("daily", active || data?.status === "reveal" ? "party-rush" : "lounge");
     if (active && (before?.day !== data.day || before?.question?.position !== data.question.position)) {
       cue("question", .65);
     } else if (before?.status === "playing" && before.day === data?.day &&
@@ -402,6 +404,9 @@
     } else if (enabled.music && (song !== "lounge" || lounge)) unlock();
   }
 
+  // Embedded browsers can consume a tap (e.g. slider, drag, touch scroll)
+  // without dispatching a click. Keep the same stream across menu changes.
+  document.addEventListener("pointerup", interact, true);
   document.addEventListener("click", interact, true);
   document.addEventListener("keydown", interact, true);
   document.addEventListener("visibilitychange", () => suspend(document.hidden));
