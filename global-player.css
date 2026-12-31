@@ -232,3 +232,27 @@ body.rush-global-player-active .header-actions .global-progression-chip { displa
 .rush-player-mini .rush-player-name { line-height: 1.25; }
 .home-ranks li .rush-player-mini .rush-player-name { color:var(--rush-ink, inherit); }
 .home-ranks li .rush-player-decoration { align-self:center; }
+
+/* The decorated card supplies its own portrait. Keep the initial for plain rows. */
+.social-compact-row:has(.rush-player-mini) > .social-avatar { display: none; }
+.social-compact-copy:has(.rush-player-mini) { grid-column: 1 / 3; gap: 1px; }
+.social-compact-copy:has(.rush-player-mini) .social-status-copy { padding-inline-start: 48px; }
+
+/* Line up both scores when one name has a portrait and a title. */
+#duelResultsScreen .duel-final-scores > div {
+  container: duel-score / inline-size;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 1fr auto;
+  align-items: center;
+}
+#duelResultsScreen .rush-player-mini .rush-player-avatar { overflow: visible; }
+@container duel-score (width < 9rem) {
+  #duelResultsScreen .rush-player-mini {
+    flex-direction: column;
+    gap: 5px;
+    padding: 7px 6px 4px;
+    mask-image: none;
+  }
+  #duelResultsScreen .rush-player-copy { max-width: 100%; align-items: center; text-align: center; }
+  #duelResultsScreen .rush-player-mini .rush-player-name { white-space: normal; overflow-wrap: anywhere; }
+}

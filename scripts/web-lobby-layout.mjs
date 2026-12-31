@@ -43,7 +43,9 @@ async function installFixture(page) {
       get_my_player_card: { balance: 123456, progression, appearance }, get_question_categories: topics,
       get_my_global_progression: progression, get_unread_notification_count: 0, get_game_recovery: {},
       get_leaderboard_v2: ranks, get_my_leaderboard_rank_v2: [ranks[1]],
-      get_visible_player_looks: { 1234: appearance }
+      get_visible_player_looks: { 1234: appearance, 1235: appearance },
+      get_social_dashboard: { friends: [{ display_name: "Highlander", account_number: 1235 },
+        { display_name: "Willow", account_number: 1236 }], incoming: [], outgoing: [] }
     };
     window.supabase = { createClient: () => ({
       auth: { getSession: async () => ok({ session: { user } }), onAuthStateChange: () => ok({}) },
@@ -294,6 +296,13 @@ try {
     await page.locator("#socialTab-" + tab).click();
     await page.locator("#socialPanel-" + tab).waitFor();
     assert.equal(await page.locator(".social-tab-panel:visible").count(), 1);
+    if (tab === "friends") {
+      const friends = page.locator("#socialPanel-friends .social-compact-row");
+      const styled = friends.filter({ hasText: "Highlander" });
+      await styled.locator(".rush-player-mini").waitFor();
+      assert.ok(await styled.locator(".social-avatar").isHidden(), "avoid duplicate initials");
+      assert.ok(await friends.filter({ hasText: "Willow" }).locator(".social-avatar").isVisible(), "plain fallback");
+    }
   }
   await page.locator("#soloModeButton").click();
   await page.locator("#startScreen.active #startButton").waitFor();
@@ -320,6 +329,25 @@ try {
       });
       assert.ok(valid, host + " touch player card at " + width);
     }
+  }
+  // Exercise the actual score boxes with the same decoration hook as a completed Duel.
+  await touch.evaluate(() => {
+    document.querySelectorAll(".screen.active").forEach(screen => screen.classList.remove("active"));
+    document.body.dataset.activeScreen = "duelResultsScreen";
+    document.querySelector("#duelResultsScreen").classList.add("active");
+    window.RushPlayerIdentity.decorate(document.querySelector("#duelFinalOpponentName"), "Highlander", 1235);
+  });
+  await touch.locator("#duelResultsScreen .rush-player-mini").waitFor();
+  for (const width of [320, 390, 1024]) {
+    await touch.setViewportSize({ width, height: 740 });
+    assert.ok(await touch.evaluate(async () => {
+      await document.fonts.ready;
+      const scores = document.querySelector(".duel-final-scores");
+      const [mine, theirs] = [...scores.querySelectorAll("strong")].map(s => s.getBoundingClientRect());
+      return Math.abs(mine.top - theirs.top) < 1 &&
+        [...scores.querySelectorAll(".rush-player-name, .rush-player-title, .rush-player-mini")]
+          .every(n => n.scrollWidth <= n.clientWidth + 1);
+    }), "Duel result alignment at " + width);
   }
   await touch.close();
   assert.deepEqual(errors, []);
