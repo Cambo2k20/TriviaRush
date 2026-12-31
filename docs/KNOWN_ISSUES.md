@@ -1,5 +1,9 @@
 # Trivia Rush known issues
 
+## Website Discord sign-in
+
+A separate browser can open for installed-app consent. Use the private return code only in the original waiting game. If the original window has lost its temporary state, restart from Account. Check real Discord consent and iOS home-screen return separately. [Test plan](web-discord.md).
+
 ## R7F · Verification
 
 The [local exercise](r7f.md) measures Party requests and lock contention with simulated players. It cannot establish hosted capacity. Keep the 16-player ceiling. Real Discord sound, device switching and phone keyboards remain separate checks.

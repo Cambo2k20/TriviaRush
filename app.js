@@ -628,6 +628,24 @@
     else void refreshPresence();
   });
 
+  let identityRead = 0;
+  const webDiscord = isDiscordActivity() ? null : window.TriviaWebDiscord?.create({
+    state, client:supabaseClient, url:SUPABASE_URL, apikey:SUPABASE_PUBLISHABLE_KEY,
+    account:elements.accountDialog, open:openAccountDialog, status:setAccountStatus,
+    refresh(){ identityRead++; updateAccountUI(); },
+    emailMode:()=>setAccountMode("signin"), busy:setAccountBusy,
+    async signedIn(user) {
+      setPlayer(user);
+      clearPasswordFields();
+      try {
+        await loadPlayerProfile();
+        if (state.user?.id === user.id) setAccountStatus("Signed in with Discord. Your player is ready.");
+      } catch {
+        if (state.user?.id === user.id) setAccountStatus("Signed in. Refresh to load your profile.", true);
+      }
+    }
+  });
+
   async function init() {
     const discordPlayer = await initDiscordSdk();
     bindEvents();
@@ -682,6 +700,7 @@
     await loadQuestionCategories();
     if (account !== state.accountVersion) return;
     updateAccountUI();
+    webDiscord?.resume();
     void refreshNotificationRuntime();
     const saved = await recovery;
     if (account !== state.accountVersion || state.starting || state.recoveryMode ||
@@ -718,6 +737,7 @@
     historyFormat = "all";
     historyPage = null;
     state.accountVersion++;
+    if (previousId) webDiscord?.reset();
     window.TriviaRushVoice?.stop();
     window.TriviaRushAudio?.reset();
     dailyServer?.reset();
@@ -877,8 +897,9 @@
 
     state.profile = data ?? null;
     if (state.profile && !state.user.is_anonymous) {
+      const started = ++identityRead;
       void readOptionalRpc("get_my_discord_identity").then(identity => {
-        if (state.accountVersion !== version || identity.error) return;
+        if (state.accountVersion !== version || identityRead !== started || identity.error) return;
         state.discordIdentity = identity.data;
         renderAccountDiscordName();
       });
@@ -1011,7 +1032,7 @@
   }
 
   function closeAccountDialog() {
-    if (elements.accountDialog?.open) {
+    if (elements.accountDialog?.open && !webDiscord?.working) {
       elements.accountDialog.close();
     }
   }
@@ -1071,12 +1092,13 @@
     elements.accountDiscordName.hidden = !label;
 
     const email = state.user?.email || "";
-    const isDiscord = Boolean(label) || /@triviarush\.internal$/i.test(email);
+    const isDiscord = /@triviarush\.internal$/i.test(email) || (isDiscordActivity() && Boolean(label));
     const name = state.discordIdentity?.username
       ? `@${state.discordIdentity.username}`
       : state.discordIdentity?.display_name || "";
     elements.manageEmailLabel.textContent = isDiscord ? "Discord username" : "Email address";
     elements.manageEmail.value = isDiscord ? name || "Discord account" : email;
+    webDiscord?.sync();
     if (elements.accountStatus.dataset.signedIn === "true") {
       elements.accountStatus.textContent = isDiscord && !name
         ? "Signed in with Discord."
@@ -1192,6 +1214,7 @@
         !isRecovery;
     }
 
+    webDiscord?.sync();
     if (elements.showCreateAccountButton) {
       const active =
         state.accountMode === "create";
@@ -1978,7 +2001,7 @@
     try {
       await withTimeout(setPresence(false), 1200).catch(() => {});
       const { error: signOutError } =
-        await supabaseClient.auth.signOut();
+        await supabaseClient.auth.signOut(isDiscordActivity() ? undefined : { scope:"local" });
 
       if (signOutError) {
         throw signOutError;

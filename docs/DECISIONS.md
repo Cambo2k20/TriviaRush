@@ -1,5 +1,9 @@
 # Trivia Rush decision log
 
+## Discord account ownership · 31 December 2026
+
+Both sign-in paths use the verified Discord ID and existing one-to-one links. No email or display-name matching. Linking requires confirming the displayed Discord identity and authenticating the existing email account again. Preserve both accounts on conflicts. [Verification and recovery](web-discord.md).
+
 ## [R7A recovery](r7a.md) · 30 December 2026
 
 A v2 request alone cannot distinguish a working Give or Take screen from an older Party client. Check readiness per connection and freeze the eligible roster after any wait. Use the existing server grading transaction for unattended fifths. Resolve uncertain Solo submissions with the same request ID and an authoritative read.

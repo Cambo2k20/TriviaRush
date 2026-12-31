@@ -1,5 +1,9 @@
 # Trivia Rush roadmap
 
+## [Website Discord sign-in](web-discord.md) · 31 December 2026
+
+IDEA-001 covers returning players, first-time creation and explicit linking in the standalone game and installed app. Verify a real consent round trip on iPhone and Android separately from the simulated browser checks.
+
 ## [R7A recovery](r7a.md) · 30 December 2026
 
 [R7A](https://github.com/Cambo2k20/TriviaRush/pull/131) shipped with Solo recovery and Party settlement. [R7B](https://github.com/Cambo2k20/TriviaRush/pull/134) covered rewards and audio, [R7C](https://github.com/Cambo2k20/TriviaRush/pull/135) covered duels and estimates, [R7D](https://github.com/Cambo2k20/TriviaRush/pull/137) covered question quality and [R7E](https://github.com/Cambo2k20/TriviaRush/pull/138) clarified progression. The [Sport correction](https://github.com/Cambo2k20/TriviaRush/pull/132) shipped separately.
@@ -10,7 +14,7 @@ See [release evidence and remaining device checks](r7f.md). Track changes in the
 
 ## Private parties · Phase 1 · 29 December 2026
 
-Phase 1 adds standalone private rooms with manual code entry. A universal Home, linked identities, shared invite links and joining an existing Discord Activity from the browser remain proposals.
+Phase 1 adds standalone private rooms with manual code entry. Website account linking followed on 31 December. A universal Home, shared invite links and joining an existing Discord Activity from the browser remain proposals.
 
 [Project overview](PROJECT_OVERVIEW.md) · [Known issues](KNOWN_ISSUES.md) · [Release history](CHANGELOG.md)
 
