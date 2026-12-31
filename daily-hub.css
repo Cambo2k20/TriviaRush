@@ -470,9 +470,11 @@ body.trivia-shell-ready .app-shell > #dailyHubScreen.active {
    and pressed states survive every question, including practice replays. */
 .dh-controls {display:flex;align-items:center;gap:8px;flex-shrink:0}
 .dh-controls button#dhClose,.dh-controls button[data-voice-host]:not([hidden]) {min-height:44px}
-#numeric .gt-nav .dh-controls button.mix-open {padding:0;min-width:44px}
-#numeric:not(:has(#show[data-daily])) .dh-controls,
-#numeric:has(#show[data-daily]) .gt-nav .mute {display:none}
+#numeric .gt-nav .dh-controls button.mix-open {padding:0;min-width:44px;min-height:44px}
+#numeric:not(:has(#show[data-daily])) .dh-controls {display:none}
+@media(max-width:370px),(min-width:680px) and (max-height:480px) {
+  #numeric .gt-nav .dh-controls button[data-voice-host] {display:none}
+}
 #dailyHubDialog .dh-question .game-actions {display:flex;justify-content:flex-end}
 #dailyHubDialog .dh-question .game-actions:empty {display:none}
 .dh-question .score-box {position:relative}

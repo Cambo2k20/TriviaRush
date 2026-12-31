@@ -179,6 +179,7 @@ numeric.addEventListener('cancel',e=>{e.preventDefault();if(daily)daily.leave();
 $('leave').onclick=()=>window.r6Party.reset();
 $('stay').onclick=()=>modal('quit',false);
 numeric.addEventListener('beforetoggle',updatePrefs);updatePrefs();
+$('soundDialog')?.addEventListener('close',()=>{if(numeric.open)updatePrefs();});
 // Publish support only once the stage, dependencies and controls are usable.
 window.R6={show,hide,showDaily,hideDaily,clock:()=>controller.clock(),reset:hide,roster:celebrate,lobby(){},
   estimateReady:()=>typeof window.TriviaRushEstimates?.createSession==="function" &&

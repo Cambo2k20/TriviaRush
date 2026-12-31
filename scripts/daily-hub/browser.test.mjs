@@ -151,6 +151,11 @@ test("real Daily Hub, shared Solo card and Give or Take stage (local browser and
     assert.equal(await numeric.locator(".gt-motion .gt-sparks i").count(),10);
     assert.equal(await numeric.locator("#gt-result").evaluate(el=>getComputedStyle(el).animationName),"gt-text");
     await page.waitForFunction(()=>window.generated===1);
+    await numeric.locator("[data-audio-settings]").click();
+    await page.locator('#soundDialog [data-channel="effects"] button').click();
+    await page.locator("#soundDialog .mix-close").click();
+    await numeric.locator('.mute[aria-pressed="false"]').click();
+    assert.equal(await page.evaluate(()=>TriviaRushAudio.enabled.effects),true);
     assert.ok(await paused());
     await numeric.getByRole("button",{name:"Leave",exact:true}).click();
     await hub.locator(".dh-estimate").getByRole("button",{name:"Resume daily"}).waitFor();
