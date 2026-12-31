@@ -27,12 +27,17 @@
     else node.removeAttribute(attribute);
   }
 
-  function apply(row, alias, avatar, styles) {
-    set(row, "banner", styles?.banner);
+  // Public rows keep the player's identity without drawing a second card.
+  function applyRow(alias, avatar, styles) {
     set(alias, "colour", styles?.colour);
-    set(alias, "plate", styles?.plate);
     if (styles?.portrait) set(avatar, "portrait", styles.portrait);
     set(avatar, "frame", styles?.frame);
+  }
+
+  function applyProfile(row, alias, avatar, styles) {
+    applyRow(alias, avatar, styles);
+    set(row, "banner", styles?.banner);
+    set(alias, "plate", styles?.plate);
   }
 
   function swatch(slot, asset) {
@@ -51,5 +56,5 @@
     return tile;
   }
 
-  window.RushCosmetics = Object.freeze({ supports, apply, swatch, demo });
+  window.RushCosmetics = Object.freeze({ supports, applyRow, applyProfile, swatch, demo });
 })();

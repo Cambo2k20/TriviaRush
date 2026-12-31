@@ -54,7 +54,9 @@ const daily = window.createDailyServerChallenge({
   discordName: identity => identity?.username ? "Discord @" + identity.username : ""
 });
 
-const open = () => d.querySelector("[data-open-daily]").click();
+assert.equal(d.querySelector("#startScreen [data-open-daily]"), null);
+assert.ok(get("OnlineButton").hasAttribute("data-open-daily"));
+const open = () => get("OnlineButton").click();
 open();
 assert.match(get("Message").textContent, /Open Trivia Rush in a Discord server/);
 get("Close").click();
@@ -91,7 +93,7 @@ assert.equal(get("Play").hidden, false);
 assert.equal(get("Standings").hidden, true);
 assert.equal(get("Options").children.length, 3);
 get("Close").click();
-assert.match(get("EntryHint").textContent, /Resume/);
+assert.equal(get("ServerDialog").open, false);
 open();
 await tick();
 assert.equal(get("Prompt").textContent, playing.question.prompt);
@@ -123,7 +125,7 @@ next = completed;
 get("Options").children[0].click();
 await tick();
 assert.equal(get("Score").textContent, "4 / 5");
-assert.match(get("EntryHint").textContent, /Completed/);
+assert.equal(get("Result").hidden, false);
 assert.match(get("Board").textContent, /<img> \(you\)Discord @test.player/);
 assert.equal(get("Board").querySelector("img"), null);
 assert.match(get("Recaps").textContent, /1 of 2 missed it/);
@@ -189,7 +191,7 @@ context = { sdk, user: { id: "someone-else" } };
 daily.reset();
 oldResponse({ data: completed });
 await tick();
-assert.equal(get("EntryHint").textContent, "5 questions · 1 attempt");
+assert.equal(get("EntryHint"), null);
 assert.equal(get("ServerDialog").open, false);
 assert.equal(get("Board").children.length, 0);
 assert.equal(get("Recaps").children.length, 0);

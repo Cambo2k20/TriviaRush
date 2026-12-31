@@ -36,7 +36,7 @@ assert("PIP layout selector exists", styles.includes('data-discord-layout="pip"'
 assert("Discord safe-area variables exist", styles.includes("--discord-safe-area-inset-bottom"));
 assert("short focused layout hides the footer", /max-height:\s*620px[\s\S]*?footer\s*\{\s*display:\s*none/s.test(styles));
 assert("very short landscape compacts the header", /max-height:\s*440px[\s\S]*?\.topbar\s*\{[^}]*padding-block:\s*0/s.test(styles));
-assert("very short landscape removes the optional voice toggle", /max-height:\s*440px[\s\S]*?\.home-host-toggle\s*\{\s*display:\s*none/s.test(styles));
+assert("short landscape keeps audio after Start", /max-height:\s*500px[\s\S]*?\.solo-audio\s*\{\s*order:\s*1/.test(styles));
 assert("mobile removes the nested category scrollbar", /max-width:\s*759px[\s\S]*?\.home-category-grid\s*\{[^}]*overflow:\s*visible/s.test(styles));
 assert("mobile Home reorders stats before voice and start", /#startScreen \.home-stats-v2\s*\{[^}]*order:\s*4/s.test(styles) && /#startScreen \.home-selection-row\s*\{[^}]*order:\s*5/s.test(styles) && /#startScreen \.home-start-button\s*\{[^}]*order:\s*6/s.test(styles));
 assert("mobile Global Level value inherits the full stat size", /#startScreen #homeGlobalLevel\s*\{[^}]*display:\s*inline;[^}]*font:\s*inherit/s.test(styles));
@@ -62,13 +62,11 @@ assert("solo result actions offer only replay", (replayActions.match(/<button\b/
 assert("result details can scroll without moving the actions", /#resultsScreen \.result-details\s*\{[^}]*overflow-y:\s*auto/s.test(styles));
 assert("leaderboard uses a themed category menu backed by its native select", html.includes('id="leaderboardCategorySelect"') && html.includes('id="leaderboardCategoryButton"') && html.includes('id="leaderboardCategoryMenu"') && !html.includes('id="leaderboardCategoryFilters"'));
 assert("leaderboard filters and personal rank share a dashboard row", /leaderboard-dashboard-row[\s\S]*?leaderboard-filter-panel[\s\S]*?currentPlayerRank/s.test(html));
-assert("leaderboard includes a top-three podium", html.includes('id="leaderboardPodium"') && styles.includes(".leaderboard-podium-card"));
+assert("leaderboard puts medals in the ranked list", !html.includes('id="leaderboardPodium"') && appScript.includes("leaderboard-medal"));
 assert("leaderboard category menu has an internal themed scrollbar", /\.leaderboard-category-menu\)::-webkit-scrollbar-thumb[\s\S]*?linear-gradient/s.test(styles));
-assert("first place has a dedicated gold surface", /\.leaderboard-podium-card\.podium-rank-1\s*\{[^}]*border-color:\s*rgba\(255, 213, 74, 0\.9\);[^}]*radial-gradient/s.test(styles));
-assert("leaderboard desktop table removes the ID column", /leaderboard-table-header[\s\S]*?<span>Player<\/span>\s*<span>High score<\/span>/s.test(html));
-assert("leaderboard table uses five readable columns", /\.leaderboard-table-header,[\s\S]*?\.leaderboard-row\s*\{[^}]*grid-template-columns:[^}]*minmax\(78px,/s.test(styles));
-assert("mobile leaderboard entries use a two-row card layout", /max-width:\s*850px[\s\S]*?grid-template-areas:\s*"rank player score"\s*"rank accuracy streak"/s.test(styles));
-assert("mobile podium cards retain three balanced content columns", /max-width:\s*580px[\s\S]*?\.leaderboard-podium-card\s*\{[^}]*grid-template-columns:\s*46px minmax\(0, 1fr\) minmax\(82px, auto\)/s.test(styles));
+assert("desktop leaderboard has separate games and score columns",
+  /leaderboard-table-header[\s\S]*?<span>Player<\/span>\s*<span>Games<\/span>\s*<span>High score<\/span>/.test(html));
+assert("ranked player status stays next to the title", /id="leaderboardTitle"[\s\S]*?id="leaderboardStatus"[\s\S]*?id="closeLeaderboardButton"/.test(html));
 
 const dom = new JSDOM(html, {
   url: "https://triviarush.discordsays.com/?frame_id=test&instance_id=test&platform=desktop",

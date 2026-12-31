@@ -320,7 +320,7 @@ body:not([data-active-screen="resultsScreen"]) .topbar #homeButton,
   }
 
   .mobile-audio .header-action-label,
-  body.shared-mode-navigation-ready .home-selection-row :is(#homeHostToggle, [data-solo-music]),
+  body.shared-mode-navigation-ready[data-active-screen="startScreen"] .mobile-audio [data-voice-host],
   body.shared-mode-navigation-ready #resultsScreen [data-solo-music],
   body.shared-mode-navigation-ready.trivia-game-active .topbar .mobile-audio,
   body.shared-mode-navigation-ready.trivia-game-active > .header-actions,

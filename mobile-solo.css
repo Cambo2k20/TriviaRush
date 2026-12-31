@@ -1,9 +1,5 @@
 /* Use the same mode controls on desktop and phones. */
 #partyModeButton, .mode-symbol, .solo-first-tip, #startScreen :is(#startTitle, #mobileSoloGoal)[hidden] { display: none; }
-#startScreen .daily-entry-icon svg {
-  width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.8;
-  stroke-linejoin: round; stroke-linecap: round;
-}
 
 body.shared-mode-navigation-ready #modeNavigation #partyModeButton:not([hidden]) {
   display: inline-flex;
@@ -84,17 +80,10 @@ body.shared-mode-navigation-ready #modeNavigation :is(#soloModeButton, #duelButt
     min-height: 52px; border-radius: 14px; padding-block: 10px; font-weight: 800;
     box-shadow: 0 5px 18px #ffcc2414;
   }
-  #startScreen [data-open-daily] {
-    padding: 12px; margin: 12px 0 0; gap: 11px;
-    background: linear-gradient(110deg, #163844, #122c3e);
-    border-color: #30696e; border-radius: 14px;
-  }
-  #startScreen .daily-entry-icon { width: 38px; height: 38px; background: #1c4e58; }
-  #startScreen [data-open-daily] strong { font-size: 1.12rem; }
-  #startScreen [data-open-daily] small { font-size: .8rem; color: #b5dadf; }
+  #startScreen .solo-audio { order: 3; margin-block: 6px; }
   #startScreen.home-screen-v2 .home-ranks { border-top: 1px solid var(--menu-line); margin-top: 16px; padding-top: 13px; }
   #startScreen.home-screen-v2 .home-ranks h2 { font-size: 1.12rem; overflow-wrap: anywhere; }
-  #startScreen.home-screen-v2 .home-ranks li { min-height: 37px; }
+  #startScreen.home-screen-v2 .home-ranks li { padding-inline: 4px; gap: 5px; }
 }
 
 @media (max-width: 360px) {
@@ -109,6 +98,10 @@ body.shared-mode-navigation-ready #modeNavigation :is(#soloModeButton, #duelButt
   #startScreen.home-screen-v2 #homeSoloStats dt { font-size: .76rem; }
   #startScreen.home-screen-v2 #homeSoloStats dd { font-size: .8rem; }
   #startScreen .home-start-button { min-height: 48px; font-size: .94rem; }
-  #startScreen [data-open-daily] { margin-top: 9px; padding: 10px; gap: 8px; }
-  #startScreen .daily-entry-icon { width: 32px; height: 32px; }
+  #startScreen .solo-audio { margin-block: 2px; }
+}
+
+/* Keep Start above the dock when large type pushes the personal best onto two lines. */
+@media (max-width: 360px) and (max-height: 700px) {
+  #startScreen .solo-audio { order: 7; margin: 8px 0 0; }
 }

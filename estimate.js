@@ -1056,7 +1056,7 @@ window.EstimateWait=(()=>{
           p?.locked?"Locked in":"Thinking…";
         const change=revealed()&&room.number>1&&s.movement?
           '<small class="'+(s.movement>0?'up':'down')+'">'+(s.movement>0?'↑':'↓')+Math.abs(s.movement)+'</small>':"";
-        return '<button class="gt-line" data-who="'+s.seat+'" aria-pressed="'+(seat===s.seat)+'" style="--c:'+palette(s.seat)+'">'+
+        return '<button class="gt-line'+(mine(s.seat)?" is-player":"")+'" data-who="'+s.seat+'" aria-pressed="'+(seat===s.seat)+'" style="--c:'+palette(s.seat)+'">'+
         '<b>#'+s.rank+change+'</b>'+avatar(s.seat)+'<span><b>'+escape(name(s.seat))+(mine(s.seat)?" (you)":"")+'</b><small>'+escape(note)+'</small></span>'+
         '<b>'+num(s.score)+(revealed()?'<small>+'+num(g?.points||0)+'</small>':'')+'</b></button>';
       });
@@ -1211,7 +1211,7 @@ window.EstimateWait=(()=>{
       root.innerHTML='<section class="gt-final"><div class="gt-champ">'+icon("crown")+'<div class="gt-overline">Give or Take · Final scores</div><h1>'+escape(heading)+'</h1><b>'+
       (e.winners.length>1?escape(winners)+" · ":"")+num(e.standings[0].score)+' / 5,000 pts</b></div>'+
       rematch()+'<div class="gt-end-grid"><div><h2>Leaderboard</h2>'+
-      e.standings.map(s=>'<div class="gt-line" style="--c:'+palette(s.seat)+'"><b>#'+s.rank+'</b>'+avatar(s.seat)+'<b>'+escape(name(s.seat))+(mine(s.seat)?" (you)":"")+'</b><b>'+num(s.score)+'</b></div>').join("")+
+      e.standings.map(s=>'<div class="gt-line'+(mine(s.seat)?" is-player":"")+'" style="--c:'+palette(s.seat)+'"><b>#'+s.rank+'</b>'+avatar(s.seat)+'<b>'+escape(name(s.seat))+(mine(s.seat)?" (you)":"")+'</b><b>'+num(s.score)+'</b></div>').join("")+
       '</div><div><h2>Awards</h2>'+e.awards.map(a=>'<div class="gt-award">'+icon(a.id==="closest_calls"?"target":"crown")+'<span><small>'+escape(awardLabels[a.id])+' · '+a.count+'</small><b>'+escape(a.seats.map(name).join(" & "))+'</b></span></div>').join("")+
       (!e.awards.length?"No awards this time":"")+'</div></div>'+
       (e.session.length?'<p>Session wins · '+e.session.map(s=>escape(name(s.seat))+" "+s.wins).join(" · ")+'</p>':"")+

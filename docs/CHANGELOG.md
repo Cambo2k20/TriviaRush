@@ -1,5 +1,17 @@
 # Trivia Rush changelog
 
+## Compact leaderboard · 31 December 2026
+
+The full leaderboard shows medals beside the top three ranks and adds games played. Filters and personal stats share a row on wide screens. On phones, games, accuracy and streak sit under each name so scores stay easy to compare.
+
+## Player backgrounds and rankings · 31 December 2026
+
+The shared profile keeps its equipped banner and nameplate. Rankings, Party, friends and Duel results use plain player rows with portraits, frames, name colours and titles where available. The shop and My Style still preview every item. Rankings now give the player a subtle row highlight and keep the navigation clear of the heading.
+
+## Solo lobby · 31 December 2026
+
+Solo pairs the Lounge music and Leda host switches. Global level stays in the player header and selecting a topic shows its category progress. The top scores now have evenly spaced rows with an initial for players without a portrait. The old server challenge shortcut has left Solo. Use the Dailies tab for daily games.
+
 ## Player appearance across the game · 31 December 2026
 
 Rankings, friends, Duel results, Party seats and style previews now follow the player header. The name sits directly on the banner with a smaller title beneath it. Each equipped nameplate adds a short two-colour accent to the card. Saved choices, ownership and prices are unchanged.

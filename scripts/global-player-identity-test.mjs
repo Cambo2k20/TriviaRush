@@ -7,9 +7,10 @@ const read = file => readFileSync(file, "utf8");
 const dom = new JSDOM(read("index.html"), {runScripts:"outside-only",url:"https://triviarush.example/"});
 const w = dom.window, d = w.document;
 const tick = () => new Promise(r => setTimeout(r, 10));
-w.RushCosmetics = {supports:(slot,value)=>slot==="portrait"&&value==="portrait_sir_waddles",apply:(row,alias,avatar,styles)=>{if(styles.portrait)avatar.dataset.portrait=styles.portrait;}};
+w.R6Config = {portraits:[{id:"portrait_sir_waddles"}]};
+w.eval(read("cosmetics.js"));
 w.eval(read("global-player.js"));
-const looks = {title:"Quiz Master",cosmetics:{portrait:"portrait_sir_waddles",answer_effect:"answer_effect_tartan_stamp"}};
+const looks = {title:"Quiz Master",cosmetics:{portrait:"portrait_sir_waddles",plate:"arcade",banner:"aurora",frame:"bronze",colour:"mint",answer_effect:"answer_effect_tartan_stamp"}};
 let delayed, reads = 0, shop = 0, wallet = 0, account = 0;
 const model = w.createGlobalPlayerIdentity({
   rpc:async (name,args) => {
@@ -30,6 +31,10 @@ d.querySelector("#globalShopButton").click(); d.querySelector("#globalPlayerWall
 assert.deepEqual([shop,wallet,account],[1,1,1]);
 const row = d.createElement("div"), original = d.createElement("strong"); original.textContent="Friend"; row.append(original);d.body.append(row);
 model.decorate(original,"Friend",456); await tick();
+assert.ok(d.querySelector('#globalPlayerProfile [data-rush-banner="aurora"] [data-rush-plate="arcade"]'));
+assert.equal(row.querySelector("[data-rush-banner],[data-rush-plate]"),null);
+assert.ok(row.querySelector('[data-rush-frame="bronze"][data-portrait]'));
+assert.ok(row.querySelector('[data-rush-colour="mint"]'));
 assert.equal(original.hidden,true); assert.equal(row.querySelector(".rush-player-title").textContent,"Quiz Master");
 model.decorate(original,"Friend",456); await tick(); assert.equal(row.querySelectorAll(".rush-player-decoration").length,1);
 d.querySelector("#gameScreen").classList.add("active");model.sync();assert.equal(d.querySelector("#globalShopButton").hidden,true);

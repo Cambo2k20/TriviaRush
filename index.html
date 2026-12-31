@@ -11,20 +11,20 @@
   <link rel="icon" href="favicon.ico?v=2" sizes="16x16 32x32 48x48" type="image/x-icon">
   <link rel="preload" href="vendor/fonts/baloo-2-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="vendor/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=15">
+  <link rel="stylesheet" href="styles.css?v=16">
   <link rel="stylesheet" href="progression-ui.css?v=1">
   <link rel="stylesheet" href="category-progression-ui.css?v=2">
   <link rel="stylesheet" href="wallet-ui.css?v=2">
   <link rel="stylesheet" href="mastery-ui.css?v=2">
   <link rel="stylesheet" href="achievement-ui.css?v=2">
   <link rel="stylesheet" href="shop.css?v=1">
-  <link rel="stylesheet" href="cosmetics.css?v=3">
-  <link rel="stylesheet" href="home-redesign.css?v=8">
+  <link rel="stylesheet" href="cosmetics.css?v=4">
+  <link rel="stylesheet" href="home-redesign.css?v=9">
   <link rel="stylesheet" href="social-redesign.css?v=3">
   <link rel="stylesheet" href="unified-shell.css?v=1">
   <link rel="stylesheet" href="mobile-shell-polish.css?v=2">
   <link rel="stylesheet" href="mobile-home-hotfix.css?v=1">
-  <link rel="stylesheet" href="mode-navigation.css?v=8">
+  <link rel="stylesheet" href="mode-navigation.css?v=9">
   <link rel="stylesheet" href="daily-server.css?v=2">
   <link rel="stylesheet" href="round-feedback.css?v=2">
   <link rel="stylesheet" href="party-rush.css?v=11">
@@ -34,17 +34,17 @@
   <link rel="stylesheet" href="party-lobby.css?v=2">
   <link rel="stylesheet" href="leda-host.css?v=1">
   <link rel="stylesheet" href="sound-controls.css?v=3">
-  <link rel="stylesheet" href="mobile-solo.css?v=2">
+  <link rel="stylesheet" href="mobile-solo.css?v=3">
   <link rel="stylesheet" href="mobile-play.css?v=3">
   <link rel="stylesheet" href="estimate.css?v=2">
   <link rel="stylesheet" href="looks.css">
   <link rel="stylesheet" href="private-party.css?v=2">
-  <link rel="stylesheet" href="global-player.css?v=7">
+  <link rel="stylesheet" href="global-player.css?v=8">
   <link rel="stylesheet" href="daily-hub.css?v=6">
   <link rel="stylesheet" href="web-discord.css?v=1">
   <link rel="stylesheet" href="nameplates.css?v=2">
-  <link rel="stylesheet" href="desktop-lobby.css?v=4">
-  <link rel="stylesheet" href="discord-responsive.css?v=25">
+  <link rel="stylesheet" href="desktop-lobby.css?v=5">
+  <link rel="stylesheet" href="discord-responsive.css?v=28">
   <script src="r6-config.js"></script>
   <script src="collection-art.js?v=2"></script>
   <script src="collection-parent.js?v=5"></script>
@@ -160,11 +160,19 @@
             <progress id="homeCategoryProgress" max="100" hidden aria-label="Progress to next category level"></progress>
             <small id="homeQuestionCoverage" hidden></small>
           </div>
-          <button id="homeHostToggle" class="home-host-toggle" type="button" aria-pressed="false">
-            <span>Leda voice host</span>
+        </div>
+        <div class="solo-audio" role="group" aria-label="Solo audio">
+          <button type="button" data-solo-music aria-label="Lounge music" aria-pressed="false">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 18V5l12-3v13M9 9l12-3"/><ellipse cx="6" cy="18" rx="3" ry="2.5"/><ellipse cx="18" cy="15" rx="3" ry="2.5"/></svg>
+            <span>Lounge<span class="audio-detail"> music</span></span>
+            <span data-lounge-state hidden></span>
             <span class="home-switch-track" aria-hidden="true"></span>
           </button>
-          <button class="music-toggle" type="button" data-solo-music aria-label="Lounge music" aria-pressed="false">♫ Lounge off</button>
+          <button id="homeHostToggle" type="button" aria-label="Leda host" aria-pressed="false">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="13" rx="4"/><path d="M5 11a7 7 0 0 0 14 0m-7 7v4m-4 0h8"/></svg>
+            <span>Leda<span class="audio-detail"> host</span></span>
+            <span class="home-switch-track" aria-hidden="true"></span>
+          </button>
         </div>
 
         <div class="home-personal" aria-label="Your Solo stats">
@@ -181,14 +189,7 @@
           <span aria-hidden="true">›</span>
         </button>
 
-
-        <button type="button" class="daily-entry" data-open-daily>
-          <span class="daily-entry-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18M9 15l2 2 4-4"/></svg></span>
-          <span><strong>Daily server challenge</strong><small id="dailyEntryHint">5 questions · 1 attempt</small></span>
-          <span aria-hidden="true">›</span>
-        </button>
-
-        <section class="home-ranks" aria-labelledby="homeRanksTitle">
+        <section data-party-fallback-anchor class="home-ranks" aria-labelledby="homeRanksTitle">
           <header><h2 id="homeRanksTitle">Top Solo players</h2><span>All time</span></header>
           <p id="homeRanksStatus" role="status">Loading rankings…</p>
           <ol id="homeRankList"></ol>
@@ -459,7 +460,7 @@
         <div id="socialContent" class="social-content" hidden>
           <p id="socialStatus" class="social-status" role="status" aria-live="polite"></p>
 
-          <button type="button" id="dailyOnlineButton" class="daily-entry" data-open-daily>
+          <button type="button" id="dailyOnlineButton" data-party-fallback-anchor class="daily-entry" data-open-daily>
             <span class="daily-entry-icon" aria-hidden="true">▦</span>
             <span><strong>Daily server challenge</strong><small>Play for a place on your server’s board</small></span>
             <span aria-hidden="true">›</span>
@@ -635,11 +636,8 @@
       <div class="leaderboard-card">
         <header class="leaderboard-header">
           <div>
-            <div class="eyebrow">GLOBAL LEADERBOARD</div>
-            <h1 id="leaderboardTitle">Leaderboard</h1>
-            <p id="leaderboardFilterSummary">
-              All-time overall rankings
-            </p>
+            <h1 id="leaderboardTitle">Global leaderboard</h1>
+            <span id="leaderboardStatus" class="leaderboard-status" role="status"></span>
           </div>
 
           <button
@@ -719,25 +717,12 @@
           ></section>
         </div>
 
-        <section
-          id="leaderboardPodium"
-          class="leaderboard-podium"
-          aria-label="Top three players"
-          hidden
-        ></section>
-
-        <div
-          id="leaderboardStatus"
-          class="leaderboard-status"
-          aria-live="polite"
-        >
-          Select Leaderboard to load the rankings.
-        </div>
-
-        <div class="leaderboard-table" aria-label="Global leaderboard">
+        <div class="leaderboard-table" role="region" aria-labelledby="leaderboardTitle" aria-describedby="leaderboardFilterSummary">
+          <span id="leaderboardFilterSummary" hidden>All-time overall rankings</span>
           <div class="leaderboard-table-header" aria-hidden="true">
             <span>Rank</span>
             <span>Player</span>
+            <span>Games</span>
             <span>High score</span>
             <span>Accuracy</span>
             <span>Streak</span>
@@ -1575,29 +1560,29 @@
   <script src="sound-controls.js?v=4"></script>
   <script src="voice-player.js?v=5"></script>
   <script src="leda-host.js?v=5"></script>
-  <script src="daily-server.js?v=10"></script>
+  <script src="daily-server.js?v=11"></script>
   <script src="daily-practice.js?v=1"></script>
   <script src="daily-hub.js?v=6"></script>
   <script src="player-privacy.js?v=1"></script>
   <script src="wallet-ui.js?v=5"></script>
   <script src="achievement-ui.js?v=2"></script>
   <script src="mastery-ui.js?v=3"></script>
-  <script src="cosmetics.js?v=2"></script>
-  <script src="shop.js?v=4"></script>
+  <script src="cosmetics.js?v=3"></script>
+  <script src="shop.js?v=5"></script>
   <script src="voice-answers.js?v=1"></script>
   <script src="the-climb.js?v=7"></script>
   <script src="party-history.js?v=7"></script>
   <script src="party-competition.js?v=6"></script>
   <script src="party-social.js?v=3"></script>
   <script src="private-party.js"></script>
-  <script src="party-rush.js?v=32"></script>
-  <script src="estimate.js?v=5"></script>
+  <script src="party-rush.js?v=34"></script>
+  <script src="estimate.js?v=6"></script>
   <script type="module" src="r6-client.js?v=7"></script>
-  <script src="global-player.js?v=5"></script>
+  <script src="global-player.js?v=6"></script>
   <script src="web-discord.js?v=1"></script>
-  <script src="app.js?v=77"></script>
+  <script src="app.js?v=80"></script>
   <script src="social-redesign.js?v=9"></script>
-  <script src="home-redesign.js?v=10"></script>
+  <script src="home-redesign.js?v=11"></script>
   <script src="unified-shell.js?v=2"></script>
   <script src="mode-navigation.js?v=12"></script>
   <script src="discord-layout.js?v=3"></script>

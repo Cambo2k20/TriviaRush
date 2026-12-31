@@ -280,8 +280,8 @@
           max-width: none;
           flex-wrap: wrap;
         }
-        & .home-selection-row :is(.home-mastery, .home-host-toggle) { font-size: .8rem; min-height: 0; gap: 9px; }
-        & .home-selection-row .music-toggle { font-size: .73rem; padding: 3px 7px; min-height: 24px; }
+        & .home-selection-row .home-mastery { font-size: .8rem; min-height: 0; gap: 9px; }
+        & .solo-audio { margin-block: 4px clamp(4px, 2dvh, 20px); }
         & #homeSoloStats { margin: 0; padding-block: 6px; gap: 0; }
         & #homeSoloStats div { padding-block: 0; }
         & #homeSoloStats dd { font-size: clamp(1.2rem, 3dvh, 1.75rem); line-height: 1.08; }
@@ -298,15 +298,7 @@
         & .home-ranks { width: 100%; max-width: 100%; min-height: 0; padding: 0; overflow: visible; }
         & .home-ranks header { padding-block: 3px 5px; }
         & .home-ranks h2 { font-size: 1.06rem; }
-        & .home-ranks li {
-          font-size: .83rem;
-          min-height: 0;
-          padding: clamp(3px, .52dvh, 6px) 7px;
-          align-items: center;
-          gap: 8px;
-        }
-        & .home-ranks li > :is(.rush-player-decoration, span:nth-child(2)) { min-width: 0; }
-        & .rush-player-mini { padding-block: 5px; }
+        & .home-ranks li { font-size: .9rem; gap: 8px; }
 
         & .home-category-browser {
           border: 0;
