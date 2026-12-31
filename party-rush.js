@@ -393,7 +393,7 @@
             icon.setAttribute("aria-hidden","true");
             item.firstElementChild.prepend(icon);
           }
-          window.RushCosmetics?.apply(item,alias,icon||document.createElement("span"),style);
+          window.RushCosmetics?.applyRow(alias,icon||document.createElement("span"),style);
         }
         copy.append(alias);
         if ((lobby || ranked) && p.title) copy.append(el("small","pr-title",p.title));

@@ -928,37 +928,12 @@ body.trivia-shell-ready .current-player-rank[hidden] {
   gap: 12px;
   border: 1px solid color-mix(in srgb, var(--podium-accent) 48%, transparent);
   border-radius: 17px;
-  background: linear-gradient(145deg, color-mix(in srgb, var(--podium-accent) 12%, rgba(17, 27, 63, 0.94)), rgba(16, 24, 58, 0.86));
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  background: rgba(17, 27, 50, .82);
 }
 
-.leaderboard-podium-card.podium-rank-1 {
-  --podium-accent: #ffd54a;
-  border-color: rgba(255, 213, 74, 0.9);
-  background:
-    radial-gradient(circle at 12% 18%, rgba(255, 225, 105, 0.2), transparent 42%),
-    linear-gradient(135deg, rgba(95, 72, 18, 0.72), rgba(29, 31, 65, 0.94) 70%);
-  box-shadow:
-    0 10px 28px rgba(255, 199, 33, 0.13),
-    inset 0 1px 0 rgba(255, 244, 187, 0.24);
-}
-
-.leaderboard-podium-card.podium-rank-2 {
-  --podium-accent: #c7d1df;
-}
-
-.leaderboard-podium-card.current-player {
-  box-shadow:
-    inset 4px 0 0 var(--cyan),
-    inset 0 1px 0 rgba(255, 255, 255, 0.06);
-}
-
-.leaderboard-podium-card.podium-rank-1.current-player {
-  box-shadow:
-    inset 4px 0 0 var(--cyan),
-    0 10px 28px rgba(255, 199, 33, 0.13),
-    inset 0 1px 0 rgba(255, 244, 187, 0.24);
-}
+.leaderboard-podium-card.podium-rank-1 { --podium-accent: #ffd54a; }
+.leaderboard-podium-card.podium-rank-2 { --podium-accent: #c7d1df; }
+.leaderboard-podium-card.current-player { border-color: var(--cyan); }
 
 .leaderboard-podium-medal {
   width: 42px;
@@ -1070,8 +1045,10 @@ body.trivia-shell-ready .leaderboard-player-line strong {
   font-size: 0.96rem;
 }
 
+.leaderboard-rank .leaderboard-you-badge { display: block; width: fit-content; }
+.leaderboard-podium-player > span { display: flex; align-items: center; gap: 6px; }
 .leaderboard-you-badge {
-  flex: 0 0 auto;
+  font-family: Inter, sans-serif;
   padding: 3px 7px;
   border-radius: 999px;
   color: #081b22;
@@ -1093,7 +1070,6 @@ body.trivia-shell-ready .leaderboard-score {
 
 body.trivia-shell-ready .leaderboard-row.podium-row {
   --row-accent: #d99052;
-  background: linear-gradient(90deg, color-mix(in srgb, var(--row-accent) 7%, transparent), transparent 45%);
 }
 
 body.trivia-shell-ready .leaderboard-row.podium-row.rank-1 {
@@ -1143,11 +1119,8 @@ body.trivia-shell-ready .leaderboard-row.podium-row .leaderboard-rank {
     border-radius: 15px;
   }
 
-  body.trivia-shell-ready .leaderboard-row.current-player {
-    padding-left: 14px;
-  }
-
   .leaderboard-rank {
+    justify-items: center;
     grid-area: rank;
     align-self: center;
     justify-self: center;
@@ -1253,6 +1226,26 @@ body.trivia-shell-ready .leaderboard-row.podium-row .leaderboard-rank {
     gap: 10px 12px;
   }
 }
+
+/* Keep the name readable when three podium cards share a tablet or a phone uses large text. */
+@media (max-width: 420px), (min-width: 851px) and (max-width: 1200px) {
+  .leaderboard-podium-card {
+    padding-inline: 10px;
+    grid-template-columns: 32px minmax(0, 1fr) auto;
+    gap: 8px;
+  }
+  .leaderboard-podium-medal { width: 32px; font-size: 1.55rem; }
+  .leaderboard-podium-score > span { font-size: min(10px, .62rem); }
+  #leaderboardScreen :is(.rank-name, .rush-player-mini) { --rank-gap: 7px; }
+}
+@media (max-width: 420px) {
+  body.trivia-shell-ready .leaderboard-row {
+    padding-inline: 10px;
+    grid-template-columns: 40px minmax(0, 1fr) auto;
+    gap: 10px 8px;
+  }
+}
+#duelLeaderboard .social-row-copy > small { white-space: normal; overflow-wrap: anywhere; }
 
 @media (min-width: 1280px) and (min-height: 760px) {
   body.trivia-shell-ready #startScreen.home-screen-v2.active {
@@ -2227,37 +2220,63 @@ html[data-discord-layout="grid"] body.trivia-shell-ready[data-active-screen="res
   font-size: .86rem;
   font-variant-numeric: tabular-nums;
 }
-.home-ranks li > span:first-child { color: var(--muted); font-size: .94em; }
+.home-ranks li > span:first-child { color: var(--muted); font-size: .88em; }
 .home-ranks li > span:nth-child(2) { min-width: 0; overflow-wrap: anywhere; }
-#homeRankList :is(.solo-rank-name, .rush-player-mini) {
-  --portrait-size: clamp(30px, 2rem, 44px);
-  padding: 5px var(--banner-space, 0px) 5px 6px;
+/* Keep the name at the same offset while a portrait or its fallback is visible. */
+:is(#homeRankList, #leaderboardScreen) :is(.rank-name, .rush-player-mini) {
+  --portrait-size: clamp(28px, 1.7rem, 40px);
+  --rank-gap: 10px;
+  padding: 5px 0 5px 4px;
+  gap: var(--rank-gap);
 }
-#homeRankList :is(.solo-rank-name, .rush-player-name) {
+#homeRankList :is(.rank-name, .rush-player-mini) {
+  --portrait-size: clamp(30px, 1.7rem, 40px);
+  --rank-gap: 12px;
+  padding-left: 6px;
+}
+:is(#homeRankList, #leaderboardScreen) :is(.rank-name, .rush-player-name) {
   font: 800 max(15px, .9rem)/1.25 "Baloo 2", sans-serif;
   letter-spacing: -.025em;
 }
-#homeRankList .solo-rank-name {
+.rank-name:not([hidden]) {
   display: block;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-#homeRankList .solo-rank-name::before {
+.rank-name::before {
   content: attr(data-initial) / "";
   display: inline-grid;
   place-items: center;
   vertical-align: middle;
   width: var(--portrait-size);
   height: var(--portrait-size);
-  margin-right: 10px;
+  margin-right: var(--rank-gap);
   border-radius: 50%;
   background: #30486a;
   color: #f5f8ff;
   font: 700 .95em/1 Inter, sans-serif;
 }
-#homeRankList .rush-player-title { font-size: max(11px, .65rem); }
-.home-ranks li.is-player { background: rgba(27, 216, 216, .08); color: var(--cyan); }
+:is(#homeRankList, #leaderboardScreen) .rush-player-title {
+  font-size: max(11px, .65rem);
+  color: #aabad6;
+  margin: 0;
+}
+#duelLeaderboard .social-row { justify-content: flex-start; }
+#duelLeaderboard .duel-rank { min-width: 3ch; color: var(--muted); font-variant-numeric: tabular-nums; }
+.home-ranks li.is-player { color: var(--cyan); }
+.home-ranks li.is-player,
+body.trivia-shell-ready :is(.leaderboard-row, .leaderboard-podium-card).current-player,
+#duelLeaderboard .social-row.current-player,
+.dh-player.dh-me, #dailyBoard li[aria-current="true"],
+.pc-table .pc-you, .pr-session .self,
+#partyDialog:not([data-phase="lobby"]) .party-row.self, .gt .gt-line.is-player {
+  background: linear-gradient(90deg, rgba(39, 214, 198, .08), rgba(39, 214, 198, .035));
+}
+.pc-table .pc-you :is(th, td) { background: transparent; }
+@media (min-width: 851px) {
+  body.trivia-shell-ready .leaderboard-row.current-player { border-left: 0; padding-left: 18px; }
+}
 #homeStatsStatus, #homeRanksStatus { margin: 8px 0 12px; color: var(--muted); font-size: .85rem; }
 #homeStatsStatus:empty, #homeRanksStatus:empty { display: none; }
 
@@ -2451,7 +2470,7 @@ body.trivia-shell-ready #startScreen .home-category-browser {
 /* Keep the entire ranking list and footer in the same scroll area. */
 @media (min-width: 760px) {
   body.trivia-shell-ready[data-active-screen="leaderboardScreen"] .app-shell {
-    grid-template-rows: auto minmax(max-content, 1fr) auto;
+    grid-template-rows: max-content minmax(max-content, 1fr) auto;
     overflow-y: auto;
   }
   body.trivia-shell-ready .app-shell > #leaderboardScreen.active {

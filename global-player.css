@@ -52,12 +52,12 @@ body.rush-global-player-active .header-actions .global-progression-chip { displa
   padding-inline: max(13px, .66rem) var(--banner-space);
   gap: max(15px, .75rem);
 }
-:is(.rush-player-look, .rush-player-mini)[data-rush-banner] {
+.rush-player-look[data-rush-banner] {
   --rush-sky-x: calc(100% - var(--banner-space) / 2);
   mask-image: linear-gradient(to left, transparent, black var(--banner-space));
 }
-:is(.rush-player-look, .rush-player-mini)[data-sky] { --name-shade: #06132bc9; }
-:is(.rush-player-look, .rush-player-mini)[data-rush-banner] .rush-player-copy::before {
+.rush-player-look[data-sky] { --name-shade: #06132bc9; }
+.rush-player-look[data-rush-banner] .rush-player-copy::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -65,7 +65,7 @@ body.rush-global-player-active .header-actions .global-progression-chip { displa
   background: linear-gradient(90deg, transparent, var(--name-shade, #06132b66) 34% 82%, transparent);
 }
 /* Keep the moon and planet at the fading edge, clear of the lettering. */
-:is(.rush-player-look, .rush-player-mini)[data-rush-banner="galaxy"]::after {
+.rush-player-look[data-rush-banner="galaxy"]::after {
   top: 35%;
   opacity: .45;
   transform: translate(-50%, -50%) rotate(-26deg) scale(.54);
@@ -223,10 +223,8 @@ body.rush-global-player-active .header-actions .global-progression-chip { displa
 .rush-player-decoration { min-width:0; max-width:100%; display:inline-block; vertical-align:middle; }
 .rush-player-mini {
   --portrait-size: 28px;
-  --banner-space: 18px;
-  padding: 6px var(--banner-space) 6px 10px;
+  padding: 6px 0 6px 10px;
   gap: 10px;
-  border-radius: 9px;
 }
 .rush-player-mini .rush-player-avatar { font-size: .8rem; }
 .rush-player-mini .rush-player-copy { overflow: hidden; }
@@ -259,7 +257,6 @@ body.rush-global-player-active .header-actions .global-progression-chip { displa
     flex-direction: column;
     gap: 5px;
     padding: 7px 6px 4px;
-    mask-image: none;
   }
   #duelResultsScreen .rush-player-copy { width: 100%; align-items: center; text-align: center; }
   #duelResultsScreen .rush-player-mini :is(.rush-player-name, .rush-player-title) {

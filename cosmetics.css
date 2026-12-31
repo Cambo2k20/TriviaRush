@@ -25,22 +25,11 @@
 }
 .rush-swatch [data-rush-plate] { font: 800 .8rem/1.5 Inter, sans-serif; }
 
-/* Banners sit behind the text and controls. Leave space for the roster menu. */
+/* Profile banners and customisation previews. */
 [data-rush-banner] {
   --rush-sky-x: 87%;
   position: relative;
   isolation: isolate;
-}
-.party-row[data-rush-banner] {
-  --rush-sky-x: calc(100% - 84px);
-}
-.party-row[data-rush-banner]:has(.ps-toggle) { --rush-sky-x: calc(100% - 126px); }
-/* Illustrated banners already have a dark overlay in looks.css. */
-.party-row[data-rush-banner]:not([data-sky])::before { opacity: .48; }
-.party-row[data-rush-banner="galaxy"]::after {
-  top: 31%;
-  opacity: .32;
-  transform: translate(-50%,-50%) rotate(-26deg) scale(.72);
 }
 .shop-row[data-rush-banner] { padding-right: max(56px, 21%); }
 .shop-row[data-rush-banner]::before { opacity: .55; }
@@ -69,7 +58,6 @@
     var(--rush-sky);
   box-shadow: inset 0 0 0 1px #bcd8ff24;
 }
-.party-row.self[data-rush-banner]::before { box-shadow: inset 0 0 0 1px #66efd689; }
 [data-rush-banner="midnight"] {
   --rush-sky:
     radial-gradient(circle at calc(var(--rush-sky-x) + 3px) 22%,#253d80 7px,transparent 7.6px),

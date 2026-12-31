@@ -3438,6 +3438,12 @@
     if (player && !featuredPlayer && !leaders.error) appendHomeRank(player, true);
   }
 
+  function decorateRankName(node, row) {
+    node.classList.add("rank-name");
+    node.dataset.initial = Array.from(row.display_name?.trim() || "?")[0].toUpperCase();
+    identity?.decorate(node, node.textContent, row.account_number);
+  }
+
   function appendHomeRank(row, isPlayer) {
     const item = document.createElement("li");
     const rank = document.createElement("span");
@@ -3446,15 +3452,13 @@
     item.classList.toggle("is-player", Boolean(isPlayer));
     rank.textContent = "#" + formatLeaderboardInteger(row.leaderboard_rank);
     const nameText = document.createElement("span");
-    nameText.className = "solo-rank-name";
-    nameText.dataset.initial = Array.from(row.display_name?.trim() || "?")[0].toUpperCase();
     nameText.textContent = isPlayer ? "You" : row.display_name;
     name.append(nameText);
     appendDiscordName(name, row.discord_identity);
     score.textContent = formatLeaderboardInteger(row.high_score);
     item.append(rank, name, score);
     elements.homeRankList.append(item);
-    identity?.decorate(nameText, isPlayer ? "You" : row.display_name, row.account_number);
+    decorateRankName(nameText, row);
   }
 
   async function loadLeaderboard() {
@@ -3893,10 +3897,9 @@
       card.innerHTML = `
         <span class="leaderboard-podium-medal" aria-hidden="true">${medal.icon}</span>
         <div class="leaderboard-podium-player">
-          <span>#${formatLeaderboardInteger(row.leaderboard_rank)}</span>
+          <span>#${formatLeaderboardInteger(row.leaderboard_rank)} ${isCurrentPlayer ? '<span class="leaderboard-you-badge">YOU</span>' : ""}</span>
           <div class="leaderboard-player-line">
             <strong>${playerName}</strong>
-            ${isCurrentPlayer ? '<span class="leaderboard-you-badge">YOU</span>' : ""}
           </div>
           <small>${identifier} · ${gamesPlayed} game${Number(row.games_played) === 1 ? "" : "s"}</small>
         </div>
@@ -3907,7 +3910,7 @@
       `;
 
       appendDiscordName(card.querySelector(".leaderboard-podium-player"), row.discord_identity);
-      identity?.decorate(card.querySelector(".leaderboard-player-line strong"), row.display_name, row.account_number);
+      decorateRankName(card.querySelector(".leaderboard-player-line strong"), row);
       fragment.appendChild(card);
     });
 
@@ -3986,12 +3989,12 @@
     article.innerHTML = `
       <span class="leaderboard-cell leaderboard-rank" data-label="Rank">
         #${rank}
+        ${isCurrentPlayer ? '<span class="leaderboard-you-badge">YOU</span>' : ""}
       </span>
 
       <span class="leaderboard-cell leaderboard-player" data-label="Player">
         <span class="leaderboard-player-line">
           <strong>${playerName}</strong>
-          ${isCurrentPlayer ? '<span class="leaderboard-you-badge">YOU</span>' : ""}
         </span>
         <small>${identifier} · ${gamesPlayed} game${Number(row.games_played) === 1 ? "" : "s"}</small>
       </span>
@@ -4010,7 +4013,7 @@
     `;
 
     appendDiscordName(article.querySelector(".leaderboard-player"), row.discord_identity);
-    identity?.decorate(article.querySelector(".leaderboard-player-line strong"), row.display_name, row.account_number);
+    decorateRankName(article.querySelector(".leaderboard-player-line strong"), row);
     return article;
   }
 
@@ -4532,12 +4535,17 @@
     rows.forEach((player) => {
       const rate = player.is_provisional ? "Provisional" : `${player.win_rate}% wins`;
       const row = createSocialRow(
-        `#${player.leaderboard_rank} ${player.display_name}`,
+        player.display_name,
         `${formatAccountIdentifier(player.account_number)} · ${player.wins}W ${player.draws}D ${player.losses}L · ${rate} · ${Number(player.total_duel_score).toLocaleString()} pts`
       );
+      const rank = document.createElement("span");
+      row.classList.toggle("current-player", isLeaderboardCurrentPlayer(player));
+      rank.className = "duel-rank";
+      rank.textContent = "#" + player.leaderboard_rank;
+      row.prepend(rank);
       appendDiscordName(row.querySelector(".social-row-copy"), player.discord_identity);
       elements.duelLeaderboard.appendChild(row);
-      identity?.decorate(row.querySelector(".social-row-copy strong"), `#${player.leaderboard_rank} ${player.display_name}`, player.account_number);
+      decorateRankName(row.querySelector(".social-row-copy strong"), player);
     });
     if (!rows.length) {
       renderEmpty(elements.duelLeaderboard, "No completed duels yet.");

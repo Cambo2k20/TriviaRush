@@ -92,8 +92,9 @@ try {
         && getComputedStyle(name, "::after").content === "none";
     })), selector + " keeps the accent off the name");
   };
-  assert.equal(await at(".party-row[data-rush-banner]").count(), 6);
-  await checkStyle(".party-row");
+  assert.equal(await at(".party-row[data-rush-banner], .party-row [data-rush-plate]").count(), 0);
+  assert.equal(await at(".party-row [data-rush-colour=violet]").count(), 5);
+  assert.equal(await at(".party-row [data-rush-frame]").count(), 6);
   await at('[data-party="mode"][data-pick="1"]').click();
   await page.waitForFunction(() => window.voted);
   await at(".shop-entry").focus();
@@ -114,10 +115,10 @@ try {
       const alias = row.querySelector(".pr-row-copy strong");
       const label = row.querySelector(".pr-inspect");
       const visible = label?.offsetWidth && getComputedStyle(label, "::after").content !== "none";
-      return getComputedStyle(row).backgroundImage !== "none" && badge.width >= 10
+      return getComputedStyle(row).backgroundImage === "none" && badge.width >= 10
         && (visible ? badge.left > label.getBoundingClientRect().right - parseFloat(getComputedStyle(label, "::after").right)
           : badge.right < alias.getBoundingClientRect().left);
-    }), "banner and frame badge at " + width);
+    }), "plain row and frame badge at " + width);
     await shot("lobby-" + width);
     await at(".shop-entry").focus();
     await page.keyboard.press("Enter");

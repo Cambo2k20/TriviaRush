@@ -142,7 +142,7 @@
       const name = element("strong", "shop-alias", alias);
       const row = element("div", "shop-row");
       row.append(avatar, name);
-      window.RushCosmetics?.apply(row, name, avatar, style);
+      window.RushCosmetics?.applyProfile(row, name, avatar, style);
       look.replaceChildren(row);
     }
     function equipped(s, item) {

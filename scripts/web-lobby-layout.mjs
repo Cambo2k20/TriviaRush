@@ -43,6 +43,7 @@ async function installFixture(page) {
       get_my_player_card: { balance: 123456, progression, appearance }, get_question_categories: topics,
       get_my_global_progression: progression, get_unread_notification_count: 0, get_game_recovery: {},
       get_leaderboard_v2: ranks, get_my_leaderboard_rank_v2: [ranks[1]],
+      get_duel_leaderboard_v2: ranks.map(row => ({ ...row, wins: 3, losses: 1, draws: 0, win_rate: 75, total_duel_score: 1200 })),
       get_visible_player_looks: { 1234: appearance, 1235: appearance },
       get_social_dashboard: { friends: [{ display_name: "Highlander", account_number: 1235 },
         { display_name: "Willow", account_number: 1236 }], incoming: [], outgoing: [] }
@@ -94,7 +95,7 @@ try {
       }
       const rows = [...document.querySelectorAll("#homeRankList li")];
       if (rows.some(row => Math.abs(row.offsetHeight - rows[0].offsetHeight) > 1)) failures.push("uneven Solo rows");
-      if (!el("#homeRankList .solo-rank-name[data-initial=R]")?.offsetWidth) failures.push("missing rank initial");
+      if (!el("#homeRankList .rank-name[data-initial=R]")?.offsetWidth) failures.push("missing rank initial");
       const name = el("#globalPlayerProfile .rush-player-name");
       fits(name, "clipped name");
       fits(el("#globalPlayerProfile"), "clipped banner");
@@ -195,13 +196,15 @@ try {
       accents.add(expected.accent);
       const checkHeader = async () => assert.deepEqual(await header.evaluate(artwork), expected, plate + " header");
       await page.evaluate(() => window.rushWardrobe.close());
-      await page.locator(`#homeRankList .is-player [data-rush-plate="${plate}"]`).waitFor();
+      await page.locator(`#globalPlayerProfile [data-rush-plate="${plate}"]`).waitFor();
+      await page.locator('#homeRankList .is-player [data-rush-colour="gold"]').waitFor();
+      const rowStyle = { ...expected, plate: undefined, accent: "none" };
       await checkHeader();
-      assert.deepEqual(await ownRank.evaluate(artwork), expected, plate + " ranking");
+      assert.deepEqual(await ownRank.evaluate(artwork), rowStyle, plate + " ranking");
       assert.ok(await ownRank.evaluate(name => {
         const title = name.nextElementSibling;
-        const bar = getComputedStyle(name, "::before");
-        return bar.width === "3px" && name.offsetParent.classList.contains("rush-player-mini")
+        const card = name.closest(".rush-player-mini");
+        return !card.hasAttribute("data-rush-banner") && getComputedStyle(card).backgroundImage === "none"
           && Math.abs(name.getBoundingClientRect().left - title.getBoundingClientRect().left) < 1
           && title.scrollWidth <= title.clientWidth + 1;
       }), "ranking alias and title");
@@ -209,7 +212,7 @@ try {
       assert.ok(await header.evaluate(n => n.scrollWidth <= n.clientWidth && n.offsetHeight < 2 * parseFloat(getComputedStyle(n).lineHeight)), plate);
       await page.setViewportSize(desktop);
       await checkHeader();
-      assert.deepEqual(await ownRank.evaluate(artwork), expected, plate + " desktop ranking");
+      assert.deepEqual(await ownRank.evaluate(artwork), rowStyle, plate + " desktop ranking");
       if (plate === "plate_wanted") {
         await measure(1819, 843, 24);
         const profile = page.locator("#globalPlayerProfile");
@@ -288,6 +291,39 @@ try {
     await page.evaluate(() => { document.documentElement.dataset.discordHost = "browser"; });
     await measure(1536,864,16);
   }
+  await page.locator("#leaderboardButton").click();
+  for (const section of ["#leaderboardPodium", "#leaderboardList", "#duelLeaderboard"]) {
+    const board = page.locator(section);
+    await board.locator(".rush-player-mini [data-rush-frame]").first().waitFor();
+    assert.equal(await board.locator("[data-rush-banner], [data-rush-plate]").count(), 0);
+    assert.equal(await board.locator(".rank-name[data-initial=R]").isVisible(), true);
+  }
+  assert.equal(await page.locator("#duelLeaderboard .current-player").count(), 1);
+  for (const [width, height, size, host] of [[1440,900,16,"browser"], [1024,768,20,"activity"],
+      [390,844,16,"browser"], [320,640,20,"activity"]]) {
+    await page.setViewportSize({ width, height });
+    const failures = await page.evaluate(async ([font, host]) => {
+      document.documentElement.dataset.discordHost = host;
+      document.documentElement.style.fontSize = font + "px";
+      await document.fonts.ready;
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      const issues = [];
+      const box = selector => document.querySelector(selector).getBoundingClientRect();
+      if (box(".topbar").bottom > box(".leaderboard-header").top + 1) issues.push("overlapping navigation");
+      for (const node of document.querySelectorAll("#leaderboardScreen :is(.rush-player-mini, .leaderboard-row, .leaderboard-podium-card)")) {
+        if (node.scrollWidth > node.clientWidth + 1) issues.push(node.className);
+        if (node.matches(".rush-player-mini") && getComputedStyle(node).backgroundImage !== "none") issues.push("player banner");
+      }
+      return issues;
+    }, [size, host]);
+    assert.deepEqual(failures, [], "ranking layout at " + width);
+  }
+  await page.setViewportSize({width:1536, height:864});
+  await page.evaluate(() => {
+    document.documentElement.dataset.discordHost = "browser";
+    document.documentElement.style.fontSize = "16px";
+  });
+  await page.locator("#soloModeButton").click();
   const last = page.locator(".home-category-card").last();
   await last.click();
   assert.equal(await last.getAttribute("aria-pressed"), "true");
@@ -308,6 +344,7 @@ try {
       const friends = page.locator("#socialPanel-friends .social-compact-row");
       const styled = friends.filter({ hasText: "Highlander" });
       await styled.locator(".rush-player-mini").waitFor();
+      assert.equal(await styled.locator("[data-rush-banner], [data-rush-plate]").count(), 0);
       assert.ok(await styled.locator(".social-avatar").isHidden(), "avoid duplicate initials");
       assert.ok(await friends.filter({ hasText: "Willow" }).locator(".social-avatar").isVisible(), "plain fallback");
     }
@@ -346,6 +383,7 @@ try {
     window.RushPlayerIdentity.decorate(document.querySelector("#duelFinalOpponentName"), "Highlander", 1235);
   });
   await touch.locator("#duelResultsScreen .rush-player-mini").waitFor();
+  assert.equal(await touch.locator("#duelResultsScreen :is([data-rush-banner],[data-rush-plate])").count(), 0);
   for (const width of [320, 390, 1024]) {
     await touch.setViewportSize({ width, height: 740 });
     assert.ok(await touch.evaluate(async () => {

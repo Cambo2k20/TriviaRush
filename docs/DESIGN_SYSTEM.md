@@ -2,9 +2,9 @@
 
 ## Player appearance
 
-Use the same hierarchy in the [header and public player rows](../global-player.css), Party, shop and My Style on the website and in Discord. Adapt size, spacing and wrapping to the available space. Keep the portrait and frame prominent. Set the smaller alias directly on the banner in its equipped colour and place the quieter title beneath it. Align both to the left in rows and centre them under a portrait in stacked previews. Shade bright artwork behind text. Keep rank, score, level, XP, status and wallet separate. Preserve **You** on the player's own ranking.
+Reserve the equipped banner and [nameplate accent](../nameplates.css) for the [shared profile](../global-player.css). The shop and My Style can preview these items. The website and Discord use the same rule on desktop, tablet and phone.
 
-[Nameplates](../nameplates.css) add a short two-colour accent on the leading edge of the card or below the name in a centred preview. Use the catalogue ID in `data-rush-plate` and the equipped colour in `data-rush-colour` on the alias. Leave the name itself free of boxes, diamonds, rotation and glow. Removing a plate clears its accent and leaves the chosen name colour intact. Keep space for frame details, including the Best in Show thistle.
+Public rows in rankings, Party, friends and Duel results show the portrait, frame, name colour and smaller title when available. Use a plain initial for ranking entries without a portrait. Never draw a banner or nameplate behind an alias in a row. Keep the rank, score and other statistics separate. Use a single subtle teal highlight across the player's row. Place the **YOU** badge with the rank so it never squeezes the alias. Check that the Best in Show thistle clears the text.
 
 Below 22rem of phone header space, move the level, XP and progress bar below the profile and wallet. Keep both tap targets at least 44px high. Allow long names to wrap and check Start above the dock with enlarged text and Discord insets. Run `npm run build:cloudflare` and `node scripts/web-lobby-layout.mjs` to compare the header, My Style and Solo rankings after changing or removing a plate. Check the Party seats and shop with `node scripts/shop-layout-test.mjs`.
 

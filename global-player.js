@@ -20,7 +20,8 @@
     copy.append(alias);
     if (title) copy.append(title);
     card.append(avatar, copy);
-    window.RushCosmetics?.apply(card, alias, avatar, styles);
+    if (compact) window.RushCosmetics?.applyRow(alias, avatar, styles);
+    else window.RushCosmetics?.applyProfile(card, alias, avatar, styles);
     node.replaceChildren(card);
   };
   window.createGlobalPlayerIdentity = ({ rpc, openShop, closeShop, openAccount, openWallet }) => {
@@ -84,7 +85,7 @@
       if (!row || !slot.isConnected) return;
       // Restore existing plain text on default or unavailable appearance.
       const styles = look?.cosmetics || {};
-      const hasStyle = Object.entries(styles).some(([k,v]) => window.RushCosmetics?.supports(k,v));
+      const hasStyle = ["portrait", "frame", "colour"].some(slot => window.RushCosmetics?.supports(slot, styles[slot]));
       slot.hidden = !hasStyle && !look?.title;
       if (!slot.hidden) appearance(slot, row.name, look, true);
       else slot.replaceChildren();

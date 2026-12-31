@@ -64,7 +64,7 @@ assert("leaderboard uses a themed category menu backed by its native select", ht
 assert("leaderboard filters and personal rank share a dashboard row", /leaderboard-dashboard-row[\s\S]*?leaderboard-filter-panel[\s\S]*?currentPlayerRank/s.test(html));
 assert("leaderboard includes a top-three podium", html.includes('id="leaderboardPodium"') && styles.includes(".leaderboard-podium-card"));
 assert("leaderboard category menu has an internal themed scrollbar", /\.leaderboard-category-menu\)::-webkit-scrollbar-thumb[\s\S]*?linear-gradient/s.test(styles));
-assert("first place has a dedicated gold surface", /\.leaderboard-podium-card\.podium-rank-1\s*\{[^}]*border-color:\s*rgba\(255, 213, 74, 0\.9\);[^}]*radial-gradient/s.test(styles));
+assert("first place keeps its gold accent on a plain card", /\.leaderboard-podium-card\.podium-rank-1\s*\{\s*--podium-accent:\s*#ffd54a;\s*\}/.test(styles));
 assert("leaderboard desktop table removes the ID column", /leaderboard-table-header[\s\S]*?<span>Player<\/span>\s*<span>High score<\/span>/s.test(html));
 assert("leaderboard table uses five readable columns", /\.leaderboard-table-header,[\s\S]*?\.leaderboard-row\s*\{[^}]*grid-template-columns:[^}]*minmax\(78px,/s.test(styles));
 assert("mobile leaderboard entries use a two-row card layout", /max-width:\s*850px[\s\S]*?grid-template-areas:\s*"rank player score"\s*"rank accuracy streak"/s.test(styles));
