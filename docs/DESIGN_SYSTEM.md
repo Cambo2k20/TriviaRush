@@ -4,7 +4,7 @@
 
 My Style, player cards, Party seats and rankings share [the nameplate artwork](../nameplates.css). Use the catalogue ID in `data-rush-plate` and the equipped name colour in `data-rush-colour` on the alias alone. Keep titles, rank numbers, scores and controls outside the plate. Allow space for both diamonds on small cards and preserve the word **You** on a player's own ranking.
 
-Run `npm run build:cloudflare` and `node scripts/web-lobby-layout.mjs` to compare the My Style preview with the profile and Solo ranking after changing or removing a plate.
+On narrow Activity cards with a plate, let the XP meter shrink before the name and put the level beneath the player when necessary. Run `npm run build:cloudflare` and `node scripts/web-lobby-layout.mjs` to compare the My Style preview with the profile and Solo ranking after changing or removing a plate.
 
 ## Standalone website lobby
 

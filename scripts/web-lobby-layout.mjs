@@ -1,4 +1,4 @@
-// Standalone website with real distribution assets, local player data and no network.
+// Standalone website and simulated Activity layout, local player data and no network.
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { chromium } from "playwright-core";
@@ -159,6 +159,25 @@ try {
       assert.deepEqual(await ownRank.evaluate(artwork), expected, plate + " ranking");
       assert.equal(await ownRank.textContent(), "You");
       assert.ok(await header.evaluate(n => n.scrollWidth <= n.clientWidth && n.offsetHeight < 2 * parseFloat(getComputedStyle(n).lineHeight)), plate);
+      if (plate === "plate_wanted") {
+        // Exercise the Activity CSS without calling Discord or signing in.
+        await page.evaluate(() => { document.documentElement.dataset.discordHost = "activity"; });
+        for (const width of [320, 360, 760, 1024, 1497]) {
+          await page.setViewportSize({ width, height: 760 });
+          const fits = await header.evaluate(async n => {
+            await document.fonts.ready;
+            await Promise.allSettled(document.getAnimations().filter(a => a instanceof CSSTransition).map(a => a.finished));
+            const tabs = document.querySelector("#modeNavigation");
+            const nav = tabs.getBoundingClientRect();
+            const bar = document.querySelector("#globalPlayerBar").getBoundingClientRect();
+            return n.scrollWidth <= n.clientWidth && tabs.scrollWidth <= tabs.clientWidth + 1
+              && (nav.right <= bar.left || bar.bottom <= nav.top);
+          });
+          assert.ok(fits, "Activity nameplate and mode tabs at " + width);
+        }
+        await page.evaluate(() => { document.documentElement.dataset.discordHost = "browser"; });
+        await page.setViewportSize({ width: 390, height: 844 });
+      }
     }
     await page.evaluate(() => {
       Object.assign(window.testLook, { plate: "unknown", colour: "mint" });

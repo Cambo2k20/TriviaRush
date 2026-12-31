@@ -2622,13 +2622,22 @@ body.rush-global-player-active.shared-mode-navigation-ready:is([data-active-scre
   }
 }
 
-/* On narrow websites, give the level and XP a line below the name and
-   wallet. Keep both actions at their existing touch height. */
-@media (max-width: 759px) {
-  html[data-discord-host="browser"] body.trivia-page-active .topbar {
-    container: web-phone / inline-size;
+/* Reserve space for the plate and both diamonds beside the mode tabs. */
+@media (min-width: 760px) and (max-width: 1220px) and (min-height: 501px) {
+  html[data-discord-host="activity"] body.trivia-page-active .topbar #globalPlayerBar:has([data-rush-plate]) {
+    max-width: max(42vw, 400px);
+    & #globalPlayerProgress { min-width: 78px; flex-basis: 88px; }
   }
-  @container web-phone (width < 22rem) {
+}
+
+/* Narrow websites and compact Activity nameplates can move level and XP
+   below the name and wallet. Preserve the existing touch heights. */
+@media (max-width: 759px) {
+  html[data-discord-host="browser"] body.trivia-page-active .topbar,
+  html[data-discord-host="activity"] body.trivia-page-active .topbar:has(#globalPlayerProfile [data-rush-plate]) {
+    container: player-phone / inline-size;
+  }
+  @container player-phone (width < 22rem) {
     #globalPlayerBar {
       display: grid;
       grid-template-columns: minmax(0, 1fr) auto;
