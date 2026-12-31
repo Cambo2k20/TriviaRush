@@ -1,8 +1,29 @@
-/* The mouse/trackpad lobby owns one vertical scroll area. The mobile dock,
-   rotated phones, picture in picture, rankings and matches keep their frames. */
-@media (min-width: 760px) and (min-height: 501px) and (hover: hover) and (pointer: fine) {
+/* Page edges belong to the shell. Keep the phone dock, short landscape
+   layouts, picture in picture and game screens on their existing frames. */
+@media (min-width: 760px) and (min-height: 501px) {
   html[data-discord-host]:not([data-discord-layout="pip"]) {
     --lobby-limit: 1140px;
+    &[data-discord-host="activity"] { --lobby-limit: 1220px; }
+
+    & body.trivia-page-active.trivia-shell-ready .app-shell {
+      width: min(100% - 2 * var(--activity-inline-pad), var(--lobby-limit));
+      margin-inline: auto;
+
+      & > :is(.topbar, #startScreen.active, #dailyHubScreen.active, #socialScreen.active, #leaderboardScreen.active, footer) {
+        width: 100%;
+        max-width: none;
+        margin-inline: 0;
+      }
+      & > :is(.topbar, #dailyHubScreen, #socialScreen, #leaderboardScreen, footer) {
+        padding-inline: 0;
+      }
+    }
+  }
+}
+
+/* The mouse/trackpad lobby owns one vertical scroll area. */
+@media (min-width: 760px) and (min-height: 501px) and (hover: hover) and (pointer: fine) {
+  html[data-discord-host]:not([data-discord-layout="pip"]) {
     --lobby-edge: clamp(20px, 4.8vw, 80px);
     --lobby-gap: clamp(12px, 2.1dvh, 26px);
     --lobby-pad: clamp(18px, 3dvh, 30px);
@@ -12,7 +33,6 @@
     --lobby-width: min(100vw - 2 * var(--lobby-edge), var(--lobby-limit));
 
     &[data-discord-host="activity"] {
-      --lobby-limit: 1220px;
       --lobby-edge: clamp(16px, 3vw, 46px);
       --lobby-gap: clamp(10px, 1.7dvh, 20px);
       --lobby-pad: clamp(14px, 2.6dvh, 26px);
@@ -34,9 +54,7 @@
       --lobby-title: 26px;
     }
 
-    & body.trivia-page-active.rush-global-player-active.shared-mode-navigation-ready:is(
-      [data-active-screen="startScreen"], [data-active-screen="dailyHubScreen"], [data-active-screen="socialScreen"]
-    ) {
+    & body.trivia-page-active.rush-global-player-active.shared-mode-navigation-ready {
       --activity-inline-pad: 0px;
       --web-content: var(--lobby-width);
       --tr-shell-max: var(--lobby-width);
@@ -81,11 +99,10 @@
       }
       & footer :is(a, button) { min-height: 24px; height: auto; padding-block: 0; font-size: .78rem; }
 
-      /* Match the full leaderboard header without narrowing the lobby. */
-      & .app-shell > .topbar {
-        width: min(100%, 1020px);
-        align-self: center;
-        padding-inline: 0;
+      & #leaderboardScreen.active {
+        height: auto;
+        padding-block: 0;
+        overflow: visible;
       }
       @container lobby (width < 42rem) {
         & .topbar {
@@ -386,7 +403,7 @@
     /* Limit the native dialog only during the lobby phase. */
     & #partyDialog[open][data-phase="lobby"] {
       --pr-pad: clamp(16px, 2.7dvh, 28px);
-      width: min(var(--lobby-width), 1210px);
+      width: var(--lobby-width);
       max-width: calc(100% - 32px);
       max-height: calc(100dvh - 32px);
       min-height: 0;

@@ -135,6 +135,9 @@ try {
       const activity = document.documentElement.dataset.discordHost === "activity";
       const frame = box(".app-shell");
       const limit = activity ? 1220 : 1140;
+      if (Math.abs(box(".topbar").width - frame.width) > 1 || Math.abs(box("#startScreen").width - frame.width) > 1) {
+        failures.push("Solo and header widths differ");
+      }
       if (frame.width > limit + 1 || Math.abs(frame.left - (innerWidth - frame.right)) > 2) failures.push("frame width or alignment");
       if (innerWidth >= 1366 && Math.abs(frame.width - limit) > 1) failures.push("unexpected desktop cap");
       if (innerWidth >= 1366 && size <= 24 && box("#modeNavigation").right > box("#globalPlayerBar").left) {
@@ -285,6 +288,11 @@ try {
           return [rect.left - frame.left, rect.top - frame.top, rect.width, rect.height].map(Math.round);
         });
       });
+      const edges = await page.evaluate(() => [".topbar", ".screen.active", "footer"].map(selector => {
+        const box = document.querySelector(selector).getBoundingClientRect();
+        return [Math.round(box.left), Math.round(box.right)];
+      }));
+      assert.deepEqual(edges, [[390, 1530], [390, 1530], [390, 1530]], screen + " page edges");
       const [, modes, profile, ...icons] = layout;
       assert.ok(icons.every(([x, y, w, h], i) => w >= 44 && h >= 44 && y + h <= profile[1]
         && (!i || x >= icons[i - 1][0] + icons[i - 1][2])), screen + " utility buttons");
@@ -339,7 +347,7 @@ try {
   assert.equal(await page.locator("#leaderboardList .leaderboard-medal").count(), 3);
   assert.equal(await page.locator("#leaderboardList .leaderboard-games").count(), 3);
   for (const [width, height, size, host] of [[1440,900,16,"browser"], [1024,768,20,"activity"],
-      [1920,919,24,"browser"], [768,1024,16,"browser"], [844,390,16,"activity"],
+      [1920,919,24,"browser"], [1440,900,16,"activity"], [768,1024,16,"browser"], [844,390,16,"activity"],
       [390,844,16,"browser"], [320,640,20,"activity"]]) {
     await page.setViewportSize({ width, height });
     const failures = await page.evaluate(async ([font, host]) => {
@@ -357,7 +365,14 @@ try {
       const row = box(".leaderboard-row");
       const metrics = box(".leaderboard-games");
       const score = box(".leaderboard-score");
-      if (innerWidth >= 1400 && (row.width > 1020 || metrics.right > score.left)) issues.push("desktop columns");
+      if (innerWidth >= 1400) {
+        const limit = host === "activity" ? 1220 : 1140;
+        if (Math.abs(box(".leaderboard-card").width - limit) > 1 || metrics.right > score.left) issues.push("desktop columns");
+      }
+      if (innerWidth >= 760 && innerHeight > 500) {
+        const header = box(".topbar");
+        if (Math.abs(row.left - header.left) > 1 || Math.abs(row.right - header.right) > 1) issues.push("ranking edges");
+      }
       if (innerWidth === 1440 && row.height > 60) issues.push("row density");
       if (innerWidth <= 390 && (metrics.top < score.bottom || box(".leaderboard-player").right > score.left)) issues.push("mobile stats");
       for (const node of document.querySelectorAll("#leaderboardScreen :is(.rush-player-mini, .leaderboard-row, .leaderboard-player-line, .leaderboard-filter, .current-player-stat)")) {
@@ -408,7 +423,7 @@ try {
   await touch.locator("#globalPlayerProfile [data-rush-plate]").waitFor();
   for (const host of ["browser", "activity"]) {
     await touch.evaluate(h => { document.documentElement.dataset.discordHost = h; }, host);
-    for (const [width, height] of [[320,640], [390,844], [844,390], [768,1024], [1024,768]]) {
+    for (const [width, height] of [[320,640], [390,844], [844,390], [768,1024], [1024,768], [1366,1024]]) {
       await touch.setViewportSize({ width, height });
       const valid = await touch.evaluate(async () => {
         await document.fonts.ready;
@@ -416,6 +431,13 @@ try {
         const bar = document.querySelector("#globalPlayerBar");
         const name = bar.querySelector(".rush-player-name");
         const title = bar.querySelector(".rush-player-title");
+        if (innerWidth >= 760 && innerHeight > 500) {
+          const header = document.querySelector(".topbar").getBoundingClientRect();
+          const solo = document.querySelector("#startScreen").getBoundingClientRect();
+          const limit = document.documentElement.dataset.discordHost === "activity" ? 1220 : 1140;
+          if (Math.abs(header.left - solo.left) > 1 || Math.abs(header.right - solo.right) > 1
+            || (innerWidth === 1366 && Math.abs(header.width - limit) > 1)) return false;
+        }
         return !getComputedStyle(document.documentElement).getPropertyValue("--lobby-width")
           && getComputedStyle(name, "::after").content === "none" && getComputedStyle(name).boxShadow === "none"
           && Math.abs(name.getBoundingClientRect().left - title.getBoundingClientRect().left) < 1
@@ -461,6 +483,12 @@ try {
         [...scores.querySelectorAll(".rush-player-name, .rush-player-title, .rush-player-mini")]
           .every(n => n.scrollWidth <= n.clientWidth + 1);
     }), "Duel result alignment at " + width);
+  }
+  await touch.setViewportSize({ width: 1440, height: 900 });
+  for (const documentName of ["privacy.html", "terms.html"]) {
+    await touch.goto(origin + "/" + documentName);
+    assert.deepEqual(await touch.locator(".wrap").evaluateAll(nodes => nodes.map(n => n.offsetWidth)),
+      [1140, 1140, 1140], documentName + " page widths");
   }
   await touch.close();
   assert.deepEqual(errors, []);

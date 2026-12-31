@@ -2,7 +2,7 @@
 
 ## Shared desktop header · 31 December 2026
 
-Solo, Dailies, Duels and Rankings keep the utility icons above the player profile. Enlarging text no longer swaps the two rows. Phones keep their existing dock.
+Solo, Dailies, Duels and Rankings share the same page width, with the utility icons above the player profile. Terms and Privacy follow the website width. Enlarging text no longer swaps the two rows. Phones keep their existing dock.
 
 ## Compact leaderboard · 31 December 2026
 

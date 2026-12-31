@@ -14,13 +14,15 @@ Keep global level in the player header. Show category level, progress and questi
 
 Use equal-height rows for the top three and the player's separate rank when needed. Align the portraits and initials, keep scores right-aligned and retain the teal highlight on the player's row.
 
-Centre the full leaderboard at up to 1,020px. Show the player count with the heading and medals beside the first three ranks. Place **YOU** beside the player's name. Keep Games, High score, Accuracy and Streak aligned with their headings on wide screens. At narrow widths or with enlarged text, keep the score on the right and move games, accuracy and streak below the name. Stack the filters above the player's stats on phones and keep touch controls at least 44px high.
+Align the full leaderboard with the page edges. Show the player count with the heading and medals beside the first three ranks. Place **YOU** beside the player's name. Keep Games, High score, Accuracy and Streak aligned with their headings on wide screens. At narrow widths or with enlarged text, keep the score on the right and move games, accuracy and streak below the name. Stack the filters above the player's stats on phones and keep touch controls at least 44px high.
 
 ## Desktop lobbies
 
-[Desktop lobby styles](../desktop-lobby.css) centre the signed-in Solo, Dailies and Duels pages at up to 1,140px on the website and 1,220px in the Discord Activity. The Party voting dialog follows the same margins with a 1,210px maximum. Scope its layout to the lobby phase. Leave games, results, picture in picture and the mobile dock on their existing layouts. Desktop rules require at least 760 × 501 CSS pixels, a fine primary pointer and hover.
+[Desktop lobby styles](../desktop-lobby.css) centre the header, content and footer of Solo, Dailies, Duels and Rankings within the same width. Use Solo’s maximum of 1,140px on the website and 1,220px in the Discord Activity. The Party voting lobby follows the same desktop width. Terms and Privacy use the website maximum and retain a 70ch reading column.
 
-Use the same centred header up to 1,020px wide on Solo, Dailies, Duels and Rankings. Place the logo on the left and the Shop, Notifications, Rankings, Account, Sound and Leda icons on the right. Put modes below the logo and the player card below the icons. Give the profile a separate line if space is tight. Keep Account accessible from the profile and preserve the full alias, title, level, XP and coins. Keep accessible names on icon buttons.
+Apply page widths from 760 × 501 CSS pixels, including on tablets. Keep the desktop lobby controls and scrolling rules for fine pointers with hover. Keep games, results, picture in picture and the mobile dock on their existing layouts.
+
+Place the logo on the left and the Shop, Notifications, Rankings, Account, Sound and Leda icons on the right. Put modes below the logo and the player card below the icons. Give the profile a separate line if space is tight. Keep Account accessible from the profile and preserve the full alias, title, level, XP and coins. Keep accessible names on icon buttons.
 
 Share one scrolling area between Solo controls, rankings, categories and the footer. Keep **All categories** above the topics. Reduce the column count before a word such as **Entertainment** breaks. Test with both enlarged text and a short browser window, a decorated player, a six-digit balance and a full Party. Check touch in both orientations.
 

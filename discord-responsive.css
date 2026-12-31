@@ -651,11 +651,6 @@ body.trivia-shell-ready #duelResultsScreen .result-card {
 
 /* Keep the same two rows when moving between a lobby and Rankings. */
 @media (min-width: 760px) and (min-height: 501px) {
-  body.trivia-shell-ready[data-active-screen="leaderboardScreen"] .app-shell > .topbar {
-    width: min(100% - 2 * var(--tr-page-pad), 1020px);
-    justify-self: center;
-    padding-inline: 0;
-  }
   html:not([data-discord-layout="pip"]) body.trivia-shell-ready.rush-global-player-active.trivia-page-active:is(
     [data-active-screen="startScreen"], [data-active-screen="dailyHubScreen"],
     [data-active-screen="socialScreen"], [data-active-screen="leaderboardScreen"]
@@ -682,7 +677,7 @@ body.trivia-shell-ready #duelResultsScreen .result-card {
 body.trivia-shell-ready #leaderboardScreen.active { padding-block: 16px 26px; }
 body.trivia-shell-ready .leaderboard-card {
   container: leaderboard / inline-size;
-  max-width: 1020px;
+  max-width: var(--lobby-limit, 100%);
   min-width: 0;
   padding: 0;
 }
