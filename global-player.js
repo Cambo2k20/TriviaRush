@@ -11,6 +11,7 @@
   const appearance = (node, name, look, compact = false) => {
     const styles = look?.cosmetics || {};
     const card = el("span", compact ? "rush-player-mini" : "rush-player-look");
+    if (!compact && name?.length > 11) card.classList.add("long-player-name");
     const avatar = el("span", "rush-player-avatar", (name || "?").slice(0, 1).toUpperCase());
     avatar.setAttribute("aria-hidden", "true");
     const copy = el("span", "rush-player-copy");

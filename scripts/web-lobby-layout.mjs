@@ -88,6 +88,7 @@ try {
       letters.selectNodeContents(name);
       if (!location.search && letters.getClientRects().length > 1) failures.push("short name split");
       if (innerWidth < 760) {
+        if (getComputedStyle(document.documentElement).getPropertyValue("--lobby-width")) failures.push("desktop rules on phone");
         const profile = box("#globalPlayerProfile"), wallet = box("#globalPlayerWallet");
         if (profile.right > wallet.left || profile.height < 44 || wallet.height < 44) failures.push("profile or wallet target");
         if (box("#globalPlayerBar").bottom > box("#modeNavigation").top) failures.push("profile overlaps tabs");
@@ -97,10 +98,29 @@ try {
       const level = document.createRange();
       level.selectNodeContents(el("#globalPlayerLevel").firstChild);
       if (level.getClientRects().length > 1) failures.push("split level number");
-      if (box(".brand").right > box(".header-actions").left) failures.push("logo overlap");
-      const tabs = box("#modeNavigation"), player = box("#globalPlayerBar");
-      if (tabs.right > player.left && tabs.bottom > player.top) failures.push("tabs overlap player");
-      if (box(".header-actions").bottom > tabs.top) failures.push("toolbar overlaps tabs");
+      // A single-row Activity, two-row desktop and stacked large-text
+      // header can place the same controls beside or above each other.
+      const sections = [".brand", ".header-actions", "#modeNavigation", "#globalPlayerBar"];
+      for (const [i, selector] of sections.entries()) {
+        const a = box(selector);
+        if (!a.width || a.left < 0 || a.right > innerWidth + 1) failures.push(selector + " out of frame");
+        for (const other of sections.slice(i + 1)) {
+          const b = box(other);
+          if (a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom) {
+            failures.push(selector + " overlaps " + other);
+          }
+        }
+      }
+      for (const button of document.querySelectorAll("#modeNavigation button:not([hidden])")) fits(button, button.id);
+      const activity = document.documentElement.dataset.discordHost === "activity";
+      const frame = box(".app-shell");
+      const limit = activity ? 1220 : 1140;
+      if (frame.width > limit + 1 || Math.abs(frame.left - (innerWidth - frame.right)) > 2) failures.push("frame width or alignment");
+      if (innerWidth >= 1366 && Math.abs(frame.width - limit) > 1) failures.push("unexpected desktop cap");
+      if (activity && innerWidth >= 1366 && size === 16 && !location.search) {
+        const controls = sections.map(box);
+        if (Math.max(...controls.map(r => r.top)) >= Math.min(...controls.map(r => r.bottom))) failures.push("Activity row");
+      }
       if (box(".topbar").bottom > box("#startScreen").top) failures.push("header overlaps lobby");
       if (!box("footer").height || box("footer").top < box("#startScreen").bottom) failures.push("hidden or overlapping footer");
       if (el(".app-shell").scrollWidth > el(".app-shell").clientWidth) failures.push("horizontal scroll");
@@ -201,6 +221,12 @@ try {
       await measure(...size);
     }
     if (!query) await checkNameplates();
+    await page.evaluate(() => { document.documentElement.dataset.discordHost = "activity"; });
+    for (const size of [[1497,760,16], [1280,720,16], [1180,680,16], [980,680,16], [844,560,16], [1497,760,20]]) {
+      await measure(...size);
+    }
+    await page.evaluate(() => { document.documentElement.dataset.discordHost = "browser"; });
+    await measure(1536,864,16);
   }
   const last = page.locator(".home-category-card").last();
   await last.click();
@@ -210,10 +236,26 @@ try {
   await page.keyboard.press("Escape");
   await page.locator("#dailyHubModeButton").click();
   await page.locator("#dailyHubScreen.active #dhToday").waitFor();
+  assert.equal(await page.locator("#dailyHubScreen").evaluate(n => n.offsetWidth), 1140);
+  await page.locator("#duelButton").click();
+  await page.locator("#socialPanel-play").waitFor();
+  assert.equal(await page.locator("#socialScreen .social-shell").evaluate(n => n.offsetWidth), 1140);
+  for (const tab of ["friends", "history", "play"]) {
+    await page.locator("#socialTab-" + tab).click();
+    await page.locator("#socialPanel-" + tab).waitFor();
+    assert.equal(await page.locator(".social-tab-panel:visible").count(), 1);
+  }
   await page.locator("#soloModeButton").click();
   await page.locator("#startScreen.active #startButton").waitFor();
+  // A rotated phone or tablet can be wider than the desktop breakpoint.
+  const touch = await browser.newPage({ hasTouch: true, viewport: { width: 1024, height: 768 } });
+  await touch.route("**/*", route => route.abort());
+  await touch.setContent('<!doctype html><html data-discord-host="activity"><body></body></html>');
+  await touch.addStyleTag({ path: "dist/desktop-lobby.css" });
+  assert.equal(await touch.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--lobby-width")), "");
+  await touch.close();
   assert.deepEqual(errors, []);
-  console.log("PASS website lobby, 26 text and viewport cases, My Style nameplates, rankings, profile and Dailies round trip");
+  console.log("PASS website lobby, 40 text and viewport cases, My Style nameplates, rankings, profile, Dailies and Duels tabs");
 } finally {
   await browser.close();
 }

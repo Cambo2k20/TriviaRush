@@ -1,0 +1,606 @@
+/* The mouse/trackpad lobby owns one vertical scroll area. The mobile dock,
+   rotated phones, picture in picture, rankings and matches keep their frames. */
+@media (min-width: 760px) and (min-height: 501px) and (hover: hover) and (pointer: fine) {
+  html[data-discord-host]:not([data-discord-layout="pip"]) {
+    --lobby-limit: 1140px;
+    --lobby-edge: clamp(20px, 4.8vw, 80px);
+    --lobby-gap: clamp(12px, 2.1dvh, 26px);
+    --lobby-pad: clamp(18px, 3dvh, 30px);
+    --lobby-control: clamp(40px, 5.4dvh, 49px);
+    --lobby-title: clamp(30px, 4.68dvh, 42px);
+    --lobby-row: clamp(6px, 1.17dvh, 13px);
+    --lobby-width: min(100vw - 2 * var(--lobby-edge), var(--lobby-limit));
+
+    &[data-discord-host="activity"] {
+      --lobby-limit: 1220px;
+      --lobby-edge: clamp(16px, 3vw, 46px);
+      --lobby-gap: clamp(10px, 1.7dvh, 20px);
+      --lobby-pad: clamp(14px, 2.6dvh, 26px);
+    }
+
+    @media (width < 1100px), (height < 702px) {
+      --lobby-edge: clamp(14px, 2.3vw, 34px);
+      --lobby-gap: 10px;
+      --lobby-pad: 17px;
+      --lobby-row: 7px;
+      --lobby-control: 40px;
+      --lobby-title: 30px;
+    }
+    @media (height < 620px) {
+      --lobby-gap: 8px;
+      --lobby-pad: 13px;
+      --lobby-row: 6px;
+      --lobby-control: 37px;
+      --lobby-title: 26px;
+    }
+
+    & body.trivia-page-active.rush-global-player-active.shared-mode-navigation-ready:is(
+      [data-active-screen="startScreen"], [data-active-screen="dailyHubScreen"], [data-active-screen="socialScreen"]
+    ) {
+      --activity-inline-pad: 0px;
+      --web-content: var(--lobby-width);
+      --tr-shell-max: var(--lobby-width);
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      height: 100dvh;
+      overflow: hidden auto;
+      scrollbar-gutter: stable both-edges;
+
+      & .app-shell {
+        display: flex;
+        flex-direction: column;
+        flex: 0 0 var(--lobby-width);
+        container: lobby / inline-size;
+        width: var(--lobby-width);
+        max-width: var(--lobby-width);
+        min-height: 0;
+        height: auto;
+        max-height: none;
+        align-items: stretch;
+        justify-content: flex-start;
+        overflow: visible;
+        gap: var(--lobby-gap);
+        margin: auto 0;
+        padding: var(--lobby-gap) 0;
+      }
+      & .app-shell > * { flex: none; }
+      & .app-shell footer {
+        position: static;
+        display: flex;
+        justify-content: space-between;
+        width: 100%;
+        max-width: 100%;
+        height: auto;
+        min-height: 0;
+        padding: 2px;
+        border: 0;
+        margin: 0;
+        font-size: .78rem;
+        background: none;
+      }
+      & footer :is(a, button) { min-height: 24px; height: auto; padding-block: 0; font-size: .78rem; }
+
+      /* The decorated profile opens Account. Keep the separate button when
+         the identity bar is unavailable. */
+      & .topbar {
+        --utility-size: 38px;
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        grid-template-areas: "brand . utilities" "mode mode identity";
+        grid-template-rows: max-content max-content;
+        align-items: center;
+        gap: 10px 18px;
+        position: relative;
+        inset: auto;
+        width: 100%;
+        max-width: 100%;
+        height: auto;
+        min-height: 0;
+        padding: 0;
+        margin: 0;
+        border: none;
+        background: none;
+        box-shadow: none;
+        backdrop-filter: none;
+      }
+      & .topbar .brand {
+        grid-area: brand;
+        font: 800 22px/1 "Baloo 2", sans-serif;
+        letter-spacing: 1.7px;
+        gap: 9px;
+        min-height: 0;
+      }
+      & .brand .brand-bolt { width: 38px; height: 36px; min-height: 0; }
+      & .topbar .header-actions {
+        grid-area: utilities;
+        gap: 7px;
+        flex-wrap: nowrap;
+        min-width: 0;
+        align-items: center;
+        justify-self: end;
+      }
+      & .topbar .header-actions > button:not([hidden]) {
+        height: var(--utility-size);
+        min-height: var(--utility-size);
+        min-width: var(--utility-size);
+        width: auto;
+        padding: 0 12px;
+        font-size: .8rem;
+        border-radius: 10px;
+        gap: 7px;
+      }
+      & .header-actions #globalShopButton { order: -1; }
+      & .header-actions #hostToggle { order: 2; }
+      & .topbar :is(#accountButton, #homeButton, #hostToggle:disabled, #modeNavigationLabel) { display: none; }
+      & .topbar #modeNavigationBar {
+        grid-area: mode;
+        justify-self: start;
+        width: 100%;
+        min-height: 0;
+        padding: 0;
+        margin: 0;
+        border: 0;
+      }
+      & .topbar #modeNavigation.has-dailies {
+        grid-template-columns: 1.32fr 1fr 1fr 1fr;
+        width: min(100%, 510px);
+        max-width: 100%;
+        min-height: 0;
+        min-width: 0;
+        gap: 3px;
+        padding: 4px;
+        border-radius: 14px;
+      }
+      & .topbar #modeNavigation.has-dailies :is(.mode-nav-button, #duelButton) {
+        font-size: .88rem;
+        font-weight: 650;
+        gap: 6px;
+        min-height: var(--lobby-control);
+        height: var(--lobby-control);
+        min-width: 0;
+        padding-inline: 6px;
+        border-radius: 10px;
+        white-space: nowrap;
+      }
+      & #modeNavigation .dh-nav-status { font-size: .65rem; }
+
+      & .topbar #globalPlayerBar {
+        grid-area: identity;
+        width: max-content;
+        max-width: min(43vw, 455px);
+        min-height: 0;
+        padding: 4px 12px 4px 5px;
+        gap: 12px;
+        margin: 0;
+        background: #0c142a94;
+        border: 1px solid #ffffff24;
+        border-radius: 14px;
+        box-shadow: 0 3px 12px #010a1912;
+      }
+      & .topbar #globalPlayerProfile {
+        flex: 0 1 auto;
+        min-width: 0;
+        min-height: 0;
+        max-width: none;
+        font-size: .94rem;
+      }
+      & #globalPlayerProfile .rush-player-look { gap: 6px; padding: 3px 5px; border-radius: 9px; }
+      & #globalPlayerProfile .rush-player-avatar { width: 32px; height: 32px; flex-basis: 32px; }
+      & #globalPlayerProfile .rush-player-copy { padding: 1px 3px; gap: 1px; }
+      & #globalPlayerProfile .rush-player-title { font-size: .67rem; line-height: 1.2; color: #fff3d4; }
+      & #globalPlayerProfile .rush-player-name { white-space: normal; overflow-wrap: anywhere; overflow: visible; line-height: 1.28; }
+      & #globalPlayerProfile .rush-player-name[data-rush-plate] { line-height: 1.48; }
+      & .topbar #globalPlayerProgress { flex: 0 0 max(92px, 5.55rem); min-width: 0; line-height: 1.28; font-size: .68rem; }
+      & #globalPlayerLevel { white-space: nowrap; }
+      & .topbar #globalPlayerWallet { font-size: .88rem; min-height: 38px; gap: 5px; }
+      & #globalPlayerWallet .rush-coin-mark { width: 20px; height: 20px; font-size: 14px; }
+      & .topbar #globalPlayerBar:has(.long-player-name) { max-width: min(60vw, 570px); }
+      & #globalPlayerProfile .long-player-name .rush-player-name {
+        font-size: clamp(12.5px, .88rem, 17px);
+        line-height: 1.35;
+        text-wrap: balance;
+      }
+
+      /* Match real space in the panel, including text enlargement. Only the
+         wider Activity frame can reach 1200px. Keep space for the date. */
+      @container lobby (min-width: max(1200px, 71rem)) {
+        & .topbar:not(:has(.long-player-name)) {
+          --lobby-control: 42px;
+          --utility-size: 37px;
+          grid-template-areas: "brand mode utilities identity";
+          grid-template-columns: max-content minmax(0, 1fr) max-content max-content;
+          grid-template-rows: max-content;
+          column-gap: clamp(12px, 1.35vw, 22px);
+
+          & #modeNavigation.has-dailies {
+            max-width: 476px;
+            grid-template-columns: minmax(132px, 1.42fr) repeat(3, minmax(0, 1fr));
+          }
+          & #modeNavigation .dh-nav-status { padding-inline: 5px; }
+          & #modeNavigation.has-dailies :is(.mode-nav-button, #duelButton) { font-size: .84rem; gap: 4px; padding: 0 4px; }
+          & .brand { font-size: 18px; letter-spacing: 1px; }
+          & .brand-bolt { width: 31px; height: 32px; }
+          & #globalPlayerBar { max-width: 390px; }
+          & .header-actions { gap: 5px; }
+          & .header-actions .header-action-label { display: none; }
+          & .header-actions > button:not([hidden]) { width: var(--utility-size); padding: 0; }
+        }
+      }
+      @media (width < 1100px), (height < 702px) {
+        & .topbar { row-gap: 5px; --utility-size: 34px; }
+      }
+      @media (height < 620px) {
+        & .topbar { --utility-size: 32px; }
+      }
+      @container lobby (width < 65rem) {
+        & .topbar .header-actions .header-action-label, & .topbar #modeNavigation svg { display: none; }
+        & .topbar .header-actions > button:not([hidden]) { width: var(--utility-size); padding: 0; }
+        & .topbar #globalPlayerBar { gap: 7px; padding-right: 7px; max-width: 48vw; }
+        & .topbar #globalPlayerProgress { flex-basis: max(78px, 5.55rem); }
+        & .topbar #modeNavigation.has-dailies { grid-template-columns: 1.7fr 1fr 1fr 1fr; }
+        & #modeNavigation .dh-nav-status { font-size: min(.65rem, 13px); }
+      }
+      @container lobby (width < 55rem) {
+        & .topbar {
+          grid-template-areas: "brand identity identity" "mode mode utilities";
+          grid-template-columns: max-content minmax(0, 1fr) max-content;
+        }
+        & .topbar #globalPlayerBar { max-width: min(66vw, 610px); justify-self: end; }
+      }
+      @container lobby (42rem <= width < 65rem) {
+        & .topbar:has(.long-player-name) {
+          grid-template-areas: "brand identity identity" "mode mode utilities";
+          grid-template-columns: max-content minmax(0, 1fr) max-content;
+        }
+      }
+      @container lobby (width < 42rem) {
+        & .topbar {
+          grid-template-areas: "brand utilities" "mode mode" "identity identity";
+          grid-template-columns: auto minmax(0, 1fr);
+          grid-template-rows: repeat(3, max-content);
+        }
+        & .topbar #globalPlayerBar, & .topbar #globalPlayerBar:has(.long-player-name) { max-width: 100%; width: 100%; }
+        & .topbar #globalPlayerProfile { flex-grow: 1; }
+      }
+
+      /* Solo shares the page scroll with the header and footer. Each
+         topic keeps whole words, including Entertainment at larger sizes. */
+      & #startScreen.home-screen-v2.active {
+        --column-gap: clamp(15px, 2.2vw, 30px);
+        display: grid;
+        grid-template-columns: minmax(0, .91fr) minmax(0, 1.15fr);
+        grid-template-rows: auto;
+        gap: var(--column-gap);
+        padding: var(--lobby-pad);
+        margin: 0;
+        width: 100%;
+        max-width: none;
+        min-height: 0;
+        height: auto;
+        max-height: none;
+        align-self: stretch;
+        overflow: visible;
+        border-radius: 20px;
+      }
+      & #startScreen {
+        & :is(.home-hero-v2, .home-category-browser) {
+          padding: 0;
+          display: flex;
+          flex-direction: column;
+          align-items: stretch;
+          overflow: visible;
+          height: auto;
+          max-height: none;
+          min-height: 0;
+          width: auto;
+          gap: var(--lobby-row);
+          align-self: stretch;
+          justify-content: flex-start;
+          container: solo-column / inline-size;
+        }
+        & .home-hero-v2 > * { margin: 0; flex: none; }
+        & .home-hero-v2 .eyebrow { font-size: .74rem; line-height: 1.4; }
+        & .home-hero-v2 #startTitle {
+          font: 800 clamp(1.56rem, min(10.5cqi, var(--lobby-title)), 2.7rem)/1.04 "Baloo 2", sans-serif;
+          letter-spacing: -.01em;
+          max-width: 100%;
+          text-wrap: balance;
+          overflow-wrap: normal;
+        }
+        & .home-selection-row {
+          margin: 0;
+          gap: 6px 9px;
+          align-items: center;
+          justify-content: space-between;
+          max-width: none;
+          flex-wrap: wrap;
+        }
+        & .home-selection-row :is(.home-mastery, .home-host-toggle) { font-size: .8rem; min-height: 0; gap: 9px; }
+        & .home-selection-row .music-toggle { font-size: .73rem; padding: 3px 7px; min-height: 24px; }
+        & #homeSoloStats { margin: 0; padding-block: 6px; gap: 0; }
+        & #homeSoloStats div { padding-block: 0; }
+        & #homeSoloStats dd { font-size: clamp(1.2rem, 3dvh, 1.75rem); line-height: 1.08; }
+        & #homeSoloStats dt { font-size: .74rem; line-height: 1.25; }
+        & #startButton, & .daily-entry {
+          width: 100%;
+          max-width: 100%;
+          min-height: var(--lobby-control);
+          height: auto;
+          padding: 6px 14px;
+          font-size: .97rem;
+          line-height: 1.3;
+        }
+        & .home-ranks { width: 100%; max-width: 100%; min-height: 0; padding: 0; overflow: visible; }
+        & .home-ranks header { padding-block: 3px 5px; }
+        & .home-ranks h2 { font-size: 1.06rem; }
+        & .home-ranks li {
+          font-size: .83rem;
+          min-height: 0;
+          padding: clamp(3px, .52dvh, 6px) 7px;
+          align-items: center;
+          gap: 8px;
+        }
+        & .home-ranks li > :is(.rush-player-decoration, span:nth-child(2)) { min-width: 0; }
+        & .rush-player-mini { padding: 2px 6px; gap: 6px; }
+        & .rush-player-mini .rush-player-copy { gap: 1px; padding: 0 2px; }
+        & .rush-player-mini .rush-player-name { line-height: 1.2; }
+        & .rush-player-mini .rush-player-title { line-height: 1.1; font-size: .65rem; }
+        & .rush-player-mini .rush-player-avatar { width: 24px; height: 24px; flex-basis: 24px; }
+
+        & .home-category-browser {
+          border: 0;
+          border-left: 1px solid #354363;
+          padding-left: var(--column-gap);
+        }
+        & .home-category-heading { flex: none; margin: 0; }
+        & .home-category-heading h2 { font-size: clamp(1.24rem, 3.1dvh, 1.68rem); line-height: 1.15; }
+        & .home-category-grid {
+          display: grid;
+          flex: 1 0 auto;
+          width: 100%;
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+          grid-template-rows: minmax(40px, .56fr);
+          grid-auto-rows: minmax(max(62px, 3.95rem), 1fr);
+          gap: clamp(6px, .97dvh, 10px);
+          overflow: visible;
+          padding: 0;
+          max-height: none;
+          height: auto;
+        }
+        & .home-category-card {
+          display: flex;
+          flex-direction: column;
+          justify-content: center;
+          align-items: center;
+          gap: 4px;
+          min-width: 0;
+          min-height: min-content;
+          padding: 4px;
+          max-height: none;
+          height: 100%;
+          border-radius: 11px;
+          text-align: center;
+          overflow: visible;
+        }
+        & .home-category-card strong {
+          font-size: clamp(.75rem, 2.52cqi, .93rem);
+          line-height: 1.16;
+          overflow-wrap: normal;
+          white-space: normal;
+        }
+        & .home-category-card[data-category-id="mixed"] { grid-column: 1 / -1; flex-direction: row; gap: 8px; }
+        & .home-category-card:not([data-category-id="mixed"]) :is(.home-category-icon, .home-category-icon svg) {
+          width: clamp(24px, 3.8dvh, 34px);
+          height: clamp(24px, 3.8dvh, 34px);
+        }
+
+        @media (height < 620px) {
+          & .home-hero-v2 .eyebrow { display: none; }
+        }
+        @media (width < 1100px), (height < 702px) {
+          & .home-ranks li { padding-block: 3px; }
+          & #homeSoloStats { padding-block: 4px; }
+          & .home-ranks header { padding: 0 0 3px; }
+        }
+        @container lobby (width < 960px) {
+          & .home-hero-v2 { justify-content: space-between; }
+          & .home-selection-row .music-toggle { font-size: .68rem; }
+        }
+        @container solo-column (width < 30rem) {
+          & .home-category-card strong { font-size: clamp(12px, .71rem, 16px); }
+        }
+        @container solo-column (width < max(480px, 22rem)) {
+          & .home-category-grid {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            grid-template-rows: 38px;
+            grid-auto-rows: minmax(min-content, 1fr);
+          }
+          & .home-category-card:last-child:nth-child(3n+2) { grid-column: 1 / -1; flex-direction: row; gap: 10px; }
+          & .home-category-card:not([data-category-id="mixed"]) :is(.home-category-icon, .home-category-icon svg) {
+            width: 23px;
+            height: 23px;
+          }
+        }
+        @container solo-column (width < 19rem) {
+          & .home-category-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+          & .home-category-card:last-child:nth-child(3n+2) { grid-column: auto; flex-direction: column; gap: 4px; }
+        }
+      }
+      @container lobby (width < 40rem) {
+        & #startScreen.home-screen-v2.active { grid-template-columns: minmax(0, 1fr); }
+        & #startScreen .home-category-browser { padding: var(--lobby-pad) 0 0; border: 0; border-top: 1px solid #354363; }
+      }
+
+      /* Daily hub */
+      & #dailyHubScreen.active {
+        --dh-panel: clamp(11px, 1.82dvh, 16px);
+        --dh-gap: clamp(9px, 1.55dvh, 14px);
+        --dh-art: clamp(78px, 12dvh, 113px);
+        width: 100%;
+        max-width: none;
+        height: auto;
+        max-height: none;
+        padding: 0;
+        margin: 0;
+        overflow: visible;
+
+        & .dh-heading { padding: 3px 0 var(--lobby-gap); }
+        & h1 { font-size: clamp(30px, 4.8dvh, 42px); }
+        & h2 { font-size: clamp(22px, 3.15dvh, 26px); }
+        & #dhToday { font-size: .875rem; }
+        & .dh-date-line { margin-top: 5px; }
+        & .dh-layout { gap: var(--dh-gap); grid-template-columns: minmax(0, 1fr) clamp(275px, 28%, 345px); }
+        & .dh-card .dh-copy p { font-size: .8125rem; line-height: 1.38; margin-top: 4px; min-height: 0; }
+        & .dh-grid { gap: var(--dh-gap); }
+        & .dh-meta { margin: 10px 0; }
+        & .dh-card .dh-play { min-height: 40px; margin-top: 0; }
+        & .dh-board { padding: var(--dh-panel); }
+        & .dh-player { padding-block: 7px; }
+        & .dh-foot { margin: 0; padding: 0; }
+        & .dh-board-foot { margin-top: 7px; }
+
+        @media (max-height: 900px) {
+          --dh-art: clamp(68px, 10.8dvh, 95px);
+          --dh-gap: 10px;
+          --dh-panel: 12px;
+          & .dh-player { padding-block: 5px; }
+          & .dh-meta { margin-block: 7px; }
+        }
+        @media (max-height: 795px) {
+          --dh-art: clamp(62px, 9.8dvh, 75px);
+          --dh-panel: 9px;
+          --dh-gap: 8px;
+          & .dh-eyebrow { display: none; }
+          & .dh-player { padding-block: 4px; }
+          & .dh-heading { padding: 0 0 9px; }
+          & .dh-board-head { margin-bottom: 9px; }
+          & .dh-copy { padding: 10px 13px; }
+          & .dh-board .dh-switch { padding: 3px; }
+        }
+        @container lobby (width < 68rem) {
+          & .dh-card .dh-kind { font-size: .625rem; max-width: 60%; text-wrap: balance; }
+          & .dh-streak { flex-wrap: wrap; gap: 8px; }
+          & .dh-week-group { order: 3; width: 100%; }
+        }
+        @container lobby (width < 60rem) {
+          & .dh-layout { grid-template-columns: minmax(0, 1fr) 245px; }
+          & .dh-grid { grid-template-columns: minmax(0, 1fr); }
+          & .dh-card { display: grid; grid-template-columns: 96px 1fr; }
+          & .dh-art { height: 100%; min-height: 133px; }
+          & .dh-meta { margin: 6px 0; font-size: .73rem; }
+          & .dh-kind { display: none; }
+        }
+        @container lobby (width < 42rem) {
+          & .dh-layout { grid-template-columns: minmax(0, 1fr); }
+        }
+      }
+      @media (max-height: 900px) {
+        &[data-active-screen="dailyHubScreen"] { --lobby-gap: clamp(8px, 1.32dvh, 12px); }
+      }
+      @media (max-height: 795px) {
+        &[data-active-screen="dailyHubScreen"] .topbar { row-gap: 5px; }
+      }
+
+      /* Duels keeps its tab state, history and friends lists. */
+      & #socialScreen.active, & #socialScreen .social-shell, & #socialScreen .social-content {
+        width: 100%;
+        max-width: none;
+        margin: 0;
+        padding: 0;
+        min-height: 0;
+        height: auto;
+        max-height: none;
+        overflow: visible;
+        position: static;
+      }
+      & #socialScreen.active {
+        & .social-shell { display: grid; gap: var(--lobby-gap); }
+        & .social-header { padding: 0; margin: 0; width: 100%; max-width: none; gap: 10px; }
+        & .social-page-heading { margin: 0; }
+        & #socialTitle { margin: 0; font-size: clamp(31px, 5dvh, 48px); line-height: 1.07; }
+        & .social-page-heading p { margin: 4px 0; font-size: .93rem; }
+        & .social-tabs { margin: 0 auto; max-width: 490px; padding: 4px; min-height: 0; }
+        & .social-tab { min-height: 35px; padding-block: 4px; font-size: .9rem; }
+        & #socialPanel-play:not([hidden]) {
+          display: grid;
+          grid-template-columns: minmax(0, .87fr) minmax(0, 1.76fr);
+          align-items: stretch;
+          gap: var(--lobby-gap);
+          width: 100%;
+          max-width: none;
+          overflow: visible;
+        }
+        & #dailyOnlineButton { grid-column: 1 / -1; width: 100%; margin: 0; max-width: none; min-height: 52px; }
+        & .social-active-section { margin: 0; display: flex; flex-direction: column; gap: 9px; min-width: 0; }
+        & .social-section-heading { margin: 0; }
+        & .social-section-heading h2 { font-size: 1.18rem; }
+        & .social-compact-list { flex: 1; padding: 12px; }
+        & .social-compact-list:has(.social-active-empty) { display: flex; align-items: center; justify-content: center; }
+        & .social-active-empty { gap: 10px; padding: 0; }
+        & .social-play-actions {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          width: 100%;
+          gap: var(--lobby-gap);
+          margin: 0;
+          align-items: stretch;
+          min-width: 0;
+        }
+        & .social-play-action {
+          padding: clamp(14px, 3dvh, 27px) 16px;
+          margin: 0;
+          min-height: 0;
+          gap: 9px;
+          justify-content: center;
+          min-width: 0;
+        }
+        & .social-play-action :is(h2, p) { margin: 0; }
+        & .social-play-action h2 { font-size: 1.37rem; }
+        & .social-play-action p { font-size: .88rem; }
+        & .social-play-action :is(input, button) { min-width: 0; width: 100%; padding-block: 8px; margin: 0; min-height: 38px; }
+        & .social-action-icon { font-size: 2rem; height: auto; line-height: 1.1; }
+        @container lobby (width < 48rem) {
+          & #socialPanel-play:not([hidden]) { grid-template-columns: minmax(0, 1fr); }
+        }
+      }
+    }
+
+    /* Limit the native dialog only during the lobby phase. */
+    & #partyDialog[open][data-phase="lobby"] {
+      --pr-pad: clamp(16px, 2.7dvh, 28px);
+      width: min(var(--lobby-width), 1210px);
+      max-width: calc(100% - 32px);
+      max-height: calc(100dvh - 32px);
+      min-height: 0;
+      border-radius: 22px;
+
+      & .party-grid { grid-template-columns: minmax(0, 1.54fr) minmax(318px, 1fr); }
+      & #partyStage { gap: var(--lobby-row); min-width: 0; }
+      & #partyStage .pr-body { gap: clamp(8px, 1.75dvh, 16px); }
+      & #partyStage .pr-body h2 { font-size: clamp(28px, 4.5dvh, 42px); line-height: 1.12; }
+      & #partyPlayers .party-row { padding-block: 7px; gap: 7px; }
+      & #partyPlayers .pr-row-copy strong {
+        max-height: none;
+        height: auto;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        text-align: center;
+        text-wrap: balance;
+      }
+      & #partyPlayers .pr-row-copy { min-width: 0; }
+      & #partyPlayers .pr-row-copy .pr-you { display: none; }
+      & #partyPlayers .party-row.self { outline: 1px solid #56e2cd; outline-offset: -1px; }
+      & #partyStage .pr-private { margin: 0; }
+      & .party-head { padding-block: 11px; }
+      @media (width < 1100px), (height < 702px) {
+        & .party-grid { grid-template-columns: minmax(0, 1.4fr) minmax(282px, 1fr); }
+        & #partyPlayers .party-row { padding-block: 5px; }
+        & #partyStage .pr-body > p { font-size: .82rem; line-height: 1.35; }
+        & .pr-mode b { font-size: 1.1rem; }
+        & .pr-facts { font-size: 12px; }
+        & .pr-mode { padding-inline: 8px; }
+      }
+    }
+  }
+}
