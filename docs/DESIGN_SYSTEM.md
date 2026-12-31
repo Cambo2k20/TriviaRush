@@ -1,5 +1,11 @@
 # Trivia Rush design system
 
+## Standalone website lobby
+
+Let the desktop header and Solo panel grow with text size up to 90rem. Give the player banner enough room for the name, title, global level, XP and balance. Switch the utility buttons to icons and move the player card to a separate row when space is tight. Very long names can wrap. On a narrow phone browser, move the XP meter and level below the profile and coins. Keep the phone dock and embedded Discord layout independent.
+
+Share one scrolling area between Solo controls, rankings, categories and the footer. Keep **All categories** above the topics. Reduce the number of columns before a label such as **Entertainment** breaks inside a word. Test both enlarged text and a short browser window with a decorated player and a six-digit balance.
+
 ## Website account actions
 
 Place the indigo Discord action above the email tabs in Account. Keep the current player and account number visible during confirmation. Show the verified Discord username and a clear cancel option. Keep the standalone controls out of the Activity, account setup and password recovery.
