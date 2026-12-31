@@ -1,5 +1,9 @@
 # Trivia Rush changelog
 
+## Shared player card · 31 December 2026
+
+The website and Discord now share one player card. The larger portrait and Best in Show badge sit beside the smaller name and title on the banner. Narrow phones move the level and XP below the profile and coin balance. Equipped nameplates remain visible in My Style, rankings and Party seats.
+
 ## Desktop lobbies · 31 December 2026
 
 The website and Discord Activity now centre Solo, Dailies, Party voting and Duels in a narrower frame. Wide Discord windows share a single toolbar. Long names and larger text get more room. Select the player card to open Account. Phones, touch layouts and matches keep their previous design.

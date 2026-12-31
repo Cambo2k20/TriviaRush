@@ -165,42 +165,8 @@
       }
       & #modeNavigation .dh-nav-status { font-size: .65rem; }
 
-      & .topbar #globalPlayerBar {
-        grid-area: identity;
-        width: max-content;
-        max-width: min(43vw, 455px);
-        min-height: 0;
-        padding: 4px 12px 4px 5px;
-        gap: 12px;
-        margin: 0;
-        background: #0c142a94;
-        border: 1px solid #ffffff24;
-        border-radius: 14px;
-        box-shadow: 0 3px 12px #010a1912;
-      }
-      & .topbar #globalPlayerProfile {
-        flex: 0 1 auto;
-        min-width: 0;
-        min-height: 0;
-        max-width: none;
-        font-size: .94rem;
-      }
-      & #globalPlayerProfile .rush-player-look { gap: 6px; padding: 3px 5px; border-radius: 9px; }
-      & #globalPlayerProfile .rush-player-avatar { width: 32px; height: 32px; flex-basis: 32px; }
-      & #globalPlayerProfile .rush-player-copy { padding: 1px 3px; gap: 1px; }
-      & #globalPlayerProfile .rush-player-title { font-size: .67rem; line-height: 1.2; color: #fff3d4; }
-      & #globalPlayerProfile .rush-player-name { white-space: normal; overflow-wrap: anywhere; overflow: visible; line-height: 1.28; }
-      & #globalPlayerProfile .rush-player-name[data-rush-plate] { line-height: 1.48; }
-      & .topbar #globalPlayerProgress { flex: 0 0 max(92px, 5.55rem); min-width: 0; line-height: 1.28; font-size: .68rem; }
-      & #globalPlayerLevel { white-space: nowrap; }
-      & .topbar #globalPlayerWallet { font-size: .88rem; min-height: 38px; gap: 5px; }
-      & #globalPlayerWallet .rush-coin-mark { width: 20px; height: 20px; font-size: 14px; }
+      & .topbar #globalPlayerBar { width: max-content; max-width: min(50vw, max(455px, 22rem)); }
       & .topbar #globalPlayerBar:has(.long-player-name) { max-width: min(60vw, 570px); }
-      & #globalPlayerProfile .long-player-name .rush-player-name {
-        font-size: clamp(12.5px, .88rem, 17px);
-        line-height: 1.35;
-        text-wrap: balance;
-      }
 
       /* Match real space in the panel, including text enlargement. Only the
          wider Activity frame can reach 1200px. Keep space for the date. */
@@ -236,8 +202,7 @@
       @container lobby (width < 65rem) {
         & .topbar .header-actions .header-action-label, & .topbar #modeNavigation svg { display: none; }
         & .topbar .header-actions > button:not([hidden]) { width: var(--utility-size); padding: 0; }
-        & .topbar #globalPlayerBar { gap: 7px; padding-right: 7px; max-width: 48vw; }
-        & .topbar #globalPlayerProgress { flex-basis: max(78px, 5.55rem); }
+        & .topbar #globalPlayerBar { max-width: 48vw; }
         & .topbar #modeNavigation.has-dailies { grid-template-columns: 1.7fr 1fr 1fr 1fr; }
         & #modeNavigation .dh-nav-status { font-size: min(.65rem, 13px); }
       }
@@ -261,7 +226,6 @@
           grid-template-rows: repeat(3, max-content);
         }
         & .topbar #globalPlayerBar, & .topbar #globalPlayerBar:has(.long-player-name) { max-width: 100%; width: 100%; }
-        & .topbar #globalPlayerProfile { flex-grow: 1; }
       }
 
       /* Solo shares the page scroll with the header and footer. Each

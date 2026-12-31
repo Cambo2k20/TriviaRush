@@ -2,9 +2,11 @@
 
 ## Player nameplates
 
-My Style, player cards, Party seats and rankings share [the nameplate artwork](../nameplates.css). Use the catalogue ID in `data-rush-plate` and the equipped name colour in `data-rush-colour` on the alias alone. Keep titles, rank numbers, scores and controls outside the plate. Allow space for both diamonds on small cards and preserve the word **You** on a player's own ranking.
+My Style, Party seats and rankings share [the nameplate artwork](../nameplates.css). Use the catalogue ID in `data-rush-plate` and the equipped name colour in `data-rush-colour` on the alias alone. Keep titles, rank numbers, scores and controls outside the plate. Allow space for both diamonds on small cards and preserve the word **You** on a player's own ranking.
 
-On narrow Activity cards with a plate, let the XP meter shrink before the name and put the level beneath the player when necessary. Run `npm run build:cloudflare` and `node scripts/web-lobby-layout.mjs` to compare the My Style preview with the profile and Solo ranking after changing or removing a plate.
+Use the same visual design on the website and in Discord. Adapt size, spacing and wrapping to the available space on desktops, tablets and phones. In the [shared player header](../global-player.css), show the alias in its equipped colour directly on the banner. Leave the plate equipped for other views. Left-align the title below the name. Give the portrait and frame room, including the gold thistle on Best in Show. Shade bright banners behind the lettering and keep the level, XP and wallet clear of the artwork.
+
+Below 22rem of phone header space, move the level, XP and progress bar below the profile and wallet. Keep both tap targets at least 44px high. Allow long names to wrap and check Start above the dock with enlarged text and Discord insets. Run `npm run build:cloudflare` and `node scripts/web-lobby-layout.mjs` to compare the shared header, My Style and the Solo ranking after changing or removing a plate.
 
 ## Desktop lobbies
 

@@ -2580,84 +2580,22 @@ body.rush-global-player-active.shared-mode-navigation-ready:is([data-active-scre
   body.rush-global-player-active.trivia-page-active .topbar #globalPlayerBar {
     justify-self:end;
     width:fit-content;
-    max-width:min(43vw,510px);
-    gap:14px;
+    max-width:min(48vw,max(455px,22rem));
     margin:0;
-    padding:6px 14px 6px 7px;
-    border-color:#ffffff22;
-    background:#0c1733b5;
-    border-radius:16px;
-  }
-  body.trivia-page-active .topbar #globalPlayerProfile { flex:0 1 auto;min-width:138px;max-width:205px }
-  body.trivia-page-active .topbar #globalPlayerProgress { flex:0 1 110px;width:110px;min-width:96px;line-height:1.35 }
-  body.trivia-page-active .topbar #globalPlayerProgress progress { height:6px;border:none;border-radius:5px;overflow:hidden }
-  body.trivia-page-active .topbar #globalPlayerProgress progress::-webkit-progress-bar { background:#374869 }
-  body.trivia-page-active .topbar #globalPlayerProgress progress::-webkit-progress-value { background:#4ce0c8 }
-  body.trivia-page-active .topbar #globalPlayerWallet { padding-left:13px;position:relative }
-  body.trivia-page-active .topbar #globalPlayerWallet::before {
-    content:"";position:absolute;left:0;height:26px;border-left:1px solid #ffffff24;
   }
 }
 @media (min-width:760px) and (max-width:1220px) and (min-height:501px) {
-  body.rush-global-player-active.trivia-page-active .topbar #globalPlayerBar {
-    max-width:40vw;gap:9px;padding-right:9px;
-  }
   body.rush-global-player-active.trivia-page-active .topbar .mode-navigation-label { display:none }
-  body.trivia-page-active .topbar #globalPlayerProfile { min-width:96px }
-  body.rush-global-player-active.trivia-page-active .topbar #globalPlayerWallet { padding-left:9px }
 }
 @media (min-width:760px) and (max-width:999px) and (min-height:501px) {
-  body.rush-global-player-active.trivia-page-active .topbar #globalPlayerBar {
-    max-width:46vw;gap:8px;
-  }
   body.rush-global-player-active.trivia-page-active .topbar #modeNavigation .mode-nav-button {
     min-height:46px;padding-inline:4px;gap:4px;font-size:.87rem;
   }
-  body.trivia-page-active .topbar #globalPlayerProgress { width:100px;flex-basis:100px;font-size:.66rem }
-  body.trivia-page-active .topbar #globalPlayerWallet { font-size:.88rem }
 }
 @media (min-width:760px) and (max-width:899px) and (min-height:501px) {
   body.rush-global-player-active.trivia-page-active .topbar #modeNavigation .mode-nav-button>svg {
     display:none;
   }
-}
-
-/* Reserve space for the plate and both diamonds beside the mode tabs. */
-@media (min-width: 760px) and (max-width: 1220px) and (min-height: 501px) {
-  html[data-discord-host="activity"] body.trivia-page-active .topbar #globalPlayerBar:has([data-rush-plate]) {
-    max-width: max(42vw, 400px);
-    & #globalPlayerProgress { min-width: 78px; flex-basis: 88px; }
-  }
-}
-
-/* Narrow websites and compact Activity nameplates can move level and XP
-   below the name and wallet. Preserve the existing touch heights. */
-@media (max-width: 759px) {
-  html[data-discord-host="browser"] body.trivia-page-active .topbar,
-  html[data-discord-host="activity"] body.trivia-page-active .topbar:has(#globalPlayerProfile [data-rush-plate]) {
-    container: player-phone / inline-size;
-  }
-  @container player-phone (width < 22rem) {
-    #globalPlayerBar {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto;
-      row-gap: 2px;
-      padding-bottom: 6px;
-    }
-    #globalPlayerWallet { grid-area: 1 / 2; }
-    #globalPlayerProgress {
-      grid-column: 1 / -1;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    #globalPlayerLevel { display: flex; gap: 8px; white-space: nowrap; }
-    #globalPlayerProgress progress { flex: 1; min-width: 0; width: auto; margin: 0; }
-  }
-}
-html[data-discord-host="browser"] body.trivia-page-active #globalPlayerProfile :is(.rush-player-name, .rush-player-title) {
-  white-space: normal;
-  overflow-wrap: anywhere;
 }
 
 /* The website has a page to scroll. Size the lobby in text units and let
@@ -2670,11 +2608,6 @@ html[data-discord-host="browser"] body.trivia-page-active #globalPlayerProfile :
     & .app-shell { container: web-page / inline-size; }
     & .topbar #accountButtonText { max-width: none; }
     & .topbar #modeNavigation.has-dailies { width: min(100%, 36rem); }
-    & .topbar #globalPlayerBar { max-width: min(50vw, 42rem); }
-    & .topbar #globalPlayerProfile { min-width: 0; max-width: none; }
-    & .topbar #globalPlayerProgress { flex: none; width: 6.6rem; min-width: 0; }
-    & #globalPlayerWallet .rush-coin-mark { font-size: 16px; line-height: 1; }
-
     /* Keep the full player name in the banner before spending space on
        duplicate labels. The buttons retain their accessible names. */
     @container web-page (width < 76rem) {
@@ -2682,8 +2615,6 @@ html[data-discord-host="browser"] body.trivia-page-active #globalPlayerProfile :
       & .topbar .header-actions > button:not([hidden]) { width: 46px; padding-inline: 0; }
     }
     @container web-page (width < 61rem) {
-      & .topbar #globalPlayerProgress { width: 5.5rem; }
-      & .topbar #globalPlayerProfile { font-size: .92rem; }
       & #modeNavigation .mode-nav-button > svg,
       & #dailyHubModeButton[data-ranked="0"] .dh-nav-status { display: none; }
       & #modeNavigation.has-dailies :is(.mode-nav-button, #duelButton) {
@@ -2699,7 +2630,6 @@ html[data-discord-host="browser"] body.trivia-page-active #globalPlayerProfile :
       }
       & .topbar #modeNavigation.has-dailies,
       & .topbar #globalPlayerBar { width: 100%; max-width: none; }
-      & .topbar #globalPlayerProfile { flex-grow: 1; }
     }
 
     &[data-active-screen="startScreen"] .app-shell {
