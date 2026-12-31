@@ -1078,5 +1078,59 @@
     "Grazdan mo Eraz",
     "Yezzan zo Qaggaz",
     "game_of_thrones_exp_120"
+  ],
+  [
+    "game_of_thrones-121",
+    "easy",
+    "Who holds back the wights while Bran and Meera escape the cave?",
+    "Hodor",
+    "Samwell",
+    "Theon",
+    "game_of_thrones_121"
+  ],
+  [
+    "game_of_thrones-122",
+    "easy",
+    "Which member of the Night’s Watch leads the rescue mission at Hardhome?",
+    "Jon Snow",
+    "Samwell Tarly",
+    "Alliser Thorne",
+    "game_of_thrones_122"
+  ],
+  [
+    "game_of_thrones-123",
+    "medium",
+    "Who leads the attack on King’s Landing at the Battle of the Blackwater?",
+    "Stannis Baratheon",
+    "Robb Stark",
+    "Renly Baratheon",
+    "game_of_thrones_123"
+  ],
+  [
+    "game_of_thrones-124",
+    "medium",
+    "Which of the Stark direwolves dies defending Bran in the cave of the Three-Eyed Raven?",
+    "Summer",
+    "Ghost",
+    "Grey Wind",
+    "game_of_thrones_124"
+  ],
+  [
+    "game_of_thrones-125",
+    "hard",
+    "Who saves Tyrion from Ser Mandon Moore at the Battle of the Blackwater?",
+    "Podrick Payne",
+    "Lancel Lannister",
+    "Bronn",
+    "game_of_thrones_125"
+  ],
+  [
+    "game_of_thrones-126",
+    "hard",
+    "Who repeatedly shouts the command that gives Hodor his name?",
+    "Meera Reed",
+    "Osha",
+    "Arya Stark",
+    "game_of_thrones_126"
   ]
 ]

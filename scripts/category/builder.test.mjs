@@ -248,11 +248,13 @@ test("full categories deal every ID once and preserve the approved mix", async t
   }
   assert.deepEqual(deal(categoryDeck("science").slice(0,13)).map(s => s.length),[10,3]);
   await assert.rejects(startPreview({ category:"family_guy",set:99,port:0 }),/Choose/);
-  const { server,url,missing } = await startPreview({ category:"family_guy",set:12,port:0 });
+  const family = deal(categoryDeck("family_guy"));
+  const { server,url,missing } = await startPreview({ category:"family_guy",set:family.length,port:0 });
   t.after(() => server.close());
-  const final = deal(categoryDeck("family_guy"))[11];
+  const final = family.at(-1);
+  assert.equal(final.length,6);
   assert.equal(missing,0);
-  assert.match(await (await fetch(url)).text(),/data-sets="12"/);
+  assert.match(await (await fetch(url)).text(),new RegExp('data-sets="' + family.length + '"'));
   assert.equal((await fetch(url + "/clips/" + plan(final)[0].file)).status,200);
   assert.equal((await fetch(url + "/clips/" + plan(categoryDeck("science"))[0].file)).status,404);
 });

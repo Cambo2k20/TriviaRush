@@ -1258,5 +1258,68 @@
     "Irrawaddy",
     "Salween",
     "geography_exp_140"
+  ],
+  [
+    "geography-141",
+    "easy",
+    "Where in the UK would you find the Giant’s Causeway?",
+    "Northern Ireland",
+    "North Wales",
+    "The Highlands",
+    "geography_141"
+  ],
+  [
+    "geography-142",
+    "easy",
+    "The Galápagos Islands lie off which continent?",
+    "South America",
+    "North America",
+    "Africa",
+    "geography_142"
+  ],
+  [
+    "geography-143",
+    "medium",
+    "Which US state contains most of Yellowstone National Park?",
+    "Wyoming",
+    "Idaho",
+    "Montana",
+    "geography_143"
+  ],
+  [
+    "geography-144",
+    "medium",
+    "Which rock forms the columns of the Giant’s Causeway?",
+    "Basalt",
+    "Granite",
+    "Limestone",
+    "geography_144"
+  ],
+  [
+    "geography-145",
+    "hard",
+    "What is the highest point in Yellowstone National Park?",
+    "Eagle Peak",
+    "Mount Washburn",
+    "Mount Sheridan",
+    "geography_145"
+  ],
+  [
+    "geography-146",
+    "hard",
+    "The Giant’s Causeway lies at the edge of which plateau?",
+    "Antrim",
+    "Dartmoor",
+    "Bodmin Moor",
+    "geography_146"
+  ],
+  [
+    "geography-147",
+    "medium",
+    "Which Scottish city has an Old Town that runs down a ridge from its castle?",
+    "Edinburgh",
+    "Glasgow",
+    "Aberdeen",
+    "geography_147"
   ]
 ]

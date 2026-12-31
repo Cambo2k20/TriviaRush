@@ -135,7 +135,9 @@ In The Climb, make every selection yourself. Confirm the answer or wait for the 
 
 Both lobby games use the same history within a Discord server, whether you play alone or with friends. Only displayed questions count. Other active rooms temporarily get first use of their own decks. An unused swap or an unreached step goes back into the pool when the game ends.
 
-The draw favours questions the server has never seen at the required difficulty, then the oldest available ones. Party Rush also has to match the chosen category. A category with 20 hard questions can start repeating hard questions on its 21st round even if fresh easy questions remain. The Climb also uses questions from that pool.
+The game spaces out pairs that test the same fact across categories. Solo and both Duels check each player's last 20 answers and passes. Party Rush and The Climb check the server's 20 most recently displayed distinct questions and neighbouring rooms' reservations. A deal, including Climb spares, favours one card per linked fact. A thin pool can still fill every slot. Different questions with the same answer remain eligible. The [question standards](QUESTION_STANDARDS.md#core-expansion-and-repeat-protection) explain how to maintain the links.
+
+Within these constraints the draw favours questions the server has never seen at the required difficulty, then the oldest available ones. Party Rush also has to match the chosen category. A category with 20 hard questions can start repeating hard questions on its 21st round even if fresh easy questions remain. The Climb also uses questions from that pool.
 
 Among otherwise equal choices, the game favours a different answer and different wording from the last six questions in the category. It gives the three most recently played categories a break when offering Party Rush categories and spreads The Climb's steps across different categories when possible.
 

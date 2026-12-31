@@ -1258,5 +1258,59 @@
     "Stratopause",
     "Mesopause",
     "science_exp_141"
+  ],
+  [
+    "science-142",
+    "easy",
+    "Which element has the chemical symbol Cu?",
+    "Copper",
+    "Calcium",
+    "Cobalt",
+    "science_142"
+  ],
+  [
+    "science-143",
+    "easy",
+    "Mercury’s heavily cratered surface most closely resembles which nearby body?",
+    "The Moon",
+    "The Sun",
+    "The Earth",
+    "science_143"
+  ],
+  [
+    "science-144",
+    "medium",
+    "Which two gases make up most of Saturn?",
+    "Hydrogen and helium",
+    "Nitrogen and oxygen",
+    "Argon and methane",
+    "science_144"
+  ],
+  [
+    "science-145",
+    "medium",
+    "Which moon of Saturn has lakes of liquid methane?",
+    "Titan",
+    "Europa",
+    "Triton",
+    "science_145"
+  ],
+  [
+    "science-146",
+    "hard",
+    "Which Mediterranean island gave copper its English name?",
+    "Cyprus",
+    "Sicily",
+    "Crete",
+    "science_146"
+  ],
+  [
+    "science-147",
+    "hard",
+    "On which planet is the Caloris impact basin?",
+    "Mercury",
+    "Venus",
+    "Mars",
+    "science_147"
   ]
 ]

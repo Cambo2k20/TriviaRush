@@ -1,3 +1,4 @@
+import { nextKey } from "../category/model.mjs";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -101,7 +102,7 @@ try {
   await click("#stats");
   assert.equal(await page.locator("#counts tr").count(), original.cats.length);
   await page.locator("#counts button").filter({ hasText: "Family Guy" }).click();
-  await count(120);
+  await count(original.qs.filter(row => row[0] === "Family Guy").length);
   assert.equal(await txt("#qid"), "family_guy-001");
   await click("#reset");
   await click("#stats");
@@ -298,7 +299,7 @@ try {
   await click("#createDraft");
   assert.equal(await page.isVisible("#masteryPlan"), false);
   await click("#newCard");
-  assert.match(await txt("#cardList"), /science-142/);
+  assert.ok((await txt("#cardList")).includes(nextKey("science", original.qs.map(row => row[6]))));
   assert.match(await txt("#buildState"), /1 of 20 cards/);
   const draftKey = "triviarush.category.drafts.v1";
   const stored = await page.evaluate(k => localStorage.getItem(k), draftKey);

@@ -1078,5 +1078,68 @@
     "Sir Toby Belch",
     "Feste",
     "art_literature_exp_120"
+  ],
+  [
+    "art_literature-121",
+    "easy",
+    "Which Shakespeare play follows a Scottish general who hears a prophecy from three witches?",
+    "Macbeth",
+    "Hamlet",
+    "Othello",
+    "art_literature_121"
+  ],
+  [
+    "art_literature-122",
+    "easy",
+    "What is the relationship between Viola and Sebastian in Twelfth Night?",
+    "They are twins",
+    "They are cousins",
+    "They are rivals",
+    "art_literature_122"
+  ],
+  [
+    "art_literature-123",
+    "medium",
+    "Which Scottish king is murdered while staying at Macbeth’s castle?",
+    "Duncan",
+    "Malcolm",
+    "Macduff",
+    "art_literature_123"
+  ],
+  [
+    "art_literature-124",
+    "medium",
+    "In which French town did Van Gogh paint his series of sunflowers in vases?",
+    "Arles",
+    "Rouen",
+    "Nice",
+    "art_literature_124"
+  ],
+  [
+    "art_literature-125",
+    "hard",
+    "Which name does Viola adopt as a page in Twelfth Night?",
+    "Cesario",
+    "Orsino",
+    "Antonio",
+    "art_literature_125"
+  ],
+  [
+    "art_literature-126",
+    "hard",
+    "Which wood appears to advance towards Macbeth’s castle?",
+    "Birnam Wood",
+    "Sherwood Forest",
+    "The Forest of Arden",
+    "art_literature_126"
+  ],
+  [
+    "art_literature-127",
+    "medium",
+    "In Twelfth Night, which duke sends Viola to woo Olivia on his behalf?",
+    "Orsino",
+    "Theseus",
+    "Prospero",
+    "art_literature_127"
   ]
 ]

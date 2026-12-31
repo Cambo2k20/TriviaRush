@@ -1078,5 +1078,59 @@
     "Holly Martins",
     "Major Calloway",
     "entertainment_exp_149"
+  ],
+  [
+    "entertainment-150",
+    "easy",
+    "Which Pixar film about a missing fish won Best Animated Feature at the 2004 Oscars?",
+    "Finding Nemo",
+    "Ratatouille",
+    "Monsters, Inc.",
+    "entertainment_150"
+  ],
+  [
+    "entertainment-151",
+    "easy",
+    "Which film earned Joaquin Phoenix the Best Actor Oscar in 2020?",
+    "Joker",
+    "Gladiator",
+    "Walk the Line",
+    "entertainment_151"
+  ],
+  [
+    "entertainment-152",
+    "medium",
+    "In the musical Les Misérables, which inspector pursues Jean Valjean?",
+    "Javert",
+    "Marius",
+    "Enjolras",
+    "entertainment_152"
+  ],
+  [
+    "entertainment-153",
+    "medium",
+    "Which film won the animated feature Oscar in 2020?",
+    "Toy Story 4",
+    "Klaus",
+    "Missing Link",
+    "entertainment_153"
+  ],
+  [
+    "entertainment-154",
+    "hard",
+    "How many years has Jean Valjean spent in prison at the start of Les Misérables?",
+    "Nineteen",
+    "Fifteen",
+    "Twenty-one",
+    "entertainment_154"
+  ],
+  [
+    "entertainment-155",
+    "hard",
+    "Which song from The Return of the King won the original song Oscar?",
+    "Into the West",
+    "May It Be",
+    "Gollum’s Song",
+    "entertainment_155"
   ]
 ]

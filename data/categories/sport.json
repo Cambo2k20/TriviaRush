@@ -1078,5 +1078,77 @@
     "30 seconds",
     "45 seconds",
     "sport_exp_120"
+  ],
+  [
+    "sport-121",
+    "easy",
+    "What do curlers use to sweep the ice ahead of a stone?",
+    "A brush",
+    "A rake",
+    "A paddle",
+    "sport_121"
+  ],
+  [
+    "sport-122",
+    "easy",
+    "In traditional team curling, how many players are on each side?",
+    "Four",
+    "Six",
+    "Eight",
+    "sport_122"
+  ],
+  [
+    "sport-123",
+    "medium",
+    "What is the circular target area called in curling?",
+    "The house",
+    "The crease",
+    "The pocket",
+    "sport_123"
+  ],
+  [
+    "sport-124",
+    "medium",
+    "Which event starts the men’s outdoor decathlon?",
+    "100 metres",
+    "Long jump",
+    "High jump",
+    "sport_124"
+  ],
+  [
+    "sport-125",
+    "hard",
+    "Which fruit decorates the top of the Wimbledon gentlemen’s singles trophy?",
+    "Pineapple",
+    "Pomegranate",
+    "Pear",
+    "sport_125"
+  ],
+  [
+    "sport-126",
+    "hard",
+    "What is the last-stone advantage called in curling?",
+    "The hammer",
+    "The guard",
+    "The freeze",
+    "sport_126"
+  ],
+  [
+    "sport-127",
+    "easy",
+    "What surface do players compete on at Wimbledon?",
+    "Grass",
+    "Clay",
+    "Concrete",
+    "sport_127"
+  ],
+  [
+    "sport-128",
+    "easy",
+    "What fills the landing pit in the long jump?",
+    "Sand",
+    "Gravel",
+    "Foam",
+    "sport_128"
   ]
 ]
