@@ -33,17 +33,25 @@
 }
 .party-row[data-rush-banner] {
   --rush-sky-x: calc(100% - 84px);
-  text-shadow: 0 1px 2px #071025, 0 0 5px #071025;
 }
 .party-row[data-rush-banner]:has(.ps-toggle) { --rush-sky-x: calc(100% - 126px); }
-.party-row[data-rush-banner]::before { opacity: .75; }
+/* Illustrated banners already have a dark overlay in looks.css. */
+.party-row[data-rush-banner]:not([data-sky])::before { opacity: .48; }
 .party-row[data-rush-banner="galaxy"]::after {
   top: 31%;
-  opacity: .6;
+  opacity: .32;
   transform: translate(-50%,-50%) rotate(-26deg) scale(.72);
 }
 .shop-row[data-rush-banner] { padding-right: max(56px, 21%); }
-.shop-row[data-rush-banner] .shop-alias { text-shadow: 0 1px 3px #09102a; }
+.shop-row[data-rush-banner]::before { opacity: .55; }
+.shop-row[data-rush-banner]::after { opacity: .55; }
+.shop-row .shop-alias, .party-row .pr-row-copy strong {
+  font-family: "Baloo 2", sans-serif;
+  font-weight: 800;
+  letter-spacing: -.025em;
+  line-height: 1.3;
+}
+.shop-row .shop-alias { font-size: max(14px, .78rem); }
 .rush-swatch[data-rush-banner] { --rush-sky-x: 52%; }
 [data-rush-banner]::before, [data-rush-banner]::after {
   content: "";

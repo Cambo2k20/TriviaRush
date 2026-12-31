@@ -80,11 +80,12 @@
   }
   .pr-compact:not(.pr-expanded) .pr-preview.self { box-shadow: inset 0 0 0 1px #75ecdb88; }
   .pr-compact:not(.pr-expanded) .pr-preview.self .pr-inspect::after {
-    content: "You"; position: absolute; top: 34px; left: 50%; line-height: 1.3;
+    /* Leave the lower-right frame badge visible. */
+    content: "You"; position: absolute; top: 34px; right: 50%; line-height: 1.3;
     border-radius: 6px; padding: 0 4px; font-size: .62rem; font-weight: 800;
     color: var(--pr-ink); background: var(--pr-mint);
   }
-  .pr-compact:not(.pr-expanded) .pr-row-copy { max-width: 100%; }
+  .pr-compact:not(.pr-expanded) .pr-row-copy { max-width: 100%; text-align: center; }
   .pr-compact:not(.pr-expanded) .pr-row-copy strong { font-size: .86rem; line-height: 1.35; }
   .pr-compact:not(.pr-expanded) .pr-role {
     display: block; font-weight: 650; font-size: .72rem; color: var(--pr-dim); line-height: 1.18;

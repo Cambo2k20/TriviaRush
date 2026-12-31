@@ -132,12 +132,15 @@ dialog .band{margin-top:9px}
 .stage:before,.postcard:before{position:absolute;inset:0;content:"";background:linear-gradient(#0c0e2a12 35%,#080c25a6 80%,#040823df);z-index:-1}
 .stage>.face,.postcard>.face{width:min(76cqw,64cqh);filter:drop-shadow(0 7px 17px #06051d80)}
 .stage .initials{font-size:21cqh}
-.stage .brass{animation:swing 1.36s ease-out}
 .stage .overline{color:white;text-shadow:0 2px 7px #0a0932;background:#0c0c28a8;padding:6px 13px;border-radius:26px;margin-bottom:3cqh}
-.playerID{display:flex;flex-direction:column;align-items:center;position:relative;gap:4px;text-shadow:0 2px 5px #06122d}
-.idplate{display:inline-flex;position:relative;justify-content:center;align-items:center;color:var(--rush-ink,#fff);font-size:clamp(1.25rem,10cqh,2.8rem);line-height:1.08;padding:0 12px;text-shadow:0 1px 5px #070626}
-.myTitle{font-weight:700;color:#ffe59a;letter-spacing:.02em;justify-content:center;line-height:1.05;text-align:center;font-size:clamp(.85rem,4.6cqh,1.12rem)}
-.myTitle .ic{font-size:.88em}
+.playerID{display:flex;flex-direction:column;align-items:center;position:relative;gap:4px}
+.stage>.playerID,.postcard>.playerID{padding-inline:10px;max-width:100%}
+.stage .playerID:has([data-rush-plate]){gap:5px}
+.idplate{display:block;position:relative;max-width:100%;overflow-wrap:anywhere;text-align:center;color:var(--rush-ink,#fff);font-size:clamp(1rem,7cqh,1.7rem);line-height:1.28}
+.myTitle{font-weight:500;color:#d1e0f0;justify-content:center;line-height:1.2;text-align:center;font-size:clamp(.78rem,4cqh,1rem)}
+.playerID .myTitle .ic{display:none}
+.peer .playerID,.answered .playerID{align-items:flex-start}
+.peer .playerID>*,.answered .playerID>*{text-align:left}
 .stage.win>.face{width:min(68cqw,48cqh)}
 .win .overline{background:#17153d;color:var(--yellow)}
 .stage.lobby:after,.stage.board:after{content:"";inset:0;position:absolute;background:#14103745;z-index:-1}
@@ -183,7 +186,6 @@ dialog .band{margin-top:9px}
 .postcard>.rarity{position:absolute;bottom:12px;left:12px;background:#0f1237e6;padding:6px 10px;border-radius:12px}
 .award>.portrait,.award>.face{animation:unbox .68s both}
 @keyframes upCard{0%{translate:0 8px;opacity:.2}100%{translate:0 0;opacity:1}}
-@keyframes swing{0%,40%{rotate:-33deg}20%{rotate:35deg}55%{rotate:25deg}70%{rotate:-14deg}86%{rotate:9deg}100%{rotate:0deg}}
 @keyframes smack{0%{scale:2;opacity:0}55%{scale:.82;opacity:1}80%{scale:1.1}}
 @keyframes beat{50%{scale:1 .22}}
 @keyframes gravity{0%{opacity:0;scale:.08;rotate:-220deg}65%{scale:.22}85%{scale:1.15;opacity:1}}
@@ -233,7 +235,8 @@ dialog .band{margin-top:9px}
 .gear .art{height:clamp(74px,12.5vh,126px)}
 .art{position:relative;display:grid;place-items:center;background:radial-gradient(ellipse,color-mix(in srgb,var(--shine) 24%,#11193b),#0e1535);border-radius:11px;overflow:hidden;color:var(--shine);container-type:size;isolation:isolate}
 .art>.ic{font-size:42cqh}
-.art.plate .idplate{font-size:min(14cqw,32cqh);padding:.15em .7em}
+.art.plate .idplate{font-size:min(14cqw,32cqh);max-width:90%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-bottom:3px}
+.art.plate .idplate::before{bottom:0}
 .art>.rim{height:min(86cqh,86cqw);width:min(86cqh,86cqw);margin:auto}
 .art>.paw,.art>.orbit{width:min(70cqw,68cqh);height:min(70cqw,68cqh)}
 .miniSky{position:absolute;inset:0;background-position:65% 50%}

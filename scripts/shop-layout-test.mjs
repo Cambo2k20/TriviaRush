@@ -11,8 +11,9 @@ try {
   page.on("pageerror", error => errors.push(error.message));
   await page.route("**/*", route => {
     const { pathname } = new URL(route.request().url());
+    if (pathname === "/art/scottish.webp") return route.fulfill({ path: "art/scottish.webp" });
     if (pathname === "/") return route.fulfill({ contentType: "text/html", body: readFileSync("index.html") });
-    if (/^\/(?:[\w-]+\.css|vendor\/fonts\/[\w-]+\.woff2|icons\/[\w-]+\.png|(?:shop|cosmetics|wallet-ui|party-(?:rush|social|competition)|server-membership|the-climb)\.js)$/.test(pathname)) {
+    if (/^\/(?:[\w-]+\.css|vendor\/fonts\/[\w-]+\.woff2|icons\/[\w-]+\.png|(?:collection-art|r6-config|shop|cosmetics|wallet-ui|party-(?:rush|social|competition)|server-membership|the-climb)\.js)$/.test(pathname)) {
       return route.fulfill({ path: pathname.slice(1) });
     }
     return route.fulfill({ contentType: "application/javascript", body: "" });
@@ -41,7 +42,9 @@ try {
     const players = ["Alex","Maya","Casey","Nico","Sam","River"].map((name, i) => ({
       name, seat: i + 1, ready: true, level: i + 5, online: true, friend: i ? "none" : null,
       title: i === 1 ? "Protector of the Realm" : "Jedi Master",
-      cosmetics: i ? { colour: "violet", banner: "galaxy", frame: "starlight", plate: "neon_rush" } : equipped
+      cosmetics: i ? { colour: "violet", banner: "galaxy", frame: "starlight", plate: "neon_rush" } : {
+        ...equipped, portrait: "portrait_tartan_terror", frame: "frame_best_in_show", banner: "banner_highland_sunset"
+      }
     }));
     const game = window.createPartyRush({
       shop, getContext: () => ({ user: { id: "test" }, sdk }),
@@ -78,7 +81,19 @@ try {
         node.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2));
     }, selector).catch(() => assert.fail(selector + " covered at " + JSON.stringify(page.viewportSize())));
   };
+  const checkStyle = async selector => {
+    const names = at(selector + " [data-rush-plate]");
+    assert.ok(await names.count(), selector);
+    assert.ok(await names.evaluateAll(nodes => nodes.every(name => {
+      const css = getComputedStyle(name);
+      const accent = getComputedStyle(name, "::before");
+      return css.backgroundImage === "none" && css.boxShadow === "none" && css.transform === "none"
+        && css.borderTopStyle === "none" && accent.width === "3px" && accent.backgroundImage.startsWith("linear-gradient(")
+        && getComputedStyle(name, "::after").content === "none";
+    })), selector + " keeps the accent off the name");
+  };
   assert.equal(await at(".party-row[data-rush-banner]").count(), 6);
+  await checkStyle(".party-row");
   await at('[data-party="mode"][data-pick="1"]').click();
   await page.waitForFunction(() => window.voted);
   await at(".shop-entry").focus();
@@ -93,11 +108,22 @@ try {
     await page.setViewportSize({width,height});
     await hit(".shop-entry");
     await hit('[data-party="start"]');
+    const seat = at(".party-row.self");
+    assert.ok(await seat.evaluate(row => {
+      const badge = row.querySelector(".brass").getBoundingClientRect();
+      const alias = row.querySelector(".pr-row-copy strong");
+      const label = row.querySelector(".pr-inspect");
+      const visible = label?.offsetWidth && getComputedStyle(label, "::after").content !== "none";
+      return getComputedStyle(row).backgroundImage !== "none" && badge.width >= 10
+        && (visible ? badge.left > label.getBoundingClientRect().right - parseFloat(getComputedStyle(label, "::after").right)
+          : badge.right < alias.getBoundingClientRect().left);
+    }), "banner and frame badge at " + width);
     await shot("lobby-" + width);
     await at(".shop-entry").focus();
     await page.keyboard.press("Enter");
     await at("#shopItems .shop-tile").first().waitFor();
     assert.equal(await at(".rush-swatch").count(), 12);
+    await checkStyle("#shopLook");
     await shot("browse-" + width);
     for (const selector of ["#shopDialog", "#shopItems"]) {
       assert.ok(await at(selector).evaluate(node => node.scrollWidth <= node.clientWidth), selector + " overflow " + width);

@@ -93,7 +93,7 @@ try {
       const xp = box("#globalPlayerProgress");
       if (profile.right > wallet.left || profile.height < 44 || wallet.height < 44) failures.push("profile or wallet target");
       if (xp.top < profile.bottom && (xp.left < profile.right || xp.right > wallet.left)) failures.push("XP overlaps account or wallet");
-      if (getComputedStyle(name, "::before").content !== "none" || getComputedStyle(name).backgroundImage !== "none") failures.push("header plate");
+      if (getComputedStyle(name).boxShadow !== "none" || getComputedStyle(name).backgroundImage !== "none") failures.push("header plate");
       const letters = document.createRange();
       letters.selectNodeContents(name);
       if (!location.search && letters.getClientRects().length > 1) failures.push("short name split");
@@ -158,25 +158,16 @@ try {
     await page.setViewportSize(phone);
     const header = page.locator("#globalPlayerProfile .rush-player-name");
     const ownRank = page.locator("#homeRankList .is-player .rush-player-name");
-    const checkHeader = async (plate, ink) => {
-      const plain = await header.evaluate(n => {
-        const css = getComputedStyle(n);
-        return {
-          plate: n.dataset.rushPlate, ink: css.color, image: css.backgroundImage, fill: css.backgroundColor,
-          edge: css.borderTopStyle, glow: css.boxShadow, transform: css.transform, clip: css.clipPath,
-          left: getComputedStyle(n, "::before").content, right: getComputedStyle(n, "::after").content
-        };
-      });
-      assert.deepEqual(plain, { plate, ink, image: "none", fill: "rgba(0, 0, 0, 0)", edge: "none",
-        glow: "none", transform: "none", clip: "none", left: "none", right: "none" }, plate + " header");
-    };
     const artwork = node => {
       const css = getComputedStyle(node);
-      const diamond = side => getComputedStyle(node, side).backgroundColor;
-      return { background: css.backgroundColor, image: css.backgroundImage, edge: css.borderTop,
-        radius: css.borderRadius, glow: css.boxShadow, ink: css.color, transform: css.transform,
-        left: diamond("::before"), right: diamond("::after") };
+      const accent = getComputedStyle(node, "::before");
+      return {
+        plate: node.dataset.rushPlate, ink: css.color, image: css.backgroundImage, fill: css.backgroundColor,
+        edge: css.borderTopStyle, glow: css.boxShadow, transform: css.transform, clip: css.clipPath,
+        accent: accent.backgroundImage.replace("to right, ", ""), after: getComputedStyle(node, "::after").content
+      };
     };
+    const accents = new Set();
     const plates = await page.evaluate(() => window.rushArt.goods.filter(i => i.slot === "plate").map(i => i.id));
     assert.ok(plates.includes("plate_wanted"));
     for (const plate of [...plates, "neon_rush", "arcade"]) {
@@ -187,22 +178,27 @@ try {
       }, plate);
       const preview = page.frameLocator("#rushCollection iframe").locator(".stage.profile .idplate");
       const expected = await preview.evaluate(artwork);
-      if (plate === "plate_wanted") {
-        assert.equal(expected.background, "rgb(112, 69, 51)");
-        assert.equal(expected.image, "none");
-        assert.match(expected.edge, /dashed/);
-        assert.equal(expected.left, "rgb(255, 213, 116)");
-        assert.equal(expected.right, expected.left);
-        assert.equal(expected.ink, "rgb(255, 219, 101)");
-      }
+      assert.match(expected.accent, /^linear-gradient\(/);
+      assert.deepEqual(expected, { plate, ink: "rgb(255, 219, 101)", image: "none", fill: "rgba(0, 0, 0, 0)",
+        edge: "none", glow: "none", transform: "none", clip: "none", accent: expected.accent, after: "none" });
+      assert.ok(!accents.has(expected.accent), plate + " has its own accent");
+      accents.add(expected.accent);
+      const checkHeader = async () => assert.deepEqual(await header.evaluate(artwork), expected, plate + " header");
       await page.evaluate(() => window.rushWardrobe.close());
       await page.locator(`#homeRankList .is-player [data-rush-plate="${plate}"]`).waitFor();
-      await checkHeader(plate, expected.ink);
+      await checkHeader();
       assert.deepEqual(await ownRank.evaluate(artwork), expected, plate + " ranking");
+      assert.ok(await ownRank.evaluate(name => {
+        const title = name.nextElementSibling;
+        const bar = getComputedStyle(name, "::before");
+        return bar.width === "3px" && name.offsetParent.classList.contains("rush-player-mini")
+          && Math.abs(name.getBoundingClientRect().left - title.getBoundingClientRect().left) < 1
+          && title.scrollWidth <= title.clientWidth + 1;
+      }), "ranking alias and title");
       assert.equal(await ownRank.textContent(), "You");
       assert.ok(await header.evaluate(n => n.scrollWidth <= n.clientWidth && n.offsetHeight < 2 * parseFloat(getComputedStyle(n).lineHeight)), plate);
       await page.setViewportSize(desktop);
-      await checkHeader(plate, expected.ink);
+      await checkHeader();
       assert.deepEqual(await ownRank.evaluate(artwork), expected, plate + " desktop ranking");
       if (plate === "plate_wanted") {
         await measure(1819, 843, 24);
@@ -222,7 +218,7 @@ try {
         await page.evaluate(() => { document.documentElement.dataset.discordHost = "activity"; });
         for (const width of [320, 360, 760, 1024, 1497]) {
           await page.setViewportSize({ width, height: 760 });
-          await checkHeader(plate, expected.ink);
+          await checkHeader();
           const fits = await header.evaluate(async n => {
             await document.fonts.ready;
             await Promise.allSettled(document.getAnimations().filter(a => a instanceof CSSTransition).map(a => a.finished));
@@ -239,7 +235,7 @@ try {
         await page.evaluate(() => { document.documentElement.dataset.discordHost = "browser"; });
       }
       await page.setViewportSize(phone);
-      await checkHeader(plate, expected.ink);
+      await checkHeader();
     }
     await page.evaluate(() => {
       Object.assign(window.testLook, { plate: "unknown", colour: "mint" });
@@ -248,7 +244,8 @@ try {
     await page.locator('#globalPlayerProfile [data-rush-colour="mint"]').waitFor();
     assert.equal(await header.getAttribute("data-rush-plate"), null);
     assert.equal((await ownRank.evaluate(artwork)).ink, "rgb(112, 246, 212)");
-    assert.equal((await header.evaluate(artwork)).image, "none");
+    assert.equal((await header.evaluate(artwork)).accent, "none");
+    assert.equal((await ownRank.evaluate(artwork)).accent, "none");
     await page.setViewportSize(desktop);
   }
 

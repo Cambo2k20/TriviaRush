@@ -236,17 +236,17 @@ button.party-entry { background: #252550; border-color: #5e5b9f; }
   overflow-y: auto; scrollbar-width: thin; max-height: min(56dvh,510px);
 }
 #partyInvite { margin-top: auto; width: 100%; }
-.party-row { padding: 10px 9px; border-radius: 12px; display: grid; grid-template-columns: 36px minmax(0,1fr) auto; align-items: center; gap: 9px; }
-.party-row.self { background: #18394b; }
+.party-row { padding: 10px 9px 10px 12px; border-radius: 12px; display: grid; grid-template-columns: 36px minmax(0,1fr) auto; align-items: center; gap: 9px; }
+.party-row.self { background-color: #18394b; }
 .party-row.away { opacity: .7; }
 .party-row > b { color: #f7f7ff; font-size: .94rem; }
 #partyDialog[data-phase="lobby"] .party-row > b { font-size: .76rem; }
-.pr-row-copy { min-width: 0; display: grid; gap: 3px; }
-.pr-row-copy strong { color: #f6f8ff; text-overflow: ellipsis; white-space: nowrap; overflow: hidden; font-size: .92rem; }
+.pr-row-copy { min-width: 0; display: grid; gap: 1px; text-align: left; }
+.pr-row-copy strong { color: #f6f8ff; text-overflow: ellipsis; white-space: nowrap; overflow: hidden; font-size: max(14px, .78rem); }
 .pr-row-copy small { font-size: .77rem; color: var(--pr-dim); }
 #partyDialog .pr-title {
   display: block; white-space: normal; overflow-wrap: anywhere; margin: 0;
-  color: var(--pr-gold); font-size: .77rem; font-weight: 650; line-height: 1.25;
+  color: #d1e0f0; font-size: max(11px, .68rem); font-weight: 500; line-height: 1.2;
 }
 .party-row > b:has(.pr-level) { text-align: right; }
 .pr-level { display: block; color: var(--pr-dim); font-size: .74rem; font-weight: 500; }

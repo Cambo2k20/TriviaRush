@@ -1,5 +1,9 @@
 # Trivia Rush changelog
 
+## Player appearance across the game · 31 December 2026
+
+Rankings, friends, Duel results, Party seats and style previews now follow the player header. The name sits directly on the banner with a smaller title beneath it. Each equipped nameplate adds a short two-colour accent to the card. Saved choices, ownership and prices are unchanged.
+
 ## Shared player card · 31 December 2026
 
 The website and Discord now share one player card. The larger portrait and Best in Show badge sit beside the smaller name and title on the banner. Narrow phones move the level and XP below the profile and coin balance. Equipped nameplates remain visible in My Style, rankings and Party seats.

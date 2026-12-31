@@ -1,5 +1,5 @@
-#partyDialog[data-phase="lobby"] .party-row { padding: 7px 8px; gap: 6px; }
-#partyDialog[data-phase="lobby"] .party-row:not(.self) { background: #182748; }
+#partyDialog[data-phase="lobby"] .party-row { padding: 7px 8px 7px 12px; gap: 9px; }
+#partyDialog[data-phase="lobby"] .party-row:not(.self) { background-color: #182748; }
 #partyDialog[data-phase="lobby"] .party-row + .party-row { margin-top: 5px; }
 .party-row:has(.ps-toggle) { grid-template-columns: 36px minmax(0,1fr) auto 36px; }
 #partyDialog .ps-toggle {
