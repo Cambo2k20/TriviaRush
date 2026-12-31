@@ -44,6 +44,16 @@ The weekly strip and the month view use server dates. A teal tick records a rank
 - `public.daily_hub_practice(p_mode, p_day, p_action, p_run, p_position, p_pick)` accepts only earlier published packs. Start opens or resumes a personal run. View reconciles a timeout. Answer and next take a position. Replay requires a completed run. All actions after start require the current run number.
 - `trivia_private.daily_hub_practice_runs` stores the latest run per account, date and mode. Starting another run replaces the previous practice review. The ranked tables, streak, boards, sessions and rewards remain independent. Both endpoints require a permanent eligible account.
 
+## Voice and feedback
+
+Both ranked and practice games use the shared mixer and the current device's Leda preferences. A turn includes mode, UTC date, practice run and position. An answer, timeout, error or departure stops the reading. Hidden pages silence it. Only the current prompt and visible Trivia options are eligible. A stored result cannot trigger a new celebration.
+
+Daily voice media is a separate release dependency. Keep the packs, catalogue, recording ledger and private listening page out of Git and the game. The client requests individual content-addressed MP3s from the project's `daily-voice` Storage bucket, using the same Supabase origin or Discord proxy as the game. Core modes keep their original static assets. A missing recording falls back to browser speech for the complete card where supported.
+
+1. Inventory the verified schedule with [the same Leda recording requests](../scripts/voice/pack.mjs). Use only each card's prompt and the three displayed Trivia choices. Read all dates, deduplicate and include reused core clips in the Daily inventory. Check the new batch's spending approval before recording. Check timing, pronunciation and peak levels privately.
+2. With publication approval, upload only the verified MP3s named by their recording hashes, with no manifest, dates or card associations. Use public file delivery with no client listing or write policies. Anyone with an exact URL can fetch that file. Verify every served file against the private inventory before releasing the client. Preserve earlier audio for calendar practice.
+3. Check both games with Leda off, prompt only and choices enabled, a saved mute, reduced motion and a return from the background. Verify the first gesture starts Lounge on browsers that block autoplay. Test inside Discord separately. Rolling back the frontend leaves scores, schedules, history and the separate recordings intact.
+
 ## Verification
 
 - `npm run test:daily-hub` runs disposable PGlite, DOM and local Chromium checks with synthetic fixtures. Set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` to a usable Chromium executable to include the browser test.

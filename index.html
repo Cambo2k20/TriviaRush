@@ -40,7 +40,7 @@
   <link rel="stylesheet" href="looks.css">
   <link rel="stylesheet" href="private-party.css?v=2">
   <link rel="stylesheet" href="global-player.css?v=4">
-  <link rel="stylesheet" href="daily-hub.css?v=5">
+  <link rel="stylesheet" href="daily-hub.css?v=6">
   <link rel="stylesheet" href="discord-responsive.css?v=22">
   <script src="r6-config.js"></script>
   <script src="collection-art.js"></script>
@@ -1343,7 +1343,14 @@
   </dialog>
 
   <dialog id="dailyHubDialog" aria-labelledby="dailyHubTitle">
-    <header class="dh-top"><div><p class="eyebrow">DAILY CHALLENGES</p><h1 id="dailyHubTitle">Dailies</h1></div><button type="button" class="secondary-button" id="dhClose" aria-label="Close Dailies">Close</button></header>
+    <header class="dh-top">
+      <div><p class="eyebrow">DAILY CHALLENGES</p><h1 id="dailyHubTitle">Dailies</h1></div>
+      <div class="dh-controls">
+        <button type="button" data-voice-host hidden aria-label="Leda voice host" aria-pressed="false">Leda</button>
+        <button type="button" class="mix-open" data-audio-settings aria-haspopup="dialog" aria-label="Sound settings" title="Sound settings"><svg aria-hidden="true" class="mix-icon" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 8a6 6 0 0 1 0 8M19 5a10 10 0 0 1 0 14"/></svg></button>
+        <button type="button" class="secondary-button" id="dhClose" aria-label="Close Dailies">Close</button>
+      </div>
+    </header>
     <div id="dhBody"></div>
     <p id="dhMessage" role="status" aria-live="polite"></p>
   </dialog>
@@ -1480,7 +1487,10 @@
   </dialog>
 <dialog id="numeric" aria-label="Give or Take"><div class="gt" id="give"><header class="gt-nav">
 <div class="gt-logo"><img src="/icons/trivia-rush-header-logo.png" alt="">TRIVIA <b>RUSH</b></div>
-<button class="mute">Sound on</button><button id="out">Leave</button></header>
+<button class="mute">Sound on</button>
+<div class="dh-controls"><button type="button" data-voice-host hidden aria-label="Leda voice host" aria-pressed="false">Leda</button>
+<button type="button" class="mix-open" data-audio-settings aria-haspopup="dialog" aria-label="Sound settings" title="Sound settings"><svg aria-hidden="true" class="mix-icon" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 8a6 6 0 0 1 0 8M19 5a10 10 0 0 1 0 14"/></svg></button></div>
+<button id="out">Leave</button></header>
 <div role="status" id="recover" hidden>Reconnecting…</div>
 <main id="show" tabindex="-1" data-entry="field" data-wait="cards" aria-label="Give or Take"></main>
 <div id="announce" class="gt-sr" role="status" aria-atomic="true"></div>
@@ -1532,13 +1542,13 @@
   <script src="category-progression-ui.js?v=11"></script>
   <script src="vendor/discord-embedded-app-sdk.js"></script>
   <script src="server-membership.js?v=1"></script>
-  <script src="match-audio.js?v=7"></script>
+  <script src="match-audio.js?v=8"></script>
   <script src="sound-controls.js?v=4"></script>
   <script src="voice-player.js?v=5"></script>
-  <script src="leda-host.js?v=4"></script>
-  <script src="daily-server.js?v=9"></script>
+  <script src="leda-host.js?v=5"></script>
+  <script src="daily-server.js?v=10"></script>
   <script src="daily-practice.js?v=1"></script>
-  <script src="daily-hub.js?v=5"></script>
+  <script src="daily-hub.js?v=6"></script>
   <script src="player-privacy.js?v=1"></script>
   <script src="wallet-ui.js?v=5"></script>
   <script src="achievement-ui.js?v=2"></script>
@@ -1552,10 +1562,10 @@
   <script src="party-social.js?v=3"></script>
   <script src="private-party.js"></script>
   <script src="party-rush.js?v=32"></script>
-  <script src="estimate.js?v=4"></script>
-  <script type="module" src="r6-client.js?v=6"></script>
-  <script src="global-player.js?v=3"></script>
-  <script src="app.js?v=75"></script>
+  <script src="estimate.js?v=5"></script>
+  <script type="module" src="r6-client.js?v=7"></script>
+  <script src="global-player.js?v=4"></script>
+  <script src="app.js?v=76"></script>
   <script src="social-redesign.js?v=9"></script>
   <script src="home-redesign.js?v=10"></script>
   <script src="unified-shell.js?v=2"></script>

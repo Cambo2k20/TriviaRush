@@ -80,6 +80,8 @@ Check the R2 payouts with earnings enabled. On desktop and mobile, finish a two-
 
 The first match mix distracted players while answering. Check the game show music in a two-person Party Rush and a four-person Climb on desktop and mobile with voice chat active. Listen through a long final choice, a quiet thinking gap and a full countdown. Check early locks, checkpoint transitions and the summit theme. Confirm urgent ticks skip narration and the captain can hear suggestions. Open Sound, change one player's levels, background the Activity, reconnect and confirm the other players hear no change.
 
+Check both Dailies in Discord on desktop and mobile with the [Daily voice release checks](daily-hub-foundation.md#voice-and-feedback). Confirm the proxy serves audio promptly, the speaker controls are reachable above the keyboard, and music resumes when leaving practice. A local run cannot establish the autoplay rules or sound mix inside a real call.
+
 Check Leda in a real voice channel on mobile and desktop. Enable narration for one player only, join late, reconnect, mute and use a Climb swap. Listen for unexpected replays, noisy microphones and interruptions to the call. Browser automation cannot reproduce Discord’s audio routing.
 
 One player reported a card read by the browser voice. The original incident has no confirmed cause. On 26 December, all 6,728 pre-correction clips decoded locally. Two slow clips at the halfway check and a brief pause during decoding each reproduced avoidable fallback in Chromium. The [player tests](../scripts/voice/player.test.mjs) cover recovery within 2.4 seconds. Missing recordings or sustained interruptions can still trigger whole-card browser speech.

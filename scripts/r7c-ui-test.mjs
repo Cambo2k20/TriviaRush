@@ -24,6 +24,8 @@ try{
   await page.evaluate(()=>{
     const $=id=>document.getElementById(id);
     $("numeric").showModal();
+    document.querySelector(".gt-nav [data-voice-host]").hidden=false;
+    document.querySelector(".gt-nav .mute").textContent="FX on";
     window.actions=[];
     window.stage=EstimateStage.create({root:$("show"),dialog:$("inspect"),announce:$("announce"),
       send:async a=>actions.push(a),practice:()=>$("show").dataset.daily==="practice"});
@@ -39,6 +41,10 @@ try{
   async function checkFit(label,bottom){
     const boxes=await page.evaluate(()=>{
       const selectors=["#gt-time","#gt-field","#gt-input","#gt-lock","#out",".gt-nav .mute"];
+      if(document.querySelector("#show[data-daily]")){
+        selectors.push(".gt-nav .mix-open");
+        if(document.querySelector(".gt-nav [data-voice-host]").offsetWidth)selectors.push(".gt-nav [data-voice-host]");
+      }
       if(!["short","tiny"].includes(document.querySelector("#numeric").dataset.fit))selectors.push("#gt-range");
       return selectors.map(s=>{
         const el=document.querySelector(s),b=el.getBoundingClientRect();
@@ -52,20 +58,21 @@ try{
         (b.s==="#gt-time"||b.height>=44),label+" "+JSON.stringify(b));
     }
   }
-  for(const [width,height,size] of [[640,320,16],[844,390,16],[568,320,16],[640,320,20],[844,390,20],[480,300,16],[390,844,16],[320,568,16]]){
+  for(const [width,height,size,daily] of [[640,320,16],[844,390,16],[568,320,16,"practice"],[640,320,20],
+      [844,390,20,"true"],[480,300,16],[390,844,16],[320,568,16],
+      [390,844,16,"true"],[320,568,16,"practice"],[680,375,16,"true"]]){
     const label=width+"x"+height+" font "+size;
     await page.setViewportSize({width,height});
-    await page.evaluate(({size,width})=>{
+    await page.evaluate(({size,width,daily})=>{
       stage.clear();
       document.documentElement.style.fontSize=size+"px";
       document.querySelector("#numeric").scrollTop=0;
       const show=document.querySelector("#show");
-      if(width===568)show.dataset.daily="practice";
-      else if(width===844&&size===20)show.dataset.daily="true";
+      if(daily)show.dataset.daily=daily;
       else delete show.dataset.daily;
       stage.render(frame);
       if(width===568&&document.querySelector("#gt-time").textContent!=="Practice")throw Error("Practice timer");
-    },{size,width});
+    },{size,width,daily});
     await page.evaluate(()=>document.fonts.ready);
     await checkFit(label,height);
     assert.equal(await page.locator(".gt-review").count(),0);
@@ -85,6 +92,7 @@ try{
   }
   await page.evaluate(()=>{
     stage.clear();
+    delete document.querySelector("#show").dataset.daily;
     const review=["48","50","52",null,"50"].map((estimate,i)=>({number:i+1,estimate,points:i===3?0:900,
       answer:"50",unit:"metre",precision:0,prompt:"Question "+(i+1),delta:estimate==null?null:String(estimate-50),
       source:{title:"Source "+(i+1),url:i===1?"javascript:alert(1)":"https://example.test/fact"},

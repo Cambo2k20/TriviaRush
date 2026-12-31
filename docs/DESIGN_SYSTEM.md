@@ -53,6 +53,8 @@ Use the existing CSS variables. The party dialog has its own palette scoped to `
 
 ## Interaction states
 
+In Dailies keep Leda and Sound beside Leave, outside the question content that changes each turn. Use the same entry and grade feedback as Solo. Give or Take uses its shared spotlight on a fresh answer even in a one-player run. Reduced motion keeps the final values, checks and crosses immediately legible. A compact keyboard layout keeps the mixer available.
+
 **Leda** uses a pressed button with an outlined dot when off and a filled mint dot when on. A glow indicates playback and gold identifies a fallback. The home switch and game buttons reflect the same preference. Keep microphone input and music distinct.
 
 | Surface | What the player should see |

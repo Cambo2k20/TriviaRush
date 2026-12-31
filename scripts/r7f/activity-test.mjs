@@ -106,6 +106,7 @@ async function play() {
   for(let q=1;q<=5;q++){
     await both("estimate_question",q);
     await together(async ({page})=>{
+      assert.ok(await page.locator("#soloMusic").evaluate(el=>el.paused),"no Lounge over Give or Take");
       const input=page.locator("#gt-input");
       await input.fill("50");
       await page.locator("#gt-lock").click();
@@ -119,6 +120,7 @@ async function play() {
   await both("estimate_final");
   await together(async ({page})=>{
     await page.locator("#gt-again").waitFor();
+    await page.waitForFunction(()=>!document.querySelector("#soloMusic").paused);
     assert.equal(await page.locator(".gt-review details").count(),5);
     assert.ok(await page.locator("#gt-again").isEnabled());
   });
@@ -138,6 +140,7 @@ try {
   const host=await connect(1,1180);
   await connect(2,390);
   await together(({page})=>page.locator('[data-party="mode"][data-pick="2"]').click());
+  await together(({page})=>page.waitForFunction(()=>!document.querySelector("#soloMusic").paused));
   await host.page.locator('[data-party="start"]').filter({hasText:"Give or Take"}).click();
   const first=await play();
   console.log("PASS full Activity startup, two authenticated fixtures, five questions and individual reviews");

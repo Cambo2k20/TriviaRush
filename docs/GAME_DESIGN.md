@@ -239,7 +239,7 @@ A hit earns 100 plus up to 20 speed points. The first 500 ms earn the full bonus
 
 ## Match audio
 
-**Lounge** plays [Lobby Time by Kevin MacLeod](../audio/CREDITS.md) in menus, the Discord lobby and results. It starts automatically unless muted. If the browser blocks autoplay, tap the page or press a key to start the music. The game switches to the match soundtrack during play and resumes Lounge where it left off.
+**Lounge** plays [Lobby Time by Kevin MacLeod](../audio/CREDITS.md) in menus, the Discord lobby and results. Lounge is on by default. The same stream continues across the Dailies calendar, mode changes, shop, social screens and lobbies. Saved mutes take priority. If the browser blocks autoplay, tap the page or press a key to start the music. The game switches to the match soundtrack during play and resumes Lounge where it left off.
 
 Use **Lounge** on Home or Solo results, the music note in the Discord header, or **Lounge music** in Sound. Turning off Lounge keeps the match soundtrack. The **Music** slider controls both tracks. Music and Lounge preferences are saved on this device.
 
@@ -247,15 +247,17 @@ Party Rush plays a 12-second theme during category selection. The ready countdow
 
 The Climb uses a light theme for steps 1–4, a suspense theme for 5–8, a more intense theme for 9–11 and a separate summit track for step 12. Suggesting an answer, using 50/50 or arming Second Chance keeps the current track running. A swap restarts the 45-second track. A Second Chance retry plays its last 30 seconds. The captain's lock stops music locally, then the team hears the result when the server confirms it.
 
-Both modes follow the time left on the shared clock, even after reconnecting or unmuting. A win, solo Party Rush record, bank or summit plays a fanfare on the Effects channel with Lounge lowered briefly. Solo outside the lobby, duels and the daily challenge retain their original music.
+Both modes follow the time left on the shared clock, even after reconnecting or unmuting. A win, solo Party Rush record, bank or summit plays a fanfare on the Effects channel with Lounge lowered briefly. Solo outside the lobby, duels, Give or Take and Dailies use the race track during play. It continues between Daily questions and through the last answer reveal. Opening the recap or leaving the game resumes Lounge.
 
 Answer locks sound neutral. Correct answers, misses, streaks, checkpoints and wins use the result already available to that player. A repeated party update never replays a result. Music and effects ease back while Leda speaks. The music returns gradually so the pause after the final choice stays quiet. Sound settings work during play and leave the clock running.
+
+Daily Trivia reads the visible prompt and, if selected, the three answers in display order. Give or Take Daily reads only the visible prompt. Moving its slider never speaks the guess or target. A confirmed estimate goes directly to the normal spotlight reveal. A previously completed reveal opens quietly. A correct Trivia answer or an exact estimate also plays the equipped answer effect when motion is enabled.
 
 ## Solo and duels
 
 The [private voice playtest](solo-voice-playtest.md) uses ten fixed prompts with shuffled options. Its optional two-minute clock gives the listener time to hear every choice. These rounds earn no XP and stay out of rankings. Regular Solo keeps its 60-second clock.
 
-In Solo, both duel formats, Party Rush, The Climb and the daily challenge, **Sound** lets each player mute Leda, read just the question or include the choices. Playback speeds are 1×, 1.1× and 1.2×. **Replay question** restarts only the current reading. Selecting an answer, passing, using voice input or leaving the card stops speech. A swap changes the prompt. A 50/50 changes the spoken options only when choices are enabled. Party polls and teammate suggestions never restart a reading. No audio setting changes points or time.
+In Solo, both duel formats, Party Rush, The Climb, the server daily and both ranked and practice Dailies, **Sound** lets each player mute Leda, read just the question or include the choices. Playback speeds are 1×, 1.1× and 1.2×. **Replay question** restarts only the current reading. Selecting an answer, passing, using voice input or leaving the card stops speech. A swap changes the prompt. A 50/50 changes the spoken options only when choices are enabled. Party polls and teammate suggestions never restart a reading. No audio setting changes points or time.
 
 **Duels → History** on all screen sizes covers completed duels for the signed-in player. The All, Live and Turn-based filters and optional opponent number apply to lifetime totals and the match list together. Win rate is wins divided by completed matches including draws. Forfeiting counts as a loss. Cancelled games are excluded. Load five older matches at a time in descending order of finish time, then match ID.
 

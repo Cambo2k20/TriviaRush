@@ -7,10 +7,12 @@ import {chromium} from "playwright-core";
 import {spawnSync} from "node:child_process";
 import {root,source} from "./fixture.mjs";
 import {checkPractice} from "./practice-browser.mjs";
+import {recording,cards} from "../voice/pack.mjs";
+import {readAssets} from "../voice/assets.mjs";
 const usable=path=>existsSync(path)&&spawnSync(path,["--version"],{timeout:5000,windowsHide:true}).status===0;
 const executable=[process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH,"/usr/bin/google-chrome","/usr/bin/chromium"].filter(Boolean).find(usable);
 const available=Boolean(executable);
-const mime={".html":"text/html",".css":"text/css",".js":"text/javascript",".svg":"image/svg+xml",".woff2":"font/woff2",".png":"image/png"};
+const mime={".html":"text/html",".css":"text/css",".js":"text/javascript",".svg":"image/svg+xml",".woff2":"font/woff2",".png":"image/png",".mp3":"audio/mpeg"};
 test("real Daily Hub, shared Solo card and Give or Take stage (local browser and synthetic server)",{timeout:90000,skip:!available&&"Usable Chromium unavailable"},async()=>{
   const server=createServer((req,res)=>{
     const pathname=decodeURIComponent(new URL(req.url,"http://localhost").pathname);
@@ -27,12 +29,41 @@ test("real Daily Hub, shared Solo card and Give or Take stage (local browser and
     page.setDefaultTimeout(5000);
     const errors=[];page.on("pageerror",error=>errors.push(String(error)));
     await page.route("**/*",route=>route.request().url().startsWith("http://127.0.0.1:")?route.continue():route.abort());
+    // Test the actual mixer, MP3 decoder and Leda host with a local voice
+    // fixture. Check the filenames independently of the substitute audio.
+    const sample=recording(cards[0].choices[0]).file;
+    const audio=(await readAssets(new Set([sample]))).get(sample);
+    assert.ok(audio);
+    const clips=[];
+    await page.route("**/supabase-api/storage/v1/object/public/daily-voice/*.mp3",route=>{
+      clips.push(new URL(route.request().url()).pathname.split("/").at(-1));
+      return route.fulfill({contentType:"audio/mpeg",body:audio});
+    });
+    await page.addInitScript(()=>{
+      window.loops=0;window.generated=0;
+      const start=AudioBufferSourceNode.prototype.start;
+      AudioBufferSourceNode.prototype.start=function(...args){
+        const value=start.apply(this,args);
+        if(this.loop)window.loops++;
+        return value;
+      };
+    });
     await page.goto("http://127.0.0.1:"+server.address().port);
     await page.waitForFunction(()=>window.fixtureReady&&window.R6?.showDaily);
     const nav=page.locator("#dailyHubModeButton"),dialog=page.locator("#dailyHubDialog"),hub=page.locator("#dailyHubScreen");
     await nav.click();await hub.getByRole("button",{name:"Play Daily Trivia"}).first().waitFor();
     assert.equal(await hub.locator(".dh-card").count(),2);
     assert.equal(await dialog.isVisible(),false);
+    await page.waitForFunction(()=>!document.querySelector("#soloMusic").paused);
+    assert.equal(await page.evaluate(()=>TriviaRushAudio.lounge()),true);
+    await page.evaluate(()=>{
+      const play=TriviaRushAudio.playGenerated;
+      TriviaRushAudio.playGenerated=(...args)=>{
+        const started=play(...args);
+        if(started)window.generated++;
+        return started;
+      };
+    });
     assert.equal(await nav.getAttribute("aria-current"),"page");
     assert.equal(await page.locator("#modeNavigation button").first().getAttribute("id"),"dailyHubModeButton");
     assert.equal(await nav.locator("time").getAttribute("datetime"),"2026-12-30");
@@ -67,15 +98,35 @@ test("real Daily Hub, shared Solo card and Give or Take stage (local browser and
     if(process.env.DAILY_HUB_SCREENSHOTS)await page.screenshot({animations:"disabled",path:process.env.DAILY_HUB_SCREENSHOTS+"/hub-desktop.png"});
     await hub.locator(".dh-trivia").getByRole("button",{name:/Play (Daily Trivia|Give or Take)/}).click();
     assert.equal(await dialog.locator(".answer-button").count(),3);
+    const reading=selector=>page.waitForFunction(s=>document.querySelector(s)?.dataset.voiceState==="playing",selector);
+    const paused=()=>page.locator("#soloMusic").evaluate(el=>el.paused);
+    await page.waitForFunction(()=>window.loops===1);
+    assert.equal(await paused(),true);
+    assert.equal(clips.length,0,"Leda is opt-in");
+    assert.equal(await dialog.locator(".dh-enter h2").evaluate(el=>getComputedStyle(el).animationName),"screenIn");
+    await dialog.locator("[data-voice-host]").click();
+    await reading("#dailyHubDialog [data-voice-host]");
+    const lines=["Synthetic trivia fixture: pick B.","A","B","C"].map(t=>recording(t).file);
+    assert.deepEqual(clips.sort(),lines.sort());
+    await dialog.locator("[data-audio-settings]").click();
+    await page.locator("#replayLeda").click();
+    await reading("#dailyHubDialog [data-voice-host]");
+    assert.equal(clips.length,8);
     assert.equal(await page.locator("#gameScreen #questionText").textContent(),"Question text");
     assert.equal(await page.locator("#questionText").count(),1);
     if(process.env.DAILY_HUB_SCREENSHOTS)await page.screenshot({animations:"disabled",path:process.env.DAILY_HUB_SCREENSHOTS+"/trivia-desktop.png"});
     for(let i=0;i<5;i++){
       await dialog.locator(".answer-button").nth(1).click();
       await dialog.locator(".answer-button.correct").waitFor();
+      assert.equal(await dialog.locator("[data-voice-host]").getAttribute("data-voice-state"),"idle");
+      assert.equal(await dialog.locator(".dh-reveal .correct .answer-key").evaluate(el=>getComputedStyle(el).animationName),"dh-pop");
+      assert.ok(await paused());
       await dialog.getByRole("button",{name:i===4?"Results":"Next question",exact:true}).click();
     }
     await dialog.getByText("500 points",{exact:true}).waitFor();
+    assert.equal(await paused(),false);
+    assert.equal(await page.evaluate(()=>window.loops),1,"same game track through five reveals");
+    clips.length=0;
     await dialog.locator(".dh-result button").click();
     await hub.locator(".dh-trivia").getByRole("button",{name:"View results"}).waitFor();
     assert.equal(await nav.locator(".dh-nav-status").innerText(),"1/2");
@@ -84,6 +135,10 @@ test("real Daily Hub, shared Solo card and Give or Take stage (local browser and
     const numeric=page.locator("#numeric");
     await numeric.locator("#gt-lock").waitFor();
     assert.equal(await page.locator("#gt-range").count(),1);
+    await reading("#numeric [data-voice-host]");
+    assert.equal(await paused(),true);
+    assert.deepEqual(clips,[recording("Synthetic numerical fixture: estimate the count.").file]);
+    assert.equal(await page.evaluate(()=>window.loops),2);
     assert.equal(await numeric.locator(".gt-mode").textContent(),"Daily Give or Take");
     assert.match(await numeric.locator("#gt-roster").textContent(),/Thinking/);
     if(process.env.DAILY_HUB_SCREENSHOTS)await page.screenshot({animations:"disabled",path:process.env.DAILY_HUB_SCREENSHOTS+"/estimate-desktop.png"});
@@ -92,19 +147,35 @@ test("real Daily Hub, shared Solo card and Give or Take stage (local browser and
     await numeric.locator("#gt-lock").click();
     await numeric.locator("#gt-next").waitFor();
     assert.match(await numeric.locator("#gt-result").textContent(),/51/);
+    assert.equal(await numeric.locator("[data-voice-host]").getAttribute("data-voice-state"),"idle");
+    assert.equal(await numeric.locator(".gt-motion .gt-sparks i").count(),10);
+    assert.equal(await numeric.locator("#gt-result").evaluate(el=>getComputedStyle(el).animationName),"gt-text");
+    await page.waitForFunction(()=>window.generated===1);
+    await numeric.locator("[data-audio-settings]").click();
+    await page.locator('#soundDialog [data-channel="effects"] button').click();
+    await page.locator("#soundDialog .mix-close").click();
+    await numeric.locator('.mute[aria-pressed="false"]').click();
+    assert.equal(await page.evaluate(()=>TriviaRushAudio.enabled.effects),true);
+    assert.ok(await paused());
     await numeric.getByRole("button",{name:"Leave",exact:true}).click();
     await hub.locator(".dh-estimate").getByRole("button",{name:"Resume daily"}).waitFor();
     await hub.locator(".dh-estimate").getByRole("button",{name:"Resume daily"}).click();
     await numeric.locator("#gt-next").waitFor();
+    assert.equal(await numeric.locator(".gt-motion,.gt-sparks").count(),0,"no celebration on resume");
+    assert.equal(await page.evaluate(()=>window.generated),1);
+    await page.emulateMedia({reducedMotion:"reduce"});
     await numeric.locator("#gt-next").click();
     await numeric.locator("#gt-lock").waitFor();
     for(let i=1;i<5;i++){
       await numeric.locator("#gt-lock").click();
       await numeric.locator("#gt-next").waitFor();
+      assert.equal(await numeric.locator(".gt-motion,.gt-sparks").count(),0);
       await numeric.locator("#gt-next").click();
       if(i<4)await numeric.locator("#gt-lock").waitFor();
     }
     await dialog.getByText("5,000 points",{exact:true}).waitFor();
+    assert.equal(await paused(),false);
+    await page.emulateMedia({reducedMotion:"no-preference"});
     await dialog.locator(".dh-result button").click();
     await hub.locator(".dh-estimate").getByRole("button",{name:"View results"}).waitFor();
     assert.equal(await nav.locator(".dh-nav-status").innerText(),"✓");
@@ -130,6 +201,7 @@ test("real Daily Hub, shared Solo card and Give or Take stage (local browser and
     await page.evaluate(()=>{window.failRequest=true;});
     await dialog.locator(".answer-button").first().click();
     await dialog.getByRole("button",{name:"Refresh Dailies"}).click();
+    assert.equal(await paused(),false,"failed request released the mix");
     await hub.locator(".dh-trivia").getByRole("button",{name:"Resume daily"}).waitFor();
     await page.locator("#soloModeButton").click();
     await nav.click();await hub.locator(".dh-estimate").getByRole("button",{name:/Play (Daily Trivia|Give or Take)/}).click();

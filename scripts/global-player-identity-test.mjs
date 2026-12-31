@@ -9,7 +9,7 @@ const w = dom.window, d = w.document;
 const tick = () => new Promise(r => setTimeout(r, 10));
 w.RushCosmetics = {supports:(slot,value)=>slot==="portrait"&&value==="portrait_sir_waddles",apply:(row,alias,avatar,styles)=>{if(styles.portrait)avatar.dataset.portrait=styles.portrait;}};
 w.eval(read("global-player.js"));
-const looks = {title:"Quiz Master",cosmetics:{portrait:"portrait_sir_waddles"}};
+const looks = {title:"Quiz Master",cosmetics:{portrait:"portrait_sir_waddles",answer_effect:"answer_effect_tartan_stamp"}};
 let delayed, reads = 0, shop = 0, wallet = 0, account = 0;
 const model = w.createGlobalPlayerIdentity({
   rpc:async (name,args) => {
@@ -24,6 +24,7 @@ model.setPlayer("a","Cambo",123);
 await tick();
 assert.match(d.querySelector("#globalPlayerLevel").textContent,/Global Level 7 1,050 XP/);
 assert.equal(d.querySelector("#globalPlayerCoins").textContent,"20");
+assert.equal(model.answerEffect,"answer_effect_tartan_stamp");
 assert.equal(d.querySelector("#globalPlayerProfile [data-portrait]").dataset.portrait,"portrait_sir_waddles");
 d.querySelector("#globalShopButton").click(); d.querySelector("#globalPlayerWallet").click(); d.querySelector("#globalPlayerProfile").click();
 assert.deepEqual([shop,wallet,account],[1,1,1]);
@@ -37,6 +38,7 @@ delayed=true; void model.refresh(true);await tick(); const resolve=delayed;
 model.reset();assert.equal(original.hidden,false);assert.equal(d.querySelector("#globalPlayerBar").hidden,true);
 resolve({data:{balance:999,appearance:looks,progression:{level:100}}});await tick();
 assert.equal(d.querySelector("#globalPlayerCoins").textContent,"—");
+assert.equal(model.answerEffect,undefined);
 assert(reads>=2);
 let wardRefresh=0;
 w.HTMLDialogElement.prototype.showModal=function(){this.setAttribute("open","");};

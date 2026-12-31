@@ -588,6 +588,8 @@
 
   const dailyHub = window.TriviaRushDailyHub?.create({
     getContext: () => ({ user: state.user, profile: state.profile, sdk: discordSdk }),
+    // Use the same proxy as the game in Discord. Only the visible lines are requested.
+    voiceBase: SUPABASE_URL + "/storage/v1/object/public/daily-voice/",
     request: params => readOptionalRpc("daily_hub_challenge", params),
     calendar: params => readOptionalRpc("daily_hub_calendar", params),
     practice: params => readOptionalRpc("daily_hub_practice", params),

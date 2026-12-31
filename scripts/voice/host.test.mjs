@@ -47,6 +47,22 @@ async function until(predicate) {
   assert.ok(predicate(), "Playback did not reach the expected state");
 }
 
+test("Daily bank follows the visible turn through Replay, then switches back to core", async () => {
+  const {host,requests,sources}=fixture();
+  const base="https://fixture.test/storage/v1/object/public/daily-voice/";
+  host.setEnabled(true);
+  host.show("daily-hub","practice:1:estimate:day:1",first.question,[],base);
+  await until(()=>sources.length===1);
+  host.replay();
+  await until(()=>sources.length===2);
+  host.show("solo",1,first.question,first.choices);
+  await until(()=>sources.length===6);
+  assert.deepEqual(requests.map(r=>r.url),[base+recording(first.question).file,
+    base+recording(first.question).file,...[first.question,...first.choices].map(file)]);
+  assert.ok(requests.every(r=>r.options.credentials==="omit"));
+  assert.ok(sources.slice(0,2).every(s=>s.stopped));
+});
+
 test("visible text only, shuffled choices, opt-in mid-turn and no repeat from party polls", async () => {
   const { host, requests, sources } = fixture();
   const choices = [...first.choices].reverse();

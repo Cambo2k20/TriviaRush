@@ -465,3 +465,37 @@ body.trivia-shell-ready .app-shell > #dailyHubScreen.active {
   #dhWeek .dh-marks{right:calc(50% - 15px)}
   #dhArchive h2{font-size:23px}
 }
+
+/* Keep live sound controls outside the replaced card so their listeners
+   and pressed states survive every question, including practice replays. */
+.dh-controls {display:flex;align-items:center;gap:8px;flex-shrink:0}
+.dh-controls button#dhClose,.dh-controls button[data-voice-host]:not([hidden]) {min-height:44px}
+#numeric .gt-nav .dh-controls button.mix-open {padding:0;min-width:44px;min-height:44px}
+#numeric:not(:has(#show[data-daily])) .dh-controls {display:none}
+@media(max-width:370px),(min-width:680px) and (max-height:480px) {
+  #numeric .gt-nav .dh-controls button[data-voice-host] {display:none}
+}
+#dailyHubDialog .dh-question .game-actions {display:flex;justify-content:flex-end}
+#dailyHubDialog .dh-question .game-actions:empty {display:none}
+.dh-question .score-box {position:relative}
+.dh-question .score-box strong {display:inline-block}
+#dailyHubDialog .dh-question .dh-locked {border-color:#ffda58;box-shadow:inset 0 0 0 2px #ffda58}
+@media(max-width:540px) {
+  #dailyHubDialog .dh-top {gap:8px;flex-wrap:wrap}
+  .dh-controls {gap:5px;margin-left:auto}
+  .dh-controls button#dhClose {padding-inline:12px}
+  #numeric:has(#show[data-daily]) .gt-logo {font-size:0;gap:0}
+  #numeric[data-fit] .dh-controls button[data-voice-host] {display:none}
+}
+@media(prefers-reduced-motion:no-preference) {
+  .dh-enter h2,.dh-result h2 {animation:screenIn .24s ease-out}
+  .dh-enter .answer-button > span:last-child,.dh-reveal .feedback {animation:rush-entry .24s ease-out backwards}
+  .dh-enter .answer-button:nth-child(2) > span:last-child {animation-delay:45ms}
+  .dh-enter .answer-button:nth-child(3) > span:last-child {animation-delay:90ms}
+  .dh-reveal .correct .answer-key,.dh-reveal:has(.feedback.correct) .score-box strong {
+    animation:dh-pop .34s ease-out
+  }
+  .dh-reveal .wrong .answer-key {animation:dh-shake .26s ease-out}
+  @keyframes dh-pop {40% {scale:1.15;color:#fff}}
+  @keyframes dh-shake {25%,75% {translate:-3px 0} 50% {translate:3px 0}}
+}

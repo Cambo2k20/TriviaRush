@@ -1,5 +1,5 @@
 import {createPlayer,bindLifecycle} from './r6-player.js';
-import {createListening} from './r6-listening.js';
+import {createListening,resultCue} from './r6-listening.js';
 const $=id=>document.getElementById(id);
 const {categories,portraits}=R6Config;
 const mixer=window.TriviaRushAudio;
@@ -8,20 +8,23 @@ const validPortrait=id=>portraits.some(p=>p.id===id);
 let caller,latest,session,restoring=false,daily=null;
 const numeric=$('numeric');
 const player=createPlayer(mixer);
+function watchAward(frame,signal,award){
+  const node=$('gt-roster')?.querySelector('[data-seat="'+frame.me+'"] .gt-total');
+  if(!node)return false;
+  if(window.getComputedStyle(node).animationName==='gt-gain'){
+    node.addEventListener('animationstart',e=>{if(e.animationName==='gt-gain')award()},{signal});
+  }else queueMicrotask(()=>{if(!signal.aborted)award()});
+  return true;
+}
 const sound=createListening(player,{
   choice:id=>['estimate.win','estimate.shared'].includes(id)?'A':
     ['estimate.move','estimate.lock','estimate.guesses','estimate.truth','estimate.exact','estimate.bullseye'].includes(id)?'A':null,
   watchAward(frame,signal){
-    const node=$('gt-roster')?.querySelector('[data-seat="'+frame.me+'"] .gt-total');
-    if(!node)return false;
-    const award=()=>sound.mark(frame.estimation.run_id,frame.step,'award');
-    if(getComputedStyle(node).animationName==='gt-gain'){
-      node.addEventListener('animationstart',e=>{if(e.animationName==='gt-gain')award()},{signal});
-    }else queueMicrotask(()=>{if(!signal.aborted)award()});
-    return true;
+    return watchAward(frame,signal,()=>sound.mark(frame.estimation.run_id,frame.step,'award'));
   }
 });
-bindLifecycle(()=>{sound.suspend();restoring=true;});
+let dailyAward;
+bindLifecycle(()=>{dailyAward?.abort();sound.suspend();restoring=true;});
 function updatePrefs(){
   for(const btn of numeric.querySelectorAll('.mute')){
     btn.textContent=mixer.enabled.effects?'FX on':'FX off';
@@ -44,6 +47,7 @@ const controller=EstimateStage.create({root:$('show'),dialog:$('inspect'),announ
   },
   async send({p_action,p_step,p_pick}){
     if(daily){
+      if(p_action==='v2:estimate')sound.attempt();
       await daily.action(p_action==='v2:estimate'?'answer':'view',p_pick);
       return;
     }
@@ -58,10 +62,10 @@ const controller=EstimateStage.create({root:$('show'),dialog:$('inspect'),announ
 });
 const frames=$('show');
 frames.addEventListener('input',e=>{
-  if(!daily&&e.target.id==='gt-range')sound.move(e.target.valueAsNumber/1e6);
+  if(e.target.id==='gt-range')sound.move(e.target.valueAsNumber/1e6);
 });
 frames.addEventListener('click',e=>{
-  if(!daily&&e.target.closest('#gt-plus,#gt-minus')&&$('gt-range'))sound.move($('gt-range').valueAsNumber/1e6);
+  if(e.target.closest('#gt-plus,#gt-minus')&&$('gt-range'))sound.move($('gt-range').valueAsNumber/1e6);
 });
 function hide(){
   if(!session)return;
@@ -104,6 +108,7 @@ function show(s,prev,send){
   }
   const old=latest;
   latest=d;caller=send;restoring=false;$('recover').hidden=true;
+  mixer?.enter?.('estimate',d.phase==='estimate_final'?'lounge':'party-rush');
   modal('numeric',true);
   // Repeated polls should never disturb keyboard focus, scroll or a running reveal.
   const changed=old?.step!==d.step;
@@ -137,14 +142,33 @@ function show(s,prev,send){
 // party session or send a party action; only the supplied daily RPC adapter.
 function showDaily(frame,deadline,callbacks){
   if(session)throw Error("Leave the current game before opening Dailies");
+  const first=!daily;
+  dailyAward?.abort();
   daily=callbacks;
   frames.dataset.daily=frame.practice?"practice":"true";
   $('recover').hidden=true;
   modal('numeric',true);
-  controller.render(frame,'bounce','spotlight',deadline);
+  controller.render(frame,'bounce','spotlight',deadline,callbacks.reveal);
+  if(frame.phase==='estimate_question'){
+    sound.view(frame,{start:first,end:deadline});
+    if(callbacks.newQuestion)sound.origin($('gt-range').valueAsNumber/1e6);
+    return;
+  }
+  // Daily reveals wait for Next, with no guesses phase or server deadline.
+  // Use the same award marker without inventing a clock or a Party receipt.
+  sound.reset();
+  if(!callbacks.reveal)return;
+  const cue=resultCue(frame);
+  if(!cue)return;
+  const [marker,id]=cue;
+  dailyAward=new AbortController();
+  const play=()=>{dailyAward.abort();player.play(id);};
+  if(marker!=='award'||!watchAward(frame,dailyAward.signal,play))play();
 }
 function hideDaily(){
   if(!daily)return;
+  dailyAward?.abort();
+  sound.reset();
   daily=null;
   controller.clear();
   delete frames.dataset.daily;
@@ -155,6 +179,7 @@ numeric.addEventListener('cancel',e=>{e.preventDefault();if(daily)daily.leave();
 $('leave').onclick=()=>window.r6Party.reset();
 $('stay').onclick=()=>modal('quit',false);
 numeric.addEventListener('beforetoggle',updatePrefs);updatePrefs();
+$('soundDialog')?.addEventListener('close',()=>{if(numeric.open)updatePrefs();});
 // Publish support only once the stage, dependencies and controls are usable.
 window.R6={show,hide,showDaily,hideDaily,clock:()=>controller.clock(),reset:hide,roster:celebrate,lobby(){},
   estimateReady:()=>typeof window.TriviaRushEstimates?.createSession==="function" &&

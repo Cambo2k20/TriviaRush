@@ -1220,7 +1220,7 @@ window.EstimateWait=(()=>{
       if($("back"))$("back").onclick=()=>send({p_action:"v2:back",p_step:room.step});
       say(heading+" "+(room.rematch.total<2?"A rematch needs at least two players.":room.rematch.ready+" ready"));
     }
-    function render(data,style="bounce",landing="spotlight",deadline){
+    function render(data,style="bounce",landing="spotlight",deadline,directReveal=false){
       if(root.dataset.landing!==landing)root.dataset.landing=landing==="snap"?"snap":"spotlight";
       const e=data.estimation, previous=room;
       const changed=previous?.step!==data.step||previous?.phase!==data.phase;
@@ -1244,8 +1244,10 @@ window.EstimateWait=(()=>{
           for(const s of e.standings)earlier.set(s.seat,s.score);
         }
         // A late join to a result sees settled values, never invented previous scores.
-        const fromGuesses=previous?.phase==="estimate_guesses"&&!reset;
-        root.classList.toggle("gt-motion",animationReady&&motion()&&(!revealed()||fromGuesses));
+        // A Daily goes straight from a visible question to its confirmed result.
+        const transition=!reset&&(previous?.phase==="estimate_guesses"||
+          (directReveal&&previous?.phase==="estimate_question"));
+        root.classList.toggle("gt-motion",animationReady&&motion()&&(!revealed()||transition));
       }
       if(!revealed())root.classList.remove("gt-perfect");
       if(room.phase==="estimate_final"){observer.disconnect();token=null;final(previous);return;}

@@ -17,7 +17,7 @@
   let enabled = false;
   let current = null;
   let generation = 0;
-  let audio, destination, player, utterance;
+  let audio, destination, player, playerBase, utterance;
   const buttons = document.querySelectorAll("[data-voice-host]");
   const replayButton = document.getElementById?.("replayLeda");
   const rates = [1, 1.1, 1.2];
@@ -107,7 +107,11 @@
       if (!audio) throw new Error("No audio device");
       const recordings = await Promise.all(lines.map(filename));
       if (ticket !== generation || document.hidden) return;
-      player ??= createSoloVoicePlayer({ audio, destination, load, status, prefix: "/audio/leda/" });
+      // Keep the core bank and the separately hosted Daily bank independent.
+      if (!player || playerBase !== current.prefix) {
+        playerBase = current.prefix;
+        player = createSoloVoicePlayer({ audio, destination, load, status, prefix: playerBase });
+      }
       await player.play({ recordings }, () => fallback(lines), rate);
     } catch {
       if (ticket !== generation || document.hidden) return;
@@ -118,10 +122,10 @@
 
   // A party can poll the same turn every second. Re-read only if the visible
   // card or choices change, including a swap or an eliminated option.
-  function show(mode, turn, prompt, options) {
+  function show(mode, turn, prompt, options, prefix = "/audio/leda/") {
     const lines = [prompt, ...options];
-    const key = JSON.stringify([mode, turn, lines]);
-    const samePrompt = current?.mode === mode && current.turn === turn && current.lines[0] === prompt;
+    const key = JSON.stringify([mode, turn, lines, prefix]);
+    const samePrompt = current?.mode === mode && current.prefix === prefix && current.turn === turn && current.lines[0] === prompt;
     if (current?.key === key || (content === "question" && samePrompt)) {
       // Keep the latest choices for Replay. Only a fresh visible update
       // can automatically start a card first received in the background.
@@ -130,7 +134,7 @@
       if (current.deferred) void read();
       return;
     }
-    current = { key, lines, mode, turn, deferred: document.hidden };
+    current = { key, lines, mode, turn, prefix, deferred: document.hidden };
     silence();
     void read();
   }
