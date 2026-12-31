@@ -1,5 +1,9 @@
 # Trivia Rush changelog
 
+## Website lobby layout · 31 December 2026
+
+The desktop website gives player names and level details more room. Solo uses a wider panel when text is enlarged, keeps category words together and scrolls as one page on shorter screens. In narrow phone browsers, the level and XP fit below the name and wallet. The Discord Activity layout is unchanged.
+
 ## Website Discord sign-in · 31 December 2026
 
 Added **Continue with Discord** and explicit email-account linking, one-time confirmations, cancellation and a separate-window return option. Existing links resolve through the same player lookup as the Activity. The change includes a [database and Edge Function rollout](web-discord.md).

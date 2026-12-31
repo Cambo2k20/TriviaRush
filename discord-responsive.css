@@ -2621,3 +2621,144 @@ body.rush-global-player-active.shared-mode-navigation-ready:is([data-active-scre
     display:none;
   }
 }
+
+/* On narrow websites, give the level and XP a line below the name and
+   wallet. Keep both actions at their existing touch height. */
+@media (max-width: 759px) {
+  html[data-discord-host="browser"] body.trivia-page-active .topbar {
+    container: web-phone / inline-size;
+  }
+  @container web-phone (width < 22rem) {
+    #globalPlayerBar {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      row-gap: 2px;
+      padding-bottom: 6px;
+    }
+    #globalPlayerWallet { grid-area: 1 / 2; }
+    #globalPlayerProgress {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    #globalPlayerLevel { display: flex; gap: 8px; white-space: nowrap; }
+    #globalPlayerProgress progress { flex: 1; min-width: 0; width: auto; margin: 0; }
+  }
+}
+html[data-discord-host="browser"] body.trivia-page-active #globalPlayerProfile :is(.rush-player-name, .rush-player-title) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* The website has a page to scroll. Size the lobby in text units and let
+   both columns contribute to its height. Discord retains its own frame. */
+@media (min-width: 760px) and (min-height: 501px) {
+  html[data-discord-host="browser"] body.trivia-page-active {
+    --web-content: 90rem;
+    --tr-shell-max: calc(var(--web-content) + 2 * var(--activity-inline-pad));
+
+    & .app-shell { container: web-page / inline-size; }
+    & .topbar #accountButtonText { max-width: none; }
+    & .topbar #modeNavigation.has-dailies { width: min(100%, 36rem); }
+    & .topbar #globalPlayerBar { max-width: min(50vw, 42rem); }
+    & .topbar #globalPlayerProfile { min-width: 0; max-width: none; }
+    & .topbar #globalPlayerProgress { flex: none; width: 6.6rem; min-width: 0; }
+    & #globalPlayerWallet .rush-coin-mark { font-size: 16px; line-height: 1; }
+
+    /* Keep the full player name in the banner before spending space on
+       duplicate labels. The buttons retain their accessible names. */
+    @container web-page (width < 76rem) {
+      & .mode-navigation-label, & .header-actions .header-action-label { display: none; }
+      & .topbar .header-actions > button:not([hidden]) { width: 46px; padding-inline: 0; }
+    }
+    @container web-page (width < 61rem) {
+      & .topbar #globalPlayerProgress { width: 5.5rem; }
+      & .topbar #globalPlayerProfile { font-size: .92rem; }
+      & #modeNavigation .mode-nav-button > svg,
+      & #dailyHubModeButton[data-ranked="0"] .dh-nav-status { display: none; }
+      & #modeNavigation.has-dailies :is(.mode-nav-button, #duelButton) {
+        font-size: .86rem;
+        padding-inline: 4px;
+      }
+    }
+    @container web-page (width < 48rem) {
+      &.rush-global-player-active.shared-mode-navigation-ready .topbar {
+        grid-template-columns: auto minmax(0, 1fr);
+        grid-template-rows: repeat(3, max-content);
+        grid-template-areas: "brand utilities" "mode mode" "identity identity";
+      }
+      & .topbar #modeNavigation.has-dailies,
+      & .topbar #globalPlayerBar { width: 100%; max-width: none; }
+      & .topbar #globalPlayerProfile { flex-grow: 1; }
+    }
+
+    &[data-active-screen="startScreen"] .app-shell {
+      overflow-y: auto;
+      grid-template-rows: max-content minmax(max-content, 1fr) max-content;
+      row-gap: clamp(12px, 2dvh, 1.75rem);
+    }
+    &[data-active-screen="startScreen"] footer { display: flex; padding-inline: var(--activity-inline-pad); }
+    & #startScreen.home-screen-v2.active {
+      --menu-space: clamp(16px, min(2.1vw, 3.5dvh), 2rem);
+      width: min(calc(100% - 2 * var(--activity-inline-pad)), var(--web-content));
+      height: auto;
+      min-height: min(67dvh, 40rem);
+      max-height: none;
+      grid-template-rows: auto;
+    }
+    & #startScreen :is(.home-hero-v2, .home-category-browser) {
+      container-type: inline-size;
+      max-height: none;
+      height: auto;
+      overflow: visible;
+    }
+    & #startScreen .home-hero-v2 h1 {
+      font-size: clamp(1.55rem, min(10.5cqi, 5.4dvh), 2.85rem);
+      line-height: 1.06;
+    }
+    & #startScreen :is(.home-selection-row, .home-start-button, .home-start-status) { max-width: none; }
+    & #startScreen .home-start-button { min-height: max(var(--control-height), 2.9rem); }
+
+    /* Allow multi-word topics to wrap without clipping icons or splitting words. */
+    & #startScreen .home-category-browser { container-name: web-topics; }
+    & #startScreen .home-category-grid {
+      overflow: visible;
+      padding: 0;
+      gap: clamp(7px, 1.1dvh, .8rem);
+      grid-auto-rows: minmax(min-content, 1fr);
+    }
+    & #startScreen .home-category-grid:has(> [data-category-id="mixed"]) {
+      grid-template-rows: minmax(2.65rem, .55fr);
+    }
+    & #startScreen .home-category-card { min-height: min-content; padding: .25rem; }
+    & #startScreen .home-category-card strong {
+      font-size: clamp(.8rem, 2.8cqi, 1rem);
+      overflow-wrap: normal;
+    }
+    & #startScreen .home-category-card:not([data-category-id="mixed"]) .home-category-icon,
+    & #startScreen .home-category-card:not([data-category-id="mixed"]) .home-category-icon svg {
+      width: clamp(26px, 4.4dvh, 2.5rem);
+      height: clamp(26px, 4.4dvh, 2.5rem);
+    }
+    & #startScreen .home-category-grid > [data-category-id="mixed"] {
+      grid-column: 1 / -1;
+      flex-direction: row;
+      justify-content: center;
+    }
+    @container web-topics (width < 27rem) {
+      & #startScreen .home-category-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      & #startScreen .home-category-card:not([data-category-id="mixed"]) {
+        flex-direction: row;
+        justify-content: flex-start;
+        text-align: left;
+        padding-inline: .55rem;
+      }
+    }
+    @container web-page (width < 42rem) {
+      & #startScreen.home-screen-v2.active { grid-template-columns: 1fr; row-gap: var(--menu-space); }
+      & #startScreen .home-hero-v2 { padding: 0; }
+      & #startScreen .home-category-browser { padding: var(--menu-space) 0 0; border: 0; border-top: 1px solid var(--menu-line); }
+    }
+  }
+}

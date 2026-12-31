@@ -1,0 +1,144 @@
+// Standalone website with real distribution assets, local player data and no network.
+import assert from "node:assert/strict";
+import { existsSync, readFileSync } from "node:fs";
+import { chromium } from "playwright-core";
+
+const origin = "https://playtriviarush.com";
+const topics = JSON.parse(readFileSync("data/questions.json", "utf8")).categories
+  .filter(c => c.status === "active")
+  .map(c => ({ category_id: c.id, label: c.label, icon_key: c.icon_key, color: c.color,
+    sort_order: c.sort_order, question_count: Object.values(c.target).reduce((a,b) => a+b, 0) }));
+const browser = await chromium.launch({
+  headless: true, args: ["--mute-audio", "--disable-background-networking", "--disable-gpu"],
+  ...(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH
+    ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH } : { channel: "chrome" })
+});
+
+try {
+  const page = await browser.newPage({ locale: "en-GB", reducedMotion: "reduce", serviceWorkers: "block" });
+  const errors = [];
+  page.on("pageerror", e => errors.push(e.message));
+  page.setDefaultTimeout(10000);
+  await page.routeWebSocket("**/*", socket => socket.close());
+  await page.route("**/*", route => {
+    const url = new URL(route.request().url());
+    if (url.origin !== origin || route.request().method() !== "GET") return route.abort();
+    if (url.pathname === "/vendor/supabase.js") return route.fulfill({ contentType: "application/javascript", body: "" });
+    const file = "dist" + (url.pathname === "/" ? "/index.html" : url.pathname);
+    return existsSync(file) ? route.fulfill({ path: file }) : route.abort();
+  });
+  await page.addInitScript(topics => {
+    const user = { id: "player", email: "player@example.test", is_anonymous: false };
+    const name = location.search === "?long" ? "W".repeat(24) : "CopperSky";
+    const ok = data => ({ data, error: null });
+    const ranks = ["River", name, "Pine"].map((display_name, i) => ({
+      display_name, is_current_player: i === 1, leaderboard_rank: i + 1,
+      high_score: 2900 - 200 * i, accuracy_percent: 82.1, best_streak: 11
+    }));
+    const progression = { level: 18, total_xp: 12500, progress_percent: 42 };
+    const appearance = { title: "Quiz Master", cosmetics: {
+      portrait: "portrait_sir_waddles", plate: "neon_rush", frame: "royal_gold", banner: "aurora"
+    }};
+    const data = {
+      get_my_player_card: { balance: 123456, progression, appearance }, get_question_categories: topics,
+      get_my_global_progression: progression, get_unread_notification_count: 0, get_game_recovery: {},
+      get_leaderboard_v2: ranks, get_my_leaderboard_rank_v2: [ranks[1]], get_visible_player_looks: {}
+    };
+    window.supabase = { createClient: () => ({
+      auth: { getSession: async () => ok({ session: { user } }), onAuthStateChange: () => ok({}) },
+      from: () => ({ select() { return this; }, eq() { return this; },
+        maybeSingle: async () => ok({ id: user.id, display_name: name, account_number: 1234 }) }),
+      channel: () => ({ on() { return this; }, subscribe() {} }), removeChannel() {},
+      rpc: async (method, args) => {
+        if (method === "daily_hub_challenge") {
+          const now = Date.now();
+          return ok({ mode: args.p_mode, status: "ready", day: new Date(now).toISOString().slice(0,10),
+            server_now: new Date(now).toISOString(), resets_at: new Date(now + 3600000).toISOString() });
+        }
+        return ok(data[method] ?? []);
+      }
+    }) };
+  }, topics);
+
+  async function measure(width, height, textSize) {
+    await page.setViewportSize({ width, height });
+    const problems = await page.evaluate(async size => {
+      document.documentElement.style.fontSize = size + "px";
+      document.documentElement.getBoundingClientRect();
+      await document.fonts.ready;
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      // Resizing and changing text together can leave the previous font in a transition.
+      await Promise.allSettled(document.getAnimations().filter(a => a instanceof CSSTransition).map(a => a.finished));
+      const failures = [];
+      const el = selector => document.querySelector(selector);
+      const box = selector => el(selector).getBoundingClientRect();
+      const fits = (node, label) => {
+        if (node.scrollWidth > node.clientWidth + 1 || node.scrollHeight > node.clientHeight + 1) failures.push(label);
+      };
+      const name = el("#globalPlayerProfile .rush-player-name");
+      fits(name, "clipped name");
+      fits(el("#globalPlayerProfile"), "clipped banner");
+      if (!location.search && name.offsetHeight > size * 1.6) failures.push("short name split");
+      if (innerWidth < 760) {
+        const profile = box("#globalPlayerProfile"), wallet = box("#globalPlayerWallet");
+        if (profile.right > wallet.left || profile.height < 44 || wallet.height < 44) failures.push("profile or wallet target");
+        if (box("#globalPlayerBar").bottom > box("#modeNavigation").top) failures.push("profile overlaps tabs");
+        if (box("#startButton").bottom > box("body > .header-actions").top) failures.push("Start behind dock");
+        return failures;
+      }
+      const level = document.createRange();
+      level.selectNodeContents(el("#globalPlayerLevel").firstChild);
+      if (level.getClientRects().length > 1) failures.push("split level number");
+      if (box(".brand").right > box(".header-actions").left) failures.push("logo overlap");
+      const tabs = box("#modeNavigation"), player = box("#globalPlayerBar");
+      if (tabs.right > player.left && tabs.bottom > player.top) failures.push("tabs overlap player");
+      if (box(".header-actions").bottom > tabs.top) failures.push("toolbar overlaps tabs");
+      if (box(".topbar").bottom > box("#startScreen").top) failures.push("header overlaps lobby");
+      if (!box("footer").height || box("footer").top < box("#startScreen").bottom) failures.push("hidden or overlapping footer");
+      if (el(".app-shell").scrollWidth > el(".app-shell").clientWidth) failures.push("horizontal scroll");
+      for (const selector of [".home-hero-v2", ".home-category-browser", ".home-category-grid"]) fits(el(selector), selector);
+      for (const card of document.querySelectorAll(".home-category-card")) {
+        const label = card.querySelector("strong").firstChild;
+        fits(card, label.data);
+        for (const word of label.data.matchAll(/\S+/g)) {
+          const range = document.createRange();
+          range.setStart(label, word.index);
+          range.setEnd(label, word.index + word[0].length);
+          if (range.getClientRects().length !== 1) failures.push("split " + word[0]);
+        }
+      }
+      if (innerWidth >= 1900) {
+        if (box(".home-category-grid").bottom > innerHeight || box("#homeRankList").bottom > innerHeight) failures.push("hidden desktop content");
+        if (box("#startTitle").height > parseFloat(getComputedStyle(el("#startTitle")).fontSize) * 2.5) failures.push("headline wraps");
+      }
+      return failures;
+    }, textSize);
+    assert.deepEqual(problems, [], [width, height, textSize, ...problems].join(" "));
+  }
+
+  for (const query of ["", "?long"]) {
+    await page.goto(origin + "/" + query);
+    await page.locator("#globalPlayerProfile .rush-player-title").waitFor();
+    await page.locator("#homeRankList li").last().waitFor();
+    await page.locator(".home-category-card").last().waitFor();
+    assert.equal(await page.locator(".home-category-card").count(), topics.length + 1);
+    for (const size of [[2400,1150,25], [1920,920,16], [1440,900,24], [1280,800,16],
+      [1280,800,20], [1024,768,20], [980,720,16], [760,620,24], [320,640,16], [375,704,20], [390,844,16], [1366,660,16]]) {
+      await measure(...size);
+    }
+  }
+  const last = page.locator(".home-category-card").last();
+  await last.click();
+  assert.equal(await last.getAttribute("aria-pressed"), "true");
+  await page.locator("#globalPlayerProfile").click();
+  await page.locator("#accountDialog[open]").waitFor();
+  await page.keyboard.press("Escape");
+  await page.locator("#dailyHubModeButton").click();
+  await page.locator("#dailyHubScreen.active #dhToday").waitFor();
+  await page.locator("#soloModeButton").click();
+  await page.locator("#startScreen.active #startButton").waitFor();
+  assert.deepEqual(errors, []);
+  console.log("PASS website lobby, 24 text and viewport cases, last category, profile and Dailies round trip");
+} finally {
+  await browser.close();
+}
