@@ -1078,5 +1078,59 @@
     "Photophores",
     "Statocysts",
     "nature_animals_exp_120"
+  ],
+  [
+    "nature_animals-121",
+    "easy",
+    "Which bird does the bill of a platypus most resemble?",
+    "Duck",
+    "Eagle",
+    "Heron",
+    "nature_animals_121"
+  ],
+  [
+    "nature_animals-122",
+    "easy",
+    "Where do red pandas spend most of their time?",
+    "In trees",
+    "In tunnels",
+    "In ponds",
+    "nature_animals_122"
+  ],
+  [
+    "nature_animals-123",
+    "medium",
+    "Where does a male platypus have its venomous spurs?",
+    "Rear ankles",
+    "Front paws",
+    "Lower jaw",
+    "nature_animals_123"
+  ],
+  [
+    "nature_animals-124",
+    "medium",
+    "Which body part gives the red panda its false thumb?",
+    "A wrist bone",
+    "A toe bone",
+    "An elbow joint",
+    "nature_animals_124"
+  ],
+  [
+    "nature_animals-125",
+    "hard",
+    "Which signals help a platypus detect prey using its bill?",
+    "Electrical fields",
+    "Ultraviolet rays",
+    "Infrared waves",
+    "nature_animals_125"
+  ],
+  [
+    "nature_animals-126",
+    "hard",
+    "Which of these countries is part of the red panda’s native range?",
+    "Bhutan",
+    "Mongolia",
+    "Japan",
+    "nature_animals_126"
   ]
 ]

@@ -1078,5 +1078,59 @@
     "Minn-Erva",
     "Korath",
     "marvel_cinematic_universe_exp_120"
+  ],
+  [
+    "marvel_cinematic_universe-121",
+    "easy",
+    "Which fellow Avenger does Thor fight in the Grandmaster’s arena in Thor: Ragnarok?",
+    "Hulk",
+    "Hawkeye",
+    "Iron Man",
+    "marvel_cinematic_universe_121"
+  ],
+  [
+    "marvel_cinematic_universe-122",
+    "easy",
+    "Who takes up the mantle of Black Panther in Wakanda Forever?",
+    "Shuri",
+    "Okoye",
+    "Nakia",
+    "marvel_cinematic_universe_122"
+  ],
+  [
+    "marvel_cinematic_universe-123",
+    "medium",
+    "Who directed Thor: Ragnarok?",
+    "Taika Waititi",
+    "James Gunn",
+    "Jon Favreau",
+    "marvel_cinematic_universe_123"
+  ],
+  [
+    "marvel_cinematic_universe-124",
+    "medium",
+    "Which golden warrior attacks the Guardians at the start of Guardians of the Galaxy Vol. 3?",
+    "Adam Warlock",
+    "The Collector",
+    "Ronan the Accuser",
+    "marvel_cinematic_universe_124"
+  ],
+  [
+    "marvel_cinematic_universe-125",
+    "hard",
+    "Which actor plays the golden warrior in Guardians of the Galaxy Vol. 3?",
+    "Will Poulter",
+    "Tom Holland",
+    "Kit Harington",
+    "marvel_cinematic_universe_125"
+  ],
+  [
+    "marvel_cinematic_universe-126",
+    "hard",
+    "Which actor plays the Grandmaster in Thor: Ragnarok?",
+    "Jeff Goldblum",
+    "Benicio del Toro",
+    "Kurt Russell",
+    "marvel_cinematic_universe_126"
   ]
 ]

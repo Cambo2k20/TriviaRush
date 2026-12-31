@@ -1078,5 +1078,59 @@
     "Regulus Black",
     "Borgin",
     "harry_potter_exp_120"
+  ],
+  [
+    "harry_potter-121",
+    "easy",
+    "Which animal can Professor McGonagall turn into?",
+    "A cat",
+    "An owl",
+    "A fox",
+    "harry_potter_121"
+  ],
+  [
+    "harry_potter-122",
+    "easy",
+    "Which Hogwarts house does Professor McGonagall lead when Harry arrives?",
+    "Gryffindor",
+    "Hufflepuff",
+    "Ravenclaw",
+    "harry_potter_122"
+  ],
+  [
+    "harry_potter-123",
+    "medium",
+    "Which Hogwarts subject does Neville Longbottom go on to teach?",
+    "Herbology",
+    "Charms",
+    "Potions",
+    "harry_potter_123"
+  ],
+  [
+    "harry_potter-124",
+    "medium",
+    "Which subject does Professor McGonagall teach in Harry’s first year?",
+    "Transfiguration",
+    "Ancient Runes",
+    "History of Magic",
+    "harry_potter_124"
+  ],
+  [
+    "harry_potter-125",
+    "hard",
+    "What form does Luna Lovegood’s Patronus take?",
+    "A hare",
+    "A fox",
+    "An otter",
+    "harry_potter_125"
+  ],
+  [
+    "harry_potter-126",
+    "hard",
+    "Which breed of dog is Ron Weasley’s Patronus?",
+    "Jack Russell terrier",
+    "Border terrier",
+    "Cairn terrier",
+    "harry_potter_126"
   ]
 ]

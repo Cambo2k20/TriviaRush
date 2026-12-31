@@ -26,7 +26,7 @@
     "test:content": "node scripts/audit-question-bank.mjs",
     "test:daily-hub": "node --test scripts/daily-hub/*.test.mjs",
     "test:database": "node scripts/database-smoke-test.mjs",
-    "test:baseline": "node scripts/supabase-baseline-smoke-test.mjs",
+    "test:baseline": "node scripts/supabase-baseline-smoke-test.mjs && node scripts/core-fact-spacing-test.mjs && node scripts/core-fact-spacing-test.mjs --upgrade",
     "test:r5e": "node --test scripts/r5e-diagnostics.mjs scripts/party-eligibility-test.mjs scripts/r5e/clients.test.mjs",
     "test:solo-cron": "node scripts/solo-expiry-cron-test.mjs",
     "test:r7a": "node scripts/r7a/estimate-test.mjs && node scripts/private-party-test.mjs && node scripts/r6-release-test.mjs",

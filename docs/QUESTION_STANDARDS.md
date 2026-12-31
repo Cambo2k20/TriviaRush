@@ -36,11 +36,24 @@ The [manifest](../data/questions.json) defines active categories, targets, sourc
 
 | Categories | Cards each | Easy each | Medium each | Hard each |
 | --- | ---: | ---: | ---: | ---: |
-| Science, History, Geography | 140 | 50 | 50 | 40 |
-| Entertainment, Sport, Technology, Gaming, Food & Drink, Nature & Animals, Art & Literature | 120 | 40 | 40 | 40 |
-| Mythology | 140 | 45 | 55 | 40 |
-| Game of Thrones, Harry Potter, Marvel Cinematic Universe, Star Wars, Family Guy | 120 | 35 | 45 | 40 |
-| **Total across 16 categories** | **2,000** | **650** | **710** | **640** |
+| Science, History | 146 | 52 | 52 | 42 |
+| Geography | 147 | 52 | 53 | 42 |
+| Entertainment, Technology, Gaming, Food & Drink, Nature & Animals | 126 | 42 | 42 | 42 |
+| Sport | 128 | 44 | 42 | 42 |
+| Art & Literature | 127 | 42 | 43 | 42 |
+| Mythology | 146 | 47 | 57 | 42 |
+| Game of Thrones, Harry Potter, Marvel Cinematic Universe, Star Wars, Family Guy | 126 | 37 | 47 | 42 |
+| **Total across 16 categories** | **2,100** | **684** | **744** | **672** |
+
+### Core expansion and repeat protection
+
+The [100 additions](../supabase/migrations/20261230234056_core_depth_questions.sql) retain all earlier IDs, grade keys and answer positions. This expansion adds 34 easy, 34 medium and 32 hard questions. Its UK Leda pack contains 301 new lines. The five smallest pools now contain 37 easy questions each. Prioritise those groups on the next editorial pass.
+
+The [spacing rule](../supabase/migrations/20261230234057_core_fact_spacing.sql) links two pairs by stable ID. Link questions only when they test the same fact. Matching correct answers alone are insufficient. Retain separate cards for clues that require different knowledge. When either member is replaced with a new fact, review its link in a forward migration.
+
+Solo and Duels check each participant's last 20 answers and passes across categories. Party Rush and The Climb use the server's 20 most recently shown distinct cards, including other categories, plus active reservations. A second copy of a linked fact waits until alternatives run out. The Climb includes its spare cards in the check. Existing games keep their deals. No extra player history is recorded. Curated Daily sets and numerical estimates retain their own selection rules.
+
+Run `node scripts/core-fact-spacing-test.mjs` on a fresh install and repeat with `--upgrade` for a populated bank. The baseline suite replays older upgrades in order and checks all final rows against the seed. The new editorial flags concerned ten wording checks and nine references to fictional events, conflicts or mythology. Review the context and the named work before changing a card.
 
 The hard question expansion keeps the easy and medium pools unchanged. Party Rush uses one hard card in each three-question round. The Climb uses four hard steps and reserves a fifth card for a swap. The [database test](../scripts/hard-questions-test.mjs) checks both modes on a server that has seen all the earlier hard questions.
 
@@ -102,7 +115,7 @@ This existing record in [science.json](../data/categories/science.json) shows th
 
 The fields are **stable ID**, **difficulty**, **prompt**, **correct answer**, **first distractor**, **second distractor** and **source key**. Author the correct answer first. The [builder](../scripts/build-question-seed-core.mjs) distributes stored answer positions across the bank. The game shuffles choices when dealing cards.
 
-- Use the category ID, a hyphen and at least three digits for a new card. Check unused IDs first. Science has 140 cards and already uses `science-141`.
+- Use the category ID, a hyphen and at least three digits for a new card. Check unused IDs first. Science has 146 cards and already uses `science-147`.
 - Keep published IDs stable. The legacy ranges `got_`, `myth_`, `hp_` and `mcu_` cover 001–100. The audit hashes the original underscore IDs in each category. Append new cards with hyphenated IDs such as `mythology-101` and leave the existing 400 IDs, ranges and hashes intact. The compiler checks every new ID, prompt, source and difficulty against the manifest.
 - Update the category's `target` counts with the batch. Use `added_on` on a new batch source to preserve the order of earlier cards. The builder sorts by addition date, defaulting to the manifest date. When two batches share a date, set `batch_order` on the later sources to the next integer after the earlier batch (default 0). For a revised card, keep its original addition date and order and set `verified_at` on the new source. This keeps existing answer positions stable.
 

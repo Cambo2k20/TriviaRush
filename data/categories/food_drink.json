@@ -1078,5 +1078,59 @@
     "Allspice",
     "Black cardamom",
     "food_drink_exp_120"
+  ],
+  [
+    "food_drink-121",
+    "easy",
+    "Which two ingredients are usually added to feed a sourdough starter?",
+    "Flour and water",
+    "Sugar and butter",
+    "Milk and eggs",
+    "food_drink_121"
+  ],
+  [
+    "food_drink-122",
+    "easy",
+    "What shape is a whole traditional Parmigiano Reggiano cheese?",
+    "A wheel",
+    "A pyramid",
+    "A cube",
+    "food_drink_122"
+  ],
+  [
+    "food_drink-123",
+    "medium",
+    "Baker’s yeast belongs to which biological kingdom?",
+    "Fungi",
+    "Plants",
+    "Animals",
+    "food_drink_123"
+  ],
+  [
+    "food_drink-124",
+    "medium",
+    "How does adding salt typically affect yeast fermentation in bread dough?",
+    "It slows it down",
+    "It speeds it up",
+    "It has no effect",
+    "food_drink_124"
+  ],
+  [
+    "food_drink-125",
+    "hard",
+    "What is the minimum maturation period for Parmigiano Reggiano?",
+    "12 months",
+    "6 months",
+    "18 months",
+    "food_drink_125"
+  ],
+  [
+    "food_drink-126",
+    "hard",
+    "What do inspectors tap Parmigiano Reggiano with to listen for hidden flaws?",
+    "A hammer",
+    "A skewer",
+    "A scraper",
+    "food_drink_126"
   ]
 ]

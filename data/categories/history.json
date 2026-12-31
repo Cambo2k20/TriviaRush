@@ -1258,5 +1258,59 @@
     "Mortimer Wheeler",
     "Leonard Woolley",
     "history_exp_140"
+  ],
+  [
+    "history-141",
+    "easy",
+    "Which landmark in Rome is also known as the Flavian Amphitheatre?",
+    "The Colosseum",
+    "The Pantheon",
+    "The Roman Forum",
+    "history_141"
+  ],
+  [
+    "history-142",
+    "easy",
+    "What did the Titanic strike on its first Atlantic crossing?",
+    "An iceberg",
+    "A sandbank",
+    "A cargo ship",
+    "history_142"
+  ],
+  [
+    "history-143",
+    "medium",
+    "From which English port did Titanic begin its maiden voyage?",
+    "Southampton",
+    "Plymouth",
+    "Liverpool",
+    "history_143"
+  ],
+  [
+    "history-144",
+    "medium",
+    "What was the name of Apollo 11’s lunar module?",
+    "Eagle",
+    "Falcon",
+    "Antares",
+    "history_144"
+  ],
+  [
+    "history-145",
+    "hard",
+    "Which Apollo 11 astronaut piloted the command module?",
+    "Michael Collins",
+    "Buzz Aldrin",
+    "Neil Armstrong",
+    "history_145"
+  ],
+  [
+    "history-146",
+    "hard",
+    "Which ship rescued survivors from Titanic’s lifeboats?",
+    "Carpathia",
+    "Olympic",
+    "Lusitania",
+    "history_146"
   ]
 ]

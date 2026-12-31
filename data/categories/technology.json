@@ -1078,5 +1078,59 @@
     "FLAC",
     "Speex",
     "technology_exp_120"
+  ],
+  [
+    "technology-121",
+    "easy",
+    "In a Windows text editor, which shortcut pastes copied text?",
+    "Ctrl + V",
+    "Ctrl + C",
+    "Ctrl + X",
+    "technology_121"
+  ],
+  [
+    "technology-122",
+    "easy",
+    "Which shortcut usually selects all the text in a Windows document?",
+    "Ctrl + A",
+    "Ctrl + B",
+    "Ctrl + Z",
+    "technology_122"
+  ],
+  [
+    "technology-123",
+    "medium",
+    "In which year was the World Wide Web invented?",
+    "1989",
+    "1979",
+    "1999",
+    "technology_123"
+  ],
+  [
+    "technology-124",
+    "medium",
+    "Which HTTP status indicates a permanent redirect?",
+    "301",
+    "302",
+    "304",
+    "technology_124"
+  ],
+  [
+    "technology-125",
+    "hard",
+    "Which US university worked with the Army to develop ENIAC?",
+    "Pennsylvania",
+    "Princeton",
+    "Stanford",
+    "technology_125"
+  ],
+  [
+    "technology-126",
+    "hard",
+    "What name is given to HTTP status code 410?",
+    "Gone",
+    "Conflict",
+    "Forbidden",
+    "technology_126"
   ]
 ]

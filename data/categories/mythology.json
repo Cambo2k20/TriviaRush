@@ -1258,5 +1258,59 @@
     "Veles",
     "Svarog",
     "mythology_exp_140"
+  ],
+  [
+    "mythology-141",
+    "easy",
+    "What three-pronged weapon is Poseidon usually shown holding?",
+    "A trident",
+    "A javelin",
+    "A harpoon",
+    "mythology_141"
+  ],
+  [
+    "mythology-142",
+    "easy",
+    "Which animals coil around the staff of Hermes?",
+    "Snakes",
+    "Lizards",
+    "Dragons",
+    "mythology_142"
+  ],
+  [
+    "mythology-143",
+    "medium",
+    "Which natural event was the Greek god Poseidon believed to cause?",
+    "Earthquakes",
+    "Eclipses",
+    "Avalanches",
+    "mythology_143"
+  ],
+  [
+    "mythology-144",
+    "medium",
+    "In Greek myth, what animal does Artemis turn the hunter Actaeon into?",
+    "A stag",
+    "A wolf",
+    "A boar",
+    "mythology_144"
+  ],
+  [
+    "mythology-145",
+    "hard",
+    "Who was the mother of Hermes in Greek mythology?",
+    "Maia",
+    "Hera",
+    "Leto",
+    "mythology_145"
+  ],
+  [
+    "mythology-146",
+    "hard",
+    "In Greek myth, whose cattle did the newborn Hermes steal?",
+    "Apollo’s",
+    "Zeus’s",
+    "Ares’s",
+    "mythology_146"
   ]
 ]

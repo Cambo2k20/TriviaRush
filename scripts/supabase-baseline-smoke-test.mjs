@@ -195,7 +195,15 @@ const fresh = await createTestDatabase();
 try {
   const family = categoryUpgrade({ id: "family_guy", label: "Family Guy", sort: 160,
     icon: "retro_tv", colour: "#54E1BD", tiers: [35, 45, 40] });
-  let reviewed, starWars, hardQuestions, familyGuy, beforeBadminton;
+  let reviewed, starWars, hardQuestions, familyGuy, beforeBadminton, beforeDepth;
+  // Exercise older migrations against their historical category sizes. Replay
+  // the new additions only at their actual migration, then compare every field.
+  const manifest = JSON.parse(readFileSync(resolve(ROOT,"data/questions.json"),"utf8"));
+  const depthIds = manifest.categories.flatMap(({id}) =>
+    JSON.parse(readFileSync(resolve(ROOT,"data/categories",id+".json"),"utf8"))
+      .filter(row => manifest.sources[row[6]].added_on === "2026-12-30" &&
+        row[0].replace("-","_") === row[6]).map(row => row[0]));
+  assert(depthIds.length === 100,"Expected 100 additions for the core expansion");
   const migrations = readdirSync(directory).filter(name => name.endsWith(".sql")).sort();
   for (const filename of migrations) {
     // PGlite has no background workers. test:solo-cron applies this migration on native PostgreSQL.
@@ -234,7 +242,14 @@ try {
     } else if (filename.endsWith("_reviewed_question_corrections.sql")) {
       await testReviewedCorrections(fresh, sql, beforeBadminton);
     } else if (filename.endsWith("_date_badminton_scoring.sql")) {
-      await testBadminton(fresh, sql, expectedQuestions);
+      await testBadminton(fresh, sql, beforeDepth);
+    } else if (filename.endsWith("_core_depth_questions.sql")) {
+      await fresh.exec(sql);
+      await fresh.exec(sql);
+      const installed = await questionSnapshot(fresh);
+      assert(installed.size === expectedQuestions.size && [...expectedQuestions].every(
+        ([key,value]) => JSON.stringify(installed.get(key)) === JSON.stringify(value)
+      ),"Expanded bank differs from the full seed");
     } else if (filename.endsWith("_phase_7a_review_integrity.sql")) {
       await testReviewUpgrade(fresh, sql);
     } else if (filename.endsWith("_player_privacy.sql")) {
@@ -243,7 +258,9 @@ try {
       await fresh.exec(sql);
       if (filename.endsWith("_remote_schema_baseline.sql")) {
         await fresh.exec(readFileSync(SEED, "utf8"));
-        beforeBadminton = await restoreBadminton(fresh, expectedQuestions);
+        await fresh.query("delete from public.trivia_questions where question_key=any($1)",[depthIds]);
+        beforeDepth = await questionSnapshot(fresh);
+        beforeBadminton = await restoreBadminton(fresh, beforeDepth);
         await restorePriorQuestions(fresh, beforeBadminton);
         familyGuy = await family.prepare(fresh);
         hardQuestions = await prepareHardQuestions(fresh);

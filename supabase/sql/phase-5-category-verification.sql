@@ -4,22 +4,22 @@
 
 with expected(category_id, label, sort_order, icon_key, color, easy, medium, hard, total) as (
   values
-    ('science', 'Science', 10, 'flask', '#41E28C', 50, 50, 40, 140),
-    ('history', 'History', 20, 'landmark', '#FFD54A', 50, 50, 40, 140),
-    ('geography', 'Geography', 30, 'globe', '#3EE7DB', 50, 50, 40, 140),
-    ('entertainment', 'Entertainment', 40, 'film', '#FF4F9B', 40, 40, 40, 120),
-    ('sport', 'Sport', 50, 'trophy', '#FF8A4C', 40, 40, 40, 120),
-    ('technology', 'Technology', 60, 'cpu', '#7C83FF', 40, 40, 40, 120),
-    ('gaming', 'Gaming', 70, 'gamepad', '#B66CFF', 40, 40, 40, 120),
-    ('food_drink', 'Food & Drink', 80, 'utensils', '#FFB347', 40, 40, 40, 120),
-    ('nature_animals', 'Nature & Animals', 90, 'paw', '#62D26F', 40, 40, 40, 120),
-    ('art_literature', 'Art & Literature', 100, 'palette_book', '#F47CD4', 40, 40, 40, 120),
-    ('game_of_thrones', 'Game of Thrones', 110, 'dragon', '#9B1C1C', 35, 45, 40, 120),
-    ('mythology', 'Mythology', 120, 'thunderbolt', '#C9A227', 45, 55, 40, 140),
-    ('harry_potter', 'Harry Potter', 130, 'wand', '#4B2E83', 35, 45, 40, 120),
-    ('marvel_cinematic_universe', 'Marvel Cinematic Universe', 140, 'shield', '#ED1D24', 35, 45, 40, 120),
-    ('star_wars', 'Star Wars', 150, 'sabres', '#FFE25C', 35, 45, 40, 120),
-    ('family_guy', 'Family Guy', 160, 'retro_tv', '#54E1BD', 35, 45, 40, 120)
+    ('science', 'Science', 10, 'flask', '#41E28C', 52, 52, 42, 146),
+    ('history', 'History', 20, 'landmark', '#FFD54A', 52, 52, 42, 146),
+    ('geography', 'Geography', 30, 'globe', '#3EE7DB', 52, 53, 42, 147),
+    ('entertainment', 'Entertainment', 40, 'film', '#FF4F9B', 42, 42, 42, 126),
+    ('sport', 'Sport', 50, 'trophy', '#FF8A4C', 44, 42, 42, 128),
+    ('technology', 'Technology', 60, 'cpu', '#7C83FF', 42, 42, 42, 126),
+    ('gaming', 'Gaming', 70, 'gamepad', '#B66CFF', 42, 42, 42, 126),
+    ('food_drink', 'Food & Drink', 80, 'utensils', '#FFB347', 42, 42, 42, 126),
+    ('nature_animals', 'Nature & Animals', 90, 'paw', '#62D26F', 42, 42, 42, 126),
+    ('art_literature', 'Art & Literature', 100, 'palette_book', '#F47CD4', 42, 43, 42, 127),
+    ('game_of_thrones', 'Game of Thrones', 110, 'dragon', '#9B1C1C', 37, 47, 42, 126),
+    ('mythology', 'Mythology', 120, 'thunderbolt', '#C9A227', 47, 57, 42, 146),
+    ('harry_potter', 'Harry Potter', 130, 'wand', '#4B2E83', 37, 47, 42, 126),
+    ('marvel_cinematic_universe', 'Marvel Cinematic Universe', 140, 'shield', '#ED1D24', 37, 47, 42, 126),
+    ('star_wars', 'Star Wars', 150, 'sabres', '#FFE25C', 37, 47, 42, 126),
+    ('family_guy', 'Family Guy', 160, 'retro_tv', '#54E1BD', 37, 47, 42, 126)
 ), actual as (
   select
     qc.id as category_id,
@@ -57,7 +57,7 @@ order by expected.sort_order;
 
 select
   count(*) filter (where is_active) = 16 as active_category_count_matches,
-  (select count(*) from public.trivia_questions where is_active) = 2000 as active_question_count_matches
+  (select count(*) from public.trivia_questions where is_active) = 2100 as active_question_count_matches
 from public.question_categories;
 
 select correct_index, count(*) as questions

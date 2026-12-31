@@ -1078,5 +1078,59 @@
     "Danny Elfman",
     "Randy Newman",
     "family_guy_119"
+  ],
+  [
+    "family_guy-121",
+    "easy",
+    "In Road to Rhode Island, who volunteers to bring Stewie home from his grandparents’ house?",
+    "Brian",
+    "Peter",
+    "Chris",
+    "family_guy_121"
+  ],
+  [
+    "family_guy-122",
+    "easy",
+    "Which Griffin plays Princess Leia in Blue Harvest?",
+    "Lois",
+    "Meg",
+    "Stewie",
+    "family_guy_122"
+  ],
+  [
+    "family_guy-123",
+    "medium",
+    "Which Star Wars character does Peter play in Blue Harvest?",
+    "Han Solo",
+    "Luke Skywalker",
+    "Obi-Wan Kenobi",
+    "family_guy_123"
+  ],
+  [
+    "family_guy-124",
+    "medium",
+    "In the first episode, what kind of factory fires Peter for falling asleep?",
+    "A toy factory",
+    "A car factory",
+    "A shoe factory",
+    "family_guy_124"
+  ],
+  [
+    "family_guy-125",
+    "hard",
+    "Where is Stewie staying with his grandparents at the start of Road to Rhode Island?",
+    "Palm Springs",
+    "San Diego",
+    "Santa Monica",
+    "family_guy_125"
+  ],
+  [
+    "family_guy-126",
+    "hard",
+    "Which neighbour plays R2-D2 in Blue Harvest?",
+    "Cleveland",
+    "Quagmire",
+    "Joe",
+    "family_guy_126"
   ]
 ]

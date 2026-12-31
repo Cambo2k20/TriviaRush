@@ -1,5 +1,9 @@
 # Trivia Rush changelog
 
+## Core question expansion · 31 December 2026
+
+Added 100 voiced questions across the existing 16 categories. All 2,000 earlier cards keep their IDs and answer positions. UK Leda covers 7,023 distinct lines. Solo, Duels, Party Rush and The Climb now space out the two pairs confirmed to test the same fact. Daily challenges, scoring, rewards and existing deals are unchanged.
+
 ## R7E · Progression and rewards · 30 December 2026
 
 Open **Account → How rewards work** to compare modes. Group goals name multiplayer Party Rush and team Climb. The header and lobby identify your global level. Mastery shows the next category title and XP still needed. The rules for scoring, participation, XP, coins and goals are unchanged.

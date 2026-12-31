@@ -1078,5 +1078,59 @@
     "Lott Dod",
     "Wat Tambor",
     "star_wars_exp_120"
+  ],
+  [
+    "star_wars-121",
+    "easy",
+    "Which Sith Lord trained Darth Maul?",
+    "Darth Sidious",
+    "Darth Vader",
+    "Darth Tyranus",
+    "star_wars_121"
+  ],
+  [
+    "star_wars-122",
+    "easy",
+    "Who forces Lando to betray Han Solo on Cloud City?",
+    "Darth Vader",
+    "Jabba the Hutt",
+    "Darth Maul",
+    "star_wars_122"
+  ],
+  [
+    "star_wars-123",
+    "medium",
+    "Which Jedi defeats Darth Maul on Naboo in The Phantom Menace?",
+    "Obi-Wan Kenobi",
+    "Qui-Gon Jinn",
+    "Mace Windu",
+    "star_wars_123"
+  ],
+  [
+    "star_wars-124",
+    "medium",
+    "What rank does Lando hold during the Rebel attack on the second Death Star?",
+    "General",
+    "Admiral",
+    "Captain",
+    "star_wars_124"
+  ],
+  [
+    "star_wars-125",
+    "hard",
+    "What species is Ahsoka Tano?",
+    "Togruta",
+    "Twi’lek",
+    "Zabrak",
+    "star_wars_125"
+  ],
+  [
+    "star_wars-126",
+    "hard",
+    "Who finds Maul alive after his defeat on Naboo and brings him back to Dathomir?",
+    "Savage Opress",
+    "Feral",
+    "Pre Vizsla",
+    "star_wars_126"
   ]
 ]

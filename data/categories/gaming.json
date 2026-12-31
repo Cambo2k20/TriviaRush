@@ -1078,5 +1078,59 @@
     "Hashimoto",
     "Vishkar",
     "gaming_exp_120"
+  ],
+  [
+    "gaming-121",
+    "easy",
+    "Who is Mario’s brother in the Super Mario games?",
+    "Luigi",
+    "Wario",
+    "Toad",
+    "gaming_121"
+  ],
+  [
+    "gaming-122",
+    "easy",
+    "Which of Mario’s friends can turn swallowed enemies into eggs?",
+    "Yoshi",
+    "Toad",
+    "Luigi",
+    "gaming_122"
+  ],
+  [
+    "gaming-123",
+    "medium",
+    "Whose old farm does the player inherit in Stardew Valley?",
+    "Their grandfather’s",
+    "Their uncle’s",
+    "Their father’s",
+    "gaming_123"
+  ],
+  [
+    "gaming-124",
+    "medium",
+    "How many players take part in Portal 2’s standard co-op campaign?",
+    "Two",
+    "Three",
+    "Four",
+    "gaming_124"
+  ],
+  [
+    "gaming-125",
+    "hard",
+    "Which kingdom is Princess Daisy originally from in the Mario games?",
+    "Sarasaland",
+    "Dinosaur Land",
+    "Sprixie Kingdom",
+    "gaming_125"
+  ],
+  [
+    "gaming-126",
+    "hard",
+    "Which corporation has moved into town by the start of Stardew Valley?",
+    "Joja",
+    "Shinra",
+    "Vault-Tec",
+    "gaming_126"
   ]
 ]
