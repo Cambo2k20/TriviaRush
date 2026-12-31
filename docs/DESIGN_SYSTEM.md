@@ -6,11 +6,13 @@ My Style, player cards, Party seats and rankings share [the nameplate artwork](.
 
 On narrow Activity cards with a plate, let the XP meter shrink before the name and put the level beneath the player when necessary. Run `npm run build:cloudflare` and `node scripts/web-lobby-layout.mjs` to compare the My Style preview with the profile and Solo ranking after changing or removing a plate.
 
-## Standalone website lobby
+## Desktop lobbies
 
-Let the desktop header and Solo panel grow with text size up to 90rem. Give the player banner enough room for the name, title, global level, XP and balance. Switch the utility buttons to icons and move the player card to a separate row when space is tight. Very long names can wrap. On a narrow phone browser, move the XP meter and level below the profile and coins. Keep the phone dock and embedded Discord layout independent.
+[Desktop lobby styles](../desktop-lobby.css) centre the signed-in Solo, Dailies and Duels pages at up to 1,140px on the website and 1,220px in the Discord Activity. The Party voting dialog follows the same margins with a 1,210px maximum. Scope its layout to the lobby phase. Leave games, results, picture in picture and the mobile dock on their existing layouts. Desktop rules require at least 760 × 501 CSS pixels, a fine primary pointer and hover.
 
-Share one scrolling area between Solo controls, rankings, categories and the footer. Keep **All categories** above the topics. Reduce the number of columns before a label such as **Entertainment** breaks inside a word. Test both enlarged text and a short browser window with a decorated player and a six-digit balance.
+Keep Account accessible from the decorated profile. In a wide Activity the logo, modes, utility buttons and player card share a row. Use a second row when names or larger text need the room. Preserve the calendar date, title, level, XP and coins. Keep accessible names on icon buttons. The player card must fit without truncating the alias.
+
+Share one scrolling area between Solo controls, rankings, categories and the footer. Keep **All categories** above the topics. Reduce the column count before a word such as **Entertainment** breaks. Test with both enlarged text and a short browser window, a decorated player, a six-digit balance and a full Party. Check touch in both orientations.
 
 ## Website account actions
 

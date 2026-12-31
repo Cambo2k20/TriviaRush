@@ -1,5 +1,9 @@
 # Trivia Rush changelog
 
+## Desktop lobbies · 31 December 2026
+
+The website and Discord Activity now centre Solo, Dailies, Party voting and Duels in a narrower frame. Wide Discord windows share a single toolbar. Long names and larger text get more room. Select the player card to open Account. Phones, touch layouts and matches keep their previous design.
+
 ## Player nameplates · 31 December 2026
 
 The lobby, Party and rankings now show the nameplate design and lettering colour from My Style. Wanted keeps its brown background, dashed gold border, diamonds and glow on compact player cards.
