@@ -53,6 +53,7 @@ body.rush-global-player-active .header-actions .global-progression-chip { displa
   gap: max(15px, .75rem);
 }
 :is(.rush-player-look, .rush-player-mini)[data-rush-banner] {
+  --rush-sky-x: calc(100% - var(--banner-space) / 2);
   mask-image: linear-gradient(to left, transparent, black var(--banner-space));
 }
 :is(.rush-player-look, .rush-player-mini)[data-sky] { --name-shade: #06132bc9; }
@@ -62,6 +63,12 @@ body.rush-global-player-active .header-actions .global-progression-chip { displa
   inset: 0;
   z-index: -1;
   background: linear-gradient(90deg, transparent, var(--name-shade, #06132b66) 34% 82%, transparent);
+}
+/* Keep the moon and planet at the fading edge, clear of the lettering. */
+:is(.rush-player-look, .rush-player-mini)[data-rush-banner="galaxy"]::after {
+  top: 35%;
+  opacity: .45;
+  transform: translate(-50%, -50%) rotate(-26deg) scale(.54);
 }
 .rush-player-avatar {
   display: inline-grid;
