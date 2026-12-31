@@ -341,8 +341,11 @@ try {
   for (const width of [320, 390, 1024]) {
     await touch.setViewportSize({ width, height: 740 });
     assert.ok(await touch.evaluate(async () => {
-      await document.fonts.ready;
       const scores = document.querySelector(".duel-final-scores");
+      scores.getBoundingClientRect();
+      await document.fonts.ready;
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      await Promise.allSettled(document.getAnimations().filter(a => a instanceof CSSTransition).map(a => a.finished));
       const [mine, theirs] = [...scores.querySelectorAll("strong")].map(s => s.getBoundingClientRect());
       return Math.abs(mine.top - theirs.top) < 1 &&
         [...scores.querySelectorAll(".rush-player-name, .rush-player-title, .rush-player-mini")]

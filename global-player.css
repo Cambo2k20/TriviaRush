@@ -255,11 +255,15 @@ body.rush-global-player-active .header-actions .global-progression-chip { displa
 #duelResultsScreen .rush-player-mini .rush-player-avatar { overflow: visible; }
 @container duel-score (width < 9rem) {
   #duelResultsScreen .rush-player-mini {
+    width: 100%;
     flex-direction: column;
     gap: 5px;
     padding: 7px 6px 4px;
     mask-image: none;
   }
-  #duelResultsScreen .rush-player-copy { max-width: 100%; align-items: center; text-align: center; }
-  #duelResultsScreen .rush-player-mini .rush-player-name { white-space: normal; overflow-wrap: anywhere; }
+  #duelResultsScreen .rush-player-copy { width: 100%; align-items: center; text-align: center; }
+  #duelResultsScreen .rush-player-mini :is(.rush-player-name, .rush-player-title) {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
 }
