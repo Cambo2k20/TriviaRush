@@ -5,7 +5,10 @@ import {mkdirSync,readFileSync,writeFileSync} from "node:fs";
 import assert from "node:assert/strict";
 const git=(...args)=>execFileSync("git",args,{windowsHide:true,encoding:"utf8"}).trim();
 const revision=git("rev-parse","HEAD");
-const dirty=()=>Boolean(git("status","--porcelain","--untracked-files=normal"));
+// Chromium on Windows may create an untracked debug.log on startup.
+// Still reject tracked edits (including edits to a tracked log) and new sources.
+const dirty=()=>git("status","--porcelain","--untracked-files=normal")
+  .split(/\r?\n/).some(line=>line&&line!=="?? debug.log");
 assert.ok(!dirty(),"Use a clean checkout for comparable measurements");
 const tests=[
   ["build","build-cloudflare.mjs"],
