@@ -20,7 +20,7 @@ Centre the full leaderboard at up to 1,020px. Show the player count with the hea
 
 [Desktop lobby styles](../desktop-lobby.css) centre the signed-in Solo, Dailies and Duels pages at up to 1,140px on the website and 1,220px in the Discord Activity. The Party voting dialog follows the same margins with a 1,210px maximum. Scope its layout to the lobby phase. Leave games, results, picture in picture and the mobile dock on their existing layouts. Desktop rules require at least 760 × 501 CSS pixels, a fine primary pointer and hover.
 
-Keep Account accessible from the decorated profile. In a wide Activity the logo, modes, utility buttons and player card share a row. Use a second row when names or larger text need the room. Preserve the calendar date, title, level, XP and coins. Keep accessible names on icon buttons. The player card must fit without truncating the alias.
+Use the same centred header up to 1,020px wide on Solo, Dailies, Duels and Rankings. Place the logo on the left and the Shop, Notifications, Rankings, Account, Sound and Leda icons on the right. Put modes below the logo and the player card below the icons. Give the profile a separate line if space is tight. Keep Account accessible from the profile and preserve the full alias, title, level, XP and coins. Keep accessible names on icon buttons.
 
 Share one scrolling area between Solo controls, rankings, categories and the footer. Keep **All categories** above the topics. Reduce the column count before a word such as **Entertainment** breaks. Test with both enlarged text and a short browser window, a decorated player, a six-digit balance and a full Party. Check touch in both orientations.
 

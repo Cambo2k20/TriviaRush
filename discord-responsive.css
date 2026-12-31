@@ -649,28 +649,37 @@ body.trivia-shell-ready #duelResultsScreen .result-card {
   overflow-y: auto;
 }
 
-/* Full rankings use one centred column. Only this page narrows its header. */
-body.trivia-shell-ready #leaderboardScreen.active { padding-block: 16px 26px; }
+/* Keep the same two rows when moving between a lobby and Rankings. */
 @media (min-width: 760px) and (min-height: 501px) {
   body.trivia-shell-ready[data-active-screen="leaderboardScreen"] .app-shell > .topbar {
-    container: ranking-head / inline-size;
     width: min(100% - 2 * var(--tr-page-pad), 1020px);
     justify-self: center;
     padding-inline: 0;
   }
-  @container ranking-head (width < 62rem) {
-    .topbar :is(.mode-navigation-label, .header-action-label, #modeNavigation svg) { display: none; }
-    body.trivia-shell-ready .topbar .header-actions > button:not([hidden]) { width: 44px; padding-inline: 0; }
-    body.rush-global-player-active.trivia-page-active .topbar #modeNavigation.has-dailies :is(.mode-nav-button, #duelButton) {
-      font-size: min(.86rem, 17px);
-      padding-inline: 4px;
-      gap: 4px;
+  html:not([data-discord-layout="pip"]) body.trivia-shell-ready.rush-global-player-active.trivia-page-active:is(
+    [data-active-screen="startScreen"], [data-active-screen="dailyHubScreen"],
+    [data-active-screen="socialScreen"], [data-active-screen="leaderboardScreen"]
+  ) .app-shell > .topbar {
+    container: page-header / inline-size;
+    & .header-actions #globalShopButton { order: -1; }
+    & .header-actions #hostToggle:not([hidden]) { display: inline-flex; }
+    & :is(.mode-navigation-label, .header-action-label) { display: none; }
+    & .header-actions > button:not([hidden]) { width: 44px; padding-inline: 0; }
+    & #modeNavigation.has-dailies { width: min(100%, 36rem); }
+    @container page-header (width < 62rem) {
+      & #modeNavigation svg { display: none; }
+      & #modeNavigation.has-dailies :is(.mode-nav-button, #duelButton) {
+        font-size: min(.86rem, 17px);
+        padding-inline: 4px;
+        gap: 4px;
+      }
+    }
+    @container page-header (width < 52rem) {
+      & #dailyHubModeButton[data-ranked="0"] .dh-nav-status { display: none; }
     }
   }
-  @container ranking-head (width < 52rem) {
-    body.trivia-shell-ready .topbar #dailyHubModeButton[data-ranked="0"] .dh-nav-status { display: none; }
-  }
 }
+body.trivia-shell-ready #leaderboardScreen.active { padding-block: 16px 26px; }
 body.trivia-shell-ready .leaderboard-card {
   container: leaderboard / inline-size;
   max-width: 1020px;
