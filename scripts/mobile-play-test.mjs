@@ -288,6 +288,15 @@ try {
         await visible(".screen.active .answer-button, .screen.active .game-actions button:not([hidden])");
         await checkKeys();
         await noOverflow(playControls);
+        if (id==="gameScreen" && height===844) {
+          const firstAnswer = at("#answerGrid .answer-button").first();
+          const before = await firstAnswer.boundingBox();
+          await at("#questionText").evaluate(n=>{n.textContent="Which city is in Spain?";});
+          await settle();
+          const after = await firstAnswer.boundingBox();
+          assert.ok(Math.abs(before.y-after.y)<1, "a shorter question keeps the answer rows in position");
+          assert.ok(after.y>height*.36, "use the available phone height");
+        }
       } else {
         await visible(".screen.active .result-actions button");
         await noOverflow(".screen.active .result-card, .screen.active .result-details");

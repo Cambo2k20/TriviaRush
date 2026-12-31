@@ -2507,6 +2507,19 @@ body.trivia-shell-ready[data-active-screen="gameScreen"] {
   }
   & #gameScreen .game-actions { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
   & #voiceButton:not(.listening) { border-color: #248d94; }
+  /* Reserve space for the question so short prompts don't move the answer rows. */
+  @media (min-height: 670px) {
+    & #gameScreen .question-card { min-height: min(77dvh, 720px, 100% - 82px); }
+    & #gameScreen #questionText { display: grid; align-content: center; flex-grow: 1; }
+  }
+  @media (min-height: 670px) and (max-width: 759px) {
+    & #gameScreen .question-card { padding-inline: clamp(12px, 4vw, 22px); }
+    & #gameScreen #questionText { font-size: clamp(1.25rem, 5.9vw, 1.55rem); text-align: center; text-wrap: balance; }
+    & #gameScreen .answer-grid { gap: 10px; }
+    & #gameScreen .answer-button { min-height: clamp(50px, 7.8dvh, 70px); font-size: 1.05rem; }
+    & #gameScreen .game-actions button { min-height: 50px; }
+    & #gameScreen .game-header .timer-wrap { width: 86px; height: 86px; }
+  }
   @media (min-width: 760px) and (min-height: 501px) {
     & #gameScreen.active {
       width: var(--lobby-width, min(100% - 2 * var(--activity-inline-pad), var(--lobby-limit)));
