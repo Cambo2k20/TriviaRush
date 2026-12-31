@@ -204,6 +204,8 @@ try {
         const title = await profile.locator(".rush-player-title").boundingBox();
         const portrait = await profile.locator(".rush-player-avatar").boundingBox();
         const badge = await profile.locator(".rim .brass").boundingBox();
+        const progress = await page.locator("#globalPlayerProgress").boundingBox();
+        assert.ok(progress.width <= 125, "XP meter respects the available width at enlarged text size");
         assert.ok(Math.abs(name.x - title.x) < 1 && title.y >= name.y + name.height - 1, "left-aligned title below alias");
         assert.ok(portrait.width >= 44 && badge.width >= 15 && badge.x + badge.width < name.x, "portrait and badge");
         assert.equal(await profile.locator("[data-rush-banner]").getAttribute("data-rush-banner"), "aurora");
