@@ -2584,8 +2584,10 @@ function goal(p){
    </div>`;
 }
 function plate(look,name=alias){
-  const pl=item(look.plate),colour=basics[look.colour]||"#fff";
-  return `<span data-plate="${pl?.collection||pl?.id||""}" class="idplate ${pl?"inscribed":""}" style="--shine:${swatch(pl)};--ink:${colour}">${esc(name)}</span>`;
+  const pl=item(look.plate),colour=item(look.colour);
+  const design=pl?.slot==="plate" ? ` data-rush-plate="${pl.id}"` : "";
+  const ink=colour?.slot==="colour" ? ` data-rush-colour="${colour.id}"` : "";
+  return `<span class="idplate"${design}${ink}>${esc(name)}</span>`;
 }
 function illustration(i){
   const key=i.collection||i.id,k=swatch(i);

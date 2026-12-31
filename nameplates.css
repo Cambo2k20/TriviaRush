@@ -1,0 +1,98 @@
+/* The collection preview and the game use the same catalogue IDs.
+   Keep the plate on the alias only, leaving titles and status text alone. */
+[data-rush-colour="mint"] { --rush-ink: #70f6d4; }
+[data-rush-colour="coral"] { --rush-ink: #ff929b; }
+[data-rush-colour="violet"] { --rush-ink: #c6a2ff; }
+[data-rush-colour="gold"] { --rush-ink: #ffdb65; }
+[data-rush-plate]:not([data-rush-colour]) { --rush-ink: #fff; }
+:is(.pr-row-copy, .shop-row, .rush-swatch, .rush-player-copy) :is([data-rush-colour], [data-rush-plate]) {
+  color: var(--rush-ink);
+}
+
+[data-rush-plate] {
+  position: relative;
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: 100%;
+  min-width: 0;
+  padding: 2px 1em;
+  border: 2px solid var(--plate-shine);
+  border-radius: 9px;
+  background: linear-gradient(120deg, #141031e6, #100f31, #1d1b40);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--plate-shine), transparent 30%);
+  text-shadow: 0 1px 5px #070626;
+}
+[data-rush-plate]::before, [data-rush-plate]::after {
+  content: "";
+  position: absolute;
+  width: .28em;
+  height: .28em;
+  top: 50%;
+  left: .4em;
+  transform: translateY(-50%) rotate(45deg);
+  background: var(--plate-shine);
+  pointer-events: none;
+}
+[data-rush-plate]::after { left: auto; right: .4em; }
+[data-rush-plate="neon_rush"] { --plate-shine: #73f4eb; }
+[data-rush-plate="plate_wanted"] {
+  --plate-shine: #ffd574;
+  border: 2px dashed #ebc275;
+  background: #704533;
+  transform: rotate(-1deg);
+}
+[data-rush-plate="plate_reef_rider"] {
+  --plate-shine: #4aeee0;
+  border-radius: 50% 20% 20% 50%;
+  background: linear-gradient(0deg, #14547e, #177d80);
+  border-color: #ffd890;
+  clip-path: polygon(0 0, 100% 0, 95% 21%, 99% 32%, 93% 52%, 97% 65%, 92% 74%, 100% 100%, 0 100%);
+}
+[data-rush-plate="plate_royal_cartouche"] {
+  --plate-shine: #ffd46e;
+  border: 3px double #ffdc82;
+  background: linear-gradient(#22599d, #102348);
+  border-radius: 60px;
+}
+[data-rush-plate="plate_gilded_laurel"] {
+  --plate-shine: #61e0aa;
+  background: linear-gradient(120deg, #0f4e43, #2d7364, #17342a);
+  border-color: #f7cf77;
+}
+[data-rush-plate="plate_swordsmith"] {
+  --plate-shine: #ff8599;
+  background: repeating-linear-gradient(45deg, #403650, #403650 5px, #231835 6px, #372948 7px);
+  border-radius: 3px;
+  transform: skew(-7deg);
+}
+[data-rush-plate="plate_forbidden_tome"] {
+  --plate-shine: #db93fb;
+  background: #2a1740;
+  border-style: double;
+  border-width: 3px;
+  border-radius: 40% 40% 4px 4px;
+}
+[data-rush-plate="arcade"] {
+  --plate-shine: #ff8bed;
+  border-radius: 0;
+  --plate-tracking: .05em;
+  letter-spacing: var(--plate-tracking);
+  box-shadow: 4px 4px 0 #814d9a;
+}
+
+/* Leave room for the end diamonds in compact player cards and Party seats. */
+.rush-player-name[data-rush-plate], .pr-row-copy strong[data-rush-plate],
+.shop-alias[data-rush-plate], .rush-swatch [data-rush-plate] {
+  font-family: "Baloo 2", sans-serif;
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: var(--plate-tracking, -.025em);
+  padding: 1px .85em;
+  text-align: center;
+}
+.rush-swatch [data-rush-plate] { font-size: .72rem; }
+.rush-player-name[data-rush-plate] {
+  /* Reserve the full Baloo 2 line box, including descending letters. */
+  line-height: 1.5;
+  padding-block: 0;
+}

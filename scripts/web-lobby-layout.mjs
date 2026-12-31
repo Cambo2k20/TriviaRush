@@ -1,4 +1,4 @@
-// Standalone website with real distribution assets, local player data and no network.
+// Standalone website and simulated Activity layout, local player data and no network.
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { chromium } from "playwright-core";
@@ -32,17 +32,19 @@ try {
     const name = location.search === "?long" ? "W".repeat(24) : "CopperSky";
     const ok = data => ({ data, error: null });
     const ranks = ["River", name, "Pine"].map((display_name, i) => ({
-      display_name, is_current_player: i === 1, leaderboard_rank: i + 1,
+      display_name, account_number: 1233 + i, is_current_player: i === 1, leaderboard_rank: i + 1,
       high_score: 2900 - 200 * i, accuracy_percent: 82.1, best_streak: 11
     }));
     const progression = { level: 18, total_xp: 12500, progress_percent: 42 };
     const appearance = { title: "Quiz Master", cosmetics: {
       portrait: "portrait_sir_waddles", plate: "neon_rush", frame: "royal_gold", banner: "aurora"
     }};
+    window.testLook = appearance.cosmetics;
     const data = {
       get_my_player_card: { balance: 123456, progression, appearance }, get_question_categories: topics,
       get_my_global_progression: progression, get_unread_notification_count: 0, get_game_recovery: {},
-      get_leaderboard_v2: ranks, get_my_leaderboard_rank_v2: [ranks[1]], get_visible_player_looks: {}
+      get_leaderboard_v2: ranks, get_my_leaderboard_rank_v2: [ranks[1]],
+      get_visible_player_looks: { 1234: appearance }
     };
     window.supabase = { createClient: () => ({
       auth: { getSession: async () => ok({ session: { user } }), onAuthStateChange: () => ok({}) },
@@ -50,6 +52,10 @@ try {
         maybeSingle: async () => ok({ id: user.id, display_name: name, account_number: 1234 }) }),
       channel: () => ({ on() { return this; }, subscribe() {} }), removeChannel() {},
       rpc: async (method, args) => {
+        if (method === "rush_collection") {
+          return ok({ alias: name, worn: appearance.cosmetics, owned: Object.values(appearance.cosmetics),
+            balance: 123456, xp: {}, counts: {}, spending: false });
+        }
         if (method === "daily_hub_challenge") {
           const now = Date.now();
           return ok({ mode: args.p_mode, status: "ready", day: new Date(now).toISOString().slice(0,10),
@@ -78,7 +84,9 @@ try {
       const name = el("#globalPlayerProfile .rush-player-name");
       fits(name, "clipped name");
       fits(el("#globalPlayerProfile"), "clipped banner");
-      if (!location.search && name.offsetHeight > size * 1.6) failures.push("short name split");
+      const letters = document.createRange();
+      letters.selectNodeContents(name);
+      if (!location.search && letters.getClientRects().length > 1) failures.push("short name split");
       if (innerWidth < 760) {
         const profile = box("#globalPlayerProfile"), wallet = box("#globalPlayerWallet");
         if (profile.right > wallet.left || profile.height < 44 || wallet.height < 44) failures.push("profile or wallet target");
@@ -116,6 +124,72 @@ try {
     assert.deepEqual(problems, [], [width, height, textSize, ...problems].join(" "));
   }
 
+  async function checkNameplates() {
+    const desktop = page.viewportSize();
+    await page.setViewportSize({ width: 390, height: 844 });
+    const header = page.locator("#globalPlayerProfile .rush-player-name");
+    const ownRank = page.locator("#homeRankList .is-player .rush-player-name");
+    const artwork = node => {
+      const css = getComputedStyle(node);
+      const diamond = side => getComputedStyle(node, side).backgroundColor;
+      return { background: css.backgroundColor, image: css.backgroundImage, edge: css.borderTop,
+        radius: css.borderRadius, glow: css.boxShadow, ink: css.color, transform: css.transform,
+        left: diamond("::before"), right: diamond("::after") };
+    };
+    const plates = await page.evaluate(() => window.rushArt.goods.filter(i => i.slot === "plate").map(i => i.id));
+    assert.ok(plates.includes("plate_wanted"));
+    for (const plate of [...plates, "neon_rush", "arcade"]) {
+      await page.evaluate(id => {
+        Object.assign(window.testLook, { plate: id, colour: "gold" });
+        window.rushWardrobe.open(null, () => {}, "style", () => true);
+      }, plate);
+      const preview = page.frameLocator("#rushCollection iframe").locator(".stage.profile .idplate");
+      const expected = await preview.evaluate(artwork);
+      if (plate === "plate_wanted") {
+        assert.equal(expected.background, "rgb(112, 69, 51)");
+        assert.equal(expected.image, "none");
+        assert.match(expected.edge, /dashed/);
+        assert.equal(expected.left, "rgb(255, 213, 116)");
+        assert.equal(expected.right, expected.left);
+        assert.equal(expected.ink, "rgb(255, 219, 101)");
+      }
+      await page.evaluate(() => window.rushWardrobe.close());
+      await page.locator(`#homeRankList .is-player [data-rush-plate="${plate}"]`).waitFor();
+      assert.deepEqual(await header.evaluate(artwork), expected, plate + " header");
+      assert.deepEqual(await ownRank.evaluate(artwork), expected, plate + " ranking");
+      assert.equal(await ownRank.textContent(), "You");
+      assert.ok(await header.evaluate(n => n.scrollWidth <= n.clientWidth && n.offsetHeight < 2 * parseFloat(getComputedStyle(n).lineHeight)), plate);
+      if (plate === "plate_wanted") {
+        // Exercise the Activity CSS without calling Discord or signing in.
+        await page.evaluate(() => { document.documentElement.dataset.discordHost = "activity"; });
+        for (const width of [320, 360, 760, 1024, 1497]) {
+          await page.setViewportSize({ width, height: 760 });
+          const fits = await header.evaluate(async n => {
+            await document.fonts.ready;
+            await Promise.allSettled(document.getAnimations().filter(a => a instanceof CSSTransition).map(a => a.finished));
+            const tabs = document.querySelector("#modeNavigation");
+            const nav = tabs.getBoundingClientRect();
+            const bar = document.querySelector("#globalPlayerBar").getBoundingClientRect();
+            return n.scrollWidth <= n.clientWidth && tabs.scrollWidth <= tabs.clientWidth + 1
+              && (nav.right <= bar.left || bar.bottom <= nav.top);
+          });
+          assert.ok(fits, "Activity nameplate and mode tabs at " + width);
+        }
+        await page.evaluate(() => { document.documentElement.dataset.discordHost = "browser"; });
+        await page.setViewportSize({ width: 390, height: 844 });
+      }
+    }
+    await page.evaluate(() => {
+      Object.assign(window.testLook, { plate: "unknown", colour: "mint" });
+      window.dispatchEvent(new Event("trivia-rush:collection-changed"));
+    });
+    await page.locator('#globalPlayerProfile [data-rush-colour="mint"]').waitFor();
+    assert.equal(await header.getAttribute("data-rush-plate"), null);
+    assert.equal((await ownRank.evaluate(artwork)).ink, "rgb(112, 246, 212)");
+    assert.equal((await header.evaluate(artwork)).image, "none");
+    await page.setViewportSize(desktop);
+  }
+
   for (const query of ["", "?long"]) {
     await page.goto(origin + "/" + query);
     await page.locator("#globalPlayerProfile .rush-player-title").waitFor();
@@ -123,9 +197,10 @@ try {
     await page.locator(".home-category-card").last().waitFor();
     assert.equal(await page.locator(".home-category-card").count(), topics.length + 1);
     for (const size of [[2400,1150,25], [1920,920,16], [1440,900,24], [1280,800,16],
-      [1280,800,20], [1024,768,20], [980,720,16], [760,620,24], [320,640,16], [375,704,20], [390,844,16], [1366,660,16]]) {
+      [1280,800,20], [1024,768,20], [980,720,16], [760,620,24], [320,640,16], [375,704,20], [376,740,16], [390,844,16], [1366,660,16]]) {
       await measure(...size);
     }
+    if (!query) await checkNameplates();
   }
   const last = page.locator(".home-category-card").last();
   await last.click();
@@ -138,7 +213,7 @@ try {
   await page.locator("#soloModeButton").click();
   await page.locator("#startScreen.active #startButton").waitFor();
   assert.deepEqual(errors, []);
-  console.log("PASS website lobby, 24 text and viewport cases, last category, profile and Dailies round trip");
+  console.log("PASS website lobby, 26 text and viewport cases, My Style nameplates, rankings, profile and Dailies round trip");
 } finally {
   await browser.close();
 }

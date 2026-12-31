@@ -135,10 +135,7 @@ dialog .band{margin-top:9px}
 .stage .brass{animation:swing 1.36s ease-out}
 .stage .overline{color:white;text-shadow:0 2px 7px #0a0932;background:#0c0c28a8;padding:6px 13px;border-radius:26px;margin-bottom:3cqh}
 .playerID{display:flex;flex-direction:column;align-items:center;position:relative;gap:4px;text-shadow:0 2px 5px #06122d}
-.idplate{display:inline-flex;position:relative;justify-content:center;align-items:center;color:var(--ink);font-size:clamp(1.25rem,10cqh,2.8rem);line-height:1.08;padding:0 12px;text-shadow:0 1px 5px #070626}
-.idplate.inscribed{background:linear-gradient(120deg,#141031e6,#100f31,#1d1b40);box-shadow:0 0 10px color-mix(in srgb,var(--shine),transparent 30%);border:2px solid var(--shine);border-radius:9px;padding:2px 1em}
-.idplate.inscribed:before,.idplate.inscribed:after{content:"";position:absolute;display:block;width:.28em;height:.28em;transform:rotate(45deg);background:var(--shine);top:38%;left:.4em}
-.idplate.inscribed:after{left:auto;right:.4em}
+.idplate{display:inline-flex;position:relative;justify-content:center;align-items:center;color:var(--rush-ink,#fff);font-size:clamp(1.25rem,10cqh,2.8rem);line-height:1.08;padding:0 12px;text-shadow:0 1px 5px #070626}
 .myTitle{font-weight:700;color:#ffe59a;letter-spacing:.02em;justify-content:center;line-height:1.05;text-align:center;font-size:clamp(.85rem,4.6cqh,1.12rem)}
 .myTitle .ic{font-size:.88em}
 .stage.win>.face{width:min(68cqw,48cqh)}
@@ -782,13 +779,6 @@ button>.cash .coin{flex:none}
 .hit{position:relative}
 .hit .effectIcon{width:90%;height:90%}
 .hit.dj_capybara .ic{position:absolute;right:-13%;top:0;color:#ff99ef;font-size:.76em;animation:musicNote .84s ease-out both}
-.idplate[data-plate="sharky"]{border-radius:50% 20% 20% 50%;background:linear-gradient(0deg,#14547e,#177d80);border-color:#ffd890;clip-path:polygon(0 0,100% 0,95% 21%,99% 32%,93% 52%,97% 65%,92% 74%,100% 100%,0 100%)}
-.idplate[data-plate="raccoon_bandit"]{border:2px dashed #ebc275;background:#704533;transform:rotate(-1deg)}
-.idplate[data-plate="anubis"]{border:3px double #ffdc82;background:linear-gradient(#22599d,#102348);border-radius:60px;--shine:#ffd46e!important}
-.idplate[data-plate="medusa"]{background:linear-gradient(120deg,#0f4e43,#2d7364,#17342a);border-color:#f7cf77}
-.idplate[data-plate="cyber_ronin"]{background:repeating-linear-gradient(45deg,#403650,#403650 5px,#231835 6px,#372948 7px);border-radius:3px;transform:skew(-7deg)}
-.idplate[data-plate="the_lich"]{background:#2a1740;border-style:double;border-width:3px;border-radius:40% 40% 4px 4px}
-.idplate[data-plate="arcade"]{border-radius:0;letter-spacing:.05em;box-shadow:4px 4px 0 #814d9a}
 .record,.fin,.gate,.streaks,.rope,.souls,.lights,.winSeal{position:absolute;pointer-events:none;display:block}
 .record{width:69%;top:8%;border-radius:50%;aspect-ratio:1;background:repeating-radial-gradient(#151126 0 4%,#36264e 5% 6%);z-index:3;animation:vinyl .93s both}
 .record:after{content:"";position:absolute;inset:37%;background:#ff66d9;border:2px solid #eeeaff;border-radius:50%}

@@ -16,8 +16,10 @@
 .rush-player-avatar { display:inline-grid; place-items:center; width:36px; height:36px; flex:0 0 36px; border-radius:50%; background:#354768; font-weight:800; color:#ffda44; position:relative; }
 .rush-player-mini .rush-player-avatar { width:27px; height:27px; flex-basis:27px; font-size:.8rem; }
 .rush-player-copy { display:flex; flex-direction:column; min-width:0; overflow:hidden; }
+.rush-player-copy:has(> [data-rush-plate]) { overflow:visible; padding:2px 3px; gap:2px; align-items:center; }
 .rush-player-name { font-weight:750; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.rush-player-title { color:#bfcbea; font-size:.7rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.rush-player-title { max-width:100%; color:#bfcbea; font-size:.7rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+[data-rush-banner] .rush-player-title { text-shadow:0 1px 2px #070d24, 0 0 4px #070d24; }
 #globalPlayerProgress { flex:0 1 130px; min-width:65px; font-size:.7rem; color:#d7e2ff; }
 #globalPlayerLevel span { display:block; }
 #globalPlayerProgress progress { width:100%; height:5px; accent-color:#35dcd0; display:block; margin-top:4px; }
@@ -29,11 +31,12 @@ body.rush-global-player-active .header-actions .global-progression-chip { displa
 @media(max-width:759px) {
   #globalPlayerBar { margin:0; gap:6px; padding:2px 7px; }
   #globalPlayerProgress { flex:0 0 86px; font-size:.65rem; }
+  #globalPlayerBar:has([data-rush-plate]) #globalPlayerProgress { flex-basis:min(4.75rem,86px); }
   .rush-player-look { padding:2px; }
   .rush-player-look .rush-player-avatar { width:32px; height:32px; flex-basis:32px; }
   #globalPlayerWallet { font-size:.85rem; }
 }
 html[data-discord-layout="pip"] #globalPlayerBar, html[data-discord-layout="pip"] #globalShopButton { display:none!important; }
 
-.home-ranks li .rush-player-mini .rush-player-name { color:inherit; }
+.home-ranks li .rush-player-mini .rush-player-name { color:var(--rush-ink, inherit); }
 .home-ranks li .rush-player-decoration { align-self:center; }
