@@ -111,7 +111,7 @@ try {
         }));
       } else {
         setText({replayTarget:"Target: beat 1,340 points",resultTopic:"Geography · Solo Rush",finalScore:"1,340",resultComparison:"New personal best!",
-          correctTotal:"8",answeredTotal:"10",resultXp:"+80 XP",playAgainButton:"Play Geography again",
+          correctTotal:"8",incorrectTotal:"1",passedTotal:"1",resultXp:"+80 XP",playAgainButton:"Play Geography again",
           duelResultTitle:"You won!",duelResultMessage:"The match is complete.",duelFinalSelfScore:"1,340",
           duelFinalOpponentName:"Maya",duelFinalOpponentScore:"1,220"});
         card.querySelector(".review-link").hidden=false;

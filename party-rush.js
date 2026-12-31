@@ -203,6 +203,50 @@
 
     const rooms = admit && window.createPrivateParty?.({ getContext, admit, enter: room => open(room) });
 
+    // Admission and the lobby share the site shell. Keep match play modal
+    // so the underlying mode controls cannot interrupt a live game.
+    const shell = document.querySelector(".app-shell");
+    const home = dialog.parentNode;
+    const head = dialog.querySelector(".party-head");
+    const sound = head.querySelector("[data-audio-settings]");
+    const lounge = head.querySelector("[data-lounge]");
+    const voice = head.querySelector("[data-voice-host]");
+    const pageOpen = () => dialog.classList.contains("party-page");
+    function setPage(enabled) {
+      if (enabled === pageOpen()) return;
+      if (dialog.open) dialog.close();
+      dialog.classList.toggle("party-page", enabled);
+      document.body.classList.toggle("party-page-active", enabled);
+      if (enabled) {
+        shell.querySelector("footer").before(dialog);
+        $("Audio").append(lounge, voice);
+        voice.textContent = "Leda host";
+        dialog.open = true;
+        $("Leave").focus({preventScroll:true});
+        shell.scrollTop = document.body.scrollTop = 0;
+      } else {
+        sound.before(voice, lounge);
+        voice.textContent = "Leda";
+        $("Share").replaceChildren();
+        home.append(dialog);
+        if (current) dialog.showModal();
+      }
+      document.dispatchEvent(new Event("trivia-rush:party-page"));
+    }
+
+    // On phones the dock is a sibling of the shell.
+    document.addEventListener("click", event => {
+      if (!current || !pageOpen()) return;
+      const link = event.target.closest(".mode-nav-button, .brand, #homeButton, #leaderboardButton");
+      if (!link || link === $("ModeButton")) return;
+      if (current?.socialBusy || current?.pending) {
+        event.stopPropagation();
+        event.preventDefault();
+        return;
+      }
+      reset();
+    }, true);
+
     function available() {
       const { sdk, user } = getContext();
       return Boolean(sdk?.guildId && sdk.instanceId && user?.id && !user.is_anonymous);
@@ -275,6 +319,7 @@
         }
       }
       if (dialog.open) dialog.close();
+      setPage(false);
       roster.reset();
       list.replaceChildren();
       stage.replaceChildren();
@@ -299,7 +344,11 @@
       $("Leave").textContent = "Other modes";
       stage.replaceChildren(el("small","pr-kicker",s.room ? "PRIVATE PARTY" : "DISCORD PARTY"), el("h2","","Joining the lobby…"),
         el("p","",s.room ? "Connecting to your private party…" : "Discord may ask you to confirm your server membership."));
-      dialog.showModal();
+      s.sharedPage = document.body.matches(".trivia-page-active.rush-global-player-active.shared-mode-navigation-ready");
+      if (s.sharedPage) {
+        setPage(true);
+        $("Leave").textContent = "Leave party";
+      } else dialog.showModal();
       window.TriviaRushAudio?.enter("party");
       s.timer = setInterval(() => tick(s), 90);
       void send(s, "join");
@@ -347,7 +396,7 @@
       $("Standings").hidden = false;
       $("Ladder").hidden = !d.climb;
       if (d.climb) climb.ladder($("Ladder"),d);
-      $("ListTitle").textContent = lobby ? "In the party" : reveal ? "Everyone’s answers" : "Standings";
+      $("ListTitle").textContent = lobby ? "Players" : reveal ? "Everyone’s answers" : "Standings";
       const connected = playing(d).filter(p => p.online);
       $("Count").textContent = lobby ? rows.filter(p => p.ready).length + (compactLobby(d) ? " ready" : " / 16") :
         d.phase === "question" ? connected.filter(p => p.locked).length + " / " + connected.length + " in" :
@@ -488,7 +537,7 @@
       const soloFocused = document.activeElement?.matches(".pr-solo-stats summary");
       dialog.dataset.phase = phase;
       dialog.dataset.mode = d.mode || "rush";
-      $("Leave").textContent = inGame(d) ? "Leave" : "Other modes";
+      $("Leave").textContent = inGame(d) ? "Leave" : pageOpen() ? "Leave party" : "Other modes";
       const header = el("div","pr-meta");
       const kicker = el("span","pr-kicker",phase==="lobby" ? (soloStart?"SOLO · ":"UP NEXT · ")+(d.mode==="climb"?"THE CLIMB":"PARTY RUSH") : d.climb ?
         (phase==="final" ? "THE CLIMB" : "THE CLIMB · "+d.number+" / 12") :
@@ -497,7 +546,7 @@
       if (d.solo) kicker.textContent="SOLO · "+kicker.textContent;
       const historyButton = phase==="lobby" && button("Party history","history","party-subtle pr-history-open");
       if (phase==="lobby") {
-        const entry = shop?.lobbyEntry();
+        const entry = !pageOpen() && shop?.lobbyEntry();
         if (entry) header.append(entry);
         if (!mobile && !s.room) header.append(historyButton);
       }
@@ -583,7 +632,13 @@
           const copy = button("Copy code", "copy-code", "party-subtle");
           const line = el("div","pr-private");
           line.append(el("span","private-code",code),copy);
-          body.prepend(line);
+          if (pageOpen()) {
+            // Keep the focused copy button and its confirmation across polls.
+            if (!$("Share").childElementCount) {
+              $("Share").append(el("h3","","Party code"),line);
+              if (navigator.share) line.append(button("Invite","share-code","party-subtle"));
+            }
+          } else body.prepend(line);
         } else body.append(standings.entry(s.lastWin));
         const rules = el("details","pr-rules");
         rules.open = rulesOpen;
@@ -722,6 +777,14 @@
         if (!c && !d.solo) body.append(awards(players,d.number));
       }
       if(phase==="lobby" && estimatesReady()) window.addEstimateVote?.(d,header,body,mobile);
+      if (phase==="lobby" && pageOpen() && !soloStart) {
+        const pick = d.mode==="give_or_take" ? 2 : d.mode==="climb" ? 1 : 0;
+        const leading = body.querySelector('.pr-mode[data-pick="'+pick+'"]');
+        if (leading) {
+          leading.dataset.leading = "";
+          leading.querySelector("small").textContent = "UP NEXT";
+        }
+      }
       stage.replaceChildren(header,body);
       if(phase==="lobby") {
         window.R6?.lobby?.(d);
@@ -854,6 +917,7 @@
         s.lastWin=null;
         s.nextPreview=0;
       }
+      setPage(data.phase === "lobby" && s.sharedPage);
       if(data.estimation || data.phase?.startsWith("estimate_")){
         try {
           if (!data.estimation || !estimatesReady()) return pauseEstimates(s);
@@ -1008,6 +1072,7 @@
           s.panel=null;
           s.stageKey="";
           s.rosterKey="";
+          $("Share").replaceChildren();
           $("Connection").textContent = "Paused";
           roster.reset();
           stage.replaceChildren(el("small","pr-kicker",s.room ? "PRIVATE PARTY" : "DISCORD PARTY"),el("h2","","Party Rush"));
@@ -1158,6 +1223,11 @@
         e.preventDefault();
         return;
       }
+      if (e.key==="Escape" && pageOpen() && !e.repeat && !current?.panel && !current?.socialBusy) {
+        e.preventDefault();
+        askLeave();
+        return;
+      }
       if (e.key!=="Escape" || (!current?.panel && !e.repeat && !current?.socialBusy)) return;
       e.preventDefault();
       if (!e.repeat && current?.panel) closePanel(current);
@@ -1174,6 +1244,13 @@
       const b=event.target.closest("button[data-party]");
       if (!b || b.disabled || !current) return;
       const kind=b.dataset.party;
+      if (kind==="share-code" && current.room) {
+        const s = current;
+        navigator.share({text:"Join my Trivia Rush party with code " + s.room.code}).catch(error => {
+          if (live(s) && error.name !== "AbortError") message("Copy the party code to invite friends.");
+        });
+        return;
+      }
       if (kind==="copy-code" && current.room) {
         const s = current;
         navigator.clipboard?.writeText(s.room.code).then(() => {

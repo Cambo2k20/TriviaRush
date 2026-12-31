@@ -20,7 +20,7 @@ Align the full leaderboard with the page edges. Show the player count with the h
 
 [Desktop lobby styles](../desktop-lobby.css) centre the header, content and footer of Solo, Dailies, Duels and Rankings within the same width. Use Solo’s maximum of 1,140px on the website and 1,220px in the Discord Activity. The Party voting lobby follows the same desktop width. Terms and Privacy use the website maximum and retain a 70ch reading column.
 
-Apply page widths from 760 × 501 CSS pixels, including on tablets. Keep the desktop lobby controls and scrolling rules for fine pointers with hover. Keep games, results, picture in picture and the mobile dock on their existing layouts.
+Apply page widths from 760 × 501 CSS pixels, including on tablets. Keep the desktop lobby controls and scrolling rules for fine pointers with hover. Use these same edges for Solo play and results. During play keep the logo, Leda and Sound above the question and reserve the bottom row for Pass and voice input. Restore the shared navigation and profile on results. Stack the score and replay above the breakdown on phones, keeping delayed rewards below replay. Only separate incorrect answers and passes when all misses have been confirmed. Preserve picture in picture and the mobile dock.
 
 Place the logo on the left and the Shop, Notifications, Rankings, Account, Sound and Leda icons on the right. Put modes below the logo and the player card below the icons. Give the profile a separate line if space is tight. Keep Account accessible from the profile and preserve the full alias, title, level, XP and coins. Keep accessible names on icon buttons.
 
@@ -44,7 +44,7 @@ On wider screens, group the profile, XP and coin balance beside the mode tabs. K
 
 ## Private parties · Phase 1 · 29 December 2026
 
-Keep Party between Solo and Duels. The web dialog offers sign-in or private room controls. In the shared lobby, show a selectable code and Copy code in place of Discord invitations and server standings. Keep Start, all three votes and the first four seats easy to reach.
+Keep Party between Solo and Duels. The web dialog offers sign-in or private room controls. After entry keep the site header, Party tab and profile in place. Group the three games and Start on the left and players, invitations and audio on the right. On phones put Start above the compact roster. Show a selectable code and Copy code for private rooms, with Invite when sharing is available. Keep Discord invitations and server standings in the Activity. Keep Start, all three votes and the first four seats easy to reach.
 
 [Project overview](PROJECT_OVERVIEW.md) · [Game rules](GAME_DESIGN.md) · [Layout issues](KNOWN_ISSUES.md)
 

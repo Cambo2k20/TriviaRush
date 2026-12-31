@@ -53,13 +53,13 @@ assert("answer choices use letter markers", appScript.includes("String.fromCharC
 assert("timer uses a full track and progress ring", html.includes('class="timer-track"') && html.includes('class="timer-progress"'));
 assert("timer starts green before warning states", appScript.includes('elements.timerProgress.style.stroke = "var(--green)"'));
 assert("post-match summary has a dedicated overview", html.includes('class="result-overview"'));
-assert("post-match card uses the compact reference width", /#resultsScreen \.result-card\s*\{[^}]*width:\s*min\(720px,/s.test(styles));
-assert("post-match card keeps actions outside scrolling details", /#resultsScreen \.result-card\s*\{[^}]*flex-direction:\s*column/s.test(styles) && html.includes('class="result-details"'));
+assert("recap shares page width and has a separate breakdown", styles.includes("body.trivia-page-active #resultsScreen.active") &&
+  html.includes('class="solo-summary"') && html.includes('class="solo-breakdown"'));
 assert("hidden retry control cannot be forced visible", /#resultsScreen \.retry-save-button\[hidden\]\s*\{[^}]*display:\s*none\s*!important/s.test(styles));
 const soloResults = html.split('id="resultsScreen"')[1].split("</section>")[0];
 const replayActions = soloResults.split('class="result-actions"')[1].split("</div>")[0];
-assert("solo result actions offer only replay", (replayActions.match(/<button\b/g) || []).length === 1 && replayActions.includes('id="playAgainButton"'));
-assert("result details can scroll without moving the actions", /#resultsScreen \.result-details\s*\{[^}]*overflow-y:\s*auto/s.test(styles));
+assert("solo results offer replay, category selection and rankings", replayActions.includes('id="playAgainButton"') &&
+  replayActions.includes('id="changeCategory"') && soloResults.includes('id="resultLeaderboard"'));
 assert("leaderboard uses a themed category menu backed by its native select", html.includes('id="leaderboardCategorySelect"') && html.includes('id="leaderboardCategoryButton"') && html.includes('id="leaderboardCategoryMenu"') && !html.includes('id="leaderboardCategoryFilters"'));
 assert("leaderboard filters and personal rank share a dashboard row", /leaderboard-dashboard-row[\s\S]*?leaderboard-filter-panel[\s\S]*?currentPlayerRank/s.test(html));
 assert("leaderboard puts medals in the ranked list", !html.includes('id="leaderboardPodium"') && appScript.includes("leaderboard-medal"));

@@ -225,7 +225,10 @@ export async function checkSoloHome(browser, url, topics, capture, desktop = fal
   await tap(party);
   await visible("#partyDialog [data-party=start]");
   assert.deepEqual(await page.evaluate(() => window.joins),[["guild","shared"],["guild","shared"]]);
-  await tap("#partyLeave");
+  assert.equal(await at("#partyModeButton").getAttribute("aria-current"), "page");
+  assert.equal(await at(".app-shell > #partyDialog[open]:not(:modal)").count(), 1);
+  await tap("#homeButton");
+  assert.ok(await at("#partyDialog").isHidden());
   await tap("#soloModeButton");
   await visible(start);
   // Keep the server challenge smoke test independent of the retired Solo shortcut.
