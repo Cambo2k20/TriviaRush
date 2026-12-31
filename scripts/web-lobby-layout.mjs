@@ -146,9 +146,14 @@ try {
 
   async function checkNameplates() {
     const desktop = page.viewportSize();
-    await page.setViewportSize({ width: 390, height: 844 });
+    const phone = { width: 390, height: 844 };
+    await page.setViewportSize(phone);
     const header = page.locator("#globalPlayerProfile .rush-player-name");
     const ownRank = page.locator("#homeRankList .is-player .rush-player-name");
+    const settlePlate = () => header.evaluate(async n => {
+      // Border and glow can still be transitioning across the desktop breakpoint.
+      await Promise.allSettled(n.getAnimations().filter(a => a instanceof CSSTransition).map(a => a.finished));
+    });
     const artwork = node => {
       const css = getComputedStyle(node);
       const diamond = side => getComputedStyle(node, side).backgroundColor;
@@ -160,7 +165,8 @@ try {
     assert.ok(plates.includes("plate_wanted"));
     for (const plate of [...plates, "neon_rush", "arcade"]) {
       await page.evaluate(id => {
-        Object.assign(window.testLook, { plate: id, colour: "gold" });
+        Object.assign(window.testLook, { plate: id, colour: "gold",
+          portrait: "portrait_tartan_terror", frame: "frame_best_in_show" });
         window.rushWardrobe.open(null, () => {}, "style", () => true);
       }, plate);
       const preview = page.frameLocator("#rushCollection iframe").locator(".stage.profile .idplate");
@@ -179,9 +185,34 @@ try {
       assert.deepEqual(await ownRank.evaluate(artwork), expected, plate + " ranking");
       assert.equal(await ownRank.textContent(), "You");
       assert.ok(await header.evaluate(n => n.scrollWidth <= n.clientWidth && n.offsetHeight < 2 * parseFloat(getComputedStyle(n).lineHeight)), plate);
+      // Keep the cosmetic equipped while showing only its ink in the desktop web header.
+      await page.setViewportSize(desktop);
+      await settlePlate();
+      const plain = await header.evaluate(n => {
+        const style = getComputedStyle(n);
+        return [n.dataset.rushPlate, style.color, style.backgroundImage, style.backgroundColor,
+          style.borderTopStyle, style.boxShadow, style.transform, style.clipPath, style.paddingLeft,
+          getComputedStyle(n, "::before").content, getComputedStyle(n, "::after").content];
+      });
+      assert.deepEqual(plain, [plate, expected.ink, "none", "rgba(0, 0, 0, 0)",
+        "none", "none", "none", "none", "0px", "none", "none"], plate + " desktop header");
+      assert.deepEqual(await ownRank.evaluate(artwork), expected, plate + " desktop ranking");
       if (plate === "plate_wanted") {
+        await measure(1819, 843, 24);
+        const profile = page.locator("#globalPlayerProfile");
+        const name = await header.boundingBox();
+        const title = await profile.locator(".rush-player-title").boundingBox();
+        const portrait = await profile.locator(".rush-player-avatar").boundingBox();
+        const badge = await profile.locator(".rim .brass").boundingBox();
+        assert.ok(Math.abs(name.x - title.x) < 1 && title.y >= name.y + name.height - 1, "left-aligned title below alias");
+        assert.ok(portrait.width >= 44 && badge.width >= 15 && badge.x + badge.width < name.x, "portrait and badge");
+        assert.equal(await profile.locator("[data-rush-banner]").getAttribute("data-rush-banner"), "aurora");
+        assert.ok(await header.evaluate(n => parseFloat(getComputedStyle(n).fontSize) < 20), "smaller desktop alias");
+        await measure(desktop.width, desktop.height, 16);
         // Exercise the Activity CSS without calling Discord or signing in.
         await page.evaluate(() => { document.documentElement.dataset.discordHost = "activity"; });
+        await settlePlate();
+        assert.deepEqual(await header.evaluate(artwork), expected, "Activity keeps the equipped plate");
         for (const width of [320, 360, 760, 1024, 1497]) {
           await page.setViewportSize({ width, height: 760 });
           const fits = await header.evaluate(async n => {
@@ -196,8 +227,10 @@ try {
           assert.ok(fits, "Activity nameplate and mode tabs at " + width);
         }
         await page.evaluate(() => { document.documentElement.dataset.discordHost = "browser"; });
-        await page.setViewportSize({ width: 390, height: 844 });
       }
+      await page.setViewportSize(phone);
+      await settlePlate();
+      assert.deepEqual(await header.evaluate(artwork), expected, plate + " restored after desktop resize");
     }
     await page.evaluate(() => {
       Object.assign(window.testLook, { plate: "unknown", colour: "mint" });

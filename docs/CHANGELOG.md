@@ -1,5 +1,9 @@
 # Trivia Rush changelog
 
+## Desktop website player card · Pending integration
+
+The website header shows a larger portrait and Best in Show badge. The smaller player name and title sit directly on the banner beside the level, XP and coin balance. Equipped nameplates remain visible in My Style, rankings, Party, mobile layouts and the Discord Activity.
+
 ## Desktop lobbies · 31 December 2026
 
 The website and Discord Activity now centre Solo, Dailies, Party voting and Duels in a narrower frame. Wide Discord windows share a single toolbar. Long names and larger text get more room. Select the player card to open Account. Phones, touch layouts and matches keep their previous design.

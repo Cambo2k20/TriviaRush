@@ -264,6 +264,93 @@
         & .topbar #globalPlayerProfile { flex-grow: 1; }
       }
 
+      /* Website header only. Keep the equipped plate on the alias so a
+         resize restores it on mobile without another profile request. */
+      & .topbar:where([data-discord-host="browser"] *) #globalPlayerBar {
+        --portrait-size: clamp(40px, 1.92rem, 50px);
+        gap: max(10px, .58rem);
+        padding: 0 max(12px, .6rem) 0 0;
+        background: linear-gradient(115deg, #0c1931, #101738 66%, #13183c);
+
+        & #globalPlayerProfile {
+          display: flex;
+          align-self: stretch;
+          border-radius: 13px 0 0 13px;
+        }
+        & .rush-player-look {
+          width: 100%;
+          border-radius: inherit;
+          padding-block: max(12px, .63rem);
+          padding-inline: max(13px, .66rem) 1.65rem;
+          gap: max(15px, .75rem);
+        }
+        & .rush-player-look[data-rush-banner] {
+          mask-image: linear-gradient(to left, transparent, black 1.6rem);
+        }
+        /* Keep the lettering readable over the brighter landscape art. */
+        & [data-sky] { --name-shade: #06132bc9; }
+        & [data-rush-banner] .rush-player-copy::before {
+          content: "";
+          position: absolute;
+          inset: 0;
+          z-index: -1;
+          background: linear-gradient(90deg, transparent, var(--name-shade, #06132b66) 34% 82%, transparent);
+        }
+        & .rush-player-avatar {
+          width: var(--portrait-size);
+          height: var(--portrait-size);
+          flex-basis: var(--portrait-size);
+        }
+        /* The thistle is part of the Best in Show frame's SVG. */
+        & .rim .brass {
+          transform-box: fill-box;
+          transform-origin: center;
+          transform: translate(4px, -4px) scale(1.45);
+        }
+        & .rush-player-copy { align-items: flex-start; padding: 0; gap: 0; }
+        & .rush-player-name {
+          font: 800 max(14px, .78rem)/1.48 "Baloo 2", sans-serif;
+          letter-spacing: -.025em;
+          text-align: left;
+          padding: 0;
+          border: 0;
+          background: none;
+          box-shadow: none;
+          text-shadow: none;
+          transform: none;
+          clip-path: none;
+          &::before, &::after { content: none; }
+        }
+        & .rush-player-title { font-size: max(11px, .53rem); color: #d1e0f0; text-shadow: none; }
+        & #globalPlayerProgress {
+          flex-basis: max(98px, 5.1rem);
+          min-width: max-content;
+          font-size: max(12px, .625rem);
+          font-weight: 680;
+          line-height: 1.2;
+          color: var(--text);
+        }
+        & #globalPlayerLevel span {
+          margin-top: .1rem;
+          font-size: max(11px, .54rem);
+          font-weight: 500;
+          color: #b7c8e4;
+        }
+        & #globalPlayerProgress progress { height: 5px; margin-top: 5px; }
+        & #globalPlayerWallet {
+          font-size: max(14px, .76rem);
+          font-weight: 740;
+          padding-left: max(12px, .7rem);
+          min-height: 44px;
+        }
+        & #globalPlayerWallet::before { height: 85%; }
+        & #globalPlayerWallet .rush-coin-mark {
+          width: max(16px, .76rem);
+          height: max(16px, .76rem);
+          font-size: max(12px, .54rem);
+        }
+      }
+
       /* Solo shares the page scroll with the header and footer. Each
          topic keeps whole words, including Entertainment at larger sizes. */
       & #startScreen.home-screen-v2.active {
