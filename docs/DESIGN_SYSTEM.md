@@ -1,12 +1,12 @@
 # Trivia Rush design system
 
-## Player nameplates
+## Player appearance
 
-My Style, Party seats and rankings share [the nameplate artwork](../nameplates.css). Use the catalogue ID in `data-rush-plate` and the equipped name colour in `data-rush-colour` on the alias alone. Keep titles, rank numbers, scores and controls outside the plate. Allow space for both diamonds on small cards and preserve the word **You** on a player's own ranking.
+Use the same hierarchy in the [header and public player rows](../global-player.css), Party, shop and My Style on the website and in Discord. Adapt size, spacing and wrapping to the available space. Keep the portrait and frame prominent. Set the smaller alias directly on the banner in its equipped colour and place the quieter title beneath it. Align both to the left in rows and centre them under a portrait in stacked previews. Shade bright artwork behind text. Keep rank, score, level, XP, status and wallet separate. Preserve **You** on the player's own ranking.
 
-Use the same visual design on the website and in Discord. Adapt size, spacing and wrapping to the available space on desktops, tablets and phones. In the [shared player header](../global-player.css), show the alias in its equipped colour directly on the banner. Leave the plate equipped for other views. Left-align the title below the name. Give the portrait and frame room, including the gold thistle on Best in Show. Shade bright banners behind the lettering and keep the level, XP and wallet clear of the artwork.
+[Nameplates](../nameplates.css) add a short two-colour accent on the leading edge of the card or below the name in a centred preview. Use the catalogue ID in `data-rush-plate` and the equipped colour in `data-rush-colour` on the alias. Leave the name itself free of boxes, diamonds, rotation and glow. Removing a plate clears its accent and leaves the chosen name colour intact. Keep space for frame details, including the Best in Show thistle.
 
-Below 22rem of phone header space, move the level, XP and progress bar below the profile and wallet. Keep both tap targets at least 44px high. Allow long names to wrap and check Start above the dock with enlarged text and Discord insets. Run `npm run build:cloudflare` and `node scripts/web-lobby-layout.mjs` to compare the shared header, My Style and the Solo ranking after changing or removing a plate.
+Below 22rem of phone header space, move the level, XP and progress bar below the profile and wallet. Keep both tap targets at least 44px high. Allow long names to wrap and check Start above the dock with enlarged text and Discord insets. Run `npm run build:cloudflare` and `node scripts/web-lobby-layout.mjs` to compare the header, My Style and Solo rankings after changing or removing a plate. Check the Party seats and shop with `node scripts/shop-layout-test.mjs`.
 
 ## Desktop lobbies
 

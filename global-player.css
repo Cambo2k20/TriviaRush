@@ -1,5 +1,5 @@
 /* The header has the same artwork and controls in the Activity and on the web.
-   Party seats and ranking rows keep their own compact nameplates. */
+   Compact identities use the same portrait, ink and title treatment. */
 #globalPlayerBar[hidden], #globalShopButton[hidden], .rush-player-decoration[hidden], .rush-player-original[hidden] { display:none!important; }
 html[data-discord-layout="pip"] #globalPlayerBar, html[data-discord-layout="pip"] #globalShopButton { display:none!important; }
 body.rush-global-player-active .header-actions .global-progression-chip { display:none!important; }
@@ -52,17 +52,23 @@ body.rush-global-player-active .header-actions .global-progression-chip { displa
   padding-inline: max(13px, .66rem) var(--banner-space);
   gap: max(15px, .75rem);
 }
-.rush-player-look[data-rush-banner] {
+:is(.rush-player-look, .rush-player-mini)[data-rush-banner] {
+  --rush-sky-x: calc(100% - var(--banner-space) / 2);
   mask-image: linear-gradient(to left, transparent, black var(--banner-space));
 }
-/* Shade the lettering more on the brighter illustrated landscapes. */
-.rush-player-look[data-sky] { --name-shade: #06132bc9; }
-.rush-player-look[data-rush-banner] .rush-player-copy::before {
+:is(.rush-player-look, .rush-player-mini)[data-sky] { --name-shade: #06132bc9; }
+:is(.rush-player-look, .rush-player-mini)[data-rush-banner] .rush-player-copy::before {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
   background: linear-gradient(90deg, transparent, var(--name-shade, #06132b66) 34% 82%, transparent);
+}
+/* Keep the moon and planet at the fading edge, clear of the lettering. */
+:is(.rush-player-look, .rush-player-mini)[data-rush-banner="galaxy"]::after {
+  top: 35%;
+  opacity: .45;
+  transform: translate(-50%, -50%) rotate(-26deg) scale(.54);
 }
 .rush-player-avatar {
   display: inline-grid;
@@ -77,35 +83,24 @@ body.rush-global-player-active .header-actions .global-progression-chip { displa
   color: #ffda44;
 }
 /* The thistle is part of the Best in Show frame's SVG. */
-#globalPlayerProfile .rim .brass {
+:is(.rush-player-avatar, .pr-avatar) .rim .brass {
   transform-box: fill-box;
   transform-origin: center;
   transform: translate(4px, -4px) scale(1.45);
 }
-.rush-player-copy { display: flex; flex-direction: column; min-width: 0; }
-#globalPlayerProfile .rush-player-copy { align-items: flex-start; }
+.rush-player-copy { display: flex; flex-direction: column; min-width: 0; align-items: flex-start; text-align: left; }
 #globalPlayerProfile :is(.rush-player-name, .rush-player-title) {
   max-width: 100%;
   overflow-wrap: anywhere;
   white-space: normal;
   text-shadow: none;
 }
-/* Leave the equipped plate in the profile data, but show only the name
-   and its chosen colour on the header banner. */
-#globalPlayerProfile .rush-player-name {
+.rush-player-name {
   font: 800 max(14px, .78rem)/1.48 "Baloo 2", sans-serif;
   letter-spacing: -.025em;
-  text-align: left;
-  padding: 0;
-  border: 0;
-  background: none;
-  box-shadow: none;
-  transform: none;
-  clip-path: none;
-  &::before, &::after { content: none; }
 }
+.rush-player-title { font-size: max(11px, .53rem); line-height: 1.2; color: #d1e0f0; }
 #globalPlayerProfile .long-player-name .rush-player-name { text-wrap: balance; }
-#globalPlayerProfile .rush-player-title { font-size: max(11px, .53rem); line-height: 1.2; color: #d1e0f0; }
 
 #globalPlayerProgress {
   /* WebKit needs the width when measuring the whole card at max-content. */
@@ -226,12 +221,49 @@ body.rush-global-player-active .header-actions .global-progression-chip { displa
 
 /* Public identity beside rankings, friends and duel results. */
 .rush-player-decoration { min-width:0; max-width:100%; display:inline-block; vertical-align:middle; }
-.rush-player-mini { --portrait-size:27px; padding:2px 5px; gap:8px; border-radius:9px; }
-.rush-player-mini .rush-player-avatar { font-size:.8rem; }
-.rush-player-mini .rush-player-copy { overflow:hidden; }
-.rush-player-mini .rush-player-copy:has(> [data-rush-plate]) { overflow:visible; padding:2px 3px; gap:2px; align-items:center; }
-.rush-player-mini .rush-player-name { font-weight:750; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.rush-player-mini .rush-player-title { max-width:100%; color:#bfcbea; font-size:.7rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.rush-player-mini[data-rush-banner] .rush-player-title { text-shadow:0 1px 2px #070d24, 0 0 4px #070d24; }
+.rush-player-mini {
+  --portrait-size: 28px;
+  --banner-space: 18px;
+  padding: 6px var(--banner-space) 6px 10px;
+  gap: 10px;
+  border-radius: 9px;
+}
+.rush-player-mini .rush-player-avatar { font-size: .8rem; }
+.rush-player-mini .rush-player-copy { overflow: hidden; }
+.rush-player-mini :is(.rush-player-name, .rush-player-title) {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rush-player-mini .rush-player-name { line-height: 1.25; }
 .home-ranks li .rush-player-mini .rush-player-name { color:var(--rush-ink, inherit); }
 .home-ranks li .rush-player-decoration { align-self:center; }
+
+/* The decorated card supplies its own portrait. Keep the initial for plain rows. */
+.social-compact-row:has(.rush-player-mini) > .social-avatar { display: none; }
+.social-compact-copy:has(.rush-player-mini) { grid-column: 1 / 3; gap: 1px; }
+.social-compact-copy:has(.rush-player-mini) .social-status-copy { padding-inline-start: 48px; }
+
+/* Line up both scores when one name has a portrait and a title. */
+#duelResultsScreen .duel-final-scores > div {
+  container: duel-score / inline-size;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 1fr auto;
+  align-items: center;
+}
+#duelResultsScreen .rush-player-mini .rush-player-avatar { overflow: visible; }
+@container duel-score (width < 9rem) {
+  #duelResultsScreen .rush-player-mini {
+    width: 100%;
+    flex-direction: column;
+    gap: 5px;
+    padding: 7px 6px 4px;
+    mask-image: none;
+  }
+  #duelResultsScreen .rush-player-copy { width: 100%; align-items: center; text-align: center; }
+  #duelResultsScreen .rush-player-mini :is(.rush-player-name, .rush-player-title) {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}

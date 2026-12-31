@@ -76,7 +76,7 @@ Open **Shop** next to the lobby balance or from **Account → Rush Coins**. Prev
 
 Purchases stay with the account. Choose **Equip now** or open **Collection** later. Wear one style in each slot together with your chosen title. Switching styles and restoring each default are free. You can still wear an item if it leaves the shop or spending is paused.
 
-Friends see your chosen styles beside your alias in the party lobby. Your collection, purchases and balance stay private. A new game closes the shop. Cosmetics leave questions, scores, lifelines, XP and titles unchanged.
+Nameplates add a small two-colour accent to your card and leave your chosen name colour visible. Friends see your chosen styles beside your alias in the party lobby. Your collection, purchases and balance stay private. A new game closes the shop. Cosmetics leave questions, scores, lifelines, XP and titles unchanged.
 
 ## Where to check rewards
 

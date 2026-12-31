@@ -306,11 +306,7 @@
           gap: 8px;
         }
         & .home-ranks li > :is(.rush-player-decoration, span:nth-child(2)) { min-width: 0; }
-        & .rush-player-mini { padding: 2px 6px; gap: 6px; }
-        & .rush-player-mini .rush-player-copy { gap: 1px; padding: 0 2px; }
-        & .rush-player-mini .rush-player-name { line-height: 1.2; }
-        & .rush-player-mini .rush-player-title { line-height: 1.1; font-size: .65rem; }
-        & .rush-player-mini .rush-player-avatar { width: 24px; height: 24px; flex-basis: 24px; }
+        & .rush-player-mini { padding-block: 5px; }
 
         & .home-category-browser {
           border: 0;
@@ -543,13 +539,13 @@
       & #partyStage { gap: var(--lobby-row); min-width: 0; }
       & #partyStage .pr-body { gap: clamp(8px, 1.75dvh, 16px); }
       & #partyStage .pr-body h2 { font-size: clamp(28px, 4.5dvh, 42px); line-height: 1.12; }
-      & #partyPlayers .party-row { padding-block: 7px; gap: 7px; }
+      & #partyPlayers .party-row { padding-block: 7px; gap: 10px; }
       & #partyPlayers .pr-row-copy strong {
         max-height: none;
         height: auto;
         white-space: normal;
         overflow-wrap: anywhere;
-        text-align: center;
+        text-align: left;
         text-wrap: balance;
       }
       & #partyPlayers .pr-row-copy { min-width: 0; }
