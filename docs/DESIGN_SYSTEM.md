@@ -12,7 +12,7 @@ Dailies uses the shared header, selected gold mode tab and normal page scrolling
 
 On wider screens, group the profile, XP and coin balance beside the mode tabs. Keep the weekly strip and Past dailies calendar consistent. Show a teal tick for a ranked finish, a purple loop for practice and a gold outline for today. Preserve both marks on the same date. Include text labels for assistive technology and show ranked and practice status separately for each mode.
 
-## Private parties · Phase 1 · Awaiting release
+## Private parties · Phase 1 · 29 December 2026
 
 Keep Party between Solo and Duels. The web dialog offers sign-in or private room controls. In the shared lobby, show a selectable code and Copy code in place of Discord invitations and server standings. Keep Start, all three votes and the first four seats easy to reach.
 
@@ -22,7 +22,7 @@ Design for a player who is listening to friends while a clock runs. During a que
 
 ## R6 · 27 December 2026
 
-R6 uses three choices in the existing lobby. The estimate screen keeps the slider stable between server polls. Characters, My Style, goals and purchases share a separate same-origin view. Load it on demand and close it on account change or match start. Use the original shop in picture-in-picture.
+R6 uses three choices in the existing lobby. The estimate screen keeps the slider stable between server polls. Characters, My Style, goals and purchases share a separate same-origin view. Load it on demand and close it on account change or match start. In Discord picture-in-picture, [Shop](../shop.js) closes and refuses to open. Return to the expanded view to browse or buy.
 
 Show unlocked characters before locked ones in the Characters row, character search and My Style. Featured keeps catalogue order within each group. A–Z sorts each group by name. Closest ranks locked characters by progress and keeps unlocked ones in featured order. Open on a new unlock, the equipped character or the first card, in that order.
 

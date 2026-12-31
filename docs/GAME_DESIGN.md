@@ -12,7 +12,7 @@ Each permanent account gets one ranked attempt in each of two five-question chal
 
 In **Past dailies**, choose a published date before today and practise either mode, even after a ranked finish. The original five questions and timers apply. Resume a practice run or play again after finishing it. The latest practice result is private. Practice cannot use a ranked attempt, earn rewards, repair a missed streak day or change a leaderboard.
 
-## Private parties · Phase 1 · Awaiting release
+## Private parties · Phase 1 · 29 December 2026
 
 From **Party**, sign in and choose **Create party** or enter a code. Play alone or vote with up to 16 ready players. Private rooms use the same three games, late spectators, host transfer and rematch rules as the Activity. Private scores stay separate from Discord server standings. [Details](private-parties.md).
 
@@ -24,6 +24,9 @@ Scores, attempts and deadlines belong to the server. A reconnect resumes the ser
 | --- | --- | --- | --- |
 | Party Rush | 1–16 | Chase a solo high score or win two rounds against friends | 15 seconds per question |
 | The Climb | 1–16 | Bank a prize or clear all 12 steps, alone or as a team | 45 seconds per step |
+| Give or Take | 1–16 | Score up to 5,000 across five estimates | 20 seconds per estimate |
+| Daily Trivia | One ranked attempt per player per UTC day | Play the same five questions | 15 seconds per question |
+| Give or Take Daily | One ranked attempt per player per UTC day | Estimate the same five values | 20 seconds per estimate |
 | Daily server challenge | One attempt per player | Beat the server on the same five questions | 15 seconds per question |
 | Solo | 1 | Set a personal best | 60 seconds total |
 | Live duel | 2 | Beat an opponent playing at the same time | 30, 60 or 90 seconds |
@@ -112,7 +115,7 @@ Correct easy, medium and hard answers earn **10, 15 and 25** XP respectively in 
 
 ## Shared Discord lobby
 
-After sign-in and any recovery prompt, players in the same server Activity enter one lobby. The first eligible player hosts. The host can change when someone leaves or loses connection. **Other modes** returns to the regular menu. On phones, **Party** reopens the same room. On wider screens, choose **Discord party**.
+After sign-in, recovery and invitations take priority. In a shared server Activity with friends present, the game opens Party automatically. A lone player can open **Party** manually. The first eligible player hosts. The host can change when someone leaves or loses connection. **Other modes** returns to the regular menu. On phones and desktop, **Party** reopens the same room.
 
 On phones, **Up next** shows the server’s current choice. A tick marks your own vote. The first four cards prioritise you, the host and the first Party Rush picker. Tap a card or **View party** for the complete list, full names, titles and player actions. The extra count includes anyone watching. The ready count only includes players taking part.
 
@@ -127,7 +130,7 @@ On phones, **Up next** shows the server’s current choice. A tick marks your ow
 
 Party Rush always deals three rounds of three questions. Choose a category before each round. Score 100 for each correct answer, up to 100 for speed and 50 for every third consecutive correct answer. There are no fastest-player bonuses or round wins. Solo picks leave the multiplayer rotation untouched.
 
-In The Climb, make every selection yourself. Confirm the answer or wait for the timer. All 12 steps, checkpoints, banking and lifelines work as they do for a team. **Play again** immediately starts a fresh attempt in either mode. **Back to lobby** lets friends join the next game. If the player leaves, spectators return to the lobby.
+In The Climb, make every selection yourself. Confirm the answer or wait for the timer. All 12 steps, checkpoints, banking and lifelines work as they do for a team. Give or Take has five estimates. **Play again** immediately starts a fresh solo attempt in any of the three games. **Back to lobby** lets friends join the next game. If the player leaves, spectators return to the lobby.
 
 **My solo stats** shows this server’s completed solo attempts. Party Rush accuracy includes timeouts across all nine questions per run. Climb progress tracks the highest step cleared even if the prize falls back to a checkpoint. A bank counts as a finish. An abandoned run does not. The timed Solo game on Home, multiplayer history, session standings and XP are independent.
 

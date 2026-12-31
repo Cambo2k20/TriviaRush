@@ -13,7 +13,10 @@ process.env.TRIVIA_RUSH_LOCAL_SUPABASE_KEY = "mobile-layout-only";
 const { server, url } = await startLocalServer({port:0});
 let browser;
 try {
-  browser = await chromium.launch({channel:"chrome",headless:true});
+  browser = await chromium.launch({
+    ...(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH ? {executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH} : {channel:"chrome"}),
+    headless:true,args:["--mute-audio","--disable-gpu","--disable-background-networking"]
+  });
   const page = await browser.newPage({viewport:{width:390,height:704},locale:"en-GB",
     isMobile:true,hasTouch:true,deviceScaleFactor:2,reducedMotion:"reduce",serviceWorkers:"block"});
   page.setDefaultTimeout(5000);
@@ -114,7 +117,7 @@ try {
         card.querySelector(".review-link").hidden=false;
         (card.querySelector(".result-details") || card.querySelector(".result-card")).scrollTop=0;
         const receipt=screen==="resultsScreen" ? {pending:false,total:10,items:[{reason:"solo_finish",amount:10}]} :
-          {pending:false,total:40,items:[{reason:"duel_win",amount:15},{reason:"first_win",amount:25}]};
+          {pending:false,total:20,items:[{reason:"duel_win",amount:20}]};
         window.renderRushReward(card.querySelector(".wallet-result"),receipt);
       }
     };
@@ -290,6 +293,9 @@ try {
         await noOverflow(".screen.active .result-card, .screen.active .result-details");
         const y=async selector=>(await at(".screen.active "+selector).boundingBox()).y;
         assert.ok(await y(".wallet-result")>await y(".result-actions"));
+        const wallet = await at(".screen.active .wallet-result").innerText();
+        assert.match(wallet,id==="resultsScreen" ? /\b10 Rush Coins/i : /\b20 Rush Coins/i);
+        assert.doesNotMatch(wallet,/first win/i);
         if (id==="resultsScreen") assert.ok(await y("#resultXp")>await y(".result-actions"));
       }
     }

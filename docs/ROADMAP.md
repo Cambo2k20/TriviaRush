@@ -1,16 +1,20 @@
 # Trivia Rush roadmap
 
-## [R7A recovery](r7a.md) · Release candidate
+## [R7A recovery](r7a.md) · 30 December 2026
 
-Track FIX-001 through FIX-004 and the remaining R7 work in the [main backlog](https://github.com/Cambo2k20/TriviaRush/issues/126). The release still needs integration review and real device verification. The Sport correction is tracked separately as FIX-013.
+[R7A](https://github.com/Cambo2k20/TriviaRush/pull/131) shipped with Solo recovery and Party settlement. [R7B](https://github.com/Cambo2k20/TriviaRush/pull/134) covered rewards and audio, [R7C](https://github.com/Cambo2k20/TriviaRush/pull/135) covered duels and estimates, [R7D](https://github.com/Cambo2k20/TriviaRush/pull/137) covered question quality and [R7E](https://github.com/Cambo2k20/TriviaRush/pull/138) clarified progression. The [Sport correction](https://github.com/Cambo2k20/TriviaRush/pull/132) shipped separately.
 
-## Private parties · Phase 1 · Awaiting release
+## R7F · Verification · 31 December 2026
+
+See [release evidence and remaining device checks](r7f.md). Track changes in the [main backlog](https://github.com/Cambo2k20/TriviaRush/issues/126). The Climb banking study needs three evenings of voluntary choices. Keep the current reward rates and room limits while gathering evidence.
+
+## Private parties · Phase 1 · 29 December 2026
 
 Phase 1 adds standalone private rooms with manual code entry. A universal Home, linked identities, shared invite links and joining an existing Discord Activity from the browser remain proposals.
 
 [Project overview](PROJECT_OVERVIEW.md) · [Known issues](KNOWN_ISSUES.md) · [Release history](CHANGELOG.md)
 
-**Last reviewed 26 December 2026.** The [question bank](QUESTION_STANDARDS.md#question-bank) contains 2,000 cards across 16 categories, including 40 hard questions per category. Phase 7A covers historical review accuracy, lobby layout and release checks. Further ideas below are proposals.
+**Last reviewed 31 December 2026.** The [core bank](QUESTION_STANDARDS.md#question-bank) has 2,100 cards across 16 categories, including 42 hard questions per category. The numbered Phase 7A and the R7A recovery release are separate milestones.
 
 ## R6 · 27 December 2026
 
@@ -30,7 +34,8 @@ The rewards roadmap uses R1 to R6 to distinguish it from the earlier numbered re
 | R4 | [Shop and collection with 12 permanent cosmetics](GAME_DESIGN.md#shop-and-collection) | [Delivered](https://github.com/Cambo2k20/TriviaRush/pull/104) with [spending enabled](wallet.md#r4-rollout) |
 | R5a–d | [20 achievement titles and three rotating goals](achievements.md) | [Preview release](https://github.com/Cambo2k20/TriviaRush/pull/109). Tracking enabled. Goal payments off. |
 | R5e | [Party reliability](qa-r5e.md), mobile fixes and 16 voiced corrections | Private Discord launch confirmed. Group games simulated. [Play with friends](r5e-playtest.md) before deciding on bonus payments. |
-| R6 | Shop expansion, sponsored trophies and optional reputation messages | Proposed |
+| R6 | Give or Take, earned portraits and matching cosmetic sets | [Delivered](https://github.com/Cambo2k20/TriviaRush/pull/122) |
+| Unscheduled | Sponsored trophies and optional reputation messages | Proposed |
 
 Initial playtest feedback was positive on 26 December. The R5e trial covers the new goals separately. Keep all scoring rules and all three Climb lifelines independent of a player's wallet.
 
@@ -57,7 +62,7 @@ Initial playtest feedback was positive on 26 December. The R5e trial covers the 
 | Star Wars | Choose a fifteenth category with 100 questions and optional narration for each prompt and choice | [#82](https://github.com/Cambo2k20/TriviaRush/pull/82) · [Practice sets](QUESTION_STANDARDS.md#star-wars-playtest) |
 | Quieter match audio | Hear softer cues and steady music as the timer runs down, with no countdown ticks over Leda’s choices | [#84](https://github.com/Cambo2k20/TriviaRush/pull/84) |
 | Phase 7B · Rematches and narration | Carry category picks across races, replay either party mode by consent, see session standings and choose Leda’s reading, speed and replay | [#85](https://github.com/Cambo2k20/TriviaRush/pull/85) · [Rematch tests](../scripts/party-rematch-test.mjs) |
-| Single-player Discord lobby | Play either mode alone and track private stats in each server | [#88](https://github.com/Cambo2k20/TriviaRush/pull/88) · [Solo lobby tests](../scripts/party-solo-test.mjs) |
+| Single-player Discord lobby | Play Party Rush or The Climb alone and track private stats in each server | [#88](https://github.com/Cambo2k20/TriviaRush/pull/88) · [Solo lobby tests](../scripts/party-solo-test.mjs) |
 | Mobile redesign · M0 to M3 | Reach Start above the bottom bar, see four players in the lobby and play Solo for a category best | [Frame](https://github.com/Cambo2k20/TriviaRush/pull/105) · [Lobby](https://github.com/Cambo2k20/TriviaRush/pull/106) · [Solo](https://github.com/Cambo2k20/TriviaRush/pull/107) |
 
 Phase numbers have been reused. The second independent assessment called its social proposals “Phase 4”. The historical `phase-5-*` guides cover earlier progression and challenge work. Use the milestone **name** and linked change when comparing plans.
@@ -78,7 +83,7 @@ The [private collection](GAME_DESIGN.md#rivalries-and-awards) compares only play
 
 ## Implemented · British English voice
 
-[Leda](solo-voice-playtest.md) uses 6,722 distinct recordings for the 2,000 questions and their choices. The ten preview readings take 59.7 seconds before feedback. Preserve early interruption and the 60-second Solo timer. Follow up with desktop and mobile Discord sessions to check voice balance during calls, mute, reconnects, poor connections and fallback.
+[Leda](solo-voice-playtest.md) uses 7,023 distinct recordings for the 2,100 questions and their choices. The ten preview readings take 59.7 seconds before feedback. Preserve early interruption and the 60-second Solo timer. Follow up with desktop and mobile Discord sessions to check voice balance during calls, mute, reconnects, poor connections and fallback.
 
 ## Match audio follow-up
 
@@ -92,7 +97,7 @@ These are planning estimates for a small friend group. They are open to revision
 | --- | --- | --- | --- |
 | Beaten-score alerts | Let a player know when a record changes | Medium | Agree on opt-in alert limits |
 | Fairer Pass, shared fastest bonus or double points in the final round | Test tactical choices and comebacks | Small per experiment | Trial one change at a time against [current rules](GAME_DESIGN.md) |
-| Closest-number questions, server packs or Daily Climb | Add variety after repeated games | Larger | Prototype one format and review content quality, fairness and moderation needs |
+| Server packs or Daily Climb | Add variety after repeated games | Larger | Prototype one format and review content quality, fairness and moderation needs |
 
 ## Before choosing the next release
 
@@ -102,7 +107,7 @@ These are planning estimates for a small friend group. They are open to revision
 
 ### IDEA-002 — shared progression and customisation
 
-Implementation candidate: global player header and wallet, collection access outside Party, equipped cosmetics on ranking/social/duel cards, and refreshed balance after existing authoritative receipts. No new earning rules or catalogue items. Requires review, migration and authorised release; do not mark live before verification. Discord web sign-in remains a separate proposal.
+[The shared header, wallet and identity](https://github.com/Cambo2k20/TriviaRush/pull/127) shipped on 30 December. Verify the layout on physical devices. Standalone Discord sign-in remains a separate proposal.
 
 ### Dailies · 30 December 2026
 

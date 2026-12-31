@@ -1,5 +1,9 @@
 # Trivia Rush known issues
 
+## R7F · Verification
+
+The [local exercise](r7f.md) measures Party requests and lock contention with simulated players. It cannot establish hosted capacity. Keep the 16-player ceiling. Real Discord sound, device switching and phone keyboards remain separate checks.
+
 ## R7E · Playtesting
 
 Verify that returning players recognise the lobby level as global and can find their next category title. Observe voluntary banking and continuation choices over three evenings with existing rates. Record the step, checkpoint, lifelines, group size and reasons for decisions without player identifiers. Separate terminal misses from protected retries and earlier games from sessions with earnings enabled. A simulated payout comparison cannot establish how players choose. Keep bonus activation and any economy change separate.
@@ -12,9 +16,9 @@ The bank scan is automated. Remaining review flags need individual editorial dec
 
 `npm run test:r7c` covers delayed duel responses, final review, membership and access, rematches, voting and a simulated phone keyboard. The shared stage uses the visible viewport. Verify real Discord keyboard resizing, safe areas, source links and a two-account reconnect on iOS and Android separately. Expanding a question does not pause the 30-second result screen.
 
-## [R7A recovery](r7a.md) · Release candidate
+## [R7A recovery](r7a.md) · 30 December 2026
 
-Unsignalled clients can play Rush and The Climb. They need to reopen on the current build for Give or Take. The server timer continues while a screen is unavailable. Verify real Discord cache refresh, reconnect and background recovery on desktop, iPhone and Android before rollout.
+Unsignalled clients can play Rush and The Climb. They need to reopen on the current build for Give or Take. The server timer continues while a screen is unavailable. Verify real Discord cache refresh, reconnect and background recovery on desktop, iPhone and Android.
 
 ## Dailies · 30 December 2026
 
@@ -24,13 +28,13 @@ Dailies needs current Discord membership for Server scores. The first schedule e
 
 The first eligible practice date is 30 December 2026, available from 31 December at 00:00 UTC once the change is deployed. Verify the header in a real Discord Activity and test leaving and resuming practice across devices.
 
-## Private parties · Phase 1 · Awaiting release
+## Private parties · Phase 1 · 29 December 2026
 
-Before release, check a real Discord Activity alongside a private game on Safari and an installed web app. Test locking the phone, backgrounding, a second device and switching accounts. A party code stays valid until the room expires. Create a fresh room if the code has been passed on.
+Check a real Discord Activity alongside a private game on Safari and an installed web app. Test locking the phone, backgrounding, a second device and switching accounts. A party code stays valid until the room expires. Create a fresh room if the code has been passed on.
 
 [Project overview](PROJECT_OVERVIEW.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md)
 
-**Updated 26 December 2026.** The B and N labels refer to the independent reviews. The second review covered [#69](https://github.com/Cambo2k20/TriviaRush/pull/69). The evidence below comes from the repository. Live Discord checks are listed separately.
+**Updated 31 December 2026.** The B and N labels refer to the independent reviews. The second review covered [#69](https://github.com/Cambo2k20/TriviaRush/pull/69). The evidence below comes from the repository. Live Discord checks are listed separately.
 
 ## R6 · 27 December 2026
 
@@ -106,7 +110,7 @@ Record platform, viewport, number of players, phase, expected and actual behavio
 | N3 | Visible party cards now contribute to private per-server question history. Participants can review completed games through [private party history](../supabase/migrations/20261218095611_party_history.sql). Earlier games have no backfill. |
 | B14 | A verified interrupted registration can be recovered when the account carries the matching admin-created marker. [Sign-up tests](../tests/discord-signup.test.ts) cover this guard. Older unmarked accounts need separate investigation. |
 | B26, N10 | [Responsive fixes](../discord-responsive.css) and [lifeline styles](../party-rush.css) shipped in [#71](https://github.com/Cambo2k20/TriviaRush/pull/71). Repeat the [viewport checks](DESIGN_SYSTEM.md) after layout changes. |
-| N6, N12 | The shared lobby is for Discord servers. The first player can start either game alone, invite someone or choose Other modes. Direct messages and the web use the regular menu. |
+| N6, N12 | The shared lobby is for Discord servers. The first player can start any of the three games alone, invite someone or choose Other modes. The web and installed app offer private parties by code. |
 
 ## Test coverage to watch
 
