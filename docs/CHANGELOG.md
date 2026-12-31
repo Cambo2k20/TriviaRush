@@ -1,6 +1,6 @@
 # Trivia Rush changelog
 
-## Shared player card · Pending integration
+## Shared player card · 31 December 2026
 
 The website and Discord now share one player card. The larger portrait and Best in Show badge sit beside the smaller name and title on the banner. Narrow phones move the level and XP below the profile and coin balance. Equipped nameplates remain visible in My Style, rankings and Party seats.
 
