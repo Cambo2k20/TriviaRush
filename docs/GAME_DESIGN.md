@@ -1,5 +1,9 @@
 # How Trivia Rush plays
 
+## One player across Discord and the web
+
+Signing in with a linked Discord account restores the original profile, wallet, inventory, XP, friends and Daily history. Linking adds a way to sign in to an existing player. A new Discord player starts separately. Preserve separate guest or conflicting accounts. The website login grants no server or Activity privileges.
+
 ## R7B · Shop and rewards
 
 Review the current total before confirming a purchase. A price or availability change requires a new confirmation. Pausing purchases still allows players to try on styles. The first eligible server Daily per UTC day counts for Solar Eclipse if perfect. An incomplete or ineligible pack does not use that opportunity. A character announcement stays with its original result. Give or Take’s FX control leaves music and narration unchanged.

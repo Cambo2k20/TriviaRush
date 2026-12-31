@@ -12,3 +12,7 @@ verify_jwt = false
 # one-time Discord authorization code before accessing a player's account.
 [functions.discord-auth]
 verify_jwt = false
+
+[functions.discord-web-auth]
+# Auth checks the supplied Supabase session on every request, including guests.
+verify_jwt = false

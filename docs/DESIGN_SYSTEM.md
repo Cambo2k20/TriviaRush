@@ -1,5 +1,9 @@
 # Trivia Rush design system
 
+## Website account actions
+
+Place the indigo Discord action above the email tabs in Account. Keep the current player and account number visible during confirmation. Show the verified Discord username and a clear cancel option. Keep the standalone controls out of the Activity, account setup and password recovery.
+
 ## R7E · Account progress
 
 Use **Global Level** in the shared header and **Global Lv** in compact lobby rows. Allow XP to wrap below the level on a phone. Keep the category level, XP remaining and next title together under Mastery. The account reward guide opens inline, is keyboard accessible and leaves existing wallet and title controls in place. Group goals name both eligible modes in the account and result views.

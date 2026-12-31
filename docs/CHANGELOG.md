@@ -1,5 +1,9 @@
 # Trivia Rush changelog
 
+## Website Discord sign-in · 31 December 2026
+
+Added **Continue with Discord** and explicit email-account linking, one-time confirmations, cancellation and a separate-window return option. Existing links resolve through the same player lookup as the Activity. The change includes a [database and Edge Function rollout](web-discord.md).
+
 ## Dailies · Audio and feedback · 31 December 2026
 
 Ranked and practice Dailies use the in-game Leda controls and match soundtrack. Trivia reads the visible choices in order. Give or Take reads only the question and uses its regular spotlight, accuracy cues and score animation. Equipped answer effects follow a confirmed correct or exact answer. Leaving, finishing or failing to load returns to Lounge. Give or Take multiplayer also switches tracks for the whole game.

@@ -204,6 +204,7 @@ Apply only missing migrations from `supabase/migrations/` in timestamp order. Th
 56. `20261230222433_r7d_rotation_and_question_sources.sql` adds a per-server rotation counter, updates the existing estimate deal and open functions, and corrects seven source records. Back up both functions and affected rows first. Apply as one transaction in a quiet window before the Party client. The earlier client accepts the existing conflict code. No new RPC, grant, Edge Function or job.
 57. `20261230234056_core_depth_questions.sql` appends 100 questions to the 16 active categories. First back up the bank and distribution and verify the 301 additional Leda files on the Worker. Check all 2,000 previous IDs and slots after upgrading. Never load the full seed into a populated service.
 58. `20261230234057_core_fact_spacing.sql` links the two reviewed same-fact pairs in the private draw functions. Back up both previous functions. Run `node scripts/core-fact-spacing-test.mjs` and repeat with `--upgrade`. Check the two links and private permissions after applying.
+59. `20261231022700_discord_web_confirmations.sql` adds service-only, expiring confirmation digests. Apply before deploying `discord-web-auth` with its shared player resolver. Verify the [website redirect, identity and recovery checks](docs/web-discord.md) before publishing the client.
 
 For lobby updates, publish the frontend after the database changes. Relaunch open Discord Activities to load the new lobby. Use `supabase/seed.sql` only when setting up a fresh local database.
 

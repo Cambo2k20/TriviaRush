@@ -1,5 +1,9 @@
 # Trivia Rush project overview
 
+## Website Discord sign-in
+
+On the standalone [game](https://playtriviarush.com/), **Account → Continue with Discord** resolves the same player ID as the Activity. A signed-in email player can use **Link Discord** after verifying the password. See [account rules, rollout and rollback](web-discord.md).
+
 ## Dailies · 30 December 2026
 
 Dailies is the first mode. On a fresh launch a signed-in player with a ranked challenge left opens the Dailies page. Players who have finished both start on Solo. Invitations, active games and shared Discord sessions take priority.
