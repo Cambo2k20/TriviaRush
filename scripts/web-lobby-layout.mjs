@@ -14,9 +14,8 @@ const browser = await chromium.launch({
     ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH } : { channel: "chrome" })
 });
 
-try {
-  const page = await browser.newPage({ locale: "en-GB", reducedMotion: "reduce", serviceWorkers: "block" });
-  const errors = [];
+const errors = [];
+async function installFixture(page) {
   page.on("pageerror", e => errors.push(e.message));
   page.setDefaultTimeout(10000);
   await page.routeWebSocket("**/*", socket => socket.close());
@@ -65,6 +64,11 @@ try {
       }
     }) };
   }, topics);
+}
+
+try {
+  const page = await browser.newPage({ locale: "en-GB", reducedMotion: "reduce", serviceWorkers: "block" });
+  await installFixture(page);
 
   async function measure(width, height, textSize) {
     await page.setViewportSize({ width, height });
@@ -84,13 +88,17 @@ try {
       const name = el("#globalPlayerProfile .rush-player-name");
       fits(name, "clipped name");
       fits(el("#globalPlayerProfile"), "clipped banner");
+      fits(el("#globalPlayerProfile .rush-player-title"), "clipped title");
+      const profile = box("#globalPlayerProfile"), wallet = box("#globalPlayerWallet");
+      const xp = box("#globalPlayerProgress");
+      if (profile.right > wallet.left || profile.height < 44 || wallet.height < 44) failures.push("profile or wallet target");
+      if (xp.top < profile.bottom && (xp.left < profile.right || xp.right > wallet.left)) failures.push("XP overlaps account or wallet");
+      if (getComputedStyle(name, "::before").content !== "none" || getComputedStyle(name).backgroundImage !== "none") failures.push("header plate");
       const letters = document.createRange();
       letters.selectNodeContents(name);
       if (!location.search && letters.getClientRects().length > 1) failures.push("short name split");
       if (innerWidth < 760) {
         if (getComputedStyle(document.documentElement).getPropertyValue("--lobby-width")) failures.push("desktop rules on phone");
-        const profile = box("#globalPlayerProfile"), wallet = box("#globalPlayerWallet");
-        if (profile.right > wallet.left || profile.height < 44 || wallet.height < 44) failures.push("profile or wallet target");
         if (box("#globalPlayerBar").bottom > box("#modeNavigation").top) failures.push("profile overlaps tabs");
         if (box("#startButton").bottom > box("body > .header-actions").top) failures.push("Start behind dock");
         return failures;
@@ -150,10 +158,18 @@ try {
     await page.setViewportSize(phone);
     const header = page.locator("#globalPlayerProfile .rush-player-name");
     const ownRank = page.locator("#homeRankList .is-player .rush-player-name");
-    const settlePlate = () => header.evaluate(async n => {
-      // Border and glow can still be transitioning across the desktop breakpoint.
-      await Promise.allSettled(n.getAnimations().filter(a => a instanceof CSSTransition).map(a => a.finished));
-    });
+    const checkHeader = async (plate, ink) => {
+      const plain = await header.evaluate(n => {
+        const css = getComputedStyle(n);
+        return {
+          plate: n.dataset.rushPlate, ink: css.color, image: css.backgroundImage, fill: css.backgroundColor,
+          edge: css.borderTopStyle, glow: css.boxShadow, transform: css.transform, clip: css.clipPath,
+          left: getComputedStyle(n, "::before").content, right: getComputedStyle(n, "::after").content
+        };
+      });
+      assert.deepEqual(plain, { plate, ink, image: "none", fill: "rgba(0, 0, 0, 0)", edge: "none",
+        glow: "none", transform: "none", clip: "none", left: "none", right: "none" }, plate + " header");
+    };
     const artwork = node => {
       const css = getComputedStyle(node);
       const diamond = side => getComputedStyle(node, side).backgroundColor;
@@ -181,21 +197,12 @@ try {
       }
       await page.evaluate(() => window.rushWardrobe.close());
       await page.locator(`#homeRankList .is-player [data-rush-plate="${plate}"]`).waitFor();
-      assert.deepEqual(await header.evaluate(artwork), expected, plate + " header");
+      await checkHeader(plate, expected.ink);
       assert.deepEqual(await ownRank.evaluate(artwork), expected, plate + " ranking");
       assert.equal(await ownRank.textContent(), "You");
       assert.ok(await header.evaluate(n => n.scrollWidth <= n.clientWidth && n.offsetHeight < 2 * parseFloat(getComputedStyle(n).lineHeight)), plate);
-      // Keep the cosmetic equipped while showing only its ink in the desktop web header.
       await page.setViewportSize(desktop);
-      await settlePlate();
-      const plain = await header.evaluate(n => {
-        const style = getComputedStyle(n);
-        return [n.dataset.rushPlate, style.color, style.backgroundImage, style.backgroundColor,
-          style.borderTopStyle, style.boxShadow, style.transform, style.clipPath, style.paddingLeft,
-          getComputedStyle(n, "::before").content, getComputedStyle(n, "::after").content];
-      });
-      assert.deepEqual(plain, [plate, expected.ink, "none", "rgba(0, 0, 0, 0)",
-        "none", "none", "none", "none", "0px", "none", "none"], plate + " desktop header");
+      await checkHeader(plate, expected.ink);
       assert.deepEqual(await ownRank.evaluate(artwork), expected, plate + " desktop ranking");
       if (plate === "plate_wanted") {
         await measure(1819, 843, 24);
@@ -213,26 +220,26 @@ try {
         await measure(desktop.width, desktop.height, 16);
         // Exercise the Activity CSS without calling Discord or signing in.
         await page.evaluate(() => { document.documentElement.dataset.discordHost = "activity"; });
-        await settlePlate();
-        assert.deepEqual(await header.evaluate(artwork), expected, "Activity keeps the equipped plate");
         for (const width of [320, 360, 760, 1024, 1497]) {
           await page.setViewportSize({ width, height: 760 });
+          await checkHeader(plate, expected.ink);
           const fits = await header.evaluate(async n => {
             await document.fonts.ready;
             await Promise.allSettled(document.getAnimations().filter(a => a instanceof CSSTransition).map(a => a.finished));
             const tabs = document.querySelector("#modeNavigation");
             const nav = tabs.getBoundingClientRect();
             const bar = document.querySelector("#globalPlayerBar").getBoundingClientRect();
+            const badge = document.querySelector("#globalPlayerProfile .brass").getBoundingClientRect();
             return n.scrollWidth <= n.clientWidth && tabs.scrollWidth <= tabs.clientWidth + 1
+              && badge.width >= 12 && badge.right < n.getBoundingClientRect().left
               && (nav.right <= bar.left || bar.bottom <= nav.top);
           });
-          assert.ok(fits, "Activity nameplate and mode tabs at " + width);
+          assert.ok(fits, "Activity player card and mode tabs at " + width);
         }
         await page.evaluate(() => { document.documentElement.dataset.discordHost = "browser"; });
       }
       await page.setViewportSize(phone);
-      await settlePlate();
-      assert.deepEqual(await header.evaluate(artwork), expected, plate + " restored after desktop resize");
+      await checkHeader(plate, expected.ink);
     }
     await page.evaluate(() => {
       Object.assign(window.testLook, { plate: "unknown", colour: "mint" });
@@ -257,9 +264,20 @@ try {
     }
     if (!query) await checkNameplates();
     await page.evaluate(() => { document.documentElement.dataset.discordHost = "activity"; });
-    for (const size of [[1497,760,16], [1280,720,16], [1180,680,16], [980,680,16], [844,560,16], [1497,760,20]]) {
+    for (const size of [[1497,760,16], [1280,720,16], [1180,680,16], [980,680,16], [844,560,16], [1497,760,20],
+      [320,640,16], [375,704,20], [390,844,16]]) {
       await measure(...size);
     }
+    // Fit the whole alias and preserve the Start button with Discord's insets.
+    await page.evaluate(() => {
+      document.documentElement.style.setProperty("--discord-safe-area-inset-top", "48px");
+      document.documentElement.style.setProperty("--discord-safe-area-inset-bottom", "34px");
+    });
+    await measure(320, 640, 20);
+    await page.evaluate(() => {
+      document.documentElement.style.removeProperty("--discord-safe-area-inset-top");
+      document.documentElement.style.removeProperty("--discord-safe-area-inset-bottom");
+    });
     await page.evaluate(() => { document.documentElement.dataset.discordHost = "browser"; });
     await measure(1536,864,16);
   }
@@ -283,14 +301,32 @@ try {
   await page.locator("#soloModeButton").click();
   await page.locator("#startScreen.active #startButton").waitFor();
   // A rotated phone or tablet can be wider than the desktop breakpoint.
-  const touch = await browser.newPage({ hasTouch: true, viewport: { width: 1024, height: 768 } });
-  await touch.route("**/*", route => route.abort());
-  await touch.setContent('<!doctype html><html data-discord-host="activity"><body></body></html>');
-  await touch.addStyleTag({ path: "dist/desktop-lobby.css" });
-  assert.equal(await touch.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--lobby-width")), "");
+  const touch = await browser.newPage({ hasTouch: true, reducedMotion: "reduce", serviceWorkers: "block" });
+  await installFixture(touch);
+  await touch.goto(origin);
+  await touch.locator("#globalPlayerProfile [data-rush-plate]").waitFor();
+  for (const host of ["browser", "activity"]) {
+    await touch.evaluate(h => { document.documentElement.dataset.discordHost = h; }, host);
+    for (const [width, height] of [[320,640], [390,844], [844,390], [768,1024], [1024,768]]) {
+      await touch.setViewportSize({ width, height });
+      const valid = await touch.evaluate(async () => {
+        await document.fonts.ready;
+        await Promise.allSettled(document.getAnimations().filter(a => a instanceof CSSTransition).map(a => a.finished));
+        const bar = document.querySelector("#globalPlayerBar");
+        const name = bar.querySelector(".rush-player-name");
+        const title = bar.querySelector(".rush-player-title");
+        return !getComputedStyle(document.documentElement).getPropertyValue("--lobby-width")
+          && getComputedStyle(name, "::after").content === "none" && getComputedStyle(name).boxShadow === "none"
+          && Math.abs(name.getBoundingClientRect().left - title.getBoundingClientRect().left) < 1
+          && bar.scrollWidth <= bar.clientWidth + 1 && bar.getBoundingClientRect().right <= innerWidth + 1
+          && [...bar.querySelectorAll("button")].every(b => b.offsetHeight >= 44 && b.scrollWidth <= b.clientWidth + 1);
+      });
+      assert.ok(valid, host + " touch player card at " + width);
+    }
+  }
   await touch.close();
   assert.deepEqual(errors, []);
-  console.log("PASS website lobby, 40 text and viewport cases, My Style nameplates, rankings, profile, Dailies and Duels tabs");
+  console.log("PASS shared web and Activity player card, phone and tablet touch, My Style plates, rankings, Dailies and Duels");
 } finally {
   await browser.close();
 }

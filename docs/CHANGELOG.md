@@ -1,8 +1,8 @@
 # Trivia Rush changelog
 
-## Desktop website player card · Pending integration
+## Shared player card · Pending integration
 
-The website header shows a larger portrait and Best in Show badge. The smaller player name and title sit directly on the banner beside the level, XP and coin balance. Equipped nameplates remain visible in My Style, rankings, Party, mobile layouts and the Discord Activity.
+The website and Discord now share one player card. The larger portrait and Best in Show badge sit beside the smaller name and title on the banner. Narrow phones move the level and XP below the profile and coin balance. Equipped nameplates remain visible in My Style, rankings and Party seats.
 
 ## Desktop lobbies · 31 December 2026
 
