@@ -1,6 +1,6 @@
 # Trivia Rush decision log
 
-## [R7A recovery](r7a.md) · Release candidate
+## [R7A recovery](r7a.md) · 30 December 2026
 
 A v2 request alone cannot distinguish a working Give or Take screen from an older Party client. Check readiness per connection and freeze the eligible roster after any wait. Use the existing server grading transaction for unattended fifths. Resolve uncertain Solo submissions with the same request ID and an authoritative read.
 
@@ -12,7 +12,7 @@ Use one runtime switch for both challenges. Reuse the game controls with separat
 
 Only ranked finishes affect the streak, daily progress and leaderboards. Use server UTC to open published packs for practice after their day ends. Keep the latest practice run per account, day and mode. A new run replaces that review after completion. Check the run number before accepting a replay or answer so a delayed request cannot change another run.
 
-## Private parties · Phase 1 · Awaiting release
+## Private parties · Phase 1 · 29 December 2026
 
 Keep one game controller and server state machine. Discord proves membership and selects the Activity instance. Web players present a private code once for a room-specific grant. Never create artificial Discord links or Daily memberships. [Access model](private-parties.md).
 
@@ -32,11 +32,11 @@ Friends in one call should be able to open the Activity and find each other with
 
 The first arrival can wait or invite a friend. **Other modes** lets them play separately. A ready, connected player can vote. Among modes tied for the most votes, the host’s pick wins if it is tied for first. Otherwise Party Rush wins if tied for first. The remaining tie goes to the choice of the earliest joiner who voted for a leader. With no votes, Party Rush wins. Only the host starts play. Preserve the vote and the host's ability to leave when changing the lobby.
 
-## D02 · Keep two distinct ways to play together
+## D02 · Three ways to play together
 
-**Accepted · [Party Rush](../party-rush.js) and [The Climb](../the-climb.js)**
+**Accepted · [Party Rush](../party-rush.js), [The Climb](../the-climb.js) and [Give or Take](../estimate.js)**
 
-Party Rush rewards a quick individual decision. A player's first tap locks and other players see the answer only at the reveal. The Climb gives the team time to discuss, change suggestions and rotate responsibility for the final choice. The captain can take the current prize or risk falling back to a checkpoint.
+Party Rush rewards a quick individual decision. A player's first tap locks and other players see the answer only at the reveal. The Climb gives the team time to discuss, change suggestions and rotate responsibility for the final choice. The captain can take the current prize or risk falling back to a checkpoint. Give or Take scores each player by numerical accuracy and reveals the source after estimates close.
 
 The [12-step ladder](../data/climb-ladder.json) ends at 100,000. Each step replaces the previous prize. Steps 4 and 8 protect 100 and 2,000. A change to prizes must keep the server, display, fixture and [outcome tests](../scripts/climb-test.mjs) aligned.
 
@@ -171,7 +171,7 @@ Keep full readings at the original speed by default. Question-only narration req
 
 ## D21 · Single-player Discord runs
 
-One verified host can play either mode. A solo start expects exactly one ready seat. A group start expects at least two. Freeze that choice under the room lock so a disconnect or a late join cannot change which stats receive a result. A solo rematch keeps spectators out and the host can return to the lobby to bring them in.
+One verified host can play any of the three lobby games. A solo start expects exactly one ready seat. A group start expects at least two. Freeze that choice under the room lock so a disconnect or a late join cannot change which stats receive a result. A solo rematch keeps spectators out and the host can return to the lobby to bring them in.
 
 Use all nine Party Rush questions for comparable high scores. Remove fastest-player bonuses and round wins. Keep the full Climb ladder. Record a summary per player, server and mode at the last reveal or bank. This keeps attempts separate from multiplayer results and avoids retaining a list of solo answers. Unlinking Discord removes these summaries.
 

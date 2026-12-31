@@ -8,11 +8,11 @@ The [Dailies page](daily-hub-foundation.md) sits beside Solo, Party and Duels. I
 
 Past dailies lets signed-in players revisit earlier published packs. A separate practice record preserves the player's ranked history. Open the calendar from the streak panel.
 
-## Private parties · Phase 1 · Awaiting release
+## Private parties · Phase 1 · 29 December 2026
 
 The standalone browser and installed web app can open private parties from **Party**. Discord opens the server lobby when other players are already in the Activity. A lone player can choose **Party** to start one. See [room access and release checks](private-parties.md).
 
-Trivia Rush is a quiz game for friends in a Discord voice call. Play alone for a personal best in any lobby mode. With friends, open the same Activity, meet in the lobby and vote for a race or a co-operative game. The browser version supports Solo, duels and private parties.
+Trivia Rush is a quiz game for friends in a Discord voice call. Play alone for a personal best in any lobby mode. With friends, open the same Activity, meet in the lobby and vote for Party Rush, The Climb or Give or Take. A private web party has the same three games.
 
 Design first for **2–4 friends**, check a group of six, and protect the existing 16-player limit. A successful evening means a player can join, understand their next action and play another game without organising a new room.
 
@@ -85,6 +85,7 @@ Use Node.js 22 to match [CI](../.github/workflows/verify.yml). Run commands from
 | Install pinned dependencies and run the main suite | `npm ci` followed by `npm test` |
 | Check committed migration history against main and guard private files | `npm run test:integration -- <full-main-SHA>` |
 | Exercise migrations with PGlite | `npm run test:baseline` |
+| Check full startup, rematches, rewards and local load | [R7F verification](r7f.md) · `npm run report:reliability` |
 | Recheck party eligibility, Climb tallies, rematch controls and keyboard focus | `npm run test:r5e` (also runs in `npm test`) · [QA01–QA04](qa-r5e.md) |
 | Check browser flows and the distribution boundary | `npm run test:frontend` and `npm run test:cloudflare` |
 | Exercise real scheduled Solo settlement with Docker | `npm run test:solo-cron` |

@@ -1,6 +1,6 @@
 # Party and timed Solo recovery · R7A
 
-Candidate for [FIX-001 through FIX-004](https://github.com/Cambo2k20/TriviaRush/issues/126). This change needs a separate release decision.
+[Released on 30 December](https://github.com/Cambo2k20/TriviaRush/pull/131) for [FIX-001 through FIX-004](https://github.com/Cambo2k20/TriviaRush/issues/126). The steps below document the original rollout.
 
 ## Player behaviour
 
@@ -41,4 +41,4 @@ If the scheduler stalls, inspect its job history and repair the failing pass. Th
 - `npm run test:r7a` runs synthetic database checks including populated upgrade, mixed clients, solo and group results, a failed archive, rejoin, rematches and private access.
 - `npm run build:cloudflare` then `npm run test:lobby` exercise the shipped client, blocked scripts, render failures, retry limits, lost replies and hanging requests. The fault tests use local SQL and simulated accounts.
 - `npm run test:solo-cron` provisions disposable native PostgreSQL with pg_cron. It waits for real executions and overlaps transactions for settlement, lobby admission and Solo.
-- Before release verify a real Discord call, a second device, iPhone and Android. Include stale tabs, backgrounding during the fifth answer, rotation, returning to a private room and replay. Track these separately from synthetic sessions.
+- Verify a real Discord call, a second device, iPhone and Android. Include stale tabs, backgrounding during the fifth answer, rotation, returning to a private room and replay. Track these separately from synthetic sessions.

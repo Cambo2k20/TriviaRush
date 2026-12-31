@@ -22,7 +22,7 @@ npm run test:baseline
 
 The reset applies `supabase/migrations/` in order and then runs
 `supabase/seed.sql`. The seed contains only game-mode and level reference rows,
-the 14 category rows, and the 1,400-question bank.
+the 16 category rows and the 2,100-question core bank.
 
 ## Verify automatic Solo results
 

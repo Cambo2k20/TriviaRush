@@ -1,6 +1,6 @@
 # Trivia Rush
 
-Trivia Rush is a browser-based trivia game with 15 controlled question categories, solo rush games, live duels, turn-based challenges, leaderboards and opt-in notifications.
+Trivia Rush is a quiz game for the web and Discord. Play Dailies, Solo, Party or Duels. The shared lobby offers Party Rush, The Climb and Give or Take.
 
 ## Project guides
 
@@ -14,7 +14,7 @@ For parallel development, check the [integration board](https://github.com/Cambo
 
 ## Current state
 
-- 2,000 sourced questions across 16 categories, each with 40 hard questions. Geography, History, Mythology and Science have 140 cards each. The other categories have 120 each. Players can turn on narration for the question and choices.
+- [2,100 sourced questions across 16 categories](docs/QUESTION_STANDARDS.md#question-bank), each with 42 hard questions. Players can turn on narration for the question and choices.
 - Server-owned question order, clocks, answer validation, streaks and scoring.
 - Solo, live 1v1 and asynchronous turn-based play. New rounds favour unseen questions, then older ones. Live duels deal the deck at join so both players’ histories count.
 - Answer choices shuffle once per round and stay fixed through retries and reconnects. Both players in a duel see the same options.
@@ -23,7 +23,7 @@ For parallel development, check the [integration board](https://github.com/Cambo
 - Installable PWA with in-app notifications and optional Web Push.
 - Global and category progression are implemented and covered across solo, live-duel and turn-based flows.
 
-## Private parties · awaiting release
+## Private parties
 
 On the website or installed web app, choose **Party** and sign in. Create a party or enter a friend’s code. [Room access and testing](docs/private-parties.md) cover the three shared games and the separate Discord path.
 
@@ -31,7 +31,7 @@ On the website or installed web app, choose **Party** and sign in. Create a part
 
 Permanent players can open **Account → Rush Coins** for their balance, pending status and ten latest transactions. R2 adds [match rewards](docs/GAME_DESIGN.md#rush-coins) and a private breakdown at the finish. The migrations leave earnings off until the database owner enables them. Game points and XP keep their existing rules. See [wallet operations](docs/wallet.md).
 
-Open **Shop** beside the lobby balance or in **Account → Rush Coins** to preview [12 cosmetics](docs/GAME_DESIGN.md#shop-and-collection). Confirm a purchase, then choose **Equip now** to show the item in the lobby. **Collection** holds owned styles and a free default in every slot. Spending has its [own switch](docs/wallet.md#r4-rollout).
+Open **Shop** beside the lobby balance or in **Account → Rush Coins** to browse [the collection and the original 12 cosmetics](docs/GAME_DESIGN.md#shop-and-collection). Confirm a purchase, then choose **Equip now** to show the item in the lobby. **Collection** holds owned styles and a free default in every slot. Spending has its [own switch](docs/wallet.md#r4-rollout).
 
 ## Titles and goals
 
@@ -39,19 +39,21 @@ Choose **Account → Titles & goals** to explore 80 mastery titles, [20 achievem
 
 ## Discord parties
 
-Open Trivia Rush in a Discord server to join the party for that Activity instance. The game handles a saved Solo game, duel or nickname prompt first. The first active player hosts. If the host leaves or loses connection, another player takes over. Select **Other modes** to go Home and **Discord party** to rejoin from Home or Online. Guests, direct messages and the standalone site keep the regular menu.
+In a shared Discord server Activity, opening the game with friends present takes you to Party after any recovery, direct link or nickname prompt. If you arrive alone, choose **Party** to open the room. The first eligible player hosts. Another player takes over if the host disconnects. Choose **Other modes** to leave the lobby and **Party** to rejoin.
 
 **Playing alone** · Pick Party Rush (Versus) to chase a high score over nine questions. Choose all three categories and earn speed and streak bonuses. The Climb gives you all 12 steps, the three lifelines and the choice to bank your prize. **Play again** starts a new solo run immediately. Choose **Back to lobby** to play with friends who arrived during the run.
 
-**My solo stats** in the lobby and solo results tracks both modes in this Discord server. See games, high scores, averages, accuracy and best streak, plus Climb progress, summits and banks. These totals are separate from the timed Solo mode on Home. Solo finishes never award multiplayer wins, XP, server records or party awards.
+**My solo stats** tracks Party Rush and The Climb separately from timed Solo. Give or Take keeps its own estimate history. A solo run cannot earn a multiplayer win. See [XP and coins](docs/GAME_DESIGN.md#where-to-check-rewards) for the rules by mode.
 
-**Playing with friends** · **Vote for a game** by selecting Party Rush or The Climb. Each player gets one vote and can change it until the host starts. The game with the most votes wins. The host breaks ties with their vote. Without a deciding vote the default is Party Rush. Both games support 2–16 players and spectators.
+**Playing with friends** · Vote for Party Rush, The Climb or Give or Take. Each ready player can change their vote until the host starts. The leading mode wins. Among tied leaders, the host’s vote takes priority, then Party Rush, then the earliest joining player who voted for a leader. With no votes the default is Party Rush. All three games allow up to 16 active players plus spectators subject to room availability.
+
+**Give or Take** · Estimate five values alone or with friends. Use the slider or type a number within 20 seconds. Each estimate can earn up to 1,000 points. Open the review after the last reveal to compare your answers with the sources.
 
 **Multiplayer Party Rush** supports 2–16 players. Choose **Sit out** to watch. Late arrivals watch until the next game. Pick order carries across matches in the same room. Players without a turn go first in join order, then whoever picked least recently. Each round skips disconnected players. Choose one of three categories within 12 seconds or the server picks for you. Each round has one easy, one medium and one hard question in that order. Everyone sees the same choices and has 15 seconds per question. Answers lock on the first tap and appear together when all connected players answer or time runs out. Choosing Leave removes a player from the count immediately. A lost connection shows as Reconnecting after 16 seconds. Returning players keep their seats and scores.
 
 In solo and multiplayer Party Rush, answers appear for one second and standings appear for three seconds between rounds.
 
-A correct answer earns 100 points plus up to 100 for speed. The fastest correct answer earns another 25 and every third consecutive correct answer earns 50. The sole leader in points for a round wins it. A tied round awards no win. Win two rounds to finish early. After three rounds, the most round wins take the match. Total points break a tie and equal totals share the place. The host can return everyone to the lobby or wait for the automatic return after 30 seconds. Scores belong to this party game and do not award XP or affect existing leaderboards.
+A correct answer earns 100 points plus up to 100 for speed. The fastest correct answer earns another 25 and every third consecutive correct answer earns 50. The sole leader in points for a round wins it. A tied round awards no win. Win two rounds to finish early. After three rounds, the most round wins take the match. Total points break a tie and equal totals share the place. The host can return everyone to the lobby or wait for the automatic return after 30 seconds. Party points decide that match. Eligible answers can earn category XP independently.
 
 **Play again** in a multiplayer game starts a fresh game of the same mode as soon as all connected competitors agree. At least two are required. Anyone can withdraw their own vote while waiting. Spectators can join at the next lobby. Open **Session standings** in the lobby or results to see wins, games, accuracy and best streak for Party Rush in this room.
 

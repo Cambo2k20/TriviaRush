@@ -1,5 +1,9 @@
 # Trivia Rush changelog
 
+## R7F · Reliability and performance · 31 December 2026
+
+Added a two-player browser test through a complete Give or Take rematch. The mobile Duel receipt now matches the 20-coin win. Added a [local Party benchmark and verification report](r7f.md). The client, database, rewards and room limits are unchanged.
+
 ## Core question expansion · 31 December 2026
 
 Added 100 voiced questions across the existing 16 categories. All 2,000 earlier cards keep their IDs and answer positions. UK Leda covers 7,023 distinct lines. Solo, Duels, Party Rush and The Climb now space out the two pairs confirmed to test the same fact. Daily challenges, scoring, rewards and existing deals are unchanged.
@@ -28,7 +32,7 @@ Purchases refresh the wallet and use the current offer. Party effects follow con
 
 The badminton question now specifies the 2026 rules and the losing score. Leda reads the revised question with the existing choices. The answer, difficulty and historical results stay the same.
 
-## [R7A recovery](r7a.md) · Release candidate
+## [R7A recovery](r7a.md) · 30 December 2026
 
 Added connection checks and limited retries for Give or Take, background settlement after the last lock, and recovery for lost timed Solo answers and Passes. The two migrations must precede the matching client.
 
@@ -40,15 +44,15 @@ Added the full Dailies page, daily results and resumption using the existing Sol
 
 Added Past dailies for both challenges, separate practice results and a calendar showing ranked and practice activity together. The shared player bar now sits beside the mode tabs on wider screens.
 
-## Consistent app icons · Awaiting release
+## Consistent app icons · 30 December 2026
 
 The web install icons, Apple Touch Icon and browser favicon now use the original Discord stopwatch and question mark artwork. Android maskable icons use extra navy padding. No changes to gameplay, the Discord application icon or in-game header artwork.
 
-## Desktop party navigation · Awaiting release
+## Desktop party navigation · 29 December 2026
 
 Discord desktop now uses the same Solo, Party and Duels tabs as phones. Party reopens the existing Activity room. The extra Discord party card disappears when the tab is available. Web private rooms keep their separate entry flow.
 
-## Private parties · Phase 1 · Awaiting release
+## Private parties · Phase 1 · 29 December 2026
 
 Standalone players can create, join and rejoin private parties in all three lobby games. Discord auto-join and server-only records remain separate. [Migration and tests](private-parties.md).
 
