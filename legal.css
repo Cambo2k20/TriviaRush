@@ -41,7 +41,7 @@ a:hover { color: var(--gold); }
 a:focus-visible { outline: 3px solid var(--gold); outline-offset: 4px; }
 .skip { position: absolute; top: -10rem; left: 1rem; padding: 8px; background: #060f29; }
 .skip:focus { top: .5rem; }
-.wrap { width: min(1056px, 90%); margin-inline: auto; }
+.wrap { width: min(1140px, 90%); margin-inline: auto; }
 header { background: #030b21a8; border-bottom: 1px solid var(--line); }
 .bar, .brand, .bar nav, .game, .intro, footer { display: flex; align-items: center; }
 .bar { justify-content: space-between; gap: 2rem; }

@@ -1,5 +1,9 @@
 # Trivia Rush changelog
 
+## Shared desktop header · 31 December 2026
+
+Solo, Dailies, Duels and Rankings share the same page width, with the utility icons above the player profile. Terms and Privacy follow the website width. Enlarging text no longer swaps the two rows. Phones keep their existing dock.
+
 ## Compact leaderboard · 31 December 2026
 
 The full leaderboard shows medals beside the top three ranks and adds games played. Filters and personal stats share a row on wide screens. On phones, games, accuracy and streak sit under each name so scores stay easy to compare.

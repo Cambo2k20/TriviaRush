@@ -1,8 +1,29 @@
-/* The mouse/trackpad lobby owns one vertical scroll area. The mobile dock,
-   rotated phones, picture in picture, rankings and matches keep their frames. */
-@media (min-width: 760px) and (min-height: 501px) and (hover: hover) and (pointer: fine) {
+/* Page edges belong to the shell. Keep the phone dock, short landscape
+   layouts, picture in picture and game screens on their existing frames. */
+@media (min-width: 760px) and (min-height: 501px) {
   html[data-discord-host]:not([data-discord-layout="pip"]) {
     --lobby-limit: 1140px;
+    &[data-discord-host="activity"] { --lobby-limit: 1220px; }
+
+    & body.trivia-page-active.trivia-shell-ready .app-shell {
+      width: min(100% - 2 * var(--activity-inline-pad), var(--lobby-limit));
+      margin-inline: auto;
+
+      & > :is(.topbar, #startScreen.active, #dailyHubScreen.active, #socialScreen.active, #leaderboardScreen.active, footer) {
+        width: 100%;
+        max-width: none;
+        margin-inline: 0;
+      }
+      & > :is(.topbar, #dailyHubScreen, #socialScreen, #leaderboardScreen, footer) {
+        padding-inline: 0;
+      }
+    }
+  }
+}
+
+/* The mouse/trackpad lobby owns one vertical scroll area. */
+@media (min-width: 760px) and (min-height: 501px) and (hover: hover) and (pointer: fine) {
+  html[data-discord-host]:not([data-discord-layout="pip"]) {
     --lobby-edge: clamp(20px, 4.8vw, 80px);
     --lobby-gap: clamp(12px, 2.1dvh, 26px);
     --lobby-pad: clamp(18px, 3dvh, 30px);
@@ -12,7 +33,6 @@
     --lobby-width: min(100vw - 2 * var(--lobby-edge), var(--lobby-limit));
 
     &[data-discord-host="activity"] {
-      --lobby-limit: 1220px;
       --lobby-edge: clamp(16px, 3vw, 46px);
       --lobby-gap: clamp(10px, 1.7dvh, 20px);
       --lobby-pad: clamp(14px, 2.6dvh, 26px);
@@ -34,9 +54,7 @@
       --lobby-title: 26px;
     }
 
-    & body.trivia-page-active.rush-global-player-active.shared-mode-navigation-ready:is(
-      [data-active-screen="startScreen"], [data-active-screen="dailyHubScreen"], [data-active-screen="socialScreen"]
-    ) {
+    & body.trivia-page-active.rush-global-player-active.shared-mode-navigation-ready {
       --activity-inline-pad: 0px;
       --web-content: var(--lobby-width);
       --tr-shell-max: var(--lobby-width);
@@ -61,8 +79,8 @@
         justify-content: flex-start;
         overflow: visible;
         gap: var(--lobby-gap);
-        margin: auto 0;
-        padding: var(--lobby-gap) 0;
+        margin: 0;
+        padding-bottom: var(--lobby-gap);
       }
       & .app-shell > * { flex: none; }
       & .app-shell footer {
@@ -81,143 +99,10 @@
       }
       & footer :is(a, button) { min-height: 24px; height: auto; padding-block: 0; font-size: .78rem; }
 
-      /* The decorated profile opens Account. Keep the separate button when
-         the identity bar is unavailable. */
-      & .topbar {
-        --utility-size: 38px;
-        display: grid;
-        grid-template-columns: auto minmax(0, 1fr) auto;
-        grid-template-areas: "brand . utilities" "mode mode identity";
-        grid-template-rows: max-content max-content;
-        align-items: center;
-        gap: 10px 18px;
-        position: relative;
-        inset: auto;
-        width: 100%;
-        max-width: 100%;
+      & #leaderboardScreen.active {
         height: auto;
-        min-height: 0;
-        padding: 0;
-        margin: 0;
-        border: none;
-        background: none;
-        box-shadow: none;
-        backdrop-filter: none;
-      }
-      & .topbar .brand {
-        grid-area: brand;
-        font: 800 22px/1 "Baloo 2", sans-serif;
-        letter-spacing: 1.7px;
-        gap: 9px;
-        min-height: 0;
-      }
-      & .brand .brand-bolt { width: 38px; height: 36px; min-height: 0; }
-      & .topbar .header-actions {
-        grid-area: utilities;
-        gap: 7px;
-        flex-wrap: nowrap;
-        min-width: 0;
-        align-items: center;
-        justify-self: end;
-      }
-      & .topbar .header-actions > button:not([hidden]) {
-        height: var(--utility-size);
-        min-height: var(--utility-size);
-        min-width: var(--utility-size);
-        width: auto;
-        padding: 0 12px;
-        font-size: .8rem;
-        border-radius: 10px;
-        gap: 7px;
-      }
-      & .header-actions #globalShopButton { order: -1; }
-      & .header-actions #hostToggle { order: 2; }
-      & .topbar :is(#accountButton, #homeButton, #hostToggle:disabled, #modeNavigationLabel) { display: none; }
-      & .topbar #modeNavigationBar {
-        grid-area: mode;
-        justify-self: start;
-        width: 100%;
-        min-height: 0;
-        padding: 0;
-        margin: 0;
-        border: 0;
-      }
-      & .topbar #modeNavigation.has-dailies {
-        grid-template-columns: 1.32fr 1fr 1fr 1fr;
-        width: min(100%, 510px);
-        max-width: 100%;
-        min-height: 0;
-        min-width: 0;
-        gap: 3px;
-        padding: 4px;
-        border-radius: 14px;
-      }
-      & .topbar #modeNavigation.has-dailies :is(.mode-nav-button, #duelButton) {
-        font-size: .88rem;
-        font-weight: 650;
-        gap: 6px;
-        min-height: var(--lobby-control);
-        height: var(--lobby-control);
-        min-width: 0;
-        padding-inline: 6px;
-        border-radius: 10px;
-        white-space: nowrap;
-      }
-      & #modeNavigation .dh-nav-status { font-size: .65rem; }
-
-      & .topbar #globalPlayerBar { width: max-content; max-width: min(50vw, max(455px, 22rem)); }
-      & .topbar #globalPlayerBar:has(.long-player-name) { max-width: min(60vw, 570px); }
-
-      /* Match real space in the panel, including text enlargement. Only the
-         wider Activity frame can reach 1200px. Keep space for the date. */
-      @container lobby (min-width: max(1200px, 71rem)) {
-        & .topbar:not(:has(.long-player-name)) {
-          --lobby-control: 42px;
-          --utility-size: 37px;
-          grid-template-areas: "brand mode utilities identity";
-          grid-template-columns: max-content minmax(0, 1fr) max-content max-content;
-          grid-template-rows: max-content;
-          column-gap: clamp(12px, 1.35vw, 22px);
-
-          & #modeNavigation.has-dailies {
-            max-width: 476px;
-            grid-template-columns: minmax(132px, 1.42fr) repeat(3, minmax(0, 1fr));
-          }
-          & #modeNavigation .dh-nav-status { padding-inline: 5px; }
-          & #modeNavigation.has-dailies :is(.mode-nav-button, #duelButton) { font-size: .84rem; gap: 4px; padding: 0 4px; }
-          & .brand { font-size: 18px; letter-spacing: 1px; }
-          & .brand-bolt { width: 31px; height: 32px; }
-          & #globalPlayerBar { max-width: 390px; }
-          & .header-actions { gap: 5px; }
-          & .header-actions .header-action-label { display: none; }
-          & .header-actions > button:not([hidden]) { width: var(--utility-size); padding: 0; }
-        }
-      }
-      @media (width < 1100px), (height < 702px) {
-        & .topbar { row-gap: 5px; --utility-size: 34px; }
-      }
-      @media (height < 620px) {
-        & .topbar { --utility-size: 32px; }
-      }
-      @container lobby (width < 65rem) {
-        & .topbar .header-actions .header-action-label, & .topbar #modeNavigation svg { display: none; }
-        & .topbar .header-actions > button:not([hidden]) { width: var(--utility-size); padding: 0; }
-        & .topbar #globalPlayerBar { max-width: 48vw; }
-        & .topbar #modeNavigation.has-dailies { grid-template-columns: 1.7fr 1fr 1fr 1fr; }
-        & #modeNavigation .dh-nav-status { font-size: min(.65rem, 13px); }
-      }
-      @container lobby (width < 55rem) {
-        & .topbar {
-          grid-template-areas: "brand identity identity" "mode mode utilities";
-          grid-template-columns: max-content minmax(0, 1fr) max-content;
-        }
-        & .topbar #globalPlayerBar { max-width: min(66vw, 610px); justify-self: end; }
-      }
-      @container lobby (42rem <= width < 65rem) {
-        & .topbar:has(.long-player-name) {
-          grid-template-areas: "brand identity identity" "mode mode utilities";
-          grid-template-columns: max-content minmax(0, 1fr) max-content;
-        }
+        padding-block: 0;
+        overflow: visible;
       }
       @container lobby (width < 42rem) {
         & .topbar {
@@ -225,7 +110,7 @@
           grid-template-columns: auto minmax(0, 1fr);
           grid-template-rows: repeat(3, max-content);
         }
-        & .topbar #globalPlayerBar, & .topbar #globalPlayerBar:has(.long-player-name) { max-width: 100%; width: 100%; }
+        & .topbar #globalPlayerBar { max-width: none; width: 100%; }
       }
 
       /* Solo shares the page scroll with the header and footer. Each
@@ -450,9 +335,6 @@
       @media (max-height: 900px) {
         &[data-active-screen="dailyHubScreen"] { --lobby-gap: clamp(8px, 1.32dvh, 12px); }
       }
-      @media (max-height: 795px) {
-        &[data-active-screen="dailyHubScreen"] .topbar { row-gap: 5px; }
-      }
 
       /* Duels keeps its tab state, history and friends lists. */
       & #socialScreen.active, & #socialScreen .social-shell, & #socialScreen .social-content {
@@ -521,7 +403,7 @@
     /* Limit the native dialog only during the lobby phase. */
     & #partyDialog[open][data-phase="lobby"] {
       --pr-pad: clamp(16px, 2.7dvh, 28px);
-      width: min(var(--lobby-width), 1210px);
+      width: var(--lobby-width);
       max-width: calc(100% - 32px);
       max-height: calc(100dvh - 32px);
       min-height: 0;

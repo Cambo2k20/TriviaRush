@@ -117,8 +117,9 @@ try {
       const level = document.createRange();
       level.selectNodeContents(el("#globalPlayerLevel").firstChild);
       if (level.getClientRects().length > 1) failures.push("split level number");
-      // A single-row Activity, two-row desktop and stacked large-text
-      // header can place the same controls beside or above each other.
+      // The utilities stay above the profile when the mode tabs need a separate row.
+      if (box(".header-actions").bottom > box("#globalPlayerBar").top) failures.push("icons below profile");
+      if (box(".brand").bottom > box("#modeNavigation").top) failures.push("logo below modes");
       const sections = [".brand", ".header-actions", "#modeNavigation", "#globalPlayerBar"];
       for (const [i, selector] of sections.entries()) {
         const a = box(selector);
@@ -134,11 +135,13 @@ try {
       const activity = document.documentElement.dataset.discordHost === "activity";
       const frame = box(".app-shell");
       const limit = activity ? 1220 : 1140;
+      if (Math.abs(box(".topbar").width - frame.width) > 1 || Math.abs(box("#startScreen").width - frame.width) > 1) {
+        failures.push("Solo and header widths differ");
+      }
       if (frame.width > limit + 1 || Math.abs(frame.left - (innerWidth - frame.right)) > 2) failures.push("frame width or alignment");
       if (innerWidth >= 1366 && Math.abs(frame.width - limit) > 1) failures.push("unexpected desktop cap");
-      if (activity && innerWidth >= 1366 && size === 16 && !location.search) {
-        const controls = sections.map(box);
-        if (Math.max(...controls.map(r => r.top)) >= Math.min(...controls.map(r => r.bottom))) failures.push("Activity row");
+      if (innerWidth >= 1366 && size <= 24 && box("#modeNavigation").right > box("#globalPlayerBar").left) {
+        failures.push("desktop modes and profile should share a row");
       }
       if (box(".topbar").bottom > box("#startScreen").top) failures.push("header overlaps lobby");
       if (!box("footer").height || box("footer").top < box("#startScreen").bottom) failures.push("hidden or overlapping footer");
@@ -241,7 +244,7 @@ try {
             const badge = document.querySelector("#globalPlayerProfile .brass").getBoundingClientRect();
             return n.scrollWidth <= n.clientWidth && tabs.scrollWidth <= tabs.clientWidth + 1
               && badge.width >= 12 && badge.right < n.getBoundingClientRect().left
-              && (nav.right <= bar.left || bar.bottom <= nav.top);
+              && (nav.right <= bar.left || bar.bottom <= nav.top || nav.bottom <= bar.top);
           });
           assert.ok(fits, "Activity player card and mode tabs at " + width);
         }
@@ -262,6 +265,45 @@ try {
     await page.setViewportSize(desktop);
   }
 
+  // Match the two-row Rankings header at 150% text. Changing screens must
+  // leave each control in the same position relative to the header.
+  async function checkSharedHeader() {
+    await measure(1920, 920, 24);
+    let reference;
+    for (const [button, screen] of [
+      ["leaderboardButton", "leaderboardScreen"], ["soloModeButton", "startScreen"],
+      ["dailyHubModeButton", "dailyHubScreen"], ["duelButton", "socialScreen"]
+    ]) {
+      await page.locator("#" + button).click();
+      await page.locator("#" + screen + ".active").waitFor();
+      const layout = await page.locator(".topbar").evaluate(async header => {
+        await document.fonts.ready;
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        await Promise.allSettled(document.getAnimations().filter(a => a instanceof CSSTransition).map(a => a.finished));
+        const frame = header.getBoundingClientRect();
+        const selectors = [".brand", "#modeNavigation", "#globalPlayerBar", "#globalShopButton",
+          "#notificationButton", "#leaderboardButton", "#accountButton", "#soundToggle", "#hostToggle"];
+        return selectors.map(selector => {
+          const rect = header.querySelector(selector).getBoundingClientRect();
+          return [rect.left - frame.left, rect.top - frame.top, rect.width, rect.height].map(Math.round);
+        });
+      });
+      const edges = await page.evaluate(() => [".topbar", ".screen.active", "footer"].map(selector => {
+        const box = document.querySelector(selector).getBoundingClientRect();
+        return [Math.round(box.left), Math.round(box.right)];
+      }));
+      assert.deepEqual(edges, [[390, 1530], [390, 1530], [390, 1530]], screen + " page edges");
+      const [, modes, profile, ...icons] = layout;
+      assert.ok(icons.every(([x, y, w, h], i) => w >= 44 && h >= 44 && y + h <= profile[1]
+        && (!i || x >= icons[i - 1][0] + icons[i - 1][2])), screen + " utility buttons");
+      assert.ok(modes[0] + modes[2] <= profile[0] && modes[1] < profile[1] + profile[3], screen + " second row");
+      reference ??= layout;
+      assert.deepEqual(layout, reference, screen + " header alignment");
+    }
+    await page.locator("#soloModeButton").click();
+    await measure(1536, 864, 16);
+  }
+
   for (const query of ["", "?long"]) {
     await page.goto(origin + "/" + query);
     await page.locator("#globalPlayerProfile .rush-player-title").waitFor();
@@ -272,7 +314,10 @@ try {
       [1280,800,20], [1024,768,20], [980,720,16], [760,620,24], [320,640,16], [375,704,20], [376,740,16], [390,844,16], [1366,660,16]]) {
       await measure(...size);
     }
-    if (!query) await checkNameplates();
+    if (!query) {
+      await checkSharedHeader();
+      await checkNameplates();
+    }
     await page.evaluate(() => { document.documentElement.dataset.discordHost = "activity"; });
     for (const size of [[1497,760,16], [1280,720,16], [1180,680,16], [980,680,16], [844,560,16], [1497,760,20],
       [320,640,16], [375,704,20], [390,844,16]]) {
@@ -302,7 +347,7 @@ try {
   assert.equal(await page.locator("#leaderboardList .leaderboard-medal").count(), 3);
   assert.equal(await page.locator("#leaderboardList .leaderboard-games").count(), 3);
   for (const [width, height, size, host] of [[1440,900,16,"browser"], [1024,768,20,"activity"],
-      [1920,919,24,"browser"], [768,1024,16,"browser"], [844,390,16,"activity"],
+      [1920,919,24,"browser"], [1440,900,16,"activity"], [768,1024,16,"browser"], [844,390,16,"activity"],
       [390,844,16,"browser"], [320,640,20,"activity"]]) {
     await page.setViewportSize({ width, height });
     const failures = await page.evaluate(async ([font, host]) => {
@@ -312,13 +357,22 @@ try {
       await document.fonts.ready;
       await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
       await Promise.allSettled(document.getAnimations().filter(a => a instanceof CSSTransition).map(a => a.finished));
+      // Rotation can trigger a second layout as the dock moves into the page.
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
       const issues = [];
       const box = selector => document.querySelector(selector).getBoundingClientRect();
       if (box(".topbar").bottom > box(".leaderboard-header").top + 1) issues.push("overlapping navigation");
       const row = box(".leaderboard-row");
       const metrics = box(".leaderboard-games");
       const score = box(".leaderboard-score");
-      if (innerWidth >= 1400 && (row.width > 1020 || metrics.right > score.left)) issues.push("desktop columns");
+      if (innerWidth >= 1400) {
+        const limit = host === "activity" ? 1220 : 1140;
+        if (Math.abs(box(".leaderboard-card").width - limit) > 1 || metrics.right > score.left) issues.push("desktop columns");
+      }
+      if (innerWidth >= 760 && innerHeight > 500) {
+        const header = box(".topbar");
+        if (Math.abs(row.left - header.left) > 1 || Math.abs(row.right - header.right) > 1) issues.push("ranking edges");
+      }
       if (innerWidth === 1440 && row.height > 60) issues.push("row density");
       if (innerWidth <= 390 && (metrics.top < score.bottom || box(".leaderboard-player").right > score.left)) issues.push("mobile stats");
       for (const node of document.querySelectorAll("#leaderboardScreen :is(.rush-player-mini, .leaderboard-row, .leaderboard-player-line, .leaderboard-filter, .current-player-stat)")) {
@@ -369,7 +423,7 @@ try {
   await touch.locator("#globalPlayerProfile [data-rush-plate]").waitFor();
   for (const host of ["browser", "activity"]) {
     await touch.evaluate(h => { document.documentElement.dataset.discordHost = h; }, host);
-    for (const [width, height] of [[320,640], [390,844], [844,390], [768,1024], [1024,768]]) {
+    for (const [width, height] of [[320,640], [390,844], [844,390], [768,1024], [1024,768], [1366,1024]]) {
       await touch.setViewportSize({ width, height });
       const valid = await touch.evaluate(async () => {
         await document.fonts.ready;
@@ -377,6 +431,13 @@ try {
         const bar = document.querySelector("#globalPlayerBar");
         const name = bar.querySelector(".rush-player-name");
         const title = bar.querySelector(".rush-player-title");
+        if (innerWidth >= 760 && innerHeight > 500) {
+          const header = document.querySelector(".topbar").getBoundingClientRect();
+          const solo = document.querySelector("#startScreen").getBoundingClientRect();
+          const limit = document.documentElement.dataset.discordHost === "activity" ? 1220 : 1140;
+          if (Math.abs(header.left - solo.left) > 1 || Math.abs(header.right - solo.right) > 1
+            || (innerWidth === 1366 && Math.abs(header.width - limit) > 1)) return false;
+        }
         return !getComputedStyle(document.documentElement).getPropertyValue("--lobby-width")
           && getComputedStyle(name, "::after").content === "none" && getComputedStyle(name).boxShadow === "none"
           && Math.abs(name.getBoundingClientRect().left - title.getBoundingClientRect().left) < 1
@@ -422,6 +483,12 @@ try {
         [...scores.querySelectorAll(".rush-player-name, .rush-player-title, .rush-player-mini")]
           .every(n => n.scrollWidth <= n.clientWidth + 1);
     }), "Duel result alignment at " + width);
+  }
+  await touch.setViewportSize({ width: 1440, height: 900 });
+  for (const documentName of ["privacy.html", "terms.html"]) {
+    await touch.goto(origin + "/" + documentName);
+    assert.deepEqual(await touch.locator(".wrap").evaluateAll(nodes => nodes.map(n => n.offsetWidth)),
+      [1140, 1140, 1140], documentName + " page widths");
   }
   await touch.close();
   assert.deepEqual(errors, []);
