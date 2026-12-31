@@ -108,7 +108,9 @@ body.rush-global-player-active .header-actions .global-progression-chip { displa
 #globalPlayerProfile .rush-player-title { font-size: max(11px, .53rem); line-height: 1.2; color: #d1e0f0; }
 
 #globalPlayerProgress {
-  flex: 0 0 max(98px, 5.1rem);
+  /* WebKit needs the width when measuring the whole card at max-content. */
+  flex: none;
+  width: max(98px, 5.1rem);
   min-width: 0;
   font-size: max(12px, .625rem);
   font-weight: 680;
@@ -178,7 +180,7 @@ body.rush-global-player-active .header-actions .global-progression-chip { displa
     padding-right: 8px;
   }
   .rush-player-look { padding-block: 10px; padding-left: 11px; gap: 12px; }
-  #globalPlayerProgress { flex-basis: max(90px, 5.1rem); }
+  #globalPlayerProgress { width: max(90px, 5.1rem); }
   #globalPlayerWallet { gap: 4px; padding-left: 8px; }
 }
 @media (max-width: 759px) {
@@ -210,6 +212,7 @@ body.rush-global-player-active .header-actions .global-progression-chip { displa
     #globalPlayerWallet { grid-area: 1 / 2; }
     #globalPlayerProgress {
       grid-column: 1 / -1;
+      width: auto;
       display: flex;
       align-items: center;
       gap: 8px;
