@@ -1,5 +1,9 @@
 # Trivia Rush changelog
 
+## Player nameplates · 31 December 2026
+
+The lobby, Party and rankings now show the nameplate design and lettering colour from My Style. Wanted keeps its brown background, dashed gold border, diamonds and glow on compact player cards.
+
 ## Website lobby layout · 31 December 2026
 
 The desktop website gives player names and level details more room. Solo uses a wider panel when text is enlarged, keeps category words together and scrolls as one page on shorter screens. In narrow phone browsers, the level and XP fit below the name and wallet. The Discord Activity layout is unchanged.

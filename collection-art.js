@@ -212,11 +212,6 @@ window.rushArt={
      node.style.position='relative'
      node.insertAdjacentHTML('beforeend',rim(piece))
    }
-   if(slot==='plate'){
-     node.style.background='linear-gradient(110deg,#121631,'+palettes[key][0]+')'
-     node.style.borderBottom='2px solid '+accent(key)
-     node.style.padding='2px 6px'
-   }
    return true
  },
  effect(node,slot,id){

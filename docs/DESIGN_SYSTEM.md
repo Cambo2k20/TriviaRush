@@ -1,5 +1,11 @@
 # Trivia Rush design system
 
+## Player nameplates
+
+My Style, player cards, Party seats and rankings share [the nameplate artwork](../nameplates.css). Use the catalogue ID in `data-rush-plate` and the equipped name colour in `data-rush-colour` on the alias alone. Keep titles, rank numbers, scores and controls outside the plate. Allow space for both diamonds on small cards and preserve the word **You** on a player's own ranking.
+
+Run `npm run build:cloudflare` and `node scripts/web-lobby-layout.mjs` to compare the My Style preview with the profile and Solo ranking after changing or removing a plate.
+
 ## Standalone website lobby
 
 Let the desktop header and Solo panel grow with text size up to 90rem. Give the player banner enough room for the name, title, global level, XP and balance. Switch the utility buttons to icons and move the player card to a separate row when space is tight. Very long names can wrap. On a narrow phone browser, move the XP meter and level below the profile and coins. Keep the phone dock and embedded Discord layout independent.
