@@ -292,25 +292,36 @@ try {
     await measure(1536,864,16);
   }
   await page.locator("#leaderboardButton").click();
-  for (const section of ["#leaderboardPodium", "#leaderboardList", "#duelLeaderboard"]) {
+  for (const section of ["#leaderboardList", "#duelLeaderboard"]) {
     const board = page.locator(section);
     await board.locator(".rush-player-mini [data-rush-frame]").first().waitFor();
     assert.equal(await board.locator("[data-rush-banner], [data-rush-plate]").count(), 0);
     assert.equal(await board.locator(".rank-name[data-initial=R]").isVisible(), true);
   }
   assert.equal(await page.locator("#duelLeaderboard .current-player").count(), 1);
+  assert.equal(await page.locator("#leaderboardList .leaderboard-medal").count(), 3);
+  assert.equal(await page.locator("#leaderboardList .leaderboard-games").count(), 3);
   for (const [width, height, size, host] of [[1440,900,16,"browser"], [1024,768,20,"activity"],
+      [1920,919,24,"browser"], [768,1024,16,"browser"], [844,390,16,"activity"],
       [390,844,16,"browser"], [320,640,20,"activity"]]) {
     await page.setViewportSize({ width, height });
     const failures = await page.evaluate(async ([font, host]) => {
       document.documentElement.dataset.discordHost = host;
       document.documentElement.style.fontSize = font + "px";
+      document.documentElement.getBoundingClientRect();
       await document.fonts.ready;
       await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      await Promise.allSettled(document.getAnimations().filter(a => a instanceof CSSTransition).map(a => a.finished));
       const issues = [];
       const box = selector => document.querySelector(selector).getBoundingClientRect();
       if (box(".topbar").bottom > box(".leaderboard-header").top + 1) issues.push("overlapping navigation");
-      for (const node of document.querySelectorAll("#leaderboardScreen :is(.rush-player-mini, .leaderboard-row, .leaderboard-podium-card)")) {
+      const row = box(".leaderboard-row");
+      const metrics = box(".leaderboard-games");
+      const score = box(".leaderboard-score");
+      if (innerWidth >= 1400 && (row.width > 1020 || metrics.right > score.left)) issues.push("desktop columns");
+      if (innerWidth === 1440 && row.height > 60) issues.push("row density");
+      if (innerWidth <= 390 && (metrics.top < score.bottom || box(".leaderboard-player").right > score.left)) issues.push("mobile stats");
+      for (const node of document.querySelectorAll("#leaderboardScreen :is(.rush-player-mini, .leaderboard-row, .leaderboard-player-line, .leaderboard-filter, .current-player-stat)")) {
         if (node.scrollWidth > node.clientWidth + 1) issues.push(node.className);
         if (node.matches(".rush-player-mini") && getComputedStyle(node).backgroundImage !== "none") issues.push("player banner");
       }
@@ -375,6 +386,20 @@ try {
       assert.ok(valid, host + " touch player card at " + width);
     }
   }
+  await touch.setViewportSize({ width: 844, height: 390 });
+  await touch.locator("#leaderboardButton").tap();
+  const firstRank = touch.locator("#leaderboardList .leaderboard-row").first();
+  await firstRank.waitFor();
+  assert.ok(await firstRank.evaluate(row => row.getBoundingClientRect().bottom <= innerHeight),
+    "First rank visible on a landscape phone");
+  await touch.setViewportSize({ width: 390, height: 844 });
+  await touch.locator("#leaderboardCategoryButton").tap();
+  await touch.locator(".leaderboard-category-option").filter({ hasText: "Marvel Cinematic Universe" }).tap();
+  assert.equal(await touch.locator("#leaderboardCategoryButtonText").innerText(), "Marvel Cinematic Universe");
+  assert.ok(await touch.locator(".leaderboard-filter-panel").evaluate(panel =>
+    [...panel.querySelectorAll("button:not(.leaderboard-category-option)")].every(button =>
+      button.offsetHeight >= 44 && button.scrollWidth <= button.clientWidth + 1)), "Ranking filters on touch");
+  await touch.locator(".leaderboard-back-button").tap();
   // Exercise the actual score boxes with the same decoration hook as a completed Duel.
   await touch.evaluate(() => {
     document.querySelectorAll(".screen.active").forEach(screen => screen.classList.remove("active"));

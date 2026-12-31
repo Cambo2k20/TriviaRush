@@ -286,17 +286,20 @@ assert(
   rpcCalls.some((c) => c.name === "get_my_leaderboard_rank_v2")
 );
 assert(
-  "top three render as podium cards",
-  window.document.querySelectorAll("#leaderboardPodium .leaderboard-podium-card").length === 3
+  "first three ranks have medals in the list and no duplicate podium",
+  !window.document.querySelector("#leaderboardPodium") &&
+    [...window.document.querySelectorAll("#leaderboardList .leaderboard-medal")].map(n => n.textContent).join("") === "🥇🥈🥉" &&
+    window.document.querySelectorAll("#leaderboardList .leaderboard-row").length === 5
 );
 assert(
   "current player has a YOU badge",
   window.document.querySelector("#leaderboardList .current-player .leaderboard-you-badge")?.textContent === "YOU"
 );
 assert(
-  "player ID is secondary information under the player name",
-  window.document.querySelector("#leaderboardList .leaderboard-player small")?.textContent.includes("#1001") &&
-    !window.document.querySelector("#leaderboardList .leaderboard-id")
+  "player ID stays beside the name and games played has a separate cell",
+  window.document.querySelector("#leaderboardList .leaderboard-player-line .leaderboard-account")?.textContent === "#1001" &&
+    window.document.querySelector("#leaderboardList .leaderboard-games")?.textContent === "16 games" &&
+    window.document.querySelector("#leaderboardList .leaderboard-row:nth-child(2) .leaderboard-games")?.textContent === "1 game"
 );
 assert(
   "current rank summary uses four stat cells",
@@ -307,10 +310,9 @@ assert(
   window.document.querySelector("#leaderboardStatus")?.textContent === "5 ranked players"
 );
 
-assert("Solo list and podium show verified handles and legacy display names", ["#leaderboardList", "#leaderboardPodium"].every(selector => {
-  const panel = window.document.querySelector(selector);
-  return panel.textContent.includes("Discord @solo.handle") && panel.textContent.includes("Discord · <Legacy>") && !panel.querySelector("legacy");
-}));
+const soloBoard = window.document.querySelector("#leaderboardList");
+assert("Solo list shows verified handles and escaped legacy display names",
+  soloBoard.textContent.includes("Discord @solo.handle") && soloBoard.textContent.includes("Discord · <Legacy>") && !soloBoard.querySelector("legacy"));
 const categoryButton = window.document.querySelector(
   "#leaderboardCategoryButton"
 );

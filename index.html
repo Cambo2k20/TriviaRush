@@ -11,7 +11,7 @@
   <link rel="icon" href="favicon.ico?v=2" sizes="16x16 32x32 48x48" type="image/x-icon">
   <link rel="preload" href="vendor/fonts/baloo-2-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="vendor/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=15">
+  <link rel="stylesheet" href="styles.css?v=16">
   <link rel="stylesheet" href="progression-ui.css?v=1">
   <link rel="stylesheet" href="category-progression-ui.css?v=2">
   <link rel="stylesheet" href="wallet-ui.css?v=2">
@@ -44,7 +44,7 @@
   <link rel="stylesheet" href="web-discord.css?v=1">
   <link rel="stylesheet" href="nameplates.css?v=2">
   <link rel="stylesheet" href="desktop-lobby.css?v=5">
-  <link rel="stylesheet" href="discord-responsive.css?v=27">
+  <link rel="stylesheet" href="discord-responsive.css?v=28">
   <script src="r6-config.js"></script>
   <script src="collection-art.js?v=2"></script>
   <script src="collection-parent.js?v=5"></script>
@@ -636,11 +636,8 @@
       <div class="leaderboard-card">
         <header class="leaderboard-header">
           <div>
-            <div class="eyebrow">GLOBAL LEADERBOARD</div>
-            <h1 id="leaderboardTitle">Leaderboard</h1>
-            <p id="leaderboardFilterSummary">
-              All-time overall rankings
-            </p>
+            <h1 id="leaderboardTitle">Global leaderboard</h1>
+            <span id="leaderboardStatus" class="leaderboard-status" role="status"></span>
           </div>
 
           <button
@@ -720,25 +717,12 @@
           ></section>
         </div>
 
-        <section
-          id="leaderboardPodium"
-          class="leaderboard-podium"
-          aria-label="Top three players"
-          hidden
-        ></section>
-
-        <div
-          id="leaderboardStatus"
-          class="leaderboard-status"
-          aria-live="polite"
-        >
-          Select Leaderboard to load the rankings.
-        </div>
-
-        <div class="leaderboard-table" aria-label="Global leaderboard">
+        <div class="leaderboard-table" role="region" aria-labelledby="leaderboardTitle" aria-describedby="leaderboardFilterSummary">
+          <span id="leaderboardFilterSummary" hidden>All-time overall rankings</span>
           <div class="leaderboard-table-header" aria-hidden="true">
             <span>Rank</span>
             <span>Player</span>
+            <span>Games</span>
             <span>High score</span>
             <span>Accuracy</span>
             <span>Streak</span>
@@ -1596,7 +1580,7 @@
   <script type="module" src="r6-client.js?v=7"></script>
   <script src="global-player.js?v=6"></script>
   <script src="web-discord.js?v=1"></script>
-  <script src="app.js?v=79"></script>
+  <script src="app.js?v=80"></script>
   <script src="social-redesign.js?v=9"></script>
   <script src="home-redesign.js?v=11"></script>
   <script src="unified-shell.js?v=2"></script>

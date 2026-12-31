@@ -1,5 +1,9 @@
 # Trivia Rush changelog
 
+## Compact leaderboard · 31 December 2026
+
+The full leaderboard shows medals beside the top three ranks and adds games played. Filters and personal stats share a row on wide screens. On phones, games, accuracy and streak sit under each name so scores stay easy to compare.
+
 ## Player backgrounds and rankings · 31 December 2026
 
 The shared profile keeps its equipped banner and nameplate. Rankings, Party, friends and Duel results use plain player rows with portraits, frames, name colours and titles where available. The shop and My Style still preview every item. Rankings now give the player a subtle row highlight and keep the navigation clear of the heading.

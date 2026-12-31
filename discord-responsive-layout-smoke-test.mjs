@@ -62,13 +62,11 @@ assert("solo result actions offer only replay", (replayActions.match(/<button\b/
 assert("result details can scroll without moving the actions", /#resultsScreen \.result-details\s*\{[^}]*overflow-y:\s*auto/s.test(styles));
 assert("leaderboard uses a themed category menu backed by its native select", html.includes('id="leaderboardCategorySelect"') && html.includes('id="leaderboardCategoryButton"') && html.includes('id="leaderboardCategoryMenu"') && !html.includes('id="leaderboardCategoryFilters"'));
 assert("leaderboard filters and personal rank share a dashboard row", /leaderboard-dashboard-row[\s\S]*?leaderboard-filter-panel[\s\S]*?currentPlayerRank/s.test(html));
-assert("leaderboard includes a top-three podium", html.includes('id="leaderboardPodium"') && styles.includes(".leaderboard-podium-card"));
+assert("leaderboard puts medals in the ranked list", !html.includes('id="leaderboardPodium"') && appScript.includes("leaderboard-medal"));
 assert("leaderboard category menu has an internal themed scrollbar", /\.leaderboard-category-menu\)::-webkit-scrollbar-thumb[\s\S]*?linear-gradient/s.test(styles));
-assert("first place keeps its gold accent on a plain card", /\.leaderboard-podium-card\.podium-rank-1\s*\{\s*--podium-accent:\s*#ffd54a;\s*\}/.test(styles));
-assert("leaderboard desktop table removes the ID column", /leaderboard-table-header[\s\S]*?<span>Player<\/span>\s*<span>High score<\/span>/s.test(html));
-assert("leaderboard table uses five readable columns", /\.leaderboard-table-header,[\s\S]*?\.leaderboard-row\s*\{[^}]*grid-template-columns:[^}]*minmax\(78px,/s.test(styles));
-assert("mobile leaderboard entries use a two-row card layout", /max-width:\s*850px[\s\S]*?grid-template-areas:\s*"rank player score"\s*"rank accuracy streak"/s.test(styles));
-assert("mobile podium cards retain three balanced content columns", /max-width:\s*580px[\s\S]*?\.leaderboard-podium-card\s*\{[^}]*grid-template-columns:\s*46px minmax\(0, 1fr\) minmax\(82px, auto\)/s.test(styles));
+assert("desktop leaderboard has separate games and score columns",
+  /leaderboard-table-header[\s\S]*?<span>Player<\/span>\s*<span>Games<\/span>\s*<span>High score<\/span>/.test(html));
+assert("ranked player status stays next to the title", /id="leaderboardTitle"[\s\S]*?id="leaderboardStatus"[\s\S]*?id="closeLeaderboardButton"/.test(html));
 
 const dom = new JSDOM(html, {
   url: "https://triviarush.discordsays.com/?frame_id=test&instance_id=test&platform=desktop",

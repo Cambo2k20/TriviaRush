@@ -383,7 +383,6 @@
     retrySaveButton: document.querySelector("#retrySaveButton"),
     leaderboardFilterSummary: document.querySelector("#leaderboardFilterSummary"),
     currentPlayerRank: document.querySelector("#currentPlayerRank"),
-    leaderboardPodium: document.querySelector("#leaderboardPodium"),
     leaderboardStatus: document.querySelector("#leaderboardStatus"),
     leaderboardList: document.querySelector("#leaderboardList"),
     leaderboardRetryButton: document.querySelector("#leaderboardRetryButton"),
@@ -3742,8 +3741,6 @@
     elements.leaderboardList
       .replaceChildren();
 
-    renderLeaderboardPodium([]);
-
     elements.leaderboardStatus
       .textContent =
         "Loading leaderboard…";
@@ -3772,8 +3769,6 @@
     elements.leaderboardList
       .replaceChildren();
 
-    renderLeaderboardPodium([]);
-
     elements.leaderboardStatus
       .textContent = message;
 
@@ -3800,8 +3795,6 @@
       .replaceChildren();
 
     if (rows.length === 0) {
-      renderLeaderboardPodium([]);
-
       elements.leaderboardStatus
         .textContent =
           "No scores have been recorded for these filters yet.";
@@ -3815,8 +3808,6 @@
 
     const fragment =
       document.createDocumentFragment();
-
-    renderLeaderboardPodium(rows);
 
     rows.forEach((row) => {
       fragment.appendChild(
@@ -3848,77 +3839,6 @@
   }
 
 
-  function renderLeaderboardPodium(rows) {
-    if (!elements.leaderboardPodium) {
-      return;
-    }
-
-    const podiumRows = rows
-      .filter((row) => Number(row.leaderboard_rank) <= 3)
-      .slice(0, 3);
-
-    elements.leaderboardPodium
-      .replaceChildren();
-
-    if (podiumRows.length === 0) {
-      elements.leaderboardPodium.hidden = true;
-      return;
-    }
-
-    const medals = {
-      1: { icon: "🥇", label: "Gold" },
-      2: { icon: "🥈", label: "Silver" },
-      3: { icon: "🥉", label: "Bronze" }
-    };
-
-    const fragment =
-      document.createDocumentFragment();
-
-    podiumRows.forEach((row) => {
-      const rank = Number(row.leaderboard_rank);
-      const medal = medals[rank] || medals[3];
-      const isCurrentPlayer =
-        isLeaderboardCurrentPlayer(row);
-      const card = document.createElement("article");
-      const playerName = escapeHtml(
-        row.display_name || "Unknown player"
-      );
-      const identifier = escapeHtml(
-        formatAccountIdentifier(row.account_number)
-      );
-      const gamesPlayed =
-        formatLeaderboardInteger(row.games_played);
-
-      card.className = `leaderboard-podium-card podium-rank-${rank}${isCurrentPlayer ? " current-player" : ""}`;
-      card.setAttribute(
-        "aria-label",
-        `${medal.label} position, ${row.display_name || "Unknown player"}`
-      );
-      card.innerHTML = `
-        <span class="leaderboard-podium-medal" aria-hidden="true">${medal.icon}</span>
-        <div class="leaderboard-podium-player">
-          <span>#${formatLeaderboardInteger(row.leaderboard_rank)} ${isCurrentPlayer ? '<span class="leaderboard-you-badge">YOU</span>' : ""}</span>
-          <div class="leaderboard-player-line">
-            <strong>${playerName}</strong>
-          </div>
-          <small>${identifier} · ${gamesPlayed} game${Number(row.games_played) === 1 ? "" : "s"}</small>
-        </div>
-        <div class="leaderboard-podium-score">
-          <span>High score</span>
-          <strong>${formatLeaderboardInteger(row.high_score)}</strong>
-        </div>
-      `;
-
-      appendDiscordName(card.querySelector(".leaderboard-podium-player"), row.discord_identity);
-      decorateRankName(card.querySelector(".leaderboard-player-line strong"), row);
-      fragment.appendChild(card);
-    });
-
-    elements.leaderboardPodium.appendChild(fragment);
-    elements.leaderboardPodium.hidden = false;
-  }
-
-
   function isLeaderboardCurrentPlayer(row) {
     return (
       row.is_current_player === true ||
@@ -3935,11 +3855,9 @@
     const isCurrentPlayer =
       isLeaderboardCurrentPlayer(row);
 
-    const numericRank =
-      Number(row.leaderboard_rank);
-
-    article.className =
-      `leaderboard-row${numericRank <= 3 ? ` podium-row rank-${numericRank}` : ""}${isCurrentPlayer ? " current-player" : ""}`;
+    const medal = ["🥇", "🥈", "🥉"][Number(row.leaderboard_rank) - 1];
+    article.className = "leaderboard-row";
+    article.classList.toggle("current-player", isCurrentPlayer);
 
     if (isCurrentPlayer) {
       article.setAttribute(
@@ -3987,28 +3905,22 @@
       );
 
     article.innerHTML = `
-      <span class="leaderboard-cell leaderboard-rank" data-label="Rank">
+      <span class="leaderboard-rank">
         #${rank}
-        ${isCurrentPlayer ? '<span class="leaderboard-you-badge">YOU</span>' : ""}
+        ${medal ? `<span class="leaderboard-medal" aria-hidden="true">${medal}</span>` : ""}
       </span>
-
-      <span class="leaderboard-cell leaderboard-player" data-label="Player">
+      <span class="leaderboard-player">
         <span class="leaderboard-player-line">
           <strong>${playerName}</strong>
+          ${isCurrentPlayer ? '<span class="leaderboard-you-badge">YOU</span>' : ""}
+          <small class="leaderboard-account">${identifier}</small>
         </span>
-        <small>${identifier} · ${gamesPlayed} game${Number(row.games_played) === 1 ? "" : "s"}</small>
       </span>
-
-      <span class="leaderboard-cell leaderboard-score" data-label="High score">
-        ${highScore}
-      </span>
-
-      <span class="leaderboard-cell leaderboard-accuracy" data-label="Accuracy">
-        ${accuracy}
-      </span>
-
-      <span class="leaderboard-cell leaderboard-streak" data-label="Streak">
-        ${streak}
+      <span class="leaderboard-score"><span class="leaderboard-label">High score </span>${highScore}</span>
+      <span class="leaderboard-metrics">
+        <span class="leaderboard-games">${gamesPlayed}<span class="leaderboard-label"> game${Number(row.games_played) === 1 ? "" : "s"}</span></span>
+        <span class="leaderboard-accuracy">${accuracy}<span class="leaderboard-label"> accuracy</span></span>
+        <span class="leaderboard-streak">${streak}<span class="leaderboard-label"> streak</span></span>
       </span>
     `;
 

@@ -4,7 +4,7 @@
 
 Reserve the equipped banner and [nameplate accent](../nameplates.css) for the [shared profile](../global-player.css). The shop and My Style can preview these items. The website and Discord use the same rule on desktop, tablet and phone.
 
-Public rows in rankings, Party, friends and Duel results show the portrait, frame, name colour and smaller title when available. Use a plain initial for ranking entries without a portrait. Never draw a banner or nameplate behind an alias in a row. Keep the rank, score and other statistics separate. Use a single subtle teal highlight across the player's row. Place the **YOU** badge with the rank so it never squeezes the alias. Check that the Best in Show thistle clears the text.
+Public rows in rankings, Party, friends and Duel results show the portrait, frame, name colour and smaller title when available. Use a plain initial for ranking entries without a portrait. Never draw a banner or nameplate behind an alias in a row. Keep the rank, score and other statistics separate. Use a single subtle teal highlight across the player's row. Check that the Best in Show thistle clears the text.
 
 Below 22rem of phone header space, move the level, XP and progress bar below the profile and wallet. Keep both tap targets at least 44px high. Allow long names to wrap and check Start above the dock with enlarged text and Discord insets. Run `npm run build:cloudflare` and `node scripts/web-lobby-layout.mjs` to compare the header, My Style and Solo rankings after changing or removing a plate. Check the Party seats and shop with `node scripts/shop-layout-test.mjs`.
 
@@ -13,6 +13,8 @@ Below 22rem of phone header space, move the level, XP and progress bar below the
 Keep global level in the player header. Show category level, progress and question coverage only after selecting a topic. Pair Lounge music and Leda host in one row with matching switches. Shorten the labels when space is tight. Keep each button at least 44px tall. On short, narrow phones and in short landscape windows put the pair after Start so the dock leaves Start clear.
 
 Use equal-height rows for the top three and the player's separate rank when needed. Align the portraits and initials, keep scores right-aligned and retain the teal highlight on the player's row.
+
+Centre the full leaderboard at up to 1,020px. Show the player count with the heading and medals beside the first three ranks. Place **YOU** beside the player's name. Keep Games, High score, Accuracy and Streak aligned with their headings on wide screens. At narrow widths or with enlarged text, keep the score on the right and move games, accuracy and streak below the name. Stack the filters above the player's stats on phones and keep touch controls at least 44px high.
 
 ## Desktop lobbies
 
