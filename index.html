@@ -44,7 +44,7 @@
   <link rel="stylesheet" href="web-discord.css?v=1">
   <link rel="stylesheet" href="nameplates.css?v=2">
   <link rel="stylesheet" href="desktop-lobby.css?v=7">
-  <link rel="stylesheet" href="discord-responsive.css?v=32">
+  <link rel="stylesheet" href="discord-responsive.css?v=33">
   <script src="r6-config.js"></script>
   <script src="collection-art.js?v=2"></script>
   <script src="collection-parent.js?v=5"></script>
@@ -445,9 +445,12 @@
             <div><dt>Best streak</dt><dd id="bestStreakTotal">0</dd></div>
           </dl>
           <button type="button" id="soloReview" data-review="solo" class="review-link" hidden>Question review</button>
-          <details id="roundDetails">
-            <summary>Progression details</summary>
-          </details>
+          <div class="result-tools">
+            <details id="roundDetails">
+              <summary>Progression details</summary>
+            </details>
+            <button class="music-toggle" type="button" data-solo-music aria-label="Lounge music" aria-pressed="false">♫ Lounge off</button>
+          </div>
           <button id="resultLeaderboard" class="secondary-button" type="button">View leaderboard</button>
         </section>
       </div>

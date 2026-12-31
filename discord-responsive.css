@@ -2607,7 +2607,10 @@ body.trivia-page-active #resultsScreen.active {
   & dt { font-size: .94rem; color: #c7d2ea; }
   & dd { margin: 0; font-weight: 800; font-variant-numeric: tabular-nums; }
   & #correctTotal, & #resultLeaderboard { color: var(--cyan); }
-  & #roundDetails { font-size: .86rem; }
+  & .result-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; border: 0; }
+  & #roundDetails { flex: 1 1 auto; min-width: 0; font-size: .86rem; }
+  & #roundDetails[open] { flex-basis: 100%; }
+  & .result-tools .music-toggle { margin: 0 0 0 auto; min-height: 44px; width: auto; font-size: .8rem; }
   & #roundDetails:not(:has(> :not(summary):not([hidden]))) { display: none; }
   @media (max-width: 759px), (max-height: 500px) and (pointer: coarse) {
     & .result-card { grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 16px; }
