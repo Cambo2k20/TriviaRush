@@ -60,6 +60,7 @@
           <button id="masteryTab" type="button">Mastery<small></small></button>
           <button id="achievementTab" type="button">Achievements<small></small></button>
         </div>
+        <fieldset id="achievementPicker" hidden></fieldset>
         <div class="mastery-picker">
           <div id="masteryTopic" aria-hidden="true"></div>
           <select id="masteryCategory" aria-label="Title category"></select>
@@ -90,11 +91,19 @@
     const achievementTab = get("achievementTab");
     const goals = get("goalSlot");
     const description = get("achievementDescription");
+    const picker = get("achievementPicker");
+    const previewPanel = editor.querySelector(".mastery-preview");
     const bar = editor.querySelector(":scope > progress");
     const retry = get("masteryRetry");
     const status = get("masteryStatus");
     let owner, inventory, preview, saving, rollover;
     let request = 0;
+
+    function clearAchievements() {
+      picker.hidden = true;
+      picker.replaceChildren();
+      previewPanel.querySelector(".achievement-badge")?.remove();
+    }
 
     function clear() {
       request++;
@@ -102,9 +111,10 @@
       window.clearTimeout(rollover);
       masteryTab.querySelector("small").textContent = achievementTab.querySelector("small").textContent = "";
       editor.hidden = retry.hidden = true;
-      select.disabled = rows.disabled = false;
+      select.disabled = rows.disabled = picker.disabled = false;
       select.replaceChildren();
       modes.hidden = description.hidden = true;
+      clearAchievements();
       description.replaceChildren();
       goals.replaceChildren();
       rows.hidden = false;
@@ -163,7 +173,43 @@
 
     const count = items => items.filter(t => t.unlocked).length;
 
+    function showGroup(group) {
+      picker.hidden = true;
+      picker.replaceChildren();
+      const entries = inventory.awards.filter(t => t.group === group);
+      const legend = document.createElement("legend");
+      const total = document.createElement("small");
+      total.textContent = count(entries) + " / " + entries.length + " unlocked";
+      legend.append(group, total);
+      const grid = document.createElement("div");
+      grid.dataset.count = entries.length;
+      for (const entry of entries) {
+        const trophy = achievements.badge(entry.id);
+        if (!trophy) return;
+        const row = document.createElement("label");
+        const active = entry === inventory.equipped;
+        const state = active ? "equipped" : entry.unlocked ? "unlocked" : "locked";
+        row.className = state;
+        row.title = entry.name;
+        row.innerHTML = `<input type="radio" name="achievementTitle">${active ? tick : entry.unlocked ? "" : lock}`;
+        const radio = row.querySelector("input");
+        radio.value = entry.id;
+        radio.setAttribute("aria-label", entry.name + ", " + state);
+        radio.setAttribute("aria-describedby", "achievementDescription masteryProgress");
+        row.append(trophy);
+        grid.append(row);
+      }
+      picker.append(legend, grid);
+      picker.hidden = false;
+    }
+
     function showAchievement(entry) {
+      // Keep the focused radio when moving within a group with the arrow keys.
+      if (picker.hidden || preview?.group !== entry.group) showGroup(entry.group);
+      for (const radio of picker.elements) radio.checked = radio.value === entry.id;
+      previewPanel.querySelector(".achievement-badge")?.remove();
+      const trophy = achievements.badge(entry.id);
+      if (trophy) previewPanel.prepend(trophy);
       select.value = entry.id;
       get("masteryTopic").textContent = entry.name;
       description.textContent = entry.description;
@@ -176,6 +222,7 @@
 
     function chooseMode(showAwards, preferred) {
       const { groups, equipped, awards } = inventory;
+      clearAchievements();
       masteryTab.setAttribute("aria-pressed", String(!showAwards));
       achievementTab.setAttribute("aria-pressed", String(showAwards));
       description.hidden = !showAwards;
@@ -261,7 +308,7 @@
       const ticket = ++request;
       const current = () => ticket === request && !panel.hidden && panel.open && dialog.open;
       retry.hidden = true;
-      select.disabled = rows.disabled = true;
+      select.disabled = rows.disabled = picker.disabled = true;
       action.setAttribute("aria-disabled", "true");
       status.textContent = write ? "Saving title…" : "Loading titles…";
       let reply;
@@ -294,7 +341,7 @@
       } finally {
         if (saving === reply) saving = null;
         if (current()) {
-          select.disabled = rows.disabled = false;
+          select.disabled = rows.disabled = picker.disabled = false;
           action.removeAttribute("aria-disabled");
         }
       }
@@ -319,6 +366,7 @@
       else showCategory(select.value);
     });
     rows.addEventListener("change", event => showPreview(inventory.titles.get(event.target.value)));
+    picker.addEventListener("change", event => showAchievement(inventory.titles.get(event.target.value)));
     action.addEventListener("click", () => {
       if (preview?.unlocked) void refresh(preview === inventory.equipped ? null : preview.id);
     });

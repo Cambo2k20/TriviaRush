@@ -12,6 +12,28 @@
     Number.isSafeInteger(row.target) && row.target > 0;
   const title = t => text(t?.id) && text(t.name);
 
+  // Older clients can still display a future title by name. Only request known artwork.
+  const trophies = new Set([
+    "ach_rookie", "ach_mountaineer", "ach_banker", "ach_roller", "ach_king",
+    "ach_clean", "ach_safe", "ach_near", "ach_unstoppable", "ach_conqueror",
+    "ach_quick", "ach_comeback", "ach_perfect", "ach_roll", "ach_enemy", "ach_boss",
+    "ach_google", "ach_double", "ach_jack", "ach_wiki"
+  ]);
+
+  function badge(id) {
+    if (!trophies.has(id)) return null;
+    const image = el("img", "achievement-badge");
+    image.alt = "";
+    image.addEventListener("error", () => {
+      // The native, labelled title picker stays available if artwork fails to load.
+      const picker = image.closest("#achievementPicker");
+      if (picker) picker.hidden = true;
+      image.remove();
+    }, { once: true });
+    image.src = "icons/achievements/" + id + ".svg?v=1";
+    return image;
+  }
+
   function addToCollection(titles, achievements) {
     for (const entry of achievements) {
       if (!title(entry) || !text(entry.group) || !text(entry.description) || !progress(entry) ||
@@ -68,6 +90,8 @@
     const buttons = [];
     const item = entry => {
       const row = el("div", "new-award");
+      const trophy = badge(entry.id);
+      if (trophy) row.append(trophy);
       const button = el("button", "", "Equip title");
       button.type = "button";
       button.setAttribute("aria-label", "Equip " + entry.name);
@@ -120,5 +144,5 @@
     slot.hidden = !slot.childElementCount;
   }
 
-  window.TriviaRushAchievements = { addToCollection, board, result };
+  window.TriviaRushAchievements = { addToCollection, badge, board, result };
 })();

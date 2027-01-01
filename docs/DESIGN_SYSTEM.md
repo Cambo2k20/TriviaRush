@@ -36,6 +36,14 @@ Use 24px utility symbols on desktop and 21px in the phone dock. The current dock
 
 Each file exposes its drawing as `#mark`. Set `--nav-ink` and `--nav-streak` on the owning control for state changes. Bump all references to a changed file together. Check `node scripts/web-lobby-layout.mjs` against a fresh build and run the mobile and Dailies tests with large text and the partial completion count.
 
+## Podium achievement badges
+
+Use [one transparent 128 × 128 SVG](../icons/achievements/) per achievement. The filename matches its catalogue ID. Keep the short gold and navy plinth centred at x=64 with the rim at y=96. The turquoise inlay faces forward. Light the enamel subject from the upper left and give each trophy its own outline. Keep the yellow eye openings on the mask wide and the helmet horns above the brow so they stay distinct in greyscale.
+
+In **Titles & goals**, pair the selected group with an unlocked count and keep the native picker for all titles. Give each trophy at least a 44px target. A gold outline marks the preview, a tick marks the equipped title and a lock marks unearned titles. Show the preview in full colour even when locked. Keep the artwork private.
+
+Check the artwork at 20, 24, 32, 48, 64 and 128px on navy. The usual phone and desktop sizes are 40 and 60px in the group, 58 and 82px in the preview, and 46 and 54px on results. Keep a text label alongside result artwork. Check long titles, narrow screens and keyboard selection with `node scripts/achievement-ui-test.mjs --browser`.
+
 ## Enamel category icons
 
 Use one transparent [48 × 48 SVG](../icons/categories/) per catalogue `icon_key`. Draw a single object around 40 units across with a clear silhouette, rounded edges, a light upper-left face and a deeper lower-right shade. Keep the strongest highlight short. Preserve the subject at 23px on the phone picker, 32px on the selected phone control and around 30px on a typical desktop card. Check the smaller Solo question and mastery views too.
