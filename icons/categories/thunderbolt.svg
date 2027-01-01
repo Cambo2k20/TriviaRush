@@ -19,13 +19,13 @@
   <g fill="none" stroke="none" stroke-linecap="round" stroke-linejoin="round">
     <path d="M4 27C1 10 14 0 29 3Q37 4 43 10L35 18Q23 10 14 27Z" fill="url(#e-thunderbolt-crest)"/>
     <path d="M6 27Q10 7 39 13L34 19L13 30Z" fill="#AA2435"/>
-    <path d="M11 37L11 22Q15 12 33 16L41 22L40 37L34 42L22 42Z" fill="#2C2143"/>
+    <path d="M11 37L11 22Q15 12 33 16L41 22L41 34L35 38L32 42L23 41Z" fill="#2C2143"/>
     <path d="M10 22L13 30L22 42L16 40L7 35Z" fill="#D56427"/>
     <path d="M10 38V25Q14 15 31 23L30 28L17 24L18 29L24 33L25 45Z" fill="url(#e-thunderbolt-metal)"/>
     <path d="M42 22V35L37 41L37 34L41 30L41 26L35 29V38L31.5 42L29 25Z" fill="url(#e-thunderbolt-metal)"/>
     <path d="M9 28C9 8 36 3 43 22L32 26Q19 17 9 28Z" fill="url(#e-thunderbolt-dome)"/>
-    <path d="M9 28Q13 17 24 20L32 23L43 21L42 24L34 28L32 38L29 27Q13 19 9 28Z" fill="#EA8920"/>
-    <path d="M32 23L43 21L42 24L35 26L35 38L32 42Z" fill="url(#e-thunderbolt-metal)"/>
+    <path d="M9 28Q13 17 24 20L32 23L42.75 21.35L42 24L34 28L32 38L29 27Q13 19 9 28Z" fill="#EA8920"/>
+    <path d="M32 23L42.8 21.4L42 24L35 26L35 38L32 42Z" fill="url(#e-thunderbolt-metal)"/>
     <path d="M10 38L12 29L15 35L23 41L25 45Z" fill="#E58526"/>
     <path d="M14 19Q17 13 25 12" fill="none" stroke="#FFFDDF" stroke-width="2.4"/>
     <path d="M10 13Q14 7 20 6" fill="none" stroke="#FFAA74" stroke-width="2.3"/>
