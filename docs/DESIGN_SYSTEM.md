@@ -26,6 +26,14 @@ Place the logo on the left and the Shop, Notifications, Rankings, Account, Sound
 
 Share one scrolling area between Solo controls, rankings, categories and the footer. Keep **All categories** above the topics. Reduce the column count before a word such as **Entertainment** breaks. Test with both enlarged text and a short browser window, a decorated player, a six-digit balance and a full Party. Check touch in both orientations.
 
+## Velocity navigation
+
+Keep one editable [SVG per symbol](../icons/navigation/) with a transparent 24 × 24 viewBox. Use a forward lean, a solid white silhouette and one short turquoise stroke in the lower-left cut. Keep the subject recognisable with that stroke hidden. The gold stopwatch remains the logo. Categories retain their own colours and line artwork.
+
+Use 24px utility symbols on desktop and 21px in the phone dock. The current dock page has a gold symbol, label and short underline. Preserve the original focus rings, accessible names, notification count and touch targets. On a selected mode, use dark ink on the existing tab colour. Dailies keeps the UTC day and ranked count as live text. Stack symbols above labels when the bar has less than 18rem available.
+
+Each file exposes its drawing as `#mark`. Set `--nav-ink` and `--nav-streak` on the owning control for state changes. Bump all references to a changed file together. Check `node scripts/web-lobby-layout.mjs` against a fresh build and run the mobile and Dailies tests with large text and the partial completion count.
+
 ## Website account actions
 
 Place the indigo Discord action above the email tabs in Account. Keep the current player and account number visible during confirmation. Show the verified Discord username and a clear cancel option. Keep the standalone controls out of the Activity, account setup and password recovery.

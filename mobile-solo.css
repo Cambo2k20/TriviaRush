@@ -1,5 +1,5 @@
 /* Use the same mode controls on desktop and phones. */
-#partyModeButton, .mode-symbol, .solo-first-tip, #startScreen :is(#startTitle, #mobileSoloGoal)[hidden] { display: none; }
+#partyModeButton, .solo-first-tip, #startScreen :is(#startTitle, #mobileSoloGoal)[hidden] { display: none; }
 
 body.shared-mode-navigation-ready #modeNavigation #partyModeButton:not([hidden]) {
   display: inline-flex;
@@ -9,13 +9,6 @@ body.shared-mode-navigation-ready #modeNavigation #partyModeButton:not([hidden])
 body.shared-mode-navigation-ready:has(#modeNavigation #partyModeButton:not([hidden])) .party-entry { display: none; }
 body.shared-mode-navigation-ready #modeNavigation :is(#soloModeButton, #duelButton, #partyModeButton) {
   padding-inline: 4px; gap: 6px; letter-spacing: 0;
-}
-body.shared-mode-navigation-ready #modeNavigation :is(#soloModeButton, #duelButton) > .mode-nav-icon {
-  display: none !important;
-}
-#modeNavigation .mode-symbol {
-  display: block; width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor;
-  stroke-linecap: round; stroke-linejoin: round; stroke-width: 2;
 }
 #modeNavigation .mode-nav-button:focus-visible { outline: 2px solid white; outline-offset: 0; }
 
@@ -86,9 +79,6 @@ body.shared-mode-navigation-ready #modeNavigation :is(#soloModeButton, #duelButt
   #startScreen.home-screen-v2 .home-ranks li { padding-inline: 4px; gap: 5px; }
 }
 
-@media (max-width: 360px) {
-  #modeNavigation .mode-symbol { display: none; }
-}
 @media (max-width: 360px), (max-width: 759px) and (max-height: 700px) {
   body.trivia-shell-ready #startScreen.home-screen-v2 .mobile-category-toggle { padding: 8px 10px; min-height: 54px; gap: 8px; }
   body.trivia-shell-ready #startScreen.home-screen-v2 .home-selection-row { margin-top: 6px; padding-bottom: 8px; }

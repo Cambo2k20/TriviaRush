@@ -84,14 +84,23 @@ test("real Daily Hub, shared Solo card and Give or Take stage (local browser and
             const box=el.getBoundingClientRect(),icon=el.querySelector("time").getBoundingClientRect();
             const status=el.querySelector(".dh-nav-status").getBoundingClientRect();
             return icon.width>0&&icon.left>=box.left&&icon.right<=box.right&&status.right<=box.right&&
-              [...row.querySelectorAll("button")].every(b=>b.scrollWidth<=b.clientWidth+1);
+              [...row.querySelectorAll("button:not([hidden])")].every(b=>
+                b.querySelector("svg")?.getBoundingClientRect().width>0&&b.scrollWidth<=b.clientWidth+1);
           };
           if(!fits())return false;
           if(innerWidth>356)return true;
           // Allow for a non-overlay scrollbar, even on headless browsers without one.
           const previous=row.style.maxWidth;
+          const root=document.documentElement, font=root.style.fontSize;
           row.style.maxWidth="calc(100% - 17px)";
-          try{return fits();}finally{row.style.maxWidth=previous;}
+          try{
+            if(!fits())return false;
+            root.style.fontSize="150%";
+            return fits();
+          }finally{
+            root.style.fontSize=font;
+            row.style.maxWidth=previous;
+          }
         });
         assert.ok(layout,"Numbered calendar and status fit at "+width);
       }

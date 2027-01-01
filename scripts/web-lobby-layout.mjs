@@ -88,6 +88,23 @@ try {
       const fits = (node, label) => {
         if (node.scrollWidth > node.clientWidth + 1 || node.scrollHeight > node.clientHeight + 1) failures.push(label);
       };
+      // An SVG with a missing external reference still occupies the right CSS box.
+      // Check the painted geometry as well as the control at both breakpoints.
+      const phone = innerWidth < 760;
+      const checkIcon = (button, pixels) => {
+        const svg = button.querySelector("svg.nav-icon");
+        const name = button.id || button.getAttribute("aria-label");
+        const bounds = svg?.getBoundingClientRect();
+        if (!bounds?.width || svg.getBBox().width < 15 || svg.getBBox().height < 15 ||
+            svg.getAttribute("aria-hidden") !== "true") failures.push("missing or unlabelled artwork on " + name);
+        if (pixels && bounds?.width !== pixels) failures.push("icon size on " + name);
+        fits(button, name);
+      };
+      for (const button of document.querySelectorAll("#modeNavigation button:not([hidden])")) checkIcon(button);
+      for (const id of ["leaderboardButton", "globalShopButton", "notificationButton", "accountButton",
+        phone ? "homeButton" : "hostToggle"]) checkIcon(el("#" + id), phone ? 21 : 24);
+      checkIcon(el("#soundToggle"), phone ? 22 : 24);
+      if (size === 16) for (const button of document.querySelectorAll(".solo-audio button")) checkIcon(button);
       if (el("#startScreen [data-open-daily]") || box(".home-selection-row").height) failures.push("duplicate Solo details");
       for (const toggle of document.querySelectorAll(".solo-audio button")) {
         fits(toggle, toggle.getAttribute("aria-label"));
@@ -131,7 +148,6 @@ try {
           }
         }
       }
-      for (const button of document.querySelectorAll("#modeNavigation button:not([hidden])")) fits(button, button.id);
       const activity = document.documentElement.dataset.discordHost === "activity";
       const frame = box(".app-shell");
       const limit = activity ? 1220 : 1140;
