@@ -110,7 +110,10 @@
       // Keep the core bank and the separately hosted Daily bank independent.
       if (!player || playerBase !== current.prefix) {
         playerBase = current.prefix;
-        player = createSoloVoicePlayer({ audio, destination, load, status, prefix: playerBase });
+        // Daily clips come from Storage, sometimes via the Activity proxy.
+        // Keep slow responses eligible while this question is still current.
+        const timeout = current.mode === "daily-hub" ? 6000 : undefined;
+        player = createSoloVoicePlayer({ audio, destination, load, status, prefix: playerBase, timeout });
       }
       await player.play({ recordings }, () => fallback(lines), rate);
     } catch {
