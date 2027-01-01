@@ -141,12 +141,22 @@ test("real Daily Hub, shared Solo card and Give or Take stage (local browser and
     assert.equal(await page.evaluate(()=>window.loops),2);
     assert.equal(await numeric.locator(".gt-mode").textContent(),"Daily Give or Take");
     assert.match(await numeric.locator("#gt-roster").textContent(),/Thinking/);
+    const face=numeric.locator("#gt-roster .gt-face");
+    assert.equal(await face.textContent(),"");
+    assert.match(await face.evaluate(el=>getComputedStyle(el).backgroundImage),/trivia-rush-header-logo/);
+    await page.evaluate(()=>{
+      window.RushPlayerIdentity={badge:{portrait:"portrait_sir_waddles",frame:"bronze"}};
+      window.dispatchEvent(new Event("trivia-rush:badge-updated"));
+    });
+    assert.equal(await face.getAttribute("data-portrait"),"portrait_sir_waddles");
+    assert.equal(await face.getAttribute("data-rush-frame"),"bronze");
     if(process.env.DAILY_HUB_SCREENSHOTS)await page.screenshot({animations:"disabled",path:process.env.DAILY_HUB_SCREENSHOTS+"/estimate-desktop.png"});
     await numeric.locator("#gt-plus").click();
     await numeric.locator("#gt-minus").click();
     await numeric.locator("#gt-lock").click();
     await numeric.locator("#gt-next").waitFor();
     assert.match(await numeric.locator("#gt-result").textContent(),/51/);
+    assert.equal(await face.getAttribute("data-portrait"),"portrait_sir_waddles");
     assert.equal(await numeric.locator("[data-voice-host]").getAttribute("data-voice-state"),"idle");
     assert.equal(await numeric.locator(".gt-motion .gt-sparks i").count(),10);
     assert.equal(await numeric.locator("#gt-result").evaluate(el=>getComputedStyle(el).animationName),"gt-text");

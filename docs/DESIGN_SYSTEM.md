@@ -85,6 +85,8 @@ Use the existing CSS variables. The party dialog has its own palette scoped to `
 
 In Dailies keep Leda and Sound beside Leave, outside the question content that changes each turn. Use the same entry and grade feedback as Solo. Give or Take uses its shared spotlight on a fresh answer even in a one-player run. Reduced motion keeps the final values, checks and crosses immediately legible. A compact keyboard layout keeps the mixer available.
 
+**Give or Take** keeps the desktop question, controls and score row on an 848px board. Use the available height for the prompt. Keep the estimate and its unit together and stack long units on narrow screens. Preserve the input and button touch areas when the keyboard opens. Use the player's badge in Daily and practice, each seat's match appearance in Party and the Trivia Rush symbol when no portrait is equipped.
+
 **Leda** uses a pressed button with an outlined dot when off and a filled mint dot when on. A glow indicates playback and gold identifies a fallback. The home switch and game buttons reflect the same preference. Keep microphone input and music distinct.
 
 | Surface | What the player should see |

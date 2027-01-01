@@ -90,6 +90,43 @@ try{
     await page.evaluate(()=>{delete visualViewport.height;visualViewport.dispatchEvent(new Event("resize"));});
     console.log("PASS clock, editable input, slider and lock",label);
   }
+  // Keep the complete number, noun and score row visible at normal zoom.
+  for(const [width,height,size,amount,unit] of [[1915,918,24,9890,"steps"],[1366,768,20,12000,"steps"],
+      [390,844,16,65000,"insects"],[320,568,16,1234567,"square kilometres"]]){
+    await page.setViewportSize({width,height});
+    await page.evaluate(({size,amount,unit})=>{
+      stage.clear();
+      document.documentElement.style.fontSize=size+"px";
+      document.querySelector("#numeric").scrollTop=0;
+      document.querySelector("#show").dataset.daily="practice";
+      const question={...frame.estimation.question,category_id:"sport",min:"0",max:String(Math.max(12000,amount)),
+        unit:"count",count_label:{one:"item",other:unit},start_tick:amount,
+        prompt:"A cyclist climbed the same skyscraper four times in a single day in the city. How many steps did he ride up in total?"};
+      stage.render({...frame,players:frame.players.slice(0,1),solo:true,practice:true,estimation:{...frame.estimation,question}});
+    },{size,amount,unit});
+    await page.evaluate(()=>document.fonts.ready);
+    const input=page.locator("#gt-input");
+    assert.equal(await input.inputValue(),amount.toLocaleString("en-GB"));
+    for(const typed of [false,true]){
+      if(typed)await input.fill(String(amount));
+      const fit=await page.evaluate(()=>{
+        const el=id=>document.getElementById(id);
+        const field=el("gt-field"),input=el("gt-input"),suffix=field.querySelector("span");
+        const box=field.getBoundingClientRect(),a=input.getBoundingClientRect(),b=suffix.getBoundingClientRect();
+        return {width:el("show").offsetWidth,score:el("gt-roster").getBoundingClientRect().bottom,
+          visible:input.scrollWidth<=input.clientWidth+1&&a.left>=box.left&&a.right<=box.right&&
+            b.left>=box.left&&b.right<=box.right&&b.bottom<=box.bottom&&b.top>=box.top,
+          unit:suffix.textContent};
+      });
+      assert.equal(fit.unit,unit);
+      assert.ok(fit.visible,JSON.stringify({width,amount,typed,fit}));
+      if(width===1915)assert.equal(fit.width,848);
+      if(!typed)assert.ok(fit.score<=height,JSON.stringify({width,fit}));
+    }
+    await input.blur();
+    assert.equal(await input.inputValue(),amount.toLocaleString("en-GB"));
+  }
+  console.log("PASS responsive readouts with formatted numbers, long units and typed values");
   await page.evaluate(()=>{
     stage.clear();
     delete document.querySelector("#show").dataset.daily;
