@@ -10,11 +10,11 @@ const titles = [2,3,5,7,10].map((level,i) => ({
   unlocked:i < 2, currentXp:330, currentLevel:3, requiredXp:[100,300,1000,2100,4500][i]
 }));
 const achievements = [
-  { id:"ach_summit", group:"The Climb", name:"No Assistance Required",
+  { id:"ach_clean", group:"The Climb", name:"No Assistance Required",
     description:"Reach the summit without using a lifeline.", current:1, target:1, unlocked:true },
-  { id:"ach_win", group:"Party Rush", name:"Against All Odds",
+  { id:"ach_comeback", group:"Party Rush", name:"Against All Odds",
     description:"Finish the first round alone in last place, then win outright.", current:1, target:1, unlocked:true },
-  { id:"ach_all", group:"Personal", name:"Walking Wikipedia",
+  { id:"ach_wiki", group:"Personal", name:"Walking Wikipedia",
     description:"Reach level 5 in all 16 original categories.", current:7, target:16, unlocked:false }
 ];
 const goals = { day:"2026-12-26", payouts:true, goals:[
@@ -23,6 +23,15 @@ const goals = { day:"2026-12-26", payouts:true, goals:[
   { id:"together", label:"Play twice with friends", current:2, target:2, coins:10, status:"pending" }
 ]};
 const inventory = { titles, achievements, goals, equippedId:"science_3" };
+// Exercise the actual IDs and group sizes, including the longest names on a narrow phone.
+const catalogue = [...readFileSync("supabase/migrations/20261226015136_achievement_titles.sql","utf8")
+  .matchAll(/\('(ach_\w+)',\d+,'([^']+)','([^']+)','([^']+)',(\d+)\)/g)]
+  .map(([,id,group,name,description,value]) => {
+    const target = Number(value);
+    const unlocked = !["ach_enemy","ach_boss","ach_wiki"].includes(id);
+    return {id, group, name, description, target, unlocked, current:unlocked ? target : 0};
+  });
+assert.equal(catalogue.length,20);
 const result = { titles:achievements.slice(0,2), goals };
 const scripts = ["wallet-ui", "achievement-ui", "mastery-ui", "the-climb", "server-membership", "party-social", "party-competition", "party-rush"];
 const ok = data => ({data, error:null});
@@ -101,18 +110,27 @@ async function integration() {
     assert.match(get("masteryProgress").textContent,/Personal.*7 \/ 16/);
     assert.match(get("achievementDescription").textContent,/level 5/);
     assert.ok(get("masteryAction").disabled);
-    select.value="ach_summit";
+    const picker = get("achievementPicker");
+    assert.match(picker.textContent, /Personal0 \/ 1 unlocked/);
+    assert.equal(picker.querySelector("input:checked").value,"ach_wiki");
+    assert.equal(picker.querySelector(".locked img").alt,"");
+    assert.match(get("masteryEditor").querySelector(".mastery-preview img").src,/ach_wiki\.svg/);
+    select.value="ach_clean";
     select.dispatchEvent(new w.Event("change"));
+    assert.equal(picker.querySelector("input:checked").value,"ach_clean");
     get("masteryAction").click();
     get("masteryAction").click();
-    assert.deepEqual(writes.map(r=>r.id),["ach_summit"]);
-    writes[0].resolve(ok({...inventory,equippedId:"ach_summit"}));
+    assert.ok(picker.disabled);
+    assert.deepEqual(writes.map(r=>r.id),["ach_clean"]);
+    writes[0].resolve(ok({...inventory,equippedId:"ach_clean"}));
     await until(() => get("masteryAction").textContent==="Remove");
     assert.equal(get("masteryName").textContent,"No Assistance Required");
+    assert.ok(!picker.disabled && picker.querySelector(".equipped input:checked"));
     assert.ok(goal.querySelector("details").open);
     get("masteryTab").click();
     assert.equal(get("masteryBadge").firstElementChild.dataset.masteryTier,"3");
     assert.match(get("masteryPrivacy").textContent,/No Assistance Required/);
+    assert.ok(picker.hidden && !get("masteryEditor").querySelector(".achievement-badge"));
     get("masteryAction").click();
     assert.equal(writes[1].id,"science_3");
     writes[1].resolve(ok(inventory));
@@ -122,8 +140,18 @@ async function integration() {
     get("accountDialog").open=false;
 
     const solo = get("soloAchievements");
+    mastery.renderResult(solo,{titles:catalogue.filter(t=>t.unlocked)});
+    assert.equal(solo.querySelectorAll(".new-award img").length,17);
+    for (const {id} of catalogue) {
+      const image = w.TriviaRushAchievements.badge(id);
+      assert.equal(image.getAttribute("src").split("?")[0],"icons/achievements/"+id+".svg");
+      const svg = readFileSync("icons/achievements/"+id+".svg","utf8");
+      assert.match(svg,/viewBox="0 0 128 128"/);
+      assert.doesNotMatch(svg,/<(?:script|image|text|foreignObject)\b|data:image/i);
+    }
     mastery.renderResult(solo,{titles:[{id:"safe",name:"<img src=x>"}],goals:{...goals,payouts:false}});
     assert.ok(!solo.querySelector("img"));
+    assert.equal(w.TriviaRushAchievements.badge("../ach_clean"),null);
     assert.match(solo.textContent,/Preview only/);
     assert.doesNotMatch(solo.textContent,/\+5/);
     mastery.renderResult(solo,{titles:[null],goals:{goals:[null]}});
@@ -157,7 +185,9 @@ async function integration() {
     await until(()=>!vote.isConnected);
     assert.ok(equip.isConnected && find(".goal-board").open);
     assert.equal(w.document.activeElement,equip);
-    writes[2].resolve(ok({...inventory,equippedId:"ach_summit"}));
+    assert.match(find(".new-award img").src,/ach_clean\.svg/);
+    assert.match(find(".new-awards details img").src,/ach_comeback\.svg/);
+    writes[2].resolve(ok({...inventory,equippedId:"ach_clean"}));
     await until(()=>equip.textContent==="Equipped");
     find(".new-awards details").open=true;
     find(".new-awards details button").click();
@@ -166,7 +196,7 @@ async function integration() {
     assert.doesNotMatch(find(".award-status").textContent,/hidden/);
     equip.click();
     mastery.setAvailable(false);
-    writes[4].resolve(ok({...inventory,equippedId:"ach_summit"}));
+    writes[4].resolve(ok({...inventory,equippedId:"ach_clean"}));
     await wait(0);
     assert.ok(!find(".new-award") && get("accountMastery").hidden);
     party.reset(false);
@@ -326,6 +356,9 @@ async function browserChecks() {
     await page.route("**/*",route=>{
       const {pathname} = new URL(route.request().url());
       if (pathname==="/") return route.fulfill({contentType:"text/html",body:html});
+      if (/^\/icons\/achievements\/ach_\w+\.svg$/.test(pathname)) {
+        return route.fulfill({path:pathname.slice(1),contentType:"image/svg+xml"});
+      }
       if (/^\/(?:[\w-]+\.css|vendor\/fonts\/[\w-]+\.woff2|icons\/[\w-]+\.png)$/.test(pathname) ||
           scripts.some(name=>pathname==="/"+name+".js")) return route.fulfill({path:pathname.slice(1)});
       return route.fulfill({contentType:"application/javascript",body:""});
@@ -351,7 +384,7 @@ async function browserChecks() {
       window.party=window.createPartyRush({getContext:()=>({sdk,user:{id:"test",is_anonymous:false}}),
         mastery,request:async()=>({data})});
       await document.fonts.ready;
-    },{inventory,result});
+    },{inventory:{...inventory,achievements:catalogue},result});
     const shot = async name => {
       if (shots) await page.screenshot({path:shots+"/"+name+".png"});
     };
@@ -365,7 +398,25 @@ async function browserChecks() {
       await at("#achievementTab").focus();
       await page.keyboard.press("Enter");
       const picker=at("#masteryCategory");
-      await picker.selectOption("ach_summit");
+      for (const [id,size] of [["ach_wiki",4],["ach_roll",6],["ach_clean",10]]) {
+        await picker.selectOption(id);
+        const tiles = at("#achievementPicker label");
+        assert.equal(await tiles.count(),size);
+        await at("#achievementPicker img").evaluateAll(images=>Promise.all(images.map(im=>im.decode())));
+        assert.ok(await tiles.evaluateAll(nodes=>nodes.every(n=>n.clientWidth >= 44 && n.clientHeight >= 44)),
+          "Achievement targets at "+width);
+        assert.ok(await at("#achievementPicker").evaluate(n=>n.scrollWidth<=n.clientWidth+1));
+      }
+      await picker.selectOption("ach_roll");
+      const mask = at('#achievementPicker [value="ach_enemy"]');
+      await mask.tap();
+      assert.equal(await picker.inputValue(),"ach_enemy");
+      assert.ok(await at("#masteryAction").isDisabled());
+      await mask.press("ArrowRight");
+      assert.equal(await picker.inputValue(),"ach_boss");
+      assert.ok(await at('#achievementPicker [value="ach_boss"]').evaluate(n=>n.checked && n===document.activeElement));
+      assert.match(await at(".mastery-preview img").getAttribute("src"),/ach_boss\.svg/);
+      await picker.selectOption("ach_clean");
       await at("#goalSlot summary").tap();
       await at("#masteryAction").scrollIntoViewIfNeeded();
       await shot("goals-"+width);
@@ -393,6 +444,8 @@ async function browserChecks() {
       await equip.tap();
       await page.getByText("No Assistance Required equipped.").waitFor();
       await at(".new-awards summary").tap();
+      assert.equal(await at(".new-award img").count(),2);
+      await at(".new-award img").evaluateAll(images=>Promise.all(images.map(im=>im.decode())));
       await at("#partyStage .goal-board summary").tap();
       await at("#partyStage .goal-line").last().scrollIntoViewIfNeeded();
       await shot("details-"+width);

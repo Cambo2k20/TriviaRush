@@ -4,6 +4,10 @@
 
 Account pairs each of the 80 mastery titles with a Timepiece badge. Preview all five tiers for each subject in **Titles & goals**. **Subject levels** shows your highest earned badge in each category. The unlock requirements and the title other players see stay the same.
 
+## Podium achievement trophies · 1 January 2027
+
+All 20 achievements have illustrated trophies. Browse each group in **Account → Titles & goals → Achievements**, inspect locked trophies and see your new trophies on the results screen. Your equipped title and progress carry over.
+
 ## Enamel category icons · 1 January 2027
 
 The Solo category picker, topic heading, question card and account views share a new set of illustrated icons. Sport has a football, Mythology a plumed helmet and All categories a pair of question cards. Trivia Rush Studio includes the same artwork offline.

@@ -4,6 +4,10 @@
 
 Open **Account → Titles & goals** with a permanent profile. The collection holds 80 mastery titles and 20 achievement titles. You can equip one, change it freely or remove it. The existing party visibility and blocking rules apply. Only you see your progress, unlocks and daily rewards. A new achievement appears on the final result with an optional Equip button.
 
+## Preview a trophy
+
+In **Achievements**, choose a title from the list to see the trophies in its group. Tap a trophy or use the arrow keys to change the preview. The gold outline follows your selection. The tick stays on your equipped title until you confirm a change. You can inspect a locked trophy in full colour and see how far you have to go.
+
 ## Titles
 
 | The Climb | How to earn it |
