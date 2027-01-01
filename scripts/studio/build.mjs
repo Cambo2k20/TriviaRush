@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { join } from "node:path";
 import { recording } from "../voice/pack.mjs";
@@ -20,12 +20,16 @@ function revision() {
 
 const bank = await readBank(async (file) => JSON.parse(await read("data/" + file)));
 const commit = process.argv.includes("--local") ? null : revision();
-// Only the shipped game icons can become markup. GitHub supplies keys, never SVG.
-const icons = Object.fromEntries(
-  [...(await read("home-redesign.js")).matchAll(/^\s+(\w+): `(<svg.*?<\/svg>)`/gm)].map((m) => [m[1], m[2]]),
-);
-if (!icons.brain || Object.values(icons).some((s) => /<script|on\w+=|<image|href=|<foreignObject/i.test(s)))
-  throw Error("Invalid built-in icons");
+// Keep the offline browser and exports self-contained. Remote banks supply keys only.
+const icons = {};
+for (const file of await readdir(join(root, "icons/categories"))) {
+  if (!/^[a-z][a-z0-9_]*\.svg$/.test(file)) continue;
+  const svg = await read("icons/categories/" + file);
+  if (!svg.startsWith("<svg ") || /<script|on\w+=|<image|href=|<foreignObject/i.test(svg))
+    throw Error("Invalid category icon " + file);
+  icons[file.slice(0, -4)] = "data:image/svg+xml;base64," + Buffer.from(svg).toString("base64");
+}
+if (!icons.brain) throw Error("Missing All categories icon");
 
 const sheet = "node_modules/@e965/xlsx/dist/";
 const payload = { bank, revision: commit, mode: commit ? "github" : "local", icons, voice: recording("").request };

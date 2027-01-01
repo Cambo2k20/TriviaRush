@@ -66,7 +66,7 @@ const assert = (name, condition) => {
   if (!condition) process.exitCode = 1;
 };
 
-assert("redesign stylesheet linked", html.includes('href="home-redesign.css?v=10"'));
+assert("redesign stylesheet linked", html.includes('href="home-redesign.css?v=11"'));
 assert("redesign runtime linked", /src="home-redesign\.js\?v=\d+"/.test(html));
 assert("mockup hero markup present", Boolean(window.document.querySelector(".home-hero-v2")));
 assert("desktop hero uses the Solo 60-second framing", window.document.querySelector(".home-hero-v2 .eyebrow")?.textContent.replace(/\s+/g, " ").trim() === "SOLO · 60 SECONDS");
@@ -97,34 +97,34 @@ window.document.querySelector('[data-category-id="science"]').click();
 assert("card selection updates authoritative select", categorySelect.value === "science");
 assert("mobile card selection closes the category list", !window.document.querySelector(".home-category-browser")?.classList.contains("mobile-category-browser-open"));
 assert("selected category XP is shown in the left panel", !window.document.querySelector("#homeCategoryProgress").hidden && window.document.querySelector("#homeCategoryProgress").value === 64);
-assert("mobile category control mirrors the selected category", window.document.querySelector("#mobileCategoryToggleLabel")?.textContent === "Science" && Boolean(window.document.querySelector("#mobileCategoryToggleIcon svg")));
+assert("mobile category control mirrors the selected category", window.document.querySelector("#mobileCategoryToggleLabel")?.textContent === "Science" && window.document.querySelector("#mobileCategoryToggleIcon [data-category-icon]")?.dataset.categoryIcon === "flask");
 assert("selected card exposes pressed state", window.document.querySelector('[data-category-id="science"]')?.getAttribute("aria-pressed") === "true");
 assert("mobile category cards show trusted level and progress", window.document.querySelector('[data-category-id="science"] .home-category-card-level')?.textContent === "Category LV 4" && window.document.querySelector('[data-category-id="science"] .home-category-card-progress-fill')?.style.width === "64%");
 assert("picker heading stays consistent after selection", window.document.querySelector("#homeCategoryTitle")?.textContent === "Choose a category");
 assert("selected category shows its trusted category level", window.document.querySelector("#homeCategoryLevel")?.textContent === "Category level 4");
 assert("selected category shows distinct answered questions", window.document.querySelector("#homeQuestionCoverage").textContent === "27 of 100 unique questions answered");
-assert("selected category icon appears beside the topic", Boolean(window.document.querySelector("#startTitle svg")));
+assert("selected category icon appears beside the topic", Boolean(window.document.querySelector("#startTitle [data-category-icon]")));
 
 window.document.querySelector('[data-category-id="marvel_cinematic_universe"]').click();
 assert("missing history clears the previous category's count", window.document.querySelector("#homeQuestionCoverage").hidden);
 assert("new category uses RPC label", window.document.querySelector("#startTitle")?.textContent === "Marvel Cinematic Universe Rush");
 assert("new category uses RPC color", window.document.querySelector("#startScreen")?.style.getPropertyValue("--topic-accent") === "#ED1D24");
-assert("new category uses its shield implementation", window.document.querySelector("#startTitle svg path")?.getAttribute("d")?.startsWith("M24 5"));
+assert("new category uses its shield implementation", window.document.querySelector("#startTitle [data-category-icon]")?.dataset.categoryIcon === "shield");
 
-assert("topic hero uses the category name and icon", window.document.querySelector("#startTitle").textContent === "Marvel Cinematic Universe Rush" && Boolean(window.document.querySelector("#startTitle svg")));
+assert("topic hero uses the category name and icon", window.document.querySelector("#startTitle").textContent === "Marvel Cinematic Universe Rush" && Boolean(window.document.querySelector("#startTitle [data-category-icon]")));
 assert("the mobile label keeps Start short on long topics", window.document.querySelector("#startButton span").textContent === "Start 60-second round");
 window.document.querySelector('[data-category-id="star_wars"]').click();
 assert("Star Wars uses the gold sabres and selects the new category", categorySelect.value === "star_wars" &&
   window.document.querySelector("#startTitle").textContent === "Star Wars Rush" &&
-  window.document.querySelector("#startTitle svg path")?.getAttribute("d")?.startsWith("m9 35") &&
+  window.document.querySelector("#startTitle [data-category-icon]")?.dataset.categoryIcon === "sabres" &&
   window.document.querySelector("#startScreen").style.getPropertyValue("--topic-accent") === "#FFE25C");
 window.document.querySelector('[data-category-id="family_guy"]').click();
 assert("Family Guy selects the TV topic and shows its colour", categorySelect.value === "family_guy" &&
   window.document.querySelector("#startTitle").textContent === "Family Guy Rush" &&
-  window.document.querySelector("#startTitle svg rect") &&
+  window.document.querySelector("#startTitle [data-category-icon]")?.dataset.categoryIcon === "retro_tv" &&
   window.document.querySelector("#startScreen").style.getPropertyValue("--topic-accent") === "#54E1BD");
 window.document.querySelector('[data-category-id="mixed"]').click();
-assert("mixed restores the original heading and start action", !window.document.querySelector("#startTitle svg") && window.document.querySelector("#startTitle").textContent.includes("get right?") && window.document.querySelector("#startButton span").textContent === "Start 60-second round");
+assert("mixed restores the original heading and start action", !window.document.querySelector("#startTitle [data-category-icon]") && window.document.querySelector("#startTitle").textContent.includes("get right?") && window.document.querySelector("#startButton span").textContent === "Start 60-second round");
 
 window.document.querySelector("#homeHostToggle").click();
 await new Promise((resolve) => setTimeout(resolve, 0));

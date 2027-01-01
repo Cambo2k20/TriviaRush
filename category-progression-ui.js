@@ -15,24 +15,6 @@
   };
 
   const elements = {};
-  const iconMap = Object.freeze({
-    flask: "⚗",
-    landmark: "⌂",
-    globe: "◎",
-    film: "▶",
-    trophy: "★",
-    cpu: "⌘",
-    gamepad: "◆",
-    utensils: "◒",
-    paw: "♣",
-    palette_book: "✦",
-    dragon: "♞",
-    thunderbolt: "ϟ",
-    wand: "✧",
-    sabres: "⚔",
-    retro_tv: "📺",
-    shield: "⬟"
-  });
 
   function initialise() {
     injectCategoryProgressionUI();
@@ -366,7 +348,7 @@
     const icon = document.createElement("span");
     icon.className = "category-mastery-icon";
     icon.setAttribute("aria-hidden", "true");
-    icon.textContent = iconMap[category.iconKey] || "?";
+    icon.dataset.categoryIcon = category.iconKey;
 
     const label = document.createElement("strong");
     label.textContent = category.label;

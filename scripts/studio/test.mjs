@@ -104,6 +104,9 @@ try {
   await page.locator("#counts button").filter({ hasText: "Family Guy" }).click();
   await count(original.qs.filter(row => row[0] === "Family Guy").length);
   assert.equal(await txt("#qid"), "family_guy-001");
+  const symbol = page.locator("#symbol img");
+  assert.equal(await symbol.getAttribute("src"), embedded.icons.retro_tv);
+  await symbol.evaluate(image => image.decode());
   await click("#reset");
   await click("#stats");
   await page.locator("#counts button").first().click();

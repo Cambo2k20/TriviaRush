@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <defs>
+    <linearGradient id="e-landmark-paper" x1="30%" x2="62%" y1="0" y2="100%">
+      <stop offset="0%" stop-color="#FFF9BE"/>
+      <stop offset="50%" stop-color="#FFDA67"/>
+      <stop offset="100%" stop-color="#EE8D35"/>
+    </linearGradient>
+    <linearGradient id="e-landmark-fold" x1="30%" x2="62%" y1="0" y2="100%">
+      <stop offset="0%" stop-color="#FFF695"/>
+      <stop offset="100%" stop-color="#EF873C"/>
+    </linearGradient>
+    <linearGradient id="e-landmark-wax" x1="30%" x2="62%" y1="0" y2="100%">
+      <stop offset="0%" stop-color="#FF8364"/>
+      <stop offset="50%" stop-color="#FA3840"/>
+      <stop offset="100%" stop-color="#B81B4F"/>
+    </linearGradient>
+  </defs>
+  <g fill="none" stroke="none" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="rotate(7 24 24)">
+      <path d="M12 5H37Q43 5 43 13H36L34 38H7L9 10Q9 7 12 5Z" fill="url(#e-landmark-paper)"/>
+      <path d="M34 5Q39 5 38 12Q39 14 44 13Q44 5 38 5Z" fill="#BE572B"/>
+      <path d="M5 32H29Q34 32 34 37Q34 43 29 43H10Q4 43 4 36Q4 33 5 32Z" fill="url(#e-landmark-fold)"/>
+      <circle cx="29" cy="37.5" r="3.2" fill="#A94620"/>
+      <path d="M16 12H30M15 18H25" fill="none" stroke="#B96832" stroke-width="3"/>
+      <path d="M11.5 10L10 27" fill="none" stroke="#FFF9C9" stroke-width="2"/>
+      <path d="M30 29L29 44L35 40L40 42L38 28Z" fill="#CF2D43"/>
+      <circle cx="34" cy="27" r="8.6" fill="url(#e-landmark-wax)"/>
+      <circle cx="34" cy="27" r="4.5" fill="#C42539"/>
+      <path d="M29 24Q31 21 34 21" fill="none" stroke="#FFA47C" stroke-width="1.8"/>
+    </g>
+  </g>
+</svg>

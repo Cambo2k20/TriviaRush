@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <defs>
+    <linearGradient id="e-dragon-scales" x1="30%" x2="62%" y1="0" y2="100%">
+      <stop offset="0%" stop-color="#FF8450"/>
+      <stop offset="50%" stop-color="#FF413D"/>
+      <stop offset="100%" stop-color="#CE2448"/>
+    </linearGradient>
+    <linearGradient id="e-dragon-throat" x1="30%" x2="62%" y1="0" y2="100%">
+      <stop offset="0%" stop-color="#FFF7AB"/>
+      <stop offset="50%" stop-color="#FFD252"/>
+      <stop offset="100%" stop-color="#F28724"/>
+    </linearGradient>
+    <linearGradient id="e-dragon-face" x1="30%" x2="62%" y1="0" y2="100%">
+      <stop offset="0%" stop-color="#FF9663"/>
+      <stop offset="50%" stop-color="#FF5D3F"/>
+      <stop offset="100%" stop-color="#E52541"/>
+    </linearGradient>
+    <linearGradient id="e-dragon-ivory" x1="30%" x2="62%" y1="0" y2="100%">
+      <stop offset="0%" stop-color="#FFFEE7"/>
+      <stop offset="50%" stop-color="#FFE68A"/>
+      <stop offset="100%" stop-color="#F7922D"/>
+    </linearGradient>
+  </defs>
+  <g fill="none" stroke="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M22 14Q25 9 22 3Q30 6 31 16Z" fill="url(#e-dragon-ivory)"/>
+    <path d="M8 43Q8 36 13 30L3 33L13 22L4 21L18 13L28 14L32 22L30 30Q18 34 21 44Z" fill="url(#e-dragon-scales)"/>
+    <path d="M12 43Q17 28 28 26L29 32Q18 36 18 44Z" fill="#B32146"/>
+    <path d="M18 44Q17 31 31 27L33 31Q23 32 25 44Z" fill="url(#e-dragon-throat)"/>
+    <path d="M18 39L24 37V39Z" fill="#E3762B"/>
+    <path d="M18 16C13 15 7 11 6 4Q12 9 24 10L24 14Z" fill="url(#e-dragon-ivory)"/>
+    <path d="M13 22Q17 10 26 10Q31 10 37 17L37 20L45 23L44 30L40 32L28 27Q23 26 15 30L20 21Z" fill="url(#e-dragon-face)"/>
+    <path d="M28 27L38 31L36 36L28 33L22 34Z" fill="#AD2341"/>
+    <path d="M28 27L42 31L37 34L29 31L24 32Z" fill="#62193B"/>
+    <path d="M33 28L38 30L34 34Z" fill="#FFF5CB"/>
+    <path d="M22 15L35 18L31 24Q24 24 22 15Z" fill="#6F1D3D"/>
+    <path d="M25 17L33 18.8L30 21.8Q27 22 25 17Z" fill="#FFF8A1"/>
+    <path d="M29 18L30.7 18.5L29.5 21Z" fill="#2C2143"/>
+    <path d="M36 20L45 23L42 26L32 24Z" fill="#FF8660"/>
+    <circle cx="40.7" cy="26.6" r="1.65" fill="#80213D"/>
+    <path d="M17.5 16Q22 10 28 12" fill="none" stroke="#FFD8AA" stroke-width="2.1"/>
+  </g>
+</svg>

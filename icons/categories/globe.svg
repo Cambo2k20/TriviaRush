@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <defs>
+    <clipPath id="earth">
+      <circle cx="25.5" cy="20.2" r="16.6"/>
+    </clipPath>
+    <linearGradient id="e-globe-gold" x1="30%" x2="62%" y1="0" y2="100%">
+      <stop offset="0%" stop-color="#FFF7AB"/>
+      <stop offset="50%" stop-color="#FFD252"/>
+      <stop offset="100%" stop-color="#F28724"/>
+    </linearGradient>
+    <linearGradient id="e-globe-ocean" x1="30%" x2="62%" y1="0" y2="100%">
+      <stop offset="0%" stop-color="#77F6FF"/>
+      <stop offset="50%" stop-color="#15AEFF"/>
+      <stop offset="100%" stop-color="#2C4EC9"/>
+    </linearGradient>
+    <linearGradient id="e-globe-mint" x1="30%" x2="62%" y1="0" y2="100%">
+      <stop offset="0%" stop-color="#C4FF82"/>
+      <stop offset="50%" stop-color="#4DFFA7"/>
+      <stop offset="100%" stop-color="#05C797"/>
+    </linearGradient>
+  </defs>
+  <g fill="none" stroke="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M33 9.2L34.9 5.95A18.3 18.3 0 1 0 22.5 39.81M16.6 37.65L18.4 34.5" fill="none" stroke="#FFB934" stroke-width="3"/>
+    <path d="M21.5 40V36H27V40Q35 40 36 44Q36 45 34 45H14Q12 45 12 44Q13 41 21.5 40Z" fill="url(#e-globe-gold)"/>
+    <g transform="translate(1.65 2.75) scale(.945)">
+      <circle cx="25.5" cy="20.2" r="16.6" fill="url(#e-globe-ocean)"/>
+      <path d="M10 13Q15 5 24 5L24 9L20 11L21 14L16 16L15 20L19 22L23 22L27 26L23 30L21 35L18 31L18 26L13 22L10 17ZM27 8L31 5Q36 6 39 12L34 12L32 16L27 16L26 13L29 11ZM33 17L43 18L43 24L39 24L36 30L33 31L32 24L28 22L28 19Z" fill="url(#e-globe-mint)" clip-path="url(#earth)"/>
+      <path d="M11.5 29Q31 38 39.5 11.5A16.6 16.6 0 0 1 11.5 29Z" fill="#213DA6" opacity=".23"/>
+      <path d="M13 16Q15 10 22 7.8" fill="none" stroke="#F6FFFF" stroke-width="2.6"/>
+      <circle cx="26" cy="7.5" r="1.4" fill="#F8F9FF"/>
+    </g>
+    <path d="M16 42.5L22 42" fill="none" stroke="#FFF8AD" stroke-width="1.5"/>
+  </g>
+</svg>

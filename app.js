@@ -4,25 +4,6 @@
   const QUESTION_DELAY_MS = 850;
   const PUBLIC_GAME_URL = "https://playtriviarush.com/";
   const TIMER_CIRCUMFERENCE = 2 * Math.PI * 52;
-  const CATEGORY_EMOJI = Object.freeze({
-    brain: "🧠",
-    flask: "🧪",
-    landmark: "🏛️",
-    globe: "🌍",
-    trophy: "🏆",
-    film: "🎬",
-    palette_book: "🎨",
-    cpu: "💻",
-    gamepad: "🎮",
-    utensils: "🍽️",
-    paw: "🐾",
-    dragon: "🐉",
-    thunderbolt: "⚡",
-    wand: "🪄",
-    sabres: "⚔️",
-    retro_tv: "📺",
-    shield: "🛡️"
-  });
   function isDiscordActivity() {
     return window.location.hostname.endsWith(".discordsays.com");
   }
@@ -3014,7 +2995,7 @@
     const category = state.categories.find((item) => item.id === question.categoryId);
     elements.categoryBadge.textContent = question.categoryLabel;
     if (elements.categoryIcon) {
-      elements.categoryIcon.textContent = CATEGORY_EMOJI[category?.iconKey] || CATEGORY_EMOJI.brain;
+      elements.categoryIcon.dataset.categoryIcon = category?.iconKey || "brain";
     }
     elements.questionNumber.textContent = String(state.questionIndex);
     elements.questionText.textContent = question.question;

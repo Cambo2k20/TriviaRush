@@ -225,10 +225,11 @@ assert("unique coverage uses both server counts", scienceCoverage?.distinctAnswe
 assert("account mastery panel is visible", window.document.querySelector("#accountCategoryMasteryPanel")?.hidden === false);
 assert("account renders each server category", window.document.querySelectorAll("#accountCategoryMasteryGrid .category-mastery-card").length === 6);
 assert(
-  "new category icons are implemented",
-  ["game_of_thrones", "mythology", "harry_potter", "marvel_cinematic_universe"].every(
-    (id) => window.document.querySelector(`[data-category-id="${id}"] .category-mastery-icon`)?.textContent !== "?"
-  )
+  "account cards use the category keys and keep their icons decorative",
+  progressionPayload.categories.every(({ category_id, icon_key }) => {
+    const icon = window.document.querySelector(`[data-category-id="${category_id}"] .category-mastery-icon`);
+    return icon?.dataset.categoryIcon === icon_key && icon.getAttribute("aria-hidden") === "true";
+  })
 );
 assert("Science server level is shown", window.document.querySelector('[data-category-id="science"] .category-mastery-level')?.textContent === "LV 2");
 assert("Science XP-to-next copy is shown", window.document.querySelector('[data-category-id="science"] .category-mastery-meta span:last-child')?.textContent === "185 XP to LV 3");

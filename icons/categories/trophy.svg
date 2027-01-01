@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <defs>
+    <linearGradient id="e-trophy-ball" x1="30%" x2="62%" y1="0" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="50%" stop-color="#F4FAFF"/>
+      <stop offset="100%" stop-color="#99BDF2"/>
+    </linearGradient>
+    <linearGradient id="e-trophy-leather" x1="30%" x2="62%" y1="0" y2="100%">
+      <stop offset="0%" stop-color="#3C4D77"/>
+      <stop offset="100%" stop-color="#111A39"/>
+    </linearGradient>
+  </defs>
+  <g fill="none" stroke="none" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="24" cy="24" r="20" fill="url(#e-trophy-ball)"/>
+    <g transform="rotate(13 24 24)">
+      <g transform="rotate(0 24 24)">
+        <path d="M24 16V10M29 7Q34 8.2 38.15 13.6" fill="none" stroke="#566B95" stroke-width="1.25"/>
+        <path d="M24 10.6L18.2 7.7L19.2 4.59A20 20 0 0 1 28.8 4.59L29.8 7.7Z" fill="#1B264A"/>
+      </g>
+      <g transform="rotate(72 24 24)">
+        <path d="M24 16V10M29 7Q34 8.2 38.15 13.6" fill="none" stroke="#566B95" stroke-width="1.25"/>
+        <path d="M24 10.6L18.2 7.7L19.2 4.59A20 20 0 0 1 28.8 4.59L29.8 7.7Z" fill="#1B264A"/>
+      </g>
+      <g transform="rotate(144 24 24)">
+        <path d="M24 16V10M29 7Q34 8.2 38.15 13.6" fill="none" stroke="#566B95" stroke-width="1.25"/>
+        <path d="M24 10.6L18.2 7.7L19.2 4.59A20 20 0 0 1 28.8 4.59L29.8 7.7Z" fill="#1B264A"/>
+      </g>
+      <g transform="rotate(216 24 24)">
+        <path d="M24 16V10M29 7Q34 8.2 38.15 13.6" fill="none" stroke="#566B95" stroke-width="1.25"/>
+        <path d="M24 10.6L18.2 7.7L19.2 4.59A20 20 0 0 1 28.8 4.59L29.8 7.7Z" fill="#1B264A"/>
+      </g>
+      <g transform="rotate(288 24 24)">
+        <path d="M24 16V10M29 7Q34 8.2 38.15 13.6" fill="none" stroke="#566B95" stroke-width="1.25"/>
+        <path d="M24 10.6L18.2 7.7L19.2 4.59A20 20 0 0 1 28.8 4.59L29.8 7.7Z" fill="#1B264A"/>
+      </g>
+      <path d="M24 15.2L32.4 21.3L29.2 31.1H18.8L15.6 21.3Z" fill="url(#e-trophy-leather)"/>
+    </g>
+    <path d="M6.68 34Q25 45 40 12A20 20 0 0 1 6.68 34Z" fill="#5B65BA" opacity=".24"/>
+    <path d="M10.2 15Q13 10.5 18.5 9" fill="none" stroke="#FFFFFF" stroke-width="2.8"/>
+    <circle cx="8.3" cy="19.4" r="1.2" fill="#FFFFFF"/>
+  </g>
+</svg>

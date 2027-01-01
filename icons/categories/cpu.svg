@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <defs>
+    <linearGradient id="e-cpu-pin" x1="30%" x2="62%" y1="0" y2="100%">
+      <stop offset="0%" stop-color="#F8FFFF"/>
+      <stop offset="50%" stop-color="#C6F1FF"/>
+      <stop offset="100%" stop-color="#889EED"/>
+    </linearGradient>
+    <linearGradient id="e-cpu-die" x1="30%" x2="62%" y1="0" y2="100%">
+      <stop offset="0%" stop-color="#ABCCFF"/>
+      <stop offset="50%" stop-color="#7E7DFF"/>
+      <stop offset="100%" stop-color="#4955E5"/>
+    </linearGradient>
+    <linearGradient id="e-cpu-core" x1="30%" x2="62%" y1="0" y2="100%">
+      <stop offset="0%" stop-color="#CBFFFC"/>
+      <stop offset="50%" stop-color="#46EEFF"/>
+      <stop offset="100%" stop-color="#079AD3"/>
+    </linearGradient>
+  </defs>
+  <g fill="none" stroke="none" stroke-linecap="round" stroke-linejoin="round" transform="translate(2 2) scale(0.917)">
+    <g transform="rotate(-12 24 24)">
+      <path d="M15.5 4V10M24 4V10M32.5 4V10M15.5 38V44M24 38V44M32.5 38V44M4 15.5H10M4 24H10M4 32.5H10M38 15.5H44M38 24H44M38 32.5H44" fill="none" stroke="url(#e-cpu-pin)" stroke-width="4.6"/>
+      <rect x="8" y="10" width="32" height="31" rx="6" fill="#3C36A5"/>
+      <rect x="8" y="7.5" width="32" height="31" rx="6" fill="url(#e-cpu-die)"/>
+      <rect x="13" y="12.5" width="22" height="21" rx="4.5" fill="#3D3199"/>
+      <rect x="15.5" y="14.5" width="17" height="16.5" rx="3" fill="url(#e-cpu-core)"/>
+      <path d="M16.5 29L28 15H19Q16 15 16 18Z" fill="#CBFFFB" opacity=".65"/>
+      <path d="M10.5 18V14Q11 10 15 10H25" fill="none" stroke="#D8EAFF" stroke-width="2.1"/>
+      <circle cx="35.8" cy="34" r="1.6" fill="#B4C7FF"/>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <defs>
+    <linearGradient id="e-shield-steel" x1="30%" x2="62%" y1="0" y2="100%">
+      <stop offset="0%" stop-color="#F8FFFF"/>
+      <stop offset="50%" stop-color="#C6F1FF"/>
+      <stop offset="100%" stop-color="#889EED"/>
+    </linearGradient>
+    <linearGradient id="e-shield-ruby" x1="30%" x2="62%" y1="0" y2="100%">
+      <stop offset="0%" stop-color="#FF9990"/>
+      <stop offset="50%" stop-color="#F83847"/>
+      <stop offset="100%" stop-color="#C41148"/>
+    </linearGradient>
+    <linearGradient id="e-shield-star" x1="30%" x2="62%" y1="0" y2="100%">
+      <stop offset="0%" stop-color="#F8FFFF"/>
+      <stop offset="50%" stop-color="#C6F1FF"/>
+      <stop offset="100%" stop-color="#889EED"/>
+    </linearGradient>
+  </defs>
+  <g fill="none" stroke="none" stroke-linecap="round" stroke-linejoin="round" transform="translate(-1.7 -0.4) scale(1)">
+    <g transform="rotate(9 24 24)">
+      <path d="M4 12L24 4L44 12Q43 36 24 45Q5 36 4 12Z" fill="url(#e-shield-steel)"/>
+      <path d="M7 14L24 7L41 14Q40 33 24 42Q8 33 7 14Z" fill="url(#e-shield-ruby)"/>
+      <path d="M24 7L41 14Q40 33 24 42Z" fill="#A60D39" opacity=".52"/>
+      <path d="M24 12L28 20L37 21L30 28L31 36L24 32L17 36L18 28L11 21L20 20Z" fill="#95284A"/>
+      <path d="M24 11L28 19L37 20L30 26L31 34L24 30L17 34L18 26L11 20L20 19Z" fill="url(#e-shield-star)"/>
+      <path d="M8 18L8 14L21 8.5" fill="none" stroke="#FFDEB9" stroke-width="2.4"/>
+      <path d="M24 11L24 23L11 20L20 19Z" fill="#F8F9FF"/>
+    </g>
+  </g>
+</svg>

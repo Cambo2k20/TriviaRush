@@ -121,7 +121,7 @@ body.home-redesign-active .header-actions > button:hover {
   text-shadow: 0 9px 32px rgba(0, 0, 0, 0.34);
 }
 
-.home-hero-v2 h1 span {
+.home-hero-v2 h1 > span {
   display: inline-block;
   margin-top: 0.12em;
   color: var(--home-yellow);
@@ -132,21 +132,16 @@ body.home-redesign-active .header-actions > button:hover {
   overflow-wrap: anywhere;
 }
 
-#startTitle.topic-title span {
+#startTitle.topic-title > span {
   display: inline-flex;
   align-items: center;
   gap: .14em;
   color: color-mix(in srgb, var(--topic-accent) 65%, white);
 }
 
-#startTitle.topic-title svg {
+#startTitle.topic-title [data-category-icon] {
   width: .8em;
   height: .8em;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
 }
 
 .home-hero-copy {
@@ -439,17 +434,11 @@ body.home-redesign-active .header-actions > button:hover {
   display: grid;
   place-items: center;
   flex: 0 0 auto;
-  color: var(--category-accent);
 }
 
-.home-category-icon svg {
+.home-category-icon [data-category-icon] {
   width: 48px;
   height: 48px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
 }
 
 .home-category-card strong {
@@ -823,7 +812,7 @@ body.home-redesign-active .header-actions > button:hover {
     height: 44px;
   }
 
-  .home-category-icon svg {
+  .home-category-icon [data-category-icon] {
     width: 39px;
     height: 39px;
   }
@@ -930,7 +919,7 @@ body.home-redesign-active .header-actions > button:hover {
     letter-spacing: 0;
   }
 
-  .home-hero-v2 h1 span {
+  .home-hero-v2 h1 > span {
     margin-top: 0.08em;
   }
 
@@ -1058,7 +1047,7 @@ body.home-redesign-active .header-actions > button:hover {
     height: 32px;
   }
 
-  .home-category-icon svg {
+  .home-category-icon [data-category-icon] {
     width: 30px;
     height: 30px;
   }

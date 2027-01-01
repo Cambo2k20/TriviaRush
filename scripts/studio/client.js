@@ -58,7 +58,7 @@ function setBank(bank) {
     cats.map(([name, key, color]) => [
       name,
       {
-        svg: Object.hasOwn(icons, key) ? icons[key] : icons.brain,
+        icon: Object.hasOwn(icons, key) ? icons[key] : icons.brain,
         color: Object.hasOwn(colours, key) ? colours[key] : color,
       },
     ]),
@@ -150,6 +150,12 @@ function filter(keep) {
   msg.append(clear);
   $("results").replaceChildren(msg);
 }
+function categoryImage(cat) {
+  const image = new Image();
+  image.alt = "";
+  image.src = cat.icon;
+  return image;
+}
 function list() {
   const start = Math.floor(selected / size) * size,
     end = Math.min(start + size, matches.length);
@@ -162,7 +168,7 @@ function list() {
     b.dataset.pos = i;
     b.style.setProperty("--accent", cat.color);
     const icon = elem("span", "symbol");
-    icon.innerHTML = cat.svg;
+    icon.append(categoryImage(cat));
     const text = elem("span", "details"),
       meta = elem("span", "meta");
     meta.append(elem("span", "cat", q[0]), elem("span", "", label(q[1])));
@@ -209,7 +215,7 @@ function go(i, open = false, redraw = false) {
   const q = qs[matches[i]],
     cat = categories.get(q[0]);
   $("view").style.setProperty("--accent", cat.color);
-  $("symbol").innerHTML = cat.svg;
+  $("symbol").replaceChildren(categoryImage(cat));
   $("subject").textContent = q[0];
   $("qid").textContent = q[6];
   $("level").className = "level " + q[1];

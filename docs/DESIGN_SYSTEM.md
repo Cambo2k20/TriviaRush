@@ -30,11 +30,19 @@ Share one scrolling area between Solo controls, rankings, categories and the foo
 
 ## Velocity navigation
 
-Keep one editable [SVG per symbol](../icons/navigation/) with a transparent 24 × 24 viewBox. Use a forward lean, a solid white silhouette and one short turquoise stroke in the lower-left cut. Keep the subject recognisable with that stroke hidden. The gold stopwatch remains the logo. Categories retain their own colours and line artwork.
+Keep one editable [SVG per symbol](../icons/navigation/) with a transparent 24 × 24 viewBox. Use a forward lean, a solid white silhouette and one short turquoise stroke in the lower-left cut. Keep the subject recognisable with that stroke hidden. The gold stopwatch remains the logo.
 
 Use 24px utility symbols on desktop and 21px in the phone dock. The current dock page has a gold symbol, label and short underline. Preserve the original focus rings, accessible names, notification count and touch targets. On a selected mode, use dark ink on the existing tab colour. Dailies keeps the UTC day and ranked count as live text. Stack symbols above labels when the bar has less than 18rem available.
 
 Each file exposes its drawing as `#mark`. Set `--nav-ink` and `--nav-streak` on the owning control for state changes. Bump all references to a changed file together. Check `node scripts/web-lobby-layout.mjs` against a fresh build and run the mobile and Dailies tests with large text and the partial completion count.
+
+## Enamel category icons
+
+Use one transparent [48 × 48 SVG](../icons/categories/) per catalogue `icon_key`. Draw a single object around 40 units across with a clear silhouette, rounded edges, a light upper-left face and a deeper lower-right shade. Keep the strongest highlight short. Preserve the subject at 23px on the phone picker, 32px on the selected phone control and around 30px on a typical desktop card. Check the smaller Solo question and mastery views too.
+
+The key stays stable when the drawing changes. Sport uses `trophy.svg` for the football, Mythology uses `thunderbolt.svg` for the plumed helmet and All categories uses `brain.svg` for the question cards. Keep the category colour for progress and selection. Pair decorative artwork with a visible label.
+
+Map the key with `data-category-icon` and [category-icons.css](../category-icons.css). Unknown keys show the question cards. Bump the asset URL and stylesheet version when replacing a drawing. Studio embeds the same local files for offline use. Check a fresh build with `node scripts/web-lobby-layout.mjs` and run `npm run test:studio`.
 
 ## Website account actions
 
