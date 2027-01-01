@@ -48,18 +48,20 @@
     const activeScreen = getActiveScreen();
     const activeId = activeScreen?.id || "";
 
-    if (activeId === "dailyHubScreen") {
+    if (document.body.classList.contains("party-page-active")) {
+      state.selectedMode = "party";
+    } else if (activeId === "dailyHubScreen") {
       state.selectedMode = "dailies";
     } else if (SOLO_SCREENS.has(activeId)) {
       state.selectedMode = "solo";
     } else if (ONLINE_SCREENS.has(activeId)) {
       state.selectedMode = "online";
-    } else if (state.selectedMode === "dailies") {
+    } else if (["party", "dailies"].includes(state.selectedMode)) {
       state.selectedMode = "solo";
     }
 
     const locked = LOCKED_SCREENS.has(activeId);
-    const current = activeId === "startScreen" ? "homeButton" :
+    const current = state.selectedMode === "party" ? null : activeId === "startScreen" ? "homeButton" :
       activeId === "leaderboardScreen" ? "leaderboardButton" : null;
     for (const button of state.headerActions.querySelectorAll(".mobile-utility-button")) {
       if (button.id === current && state.mobileQuery.matches) button.setAttribute("aria-current", "page");
@@ -68,6 +70,7 @@
 
     [
       [state.soloButton, "solo"],
+      [state.partyButton, "party"],
       [state.onlineButton, "online"],
       [document.getElementById("dailyHubModeButton"), "dailies"]
     ].forEach(([button, mode]) => {
@@ -168,7 +171,7 @@
       if (mobile) overview.after(...actions, xp);
       else {
         overview.append(xp);
-        solo.append(...actions);
+        solo.querySelector(".solo-summary").append(...actions);
       }
     }
     if (duel) {
@@ -290,6 +293,7 @@
     if (state.mobileQuery.addEventListener) state.mobileQuery.addEventListener("change", placeUtilityDock);
     else state.mobileQuery.addListener?.(placeUtilityDock);
 
+    document.addEventListener("trivia-rush:party-page", syncControls);
     state.observer = new MutationObserver(syncControls);
     state.screens.forEach((screen) => {
       state.observer.observe(screen, {

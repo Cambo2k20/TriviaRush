@@ -304,6 +304,20 @@ try {
     await measure(1536, 864, 16);
   }
 
+  // Check the actual app boot path and preference across page loads.
+  for (const [saved, expected] of [[null, true], ["false", false], ["true", true]]) {
+    await page.goto(origin + "/");
+    await page.locator("#globalPlayerProfile .rush-player-title").waitFor();
+    await page.locator("#soloModeButton").click();
+    const toggle = page.locator("#homeHostToggle");
+    await toggle.waitFor();
+    assert.equal(await toggle.getAttribute("aria-pressed"), String(expected));
+    assert.equal(await page.evaluate(() => TriviaRushAudio.enabled.voice), expected);
+    assert.equal(await page.locator('[data-voice-host][aria-pressed="' + !expected + '"]').count(), 0);
+    assert.equal(await page.evaluate(() => localStorage.getItem("triviaRushHost")), saved);
+    if (saved !== "true") await toggle.click();
+  }
+
   for (const query of ["", "?long"]) {
     await page.goto(origin + "/" + query);
     await page.locator("#globalPlayerProfile .rush-player-title").waitFor();
@@ -461,6 +475,34 @@ try {
     [...panel.querySelectorAll("button:not(.leaderboard-category-option)")].every(button =>
       button.offsetHeight >= 44 && button.scrollWidth <= button.clientWidth + 1)), "Ranking filters on touch");
   await touch.locator(".leaderboard-back-button").tap();
+  // Exercise both Solo phases with the full signed-in header and dock.
+  for (const [width, height] of [[320,640], [844,390], [820,1024], [1366,900]]) {
+    await touch.setViewportSize({width,height});
+    for (const id of ["gameScreen", "resultsScreen"]) {
+      await touch.evaluate(id => {
+        document.querySelectorAll(".screen").forEach(n => n.classList.toggle("active", n.id === id));
+        window.RushPlayerIdentity.sync();
+      }, id);
+      await touch.locator("#" + id + ".active").waitFor();
+      await touch.evaluate(async () => {
+        await document.fonts.ready;
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        await Promise.allSettled(document.getAnimations().filter(a => a instanceof CSSTransition).map(a => a.finished));
+      });
+      const panel = touch.locator(id === "gameScreen" ? "#gameScreen .question-card" : "#resultsScreen .result-card");
+      assert.ok(await panel.evaluate(n => n.scrollWidth <= n.clientWidth + 1), id + " overflow at " + width);
+      assert.equal(await touch.locator(".topbar").isVisible(), id === "resultsScreen");
+      if (width >= 760 && height > 500) {
+        const [header, box] = await panel.evaluate((n, selector) => [document.querySelector(selector), n]
+          .map(el => el.getBoundingClientRect().toJSON()), id === "gameScreen" ? ".solo-play-bar" : ".topbar");
+        assert.ok(Math.abs(header.x-box.x) < 1 && Math.abs(header.width-box.width) < 1,
+          id + " edges at " + width + JSON.stringify({header, box}));
+      }
+    }
+    await touch.locator("#changeCategory").tap();
+    await touch.locator("#startScreen.active").waitFor();
+  }
+  await touch.setViewportSize({width:390,height:844});
   // Exercise the actual score boxes with the same decoration hook as a completed Duel.
   await touch.evaluate(() => {
     document.querySelectorAll(".screen.active").forEach(screen => screen.classList.remove("active"));

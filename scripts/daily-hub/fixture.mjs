@@ -15,6 +15,10 @@ window.TriviaRushAudio={enabled:{effects:false},setChannel(){}};
 <script type="module" src="/r6-client.js"></script>
 <script>
 const host=document.getElementById("hostToggle");
+if(window.TriviaRushVoice){
+  host.setAttribute("aria-pressed",String(TriviaRushAudio.enabled.voice));
+  TriviaRushVoice.setEnabled(TriviaRushAudio.enabled.voice);
+}
 host.onclick=()=>{
   const on=host.getAttribute("aria-pressed")!=="true";
   host.setAttribute("aria-pressed",String(on));

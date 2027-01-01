@@ -119,8 +119,7 @@ export async function checkProduction(browser) {
     }
     await page.setViewportSize({ width: 1024, height: 576 });
     await starWars.click();
-    assert.equal(await page.getAttribute("#homeHostToggle", "aria-pressed"), "false");
-    await page.click("#homeHostToggle");
+    assert.equal(await page.getAttribute("#homeHostToggle", "aria-pressed"), "true");
     assert.equal(clips.length, 0);
     assert.deepEqual(loungeRequests, [], "a saved Lounge mute survives navigation and reload");
     await loungeToggle.click();

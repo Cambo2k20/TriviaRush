@@ -2,7 +2,7 @@
 
 ## In the game
 
-Turn on **Leda voice host** on the home screen or tap **Leda** in a game. The preference is local to this device and starts off for new players. Each player controls their own narration. Listen to the question and its choices in the order shown, or answer straight away. No timer waits for audio. Microphone answers and music have separate controls.
+Leda starts on unless you have already switched it off on this device. Use **Leda voice host** on the home screen or tap **Leda** in a game to change the saved preference. Each player controls their own narration. Listen to the question and its choices in the order shown, or answer straight away. No timer waits for audio. Microphone answers and music have separate controls.
 
 In **Sound**, choose **Question only** to skip choices, or **Question and answers** for the original reading. Select 1×, 1.1× or 1.2×. **Replay question** is available during a reading or after it finishes while you can still answer. Closing the card or submitting an answer cancels the replay. Settings persist locally. The separate ten-card developer preview retains its own controls.
 

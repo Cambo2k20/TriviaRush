@@ -530,20 +530,7 @@ body.trivia-shell-ready #resultsScreen .result-card {
   flex: 0 0 auto;
 }
 
-body.trivia-shell-ready[data-active-screen="resultsScreen"] .app-shell {
-  height: 100dvh;
-  padding-bottom: 0;
-  grid-template-rows: auto minmax(0, 1fr);
-}
-
-body.trivia-shell-ready[data-active-screen="resultsScreen"] {
-  padding-bottom: 0;
-}
-
-body[data-active-screen="duelGameScreen"] footer,
-body[data-active-screen="resultsScreen"] footer {
-  display: none;
-}
+body[data-active-screen="duelGameScreen"] footer { display: none; }
 
 #resultsScreen .result-intro {
   min-width: 0;
@@ -653,7 +640,7 @@ body.trivia-shell-ready #duelResultsScreen .result-card {
 @media (min-width: 760px) and (min-height: 501px) {
   html:not([data-discord-layout="pip"]) body.trivia-shell-ready.rush-global-player-active.trivia-page-active:is(
     [data-active-screen="startScreen"], [data-active-screen="dailyHubScreen"],
-    [data-active-screen="socialScreen"], [data-active-screen="leaderboardScreen"]
+    [data-active-screen="socialScreen"], [data-active-screen="leaderboardScreen"], [data-active-screen="resultsScreen"]
   ) .app-shell > .topbar {
     container: page-header / inline-size;
     & .header-actions #globalShopButton { order: -1; }
@@ -1136,16 +1123,6 @@ body.trivia-shell-ready .leaderboard-table { background: #111c33; }
 }
 
 @media (max-width: 759px) and (max-height: 500px) {
-  body.trivia-shell-ready[data-active-screen="resultsScreen"] .topbar {
-    min-height: 54px;
-    grid-template-areas: "brand";
-    padding-block: 3px;
-  }
-
-  body[data-active-screen="resultsScreen"] .mode-navigation-bar {
-    display: none;
-  }
-
   body.trivia-shell-ready[data-active-screen="resultsScreen"] .result-card {
     padding: 12px;
     gap: 8px;
@@ -1780,16 +1757,6 @@ html[data-discord-layout="pip"] body.trivia-shell-ready #duelGameScreen .questio
   }
 }
 
-/* Keep replay in reach while the optional breakdown scrolls with the score. */
-body.shared-mode-navigation-ready[data-active-screen="resultsScreen"] .mode-navigation-bar {
-  display: none;
-}
-
-body.shared-mode-navigation-ready[data-active-screen="resultsScreen"] .topbar {
-  min-height: var(--activity-header-height);
-  grid-template-areas: "brand utilities";
-}
-
 #resultsScreen .result-details {
   align-content: start;
   gap: clamp(10px, 2dvh, 20px);
@@ -1889,10 +1856,6 @@ body.shared-mode-navigation-ready[data-active-screen="resultsScreen"] .topbar {
 
 body.trivia-shell-ready #resultsScreen .result-card {
   height: auto;
-}
-
-html[data-discord-layout="grid"] body.trivia-shell-ready[data-active-screen="resultsScreen"] .header-actions {
-  display: flex !important;
 }
 
 #startScreen .home-hero-v2 h1 {
@@ -2292,7 +2255,7 @@ body.trivia-shell-ready #startScreen .home-category-browser {
 }
 
 @media (max-width: 759px) {
-  body.trivia-shell-ready.shared-mode-navigation-ready:is([data-active-screen="resultsScreen"], [data-active-screen="duelResultsScreen"]) .topbar {
+  body.trivia-shell-ready.shared-mode-navigation-ready[data-active-screen="duelResultsScreen"] .topbar {
     grid-template-areas: "brand audio";
   }
 }
@@ -2332,7 +2295,7 @@ body.rush-global-player-active.trivia-shell-ready.shared-mode-navigation-ready .
     grid-template-areas:"brand audio" "identity identity" "mode mode";
   }
 }
-body.rush-global-player-active.shared-mode-navigation-ready:is([data-active-screen="resultsScreen"],[data-active-screen="duelResultsScreen"]) .topbar {
+body.rush-global-player-active.shared-mode-navigation-ready[data-active-screen="duelResultsScreen"] .topbar {
   grid-template-areas:"brand utilities" "identity identity";
 }
 @media (min-width:760px) and (max-height:500px) and (pointer:coarse) {
@@ -2341,7 +2304,7 @@ body.rush-global-player-active.shared-mode-navigation-ready:is([data-active-scre
   }
 }
 @media(max-width:759px) {
-  body.rush-global-player-active.trivia-shell-ready.shared-mode-navigation-ready:is([data-active-screen="resultsScreen"],[data-active-screen="duelResultsScreen"]) .topbar {
+  body.rush-global-player-active.trivia-shell-ready.shared-mode-navigation-ready[data-active-screen="duelResultsScreen"] .topbar {
     grid-template-areas:"brand audio" "identity identity";
   }
 }
@@ -2500,5 +2463,273 @@ body.rush-global-player-active.shared-mode-navigation-ready:is([data-active-scre
       & #startScreen .home-hero-v2 { padding: 0; }
       & #startScreen .home-category-browser { padding: var(--menu-space) 0 0; border: 0; border-top: 1px solid var(--menu-line); }
     }
+  }
+}
+
+/* The live round uses the same page edges, with only live audio controls. */
+body.trivia-shell-ready[data-active-screen="gameScreen"] {
+  & .app-shell { grid-template-rows: minmax(0, 1fr); }
+  & :is(.topbar, footer), & > .header-actions { display: none !important; }
+  & #gameScreen.active {
+    width: min(100%, var(--lobby-width, var(--lobby-limit, 100%)));
+    margin-inline: auto;
+    justify-content: flex-start;
+    gap: clamp(8px, 2vh, 20px);
+    padding-block: 6px 10px;
+  }
+  & .solo-play-bar {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: none;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--outline);
+  }
+  & .party-brand { margin-right: auto; font: 800 clamp(.88rem, 2.4vw, 1.42rem)/1 "Baloo 2", sans-serif; letter-spacing: .06em; }
+  & .party-brand b { color: var(--yellow); }
+  & .party-brand img { width: clamp(26px, 4vw, 42px); }
+  & .solo-play-bar button { min-height: 44px; border-radius: 12px; }
+  & #roundMusicToggle { align-self: center; }
+  & #gameScreen .question-card {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    background: #101b31;
+    border: 1px solid #30405b;
+    border-radius: clamp(14px, 2vw, 22px);
+    box-shadow: none;
+  }
+  & #gameScreen .answer-button:not(.correct, .wrong, :hover, :focus-visible),
+  & #gameScreen :is(.score-box, .streak-box) {
+    background: #192840;
+    border-color: #354561;
+  }
+  & #gameScreen .game-actions { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+  & #voiceButton:not(.listening) { border-color: #248d94; }
+  /* Reserve space for the question so short prompts don't move the answer rows. */
+  @media (min-height: 670px) {
+    & #gameScreen .question-card { min-height: min(77dvh, 720px, 100% - 82px); }
+    & #gameScreen #questionText { display: grid; align-content: center; flex-grow: 1; }
+  }
+  @media (min-height: 670px) and (max-width: 759px) {
+    & #gameScreen .question-card { padding-inline: clamp(12px, 4vw, 22px); }
+    & #gameScreen #questionText { font-size: clamp(1.25rem, 5.9vw, 1.55rem); text-align: center; text-wrap: balance; }
+    & #gameScreen .answer-grid { gap: 10px; }
+    & #gameScreen .answer-button { min-height: clamp(50px, 7.8dvh, 70px); font-size: 1.05rem; }
+    & #gameScreen .game-actions button { min-height: 50px; }
+    & #gameScreen .game-header .timer-wrap { width: 86px; height: 86px; }
+  }
+  @media (min-width: 760px) and (min-height: 501px) {
+    & #gameScreen.active {
+      width: var(--lobby-width, min(100% - 2 * var(--activity-inline-pad), var(--lobby-limit)));
+      padding-inline: 0;
+    }
+    & #gameScreen .question-card { padding-inline: clamp(22px, 6vw, 84px); }
+    & #gameScreen #questionText { font-size: clamp(1.35rem, min(3vw, 4.7dvh), 2rem); margin-inline: auto; max-width: 36ch; }
+    & #gameScreen .timer-wrap { width: clamp(88px, 14dvh, 132px); height: auto; aspect-ratio: 1; }
+    & #roundMusicToggle { display: flex; align-items: center; width: auto; padding-inline: 15px; gap: 8px; }
+    & #roundMusicToggle::after { content: "Sound"; font: 700 .88rem Inter, sans-serif; }
+  }
+  @media (max-width: 759px), (max-height: 500px) {
+    & #gameScreen .game-header { background: #101b31; }
+    & #gameScreen.active { gap: 4px; }
+    & .solo-play-bar { border: 0; padding: 0; }
+    & .party-brand { gap: 3px; }
+    & #gameScreen .game-actions button { padding-inline: 6px; }
+  }
+  @media (max-width: 374px) {
+    & .party-brand { font-size: 14px; }
+    & .party-brand img { display: none; }
+  }
+}
+
+/* Recap and the connected party are pages in the normal navigation shell. */
+body.trivia-page-active:is(.party-page-active, [data-active-screen="resultsScreen"]) {
+  & .topbar #homeButton { display: none !important; }
+  & #modeNavigation .mode-nav-button.is-selected:hover:enabled {
+    color: #081026; background: var(--mode-accent); border-color: var(--mode-accent);
+  }
+  & .app-shell { overflow-y: auto; grid-template-rows: max-content max-content max-content; align-content: start; }
+  & .app-shell > #resultsScreen.active {
+    width: 100%; max-width: none; height: auto; overflow: visible;
+    padding: 0; margin: 0;
+  }
+  & #resultsScreen.active .result-card, & #partyDialog.party-page .party-grid {
+    background: #101b31;
+    border: 1px solid #30405b;
+    box-shadow: none;
+    border-radius: clamp(14px, 2vw, 22px);
+    width: 100%; max-width: none; max-height: none;
+  }
+  @media (max-width: 759px), (max-height: 500px) {
+    & .app-shell > #resultsScreen.active, & .app-shell > #partyDialog.party-page[open] {
+      padding: 10px;
+    }
+  }
+}
+body.trivia-page-active #resultsScreen.active {
+  & .result-card {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: center;
+    gap: 14px clamp(24px, 4vw, 54px);
+    padding: clamp(20px, 3dvh, 36px) clamp(20px, 3vw, 44px);
+    overflow-wrap: anywhere;
+  }
+  & .solo-summary { display: grid; grid-template-columns: minmax(0,1fr); gap: 12px; }
+  & .result-details, & .result-actions, & #resultMessage { grid-column: 1; width: 100%; min-width: 0; }
+  & .result-details { overflow: visible; padding: 0; gap: 10px; }
+  & .solo-recap #resultTitle {
+    margin: 12px 0; font-size: clamp(1.6rem, 3.4vw, 2.15rem); color: var(--text);
+    letter-spacing: -.02em;
+  }
+  & #resultTopic { font-size: .81rem; color: var(--cyan); }
+  & .solo-points { font: 800 1.25rem/1.1 "Baloo 2", sans-serif; color: var(--yellow); }
+  & #finalScore { font-size: clamp(2.75rem, 7.5vw, 4.2rem); font-weight: 800; }
+  & #resultComparison { margin-top: 8px; color: var(--muted); font-size: .92rem; }
+  & #resultComparison.record { color: var(--yellow); }
+  & #resultComparison.record::before { content: "🏆 "; }
+  & .result-overview:not(:has(#resultXp:not(:empty))) { display: none; }
+  & .result-actions { gap: 9px; }
+  & .result-actions button, & .solo-breakdown button { width: 100%; min-height: 46px; font-size: .95rem; white-space: normal; }
+  & #playAgainButton { background: linear-gradient(110deg, #ffe34a, #ffba20); color: #0d182d; font-weight: 800; }
+  & .solo-breakdown {
+    grid-column: 2;
+    align-self: stretch; min-width: 0;
+    padding-left: clamp(24px, 4vw, 54px);
+    border-left: 1px solid #334360;
+    display: flex; flex-direction: column; gap: 8px; text-align: left;
+  }
+  & .solo-breakdown h2 { font: 800 1.4rem/1.15 "Baloo 2", sans-serif; margin: 0; }
+  & dl { margin: 0; }
+  & dl > div:not([hidden]) { display: flex; justify-content: space-between; gap: 10px; padding: .6rem 0; border-bottom: 1px solid var(--outline); }
+  & dt { font-size: .94rem; color: #c7d2ea; }
+  & dd { margin: 0; font-weight: 800; font-variant-numeric: tabular-nums; }
+  & #correctTotal, & #resultLeaderboard { color: var(--cyan); }
+  & .result-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; border: 0; }
+  & #roundDetails { flex: 1 1 auto; min-width: 0; font-size: .86rem; }
+  & #roundDetails[open] { flex-basis: 100%; }
+  & .result-tools .music-toggle { margin: 0 0 0 auto; min-height: 44px; width: auto; font-size: .8rem; }
+  & #roundDetails:not(:has(> :not(summary):not([hidden]))) { display: none; }
+  @media (max-width: 759px), (max-height: 500px) and (pointer: coarse) {
+    & .result-card { grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 16px; }
+    & .solo-breakdown { grid-area: auto; border: 0; border-top: 1px solid var(--outline); padding: 16px 0 0; }
+    & .solo-recap #resultTitle { font-size: 1.55rem; margin-block: 6px; }
+    & .result-actions button { min-height: 44px; padding: 9px; }
+    @media (min-width: 540px) and (max-height: 500px) {
+      & .result-actions { grid-template-columns: repeat(2,minmax(0,1fr)); }
+      & .result-actions small { grid-column: 1 / -1; }
+      & .result-card { padding-block: 8px; }
+      & .solo-recap #resultTitle { font-size: 1.2rem; }
+      & #finalScore { font-size: 2rem; }
+    }
+  }
+}
+
+.party-page-title, #partyAudio:empty, #partyShare:empty { display: none; }
+body.party-page-active .app-shell > .screen.active { display: none !important; }
+body.party-page-active .app-shell > #partyDialog.party-page[open] {
+  --pr-pad: clamp(16px, 2.4vw, 30px);
+  --pr-line: #34425f;
+  --pr-gold: var(--yellow);
+  --pr-mint: var(--cyan);
+  position: static;
+  display: block;
+  width: 100%; max-width: none; min-width: 0; height: auto; max-height: none;
+  padding: 0; margin: 0;
+  background: none; border: none; box-shadow: none;
+  overflow: visible;
+  & .party-shell { width: 100%; height: auto; max-height: none; overflow: visible; }
+  & .party-head { gap: 16px; padding: 0 0 14px; border: 0; }
+  & .party-head :is(.party-brand, [data-audio-settings]) { display: none; }
+  & .party-page-title { display: block; font: 800 clamp(1.6rem, 3vw, 2.1rem)/1.1 var(--pr-font); margin: 0; }
+  & #partyConnection { display: flex; margin: 0; }
+  & #partyLeave { margin-left: auto; min-height: 44px; }
+  & .party-grid { grid-template-columns: minmax(0, 1.6fr) minmax(290px, 1fr); overflow: hidden; }
+  & #partyStage, & #partyStandings { background: none; border: 0; padding: var(--pr-pad); }
+  & #partyStage { gap: 12px; }
+  & #partyStage::before { content: none; }
+  & #partyStandings { border-left: 1px solid var(--pr-line); }
+  & #partyStage h2, & #partyListTitle { display: block; font: 800 clamp(1.28rem,2.3vw,1.55rem)/1.15 var(--pr-font); margin: 0; }
+  & .pr-body { margin: 0; }
+  & .pr-meta:has(.pr-kicker:only-child), & .pr-kicker:only-child { display: none; }
+  & .pr-meta:has(.pr-history-open) { min-height: 0; }
+  & .pr-modes { grid-template-columns: repeat(auto-fit, minmax(28%, 1fr)); gap: 10px; }
+  & .pr-modes .pr-mode {
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    grid-column: auto; gap: 6px;
+    background: #16233b; border: 1px solid #32425e; border-radius: 14px;
+    padding: 18px 6px; min-width: 0; text-align: center; overflow-wrap: anywhere;
+  }
+  & .pr-mode[aria-pressed="true"] { border-color: var(--yellow); background: #2a3039; box-shadow: inset 0 0 0 1px var(--yellow); }
+  & .pr-mode:hover:enabled:not([aria-pressed="true"]) { border-color: #7084a4; }
+  & .pr-mode b { font-size: clamp(1rem, 1.5vw, 1.13rem); margin: 0; text-wrap: balance; }
+  & .pr-mode small { display: none; }
+  & .pr-mode:has(.pr-votes) { transform: none; }
+  & #partyStandings:not(.pr-compact) #partyPlayers { container: roster / inline-size; }
+  & #partyPlayers .pr-row-copy strong { max-height: none; height: auto; white-space: normal; overflow-wrap: anywhere; }
+  @container roster (width < 17rem) {
+    & #partyPlayers .party-row { grid-template-columns: 36px minmax(0, 1fr) auto; row-gap: 4px; }
+    & .party-row > b { grid-column: 2 / -1; display: flex; flex-wrap: wrap; gap: 4px 10px; text-align: left; }
+    & .party-row > .ps-toggle { grid-area: 1 / 3; }
+    & .pr-you { display: none; }
+  }
+  & .pr-mode[data-leading] small { display: block; color: var(--cyan); padding: 0; font-size: .66rem; }
+  & .pr-mode .pr-mark {
+    position: static; transform: none; background: none; border: 0; box-shadow: none;
+    width: 42px; height: 42px; color: #ff89b2;
+  }
+  & .pr-mode .pr-mark span { transform: none; }
+  & .pr-mode[data-pick="2"] .pr-mark svg { display: none; }
+  & .pr-mode[data-pick="2"] .pr-mark::before { content: "±"; font: 700 38px/1 Inter,sans-serif; }
+  & .pr-facts { margin: 0; padding-block: 15px; }
+  & .pr-facts b { font-size: 1.6rem; }
+  & .pr-actions .pr-primary { background: linear-gradient(110deg,#ffe34a,#ffba20); color: #101b31; }
+  & #partyShare:not(:empty), & #partyAudio {
+    border-top: 1px solid var(--pr-line); margin-top: 16px; padding-top: 14px;
+  }
+  & #partyShare h3 { font: 800 1.12rem/1.3 var(--pr-font); margin: 0 0 8px; }
+  & .pr-private { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; }
+  & .private-code { color: var(--cyan); flex-basis: 100%; font-size: 1.12rem; overflow-wrap: anywhere; }
+  & .pr-private button { flex: 1; font-size: .88rem; }
+  & #partyAudio button:not([hidden]) {
+    color: #d6def3; background: none; display: flex; align-items: center; width: 100%; gap: 8px;
+    border: none; padding: 0; min-height: 44px; font-size: .88rem; font-weight: 600;
+  }
+  & #partyAudio [data-lounge-state], & #partyAudio [data-voice-host]::before { display: none; }
+  & #partyAudio [data-lounge] > span { display: inline; }
+  & #partyAudio [data-lounge] > span::after { content: " music"; }
+  & #partyAudio button::after {
+    content: ""; margin-left: auto; width: 46px; height: 26px; border-radius: 16px;
+    background: radial-gradient(circle at 13px center, white 9px, transparent 10px), #3a4966;
+  }
+  & #partyAudio button[aria-pressed="true"]::after {
+    background: radial-gradient(circle at 33px center, white 9px, transparent 10px), #14b8ab;
+  }
+  @media (max-width: 710px) {
+    & .party-head { flex-wrap: wrap; gap: 5px 12px; padding-bottom: 8px; }
+    & .party-page-title { font-size: 1.35rem; }
+    & #partyConnection { font-size: .74rem; }
+    @media (max-width: 410px) {
+      & #partyConnection { font-size: 0; gap: 0; }
+    }
+    & #partyLeave { padding-inline: 8px; font-size: .8rem; }
+    & .party-grid { display: block; }
+    & #partyStage { padding: 12px; gap: 8px; }
+    & .pr-modes { gap: 6px; }
+    & .pr-modes .pr-mode { padding: 8px 2px; gap: 3px; }
+    & .pr-mode b { font-size: .92rem; }
+    & .pr-mode .pr-mark { width: 30px; height: 30px; }
+    & .pr-mode[data-pick="2"] .pr-mark::before { font-size: 26px; }
+    & .pr-votes { font-size: .72rem; }
+    & #partyStandings.pr-compact { border-inline: 0; padding: 0; }
+    & #partyShare:not(:empty), & #partyAudio { margin: 6px 0; padding: 6px 0; }
+    & #partyAudio { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+    & #partyAudio button:not([hidden]) { font-size: .8rem; text-align: left; }
+    & #partyAudio .mix-icon { display: none; }
+    & #partyShare h3 { font-size: .96rem; }
+    & .private-code { font-size: .95rem; flex: 1 0 auto; }
+    & .pr-private button { flex: auto; font-size: .8rem; padding: 8px; }
   }
 }

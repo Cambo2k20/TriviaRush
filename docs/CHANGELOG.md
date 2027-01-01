@@ -1,5 +1,13 @@
 # Trivia Rush changelog
 
+## Leda on by default · 1 January 2027
+
+Leda starts on across supported modes when a device has no saved preference. Switching Leda off keeps narration muted on future visits. Music, effects and microphone controls remain independent.
+
+## Solo play, results and Party lobby · 1 January 2027
+
+Solo keeps Leda and Sound above the question. Results show a round breakdown alongside replay and category selection, with the breakdown below on phones. Creating or joining a Party keeps the main navigation and profile in place. The lobby groups voting, player details, invitations and audio settings on one page.
+
 ## Shared desktop header · 31 December 2026
 
 Solo, Dailies, Duels and Rankings share the same page width, with the utility icons above the player profile. Terms and Privacy follow the website width. Enlarging text no longer swaps the two rows. Phones keep their existing dock.

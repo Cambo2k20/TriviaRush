@@ -106,9 +106,8 @@ test("real Daily Hub, shared Solo card and Give or Take stage (local browser and
     const paused=()=>page.locator("#soloMusic").evaluate(el=>el.paused);
     await page.waitForFunction(()=>window.loops===1);
     assert.equal(await paused(),true);
-    assert.equal(clips.length,0,"Leda is opt-in");
+    assert.equal(await dialog.locator("[data-voice-host]").getAttribute("aria-pressed"),"true");
     assert.equal(await dialog.locator(".dh-enter h2").evaluate(el=>getComputedStyle(el).animationName),"screenIn");
-    await dialog.locator("[data-voice-host]").click();
     await reading("#dailyHubDialog [data-voice-host]");
     const lines=["Synthetic trivia fixture: pick B.","A","B","C"].map(t=>recording(t).file);
     assert.deepEqual(clips.sort(),lines.sort());

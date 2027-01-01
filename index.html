@@ -44,7 +44,7 @@
   <link rel="stylesheet" href="web-discord.css?v=1">
   <link rel="stylesheet" href="nameplates.css?v=2">
   <link rel="stylesheet" href="desktop-lobby.css?v=7">
-  <link rel="stylesheet" href="discord-responsive.css?v=30">
+  <link rel="stylesheet" href="discord-responsive.css?v=33">
   <script src="r6-config.js"></script>
   <script src="collection-art.js?v=2"></script>
   <script src="collection-parent.js?v=5"></script>
@@ -341,6 +341,11 @@
     </section>
 
     <section id="gameScreen" class="screen" aria-labelledby="questionText">
+      <header class="solo-play-bar">
+        <div class="party-brand"><img src="icons/trivia-rush-header-logo.png" alt="">TRIVIA <b>RUSH</b></div>
+        <button type="button" data-voice-host hidden aria-label="Leda voice host" aria-pressed="false">Leda</button>
+        <button type="button" id="roundMusicToggle" class="mix-open" data-audio-settings aria-haspopup="dialog" aria-label="Sound settings" title="Sound settings"><svg aria-hidden="true" class="mix-icon" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 8a6 6 0 0 1 0 8M19 5a10 10 0 0 1 0 14"/></svg></button>
+      </header>
       <article class="question-card">
         <div class="game-header">
           <div class="hud-stat-group hud-score-group">
@@ -387,8 +392,6 @@
             <span aria-hidden="true">🎤</span>
             <span id="voiceButtonText">Answer by voice</span>
           </button>
-          <button type="button" data-voice-host hidden aria-label="Leda voice host" aria-pressed="false">Leda</button>
-          <button type="button" id="roundMusicToggle" class="mix-open" data-audio-settings aria-haspopup="dialog" aria-label="Sound settings" title="Sound settings"><svg aria-hidden="true" class="mix-icon" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 8a6 6 0 0 1 0 8M19 5a10 10 0 0 1 0 14"/></svg></button>
         </div>
 
         <div id="feedback" class="feedback" aria-live="polite"></div>
@@ -397,46 +400,59 @@
 
     <section id="resultsScreen" class="screen centered-screen" aria-labelledby="resultTitle">
       <div class="result-card">
-        <div class="result-details" tabindex="0" aria-label="Score and progression details">
-          <header class="solo-recap">
-            <p id="resultTopic" class="eyebrow"></p>
-            <h1 id="resultTitle"><strong id="finalScore">0</strong> <span>points</span></h1>
-            <p id="resultComparison"></p>
-          </header>
-          <div class="result-overview">
-            <p><strong id="correctTotal">0</strong> of <strong id="answeredTotal">0</strong> correct · Best streak <strong id="bestStreakTotal">0</strong></p>
-            <p id="resultXp" aria-live="polite"></p>
+        <div class="solo-summary">
+          <div class="result-details" tabindex="0" aria-label="Score and progression details">
+            <header class="solo-recap">
+              <p id="resultTopic" class="eyebrow"></p>
+              <h1 id="resultTitle">Round complete!</h1>
+              <div class="solo-points"><strong id="finalScore">0</strong> points</div>
+              <p id="resultComparison"></p>
+            </header>
+            <div class="result-overview">
+              <p id="resultXp" aria-live="polite"></p>
+            </div>
+            <div id="soloReward" class="wallet-result" role="status" hidden></div>
+            <div id="soloAchievements" class="achievement-result" hidden></div>
+            <div id="roundLevel" hidden>
+              <div><strong id="earnedXp"></strong><span id="levelTarget"></span></div>
+              <progress id="levelProgress" max="100" value="0" aria-label="Global level progress"></progress>
+            </div>
           </div>
-          <div id="soloReward" class="wallet-result" role="status" hidden></div>
-          <div id="soloAchievements" class="achievement-result" hidden></div>
-          <div id="roundLevel" hidden>
-            <div><strong id="earnedXp"></strong><span id="levelTarget"></span></div>
-            <progress id="levelProgress" max="100" value="0" aria-label="Global level progress"></progress>
+          <p id="resultMessage" role="status"></p>
+          <button
+            id="retrySaveButton"
+            class="secondary-button retry-save-button"
+            type="button"
+            hidden
+          >
+            Retry saving score
+          </button>
+
+          <div class="result-actions">
+            <button id="playAgainButton" class="primary-button" type="button">Play again</button>
+            <button id="changeCategory" class="secondary-button" type="button">Change category</button>
+            <small id="replayCoverage" aria-live="polite" hidden></small>
+            <small id="replayTarget"></small>
           </div>
-          <button type="button" id="soloReview" data-review="solo" class="review-link" hidden>Review your answers</button>
+        </div>
+        <section class="solo-breakdown" aria-labelledby="breakdownTitle">
+          <h2 id="breakdownTitle">Round breakdown</h2>
+          <dl>
+            <div><dt>Correct answers</dt><dd id="correctTotal">0</dd></div>
+            <div><dt id="incorrectLabel">Incorrect answers</dt><dd id="incorrectTotal">0</dd></div>
+            <div><dt>Passed</dt><dd id="passedTotal">0</dd></div>
+            <div><dt>Accuracy</dt><dd id="accuracyTotal">0%</dd></div>
+            <div><dt>Best streak</dt><dd id="bestStreakTotal">0</dd></div>
+          </dl>
+          <button type="button" id="soloReview" data-review="solo" class="review-link" hidden>Question review</button>
           <div class="result-tools">
             <details id="roundDetails">
-              <summary>Round details</summary>
-              <p>Accuracy <strong id="accuracyTotal">0%</strong></p>
+              <summary>Progression details</summary>
             </details>
             <button class="music-toggle" type="button" data-solo-music aria-label="Lounge music" aria-pressed="false">♫ Lounge off</button>
           </div>
-        </div>
-        <p id="resultMessage" role="status"></p>
-        <button
-          id="retrySaveButton"
-          class="secondary-button retry-save-button"
-          type="button"
-          hidden
-        >
-          Retry saving score
-        </button>
-
-        <div class="result-actions">
-          <button id="playAgainButton" class="primary-button" type="button">Play again</button>
-          <small id="replayCoverage" aria-live="polite" hidden></small>
-          <small id="replayTarget"></small>
-        </div>
+          <button id="resultLeaderboard" class="secondary-button" type="button">View leaderboard</button>
+        </section>
       </div>
     </section>
 
@@ -1302,6 +1318,7 @@
     <div class="party-shell">
       <header class="party-head">
         <div class="party-brand"><img src="icons/trivia-rush-header-logo.png" alt="">TRIVIA <b>RUSH</b></div>
+        <h1 class="party-page-title">Party lobby</h1>
         <span id="partyConnection" role="status">Connecting</span>
         <button type="button" data-voice-host hidden aria-label="Leda voice host" aria-pressed="false">Leda</button>
         <button type="button" class="mix-lounge" data-lounge aria-label="Lounge music" aria-pressed="false">
@@ -1328,6 +1345,8 @@
             <button type="button" id="partyDetails" aria-expanded="false" aria-controls="partyPlayers" hidden>View party</button>
           </header>
           <ol id="partyPlayers"></ol>
+          <div id="partyShare"></div>
+          <div id="partyAudio"></div>
           <button type="button" class="party-subtle" id="partyInvite" hidden>+ Invite friends</button>
         </aside>
       </div>
@@ -1556,7 +1575,7 @@
   <script src="category-progression-ui.js?v=11"></script>
   <script src="vendor/discord-embedded-app-sdk.js"></script>
   <script src="server-membership.js?v=1"></script>
-  <script src="match-audio.js?v=8"></script>
+  <script src="match-audio.js?v=9"></script>
   <script src="sound-controls.js?v=4"></script>
   <script src="voice-player.js?v=6"></script>
   <script src="leda-host.js?v=6"></script>
@@ -1568,23 +1587,23 @@
   <script src="achievement-ui.js?v=2"></script>
   <script src="mastery-ui.js?v=3"></script>
   <script src="cosmetics.js?v=3"></script>
-  <script src="shop.js?v=5"></script>
+  <script src="shop.js?v=6"></script>
   <script src="voice-answers.js?v=1"></script>
   <script src="the-climb.js?v=7"></script>
   <script src="party-history.js?v=7"></script>
   <script src="party-competition.js?v=6"></script>
-  <script src="party-social.js?v=3"></script>
+  <script src="party-social.js?v=4"></script>
   <script src="private-party.js"></script>
-  <script src="party-rush.js?v=34"></script>
+  <script src="party-rush.js?v=35"></script>
   <script src="estimate.js?v=7"></script>
   <script type="module" src="r6-client.js?v=8"></script>
   <script src="global-player.js?v=7"></script>
   <script src="web-discord.js?v=1"></script>
-  <script src="app.js?v=80"></script>
+  <script src="app.js?v=83"></script>
   <script src="social-redesign.js?v=9"></script>
   <script src="home-redesign.js?v=11"></script>
-  <script src="unified-shell.js?v=2"></script>
-  <script src="mode-navigation.js?v=12"></script>
+  <script src="unified-shell.js?v=3"></script>
+  <script src="mode-navigation.js?v=13"></script>
   <script src="discord-layout.js?v=3"></script>
 </body>
 </html>

@@ -170,6 +170,7 @@
     bestStreak: 0,
     correct: 0,
     answered: 0,
+    soloMisses: new Map(),
     remainingMs: 60 * 1000,
     durationSeconds: 60,
     runId: null,
@@ -353,7 +354,8 @@
     feedback: document.querySelector("#feedback"),
     finalScore: document.querySelector("#finalScore"),
     correctTotal: document.querySelector("#correctTotal"),
-    answeredTotal: document.querySelector("#answeredTotal"),
+    incorrectTotal: document.querySelector("#incorrectTotal"),
+    passedTotal: document.querySelector("#passedTotal"),
     accuracyTotal: document.querySelector("#accuracyTotal"),
     bestStreakTotal: document.querySelector("#bestStreakTotal"),
     resultMessage: document.querySelector("#resultMessage"),
@@ -2364,6 +2366,8 @@
       "click",
       beginCountdown
     );
+    document.querySelector("#changeCategory").addEventListener("click", showHome);
+    document.querySelector("#resultLeaderboard").addEventListener("click", () => elements.leaderboardButton.click());
     elements.playAgainButton?.addEventListener(
       "click",
       beginCountdown
@@ -2798,6 +2802,7 @@
     state.bestStreak = 0;
     state.correct = 0;
     state.answered = 0;
+    state.soloMisses.clear();
     state.remainingMs = 60 * 1000;
     state.durationSeconds = 60;
     state.runId = null;
@@ -3072,6 +3077,10 @@
       void endGame(response);
       return;
     }
+    if (response?.status === "accepted" && response.is_correct === false &&
+        Number(response.position) === step.request.p_position) {
+      state.soloMisses.set(step.request.p_position, index === null);
+    }
     // A replay describes the earlier grade even after a second tab has
     // advanced or finished. Resolve the live position before rendering it.
     if (response?.status !== "accepted" || response.idempotent_replay ||
@@ -3249,8 +3258,15 @@
     elements.correctTotal.textContent =
       String(state.correct);
 
-    elements.answeredTotal.textContent =
-      String(state.answered);
+    // A pass counts towards the server's answered total. After an unresolved
+    // step or another tab advancing the run we only know the combined total.
+    const passes = [...state.soloMisses.values()].filter(Boolean).length;
+    const missed = state.answered - state.correct;
+    const complete = state.soloMisses.size === missed;
+    document.querySelector("#incorrectLabel").textContent = complete ? "Incorrect answers" : "Incorrect or passed";
+    elements.incorrectTotal.textContent = String(complete ? missed - passes : missed);
+    elements.passedTotal.parentElement.hidden = !complete;
+    elements.passedTotal.textContent = String(passes);
 
     elements.accuracyTotal.textContent =
       `${accuracy}%`;
@@ -5679,7 +5695,8 @@
     state.hostEnabled = !state.hostEnabled;
     window.TriviaRushAudio?.setChannel("voice", state.hostEnabled);
     elements.hostToggle.setAttribute("aria-pressed", String(state.hostEnabled));
-    localStorage.setItem("triviaRushHost", String(state.hostEnabled));
+    try { localStorage.setItem("triviaRushHost", String(state.hostEnabled)); }
+    catch { /* A storage restriction must not stop the player from muting Leda. */ }
 
     if (window.TriviaRushVoice) return window.TriviaRushVoice.setEnabled(state.hostEnabled);
     if (!state.hostEnabled) {
@@ -5692,9 +5709,9 @@
   }
 
   function loadPreferences() {
-    const savedHost = localStorage.getItem("triviaRushHost");
-
-    state.hostEnabled = savedHost === "true";
+    // The mixer restores the device preference before the first question.
+    state.hostEnabled = window.TriviaRushAudio?.enabled?.voice ??
+      (localStorage.getItem("triviaRushHost") !== "false");
     window.TriviaRushAudio?.setChannel("voice", state.hostEnabled);
     window.TriviaRushVoice?.setEnabled(state.hostEnabled);
 

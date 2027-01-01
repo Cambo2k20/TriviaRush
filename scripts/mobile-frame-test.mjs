@@ -341,15 +341,18 @@ try {
   await settle();
   await checkTarget("#startButton");
   console.log("PASS guest restrictions, rotation, shop, insets and simulated keyboard");
+  assert.equal(await at("#homeHostToggle").getAttribute("aria-pressed"), "true");
   await at("#homeHostToggle").tap();
-  assert.equal(await at("#hostToggle").getAttribute("aria-pressed"), "true");
+  assert.equal(await at("#hostToggle").getAttribute("aria-pressed"), "false");
   await at("#soundToggle").tap();
   await checkTarget("#soundDialog .mix-close");
   await at("#soundDialog [data-lounge]").tap();
   assert.equal(await at("#soundDialog [data-lounge]").getAttribute("aria-pressed"), "false");
   await at("#soundDialog .mix-close").tap();
   assert.equal(await at("#soundToggle").evaluate(el => el === document.activeElement), true);
+  assert.equal(await at('#soundDialog [data-channel="voice"] button').getAttribute("aria-pressed"), "false");
   await at("#homeHostToggle").tap();
+  assert.equal(await at("#hostToggle").getAttribute("aria-pressed"), "true");
   assert.equal(await at("#startScreen [data-solo-music]").getAttribute("aria-pressed"), "false");
   await at("#startScreen [data-solo-music]").tap();
   assert.equal(await at("#soundDialog [data-lounge]").getAttribute("aria-pressed"), "true");
@@ -405,6 +408,9 @@ try {
   assert.equal(await at("body > .header-actions").isVisible(), false);
   assert.equal(await at(".mobile-audio").isVisible(), false);
   await checkTarget("#answerGrid .answer-button:last-child");
+  await checkTarget("#gameScreen [data-voice-host]");
+  await checkTarget("#roundMusicToggle");
+  assert.ok(await at(".topbar").isHidden());
   await snapshot("round");
   // Presentation-only fixtures cover the two different result layouts.
   for (const id of ["resultsScreen", "duelResultsScreen"]) {
@@ -419,7 +425,16 @@ try {
     const result = await at("#" + id).boundingBox();
     const dock = await at("body > .header-actions").boundingBox();
     await snapshot(id);
-    assert.ok(result.y + result.height <= dock.y + 1, JSON.stringify({ id, result, dock }));
+    if (id === "resultsScreen") {
+      await checkTarget("#playAgainButton");
+      await checkTarget("#changeCategory");
+      await at("#resultLeaderboard").scrollIntoViewIfNeeded();
+      const link = await checkTarget("#resultLeaderboard");
+      assert.ok(link.bottom <= dock.y + 1, "last recap action clears the dock");
+      await at(".app-shell").evaluate(node => { node.scrollTop = 0; });
+    } else {
+      assert.ok(result.y + result.height <= dock.y + 1, JSON.stringify({ id, result, dock }));
+    }
     assert.ok(await at("#" + id).evaluate(el => parseFloat(getComputedStyle(el).paddingBottom) <= 16));
   }
   assert.deepEqual(errors, []);

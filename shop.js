@@ -385,6 +385,8 @@
         account.hidden = !id;
       },
       openGlobal() {
+        const lobbyPage = document.querySelector("#partyDialog.party-page[open][data-phase=lobby]");
+        if (lobbyPage) return open(lobbyPage);
         const owner = player;
         const allowed = () => !!owner && player === owner &&
           document.documentElement.dataset.discordLayout !== "pip" &&
