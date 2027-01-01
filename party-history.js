@@ -70,7 +70,6 @@
       const summary = el("summary");
       const mark = el("span","pr-mark");
       mark.setAttribute("aria-hidden","true");
-      mark.append(el("span"));
       const copy = el("div","ph-copy");
       const date = el("time","",dates.format(new Date(game.finished_at)));
       date.dateTime = game.finished_at;

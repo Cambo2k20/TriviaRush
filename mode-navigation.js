@@ -105,7 +105,7 @@
     button.setAttribute("aria-label", "Open Solo mode");
     button.setAttribute("aria-pressed", "true");
     button.innerHTML = `
-      <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons/navigation/solo.svg?v=1#mark"/></svg>
+      <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons/navigation/solo.svg?v=2#mark"/></svg>
       <span>Solo</span>
     `;
     button.addEventListener("click", navigateToSolo);
@@ -246,7 +246,7 @@
       daily.setAttribute("aria-controls", "dailyHubScreen");
       daily.innerHTML = `
         <span class="dh-nav-date" aria-hidden="true">
-          <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons/navigation/dailies.svg?v=1#mark"/></svg>
+          <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons/navigation/dailies.svg?v=2#mark"/></svg>
           <time class="dh-nav-calendar"></time>
         </span>
         <span>Dailies</span><b class="dh-nav-status" aria-hidden="true"></b>

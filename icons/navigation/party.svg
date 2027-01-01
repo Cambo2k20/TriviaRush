@@ -1,7 +1,30 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">
-  <g id="mark" stroke="none" transform="scale(.25)" fill="var(--nav-ink, #F8F9FF)">
-    <path d="M57.4 28.8c-1.7 11.4-9.4 20.4-20.6 20.4-10.1 0-16.9-8.6-15.1-19.1 1.7-11.5 10.6-19.6 21.2-19.6 10.2 0 16 8.2 14.5 18.3ZM10.3 62.2q8.7-9 27-9C57 53.2 67 62.9 65 77q-.9 8-9.5 8H9c-3.4 0-3.8-4.1-.6-5l16-4.1 6.1-12.5H10.8q-1.4 0-.5-1.2Z"/>
-    <path d="M59 41q5-10.1 2.5-19.4c11-8.8 27.3-2.6 24.6 11.8C84 45 71.5 52.4 59 45.5q-1.5-1.2 0-4.5ZM61 53c19-3 31.6 6.2 29.2 19.6q-1 7.5-9.4 7.5H70C72 69.8 68.4 60 61 53Z"/>
-    <path fill="var(--nav-streak, #3EE7DB)" d="M9.4 67.5H24l-3.9 7.3L6 76c-4.5.4-1.6-8.5 3.4-8.5Z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+  <g id="mark" transform="scale(.24)" stroke="none" stroke-linecap="round" stroke-linejoin="round">
+    <defs>
+      <linearGradient id="party-lilac" x1="26%" y1="0%" x2="65%" y2="100%">
+        <stop offset="0%" stop-color="#FCD6FF"/>
+        <stop offset="33%" stop-color="#BD8FFF"/>
+        <stop offset="67%" stop-color="#8354EA"/>
+        <stop offset="100%" stop-color="#4F2CBA"/>
+      </linearGradient>
+      <linearGradient id="party-aqua" x1="26%" y1="0%" x2="65%" y2="100%">
+        <stop offset="0%" stop-color="#DAFFF0"/>
+        <stop offset="33%" stop-color="#59F6E1"/>
+        <stop offset="67%" stop-color="#10D3C5"/>
+        <stop offset="100%" stop-color="#00979C"/>
+      </linearGradient>
+    </defs>
+    <g transform="translate(50 50) scale(0.97) translate(-50 -50)">
+      <path d="M47 84C44 62 55 49 73 49C87 49 97 61 97 79Q97 88 89 88H50Z" fill="url(#party-aqua)" stroke="#081337" stroke-width="4"/>
+      <ellipse cx="72" cy="35" rx="18" ry="18" fill="url(#party-aqua)" stroke="#081337" stroke-width="5"/>
+      <path d="M54 39Q70 51 88 34Q86 51 72 51Q60 51 54 39Z" fill="#11B4B3"/>
+      <path d="M3 81Q4 48 36 48Q67 48 68 81Q68 93 55 93H16Q3 93 3 81Z" fill="url(#party-lilac)" stroke="#081337" stroke-width="5"/>
+      <path d="M12 84Q46 88 61 69Q71 89 53 90H15Z" fill="#7144D8"/>
+      <path d="M12 72Q13 65 21 60" fill="none" stroke="#EBCBFF" stroke-width="5"/>
+      <ellipse cx="35" cy="30" rx="23" ry="23" fill="url(#party-lilac)" stroke="#081337" stroke-width="5"/>
+      <path d="M16 35Q36 48 54 25Q58 47 38 50Q22 51 16 35Z" fill="#8750DF"/>
+      <path d="M20 28Q21 19 31 16" fill="none" stroke="#FCE6FF" stroke-width="5"/>
+      <path d="M62 32Q63 27 68 25" fill="none" stroke="#F9FCFF" stroke-width="4"/>
+    </g>
   </g>
 </svg>

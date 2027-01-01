@@ -1,5 +1,9 @@
 # Trivia Rush changelog
 
+## Arcade game mode icons · 1 January 2027
+
+Dailies, Solo, Party and Duels now have full-colour Arcade icons. Look for the rocket, mountain and target when voting in Party. The target also marks Give or Take Daily, beside the new Daily Trivia buzzer.
+
 ## Timepiece mastery badges · 1 January 2027
 
 Account pairs each of the 80 mastery titles with a Timepiece badge. Preview all five tiers for each subject in **Titles & goals**. **Subject levels** shows your highest earned badge in each category. The unlock requirements and the title other players see stay the same.

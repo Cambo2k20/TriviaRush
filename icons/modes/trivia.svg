@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="gold" x1="26%" y1="0%" x2="65%" y2="100%">
+      <stop offset="0%" stop-color="#FFFAB4"/>
+      <stop offset="24%" stop-color="#FFE25A"/>
+      <stop offset="58%" stop-color="#FFBD1C"/>
+      <stop offset="100%" stop-color="#FF820C"/>
+    </linearGradient>
+    <linearGradient id="ocean" x1="26%" y1="0%" x2="65%" y2="100%">
+      <stop offset="0%" stop-color="#84F6FF"/>
+      <stop offset="33%" stop-color="#09A5F8"/>
+      <stop offset="67%" stop-color="#2856CD"/>
+      <stop offset="100%" stop-color="#302591"/>
+    </linearGradient>
+    <linearGradient id="aqua" x1="26%" y1="0%" x2="65%" y2="100%">
+      <stop offset="0%" stop-color="#DAFFF0"/>
+      <stop offset="33%" stop-color="#59F6E1"/>
+      <stop offset="67%" stop-color="#10D3C5"/>
+      <stop offset="100%" stop-color="#00979C"/>
+    </linearGradient>
+    <linearGradient id="visor" x1="26%" y1="0%" x2="65%" y2="100%">
+      <stop offset="0%" stop-color="#3568A2"/>
+      <stop offset="33%" stop-color="#192C61"/>
+      <stop offset="67%" stop-color="#0F153D"/>
+      <stop offset="100%" stop-color="#080E2A"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="49" cy="83" rx="36" ry="12" fill="url(#visor)" stroke="#081337" stroke-width="5"/>
+  <rect x="13" y="71" width="72" height="16" rx="7" fill="url(#ocean)"/>
+  <ellipse cx="49" cy="72" rx="36" ry="12" fill="url(#aqua)"/>
+  <ellipse cx="49" cy="70" rx="26" ry="8" fill="#166697"/>
+  <path d="M28 86H45" fill="none" stroke="#40EFE1" stroke-width="3"/>
+  <g transform="rotate(-9 49 39)">
+    <g transform="translate(49 35.8)">
+      <g transform="scale(1.05)">
+        <g transform="translate(1 4)">
+          <path d="M-18 -15C-14 -29 17 -32 18 -13C19 -1 3 -3 2 6" fill="none" stroke="#A54D0A" stroke-width="12"/>
+          <ellipse cx="2" cy="22" rx="6.8" ry="6.8" fill="#A54D0A"/>
+        </g>
+        <path d="M-18 -15C-14 -29 17 -32 18 -13C19 -1 3 -3 2 6" fill="none" stroke="url(#gold)" stroke-width="12"/>
+        <ellipse cx="2" cy="22" rx="6.8" ry="6.8" fill="url(#gold)"/>
+      </g>
+    </g>
+    <path d="M27 21Q30 14 42 12" fill="none" stroke="#FFFBBF" stroke-width="4"/>
+    <ellipse cx="49" cy="57" rx="2.5" ry="2.5" fill="#FFEFA3"/>
+  </g>
+</svg>

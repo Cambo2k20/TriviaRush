@@ -37,10 +37,9 @@ body.shared-mode-navigation-ready #modeNavigation #dailyHubModeButton{
 #dailyHubModeButton .dh-nav-date {display:inline-grid;flex:none;place-items:center}
 #dailyHubModeButton .dh-nav-date .nav-icon {grid-area:1/1;width:24px;height:24px}
 #dailyHubModeButton .dh-nav-calendar {
-  grid-area:1/1;padding:7.5px 0 0 3px;position:relative;color:#0c1630;
+  grid-area:1/1;padding:5px 0 0;position:relative;color:#0c1630;
   font:800 10px/1 Inter,sans-serif;letter-spacing:-.055em;font-variant-numeric:tabular-nums;
 }
-#dailyHubModeButton.is-selected .dh-nav-calendar {color:#ffdb54}
 #dailyHubModeButton .dh-nav-status{
   flex:none;display:inline-grid;place-items:center;min-height:22px;padding:0 7px;
   color:#eeeaff;background:#ffffff17;border-radius:7px;
@@ -220,24 +219,12 @@ body.trivia-shell-ready .app-shell > #dailyHubScreen.active {
   border-radius:50%;
   box-shadow:0 0 0 24px #ffffff07,0 0 0 48px #ffffff05,0 0 0 72px #ffffff04;
 }
-.dh-symbol,.dh-target{
-  color:#ffda58;
-  font:800 min(115px,calc(var(--dh-art)*.82))/1 "Baloo 2",sans-serif;
-  text-shadow:0 5px 0 #8d620b,0 14px 22px #080f2b90;
-  transform:rotate(-8deg);
-}
-.dh-target{
-  width:min(94px,calc(var(--dh-art)*.68));
+.dh-mode-icon{
+  position:absolute;
+  width:min(104px,calc(var(--dh-art)*.86),85%);
+  height:auto;
   aspect-ratio:1;
-  border:8px solid #c4a5ff;
-  border-radius:50%;
-  box-shadow:inset 0 0 0 9px #7748be,0 6px 0 #513383,0 0 24px #ad7aff70;
-  display:grid;
-  place-items:center;
-  transform:rotate(-12deg);
-  color:#e7dcff;
 }
-.dh-target span{font:800 min(38px,calc(var(--dh-art)*.3))/1 Inter;margin-top:-5px}
 .dh-kind,.dh-state{position:absolute;top:12px;font-size:10px;letter-spacing:.055em;font-weight:800}
 .dh-kind{left:14px;color:#f1e8dd;text-transform:uppercase}
 .dh-state{right:12px;padding:5px 8px;border-radius:30px;background:#153e38;color:#81e9c2;letter-spacing:0}
@@ -370,7 +357,7 @@ body.trivia-shell-ready .app-shell > #dailyHubScreen.active {
   .dh-card{display:grid;grid-template-columns:95px minmax(0,1fr);border-radius:15px}
   .dh-art{height:100%;min-height:160px}
   .dh-state{top:9px;right:auto;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:9px;padding:4px 6px}
-  .dh-target{border-width:6px;box-shadow:inset 0 0 0 6px #7748be,0 5px 0 #513383}
+  .dh-mode-icon{margin-top:9px}
   .dh-copy{padding:13px}
   #dailyHubScreen .dh-copy p{font-size:12px;min-height:0}
   .dh-meta{margin:9px 0;gap:8px;font-size:11px}

@@ -295,9 +295,10 @@ body.social-redesign-ready .social-screen::before {
 }
 
 .social-active-empty-icon {
-  color: var(--social-teal);
-  font-size: 2rem;
-  line-height: 1;
+  display: block;
+  width: 32px;
+  height: 32px;
+  margin-inline: auto;
 }
 
 .social-active-empty h3 {

@@ -2343,7 +2343,8 @@ body.rush-global-player-active.shared-mode-navigation-ready[data-active-screen="
   body.rush-global-player-active.trivia-page-active .topbar .mode-navigation-label { display:none }
 }
 @media (min-width:760px) and (max-width:999px) and (min-height:501px) {
-  body.rush-global-player-active.trivia-page-active .topbar #modeNavigation .mode-nav-button {
+  body.rush-global-player-active.trivia-page-active .topbar #modeNavigation .mode-nav-button,
+  body.rush-global-player-active.trivia-page-active .topbar #modeNavigation #duelButton {
     min-height:46px;padding-inline:4px;gap:4px;font-size:.87rem;
   }
 }
@@ -2661,13 +2662,7 @@ body.party-page-active .app-shell > #partyDialog.party-page[open] {
     & .pr-you { display: none; }
   }
   & .pr-mode[data-leading] small { display: block; color: var(--cyan); padding: 0; font-size: .66rem; }
-  & .pr-mode .pr-mark {
-    position: static; transform: none; background: none; border: 0; box-shadow: none;
-    width: 42px; height: 42px; color: #ff89b2;
-  }
-  & .pr-mode .pr-mark span { transform: none; }
-  & .pr-mode[data-pick="2"] .pr-mark svg { display: none; }
-  & .pr-mode[data-pick="2"] .pr-mark::before { content: "±"; font: 700 38px/1 Inter,sans-serif; }
+  & .pr-mode .pr-mark { position: static; width: 42px; height: 42px; }
   & .pr-facts { margin: 0; padding-block: 15px; }
   & .pr-facts b { font-size: 1.6rem; }
   & .pr-actions .pr-primary { background: linear-gradient(110deg,#ffe34a,#ffba20); color: #101b31; }
@@ -2715,7 +2710,6 @@ body.party-page-active .app-shell > #partyDialog.party-page[open] {
     & .pr-modes .pr-mode { padding: 8px 2px; gap: 3px; }
     & .pr-mode b { font-size: .92rem; }
     & .pr-mode .pr-mark { width: 30px; height: 30px; }
-    & .pr-mode[data-pick="2"] .pr-mark::before { font-size: 26px; }
     & .pr-votes { font-size: .72rem; }
     & #partyStandings.pr-compact { border-inline: 0; padding: 0; }
     & #partyShare:not(:empty), & #partyAudio { margin: 6px 0; padding: 6px 0; }

@@ -140,7 +140,10 @@ try {
         if (pixels && bounds?.width !== pixels) failures.push("icon size on " + name);
         fits(button, name);
       };
-      for (const button of document.querySelectorAll("#modeNavigation button:not([hidden])")) checkIcon(button);
+      const modeTabs = [...document.querySelectorAll("#modeNavigation button:not([hidden])")];
+      for (const button of modeTabs) checkIcon(button);
+      if (innerWidth >= 760 && innerWidth < 1000 && innerHeight > 500 &&
+          new Set(modeTabs.map(button => button.offsetHeight)).size > 1) failures.push("uneven tablet tabs");
       for (const id of ["leaderboardButton", "globalShopButton", "notificationButton", "accountButton",
         phone ? "homeButton" : "hostToggle"]) checkIcon(el("#" + id), phone ? 21 : 24);
       checkIcon(el("#soundToggle"), phone ? 22 : 24);
@@ -477,6 +480,20 @@ try {
   const expected = [{ category_id: "mixed", icon_key: "brain" }, ...topics];
   assert.deepEqual(art, expected.map(({ category_id, icon_key }) =>
     [category_id, icon_key, "/icons/categories/" + icon_key + ".svg", "true", true]));
+  for (const [button, icon] of [["dailyHubModeButton", "dailies"], ["soloModeButton", "solo"],
+    ["partyModeButton", "party"], ["duelButton", "duels"]]) {
+    const href = await page.locator("#" + button + " .nav-icon use").getAttribute("href");
+    const ref = new URL(href, origin);
+    assert.equal(ref.pathname + ref.hash, "/icons/navigation/" + icon + ".svg#mark");
+  }
+  const checkArtwork = async (selector, expected) => {
+    const loaded = await page.locator(selector).evaluateAll(images => Promise.all(images.map(async img => {
+      await img.decode();
+      const { width, height } = img.getBoundingClientRect();
+      return [new URL(img.src).pathname, img.alt, width > 0 && Math.abs(width - height) < 1];
+    })));
+    assert.deepEqual(loaded, expected.map(path => ["/icons/" + path + ".svg", "", true]));
+  };
   const last = page.locator(".home-category-card").last();
   await last.click();
   assert.equal(await last.getAttribute("aria-pressed"), "true");
@@ -486,9 +503,11 @@ try {
   await page.locator("#dailyHubModeButton").click();
   await page.locator("#dailyHubScreen.active #dhToday").waitFor();
   assert.equal(await page.locator("#dailyHubScreen").evaluate(n => n.offsetWidth), 1140);
+  await checkArtwork("#dailyHubScreen .dh-mode-icon", ["modes/trivia", "modes/estimate"]);
   await page.locator("#duelButton").click();
   await page.locator("#socialPanel-play").waitFor();
   assert.equal(await page.locator("#socialScreen .social-shell").evaluate(n => n.offsetWidth), 1140);
+  await checkArtwork("#socialPanel-play .social-active-empty-icon", ["navigation/duels"]);
   for (const tab of ["friends", "history", "play"]) {
     await page.locator("#socialTab-" + tab).click();
     await page.locator("#socialPanel-" + tab).waitFor();

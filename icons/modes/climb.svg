@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="gold" x1="26%" y1="0%" x2="65%" y2="100%">
+      <stop offset="0%" stop-color="#FFFAB4"/>
+      <stop offset="24%" stop-color="#FFE25A"/>
+      <stop offset="58%" stop-color="#FFBD1C"/>
+      <stop offset="100%" stop-color="#FF820C"/>
+    </linearGradient>
+    <linearGradient id="ocean" x1="26%" y1="0%" x2="65%" y2="100%">
+      <stop offset="0%" stop-color="#84F6FF"/>
+      <stop offset="33%" stop-color="#09A5F8"/>
+      <stop offset="67%" stop-color="#2856CD"/>
+      <stop offset="100%" stop-color="#302591"/>
+    </linearGradient>
+    <linearGradient id="aqua" x1="26%" y1="0%" x2="65%" y2="100%">
+      <stop offset="0%" stop-color="#DAFFF0"/>
+      <stop offset="33%" stop-color="#59F6E1"/>
+      <stop offset="67%" stop-color="#10D3C5"/>
+      <stop offset="100%" stop-color="#00979C"/>
+    </linearGradient>
+    <linearGradient id="silver" x1="26%" y1="0%" x2="65%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="33%" stop-color="#EFF9FF"/>
+      <stop offset="67%" stop-color="#AAD6FF"/>
+      <stop offset="100%" stop-color="#679BE3"/>
+    </linearGradient>
+    <linearGradient id="green" x1="26%" y1="0%" x2="65%" y2="100%">
+      <stop offset="0%" stop-color="#C6FF9B"/>
+      <stop offset="33%" stop-color="#36E39A"/>
+      <stop offset="67%" stop-color="#03B999"/>
+      <stop offset="100%" stop-color="#078895"/>
+    </linearGradient>
+  </defs>
+  <path d="M47 8V31" fill="none" stroke="#081337" stroke-width="6"/>
+  <path d="M47 8V31" fill="none" stroke="#F9FCFF" stroke-width="3"/>
+  <path d="M48 7C58 1 64 14 80 7L72 17L77 25Q68 29 59 24Q53 21 48 23Z" fill="url(#gold)" stroke="#081337" stroke-width="3"/>
+  <path d="M50 9C60 5 64 17 76 10Q72 18 61 15Q56 12 50 14Z" fill="#FFF294"/>
+  <path d="M8 78L41 24Q46 16 51 24L64 46L71 38Q74 34 78 40L96 76Q99 84 91 86L54 94Q48 96 40 94L9 87Q3 86 8 78Z" fill="url(#ocean)" stroke="#081337" stroke-width="4"/>
+  <path d="M51 87L70 44L75 39L94 77L91 83L53 92Z" fill="url(#aqua)"/>
+  <path d="M74 40L74 61L93 78L87 83L61 90L77 75L67 65Z" fill="#118EA0"/>
+  <path d="M62 57L72 39Q75 35 78 42L86 58L76 54L71 59Z" fill="url(#silver)"/>
+  <path d="M47 22L81 85L48 93L9 84Z" fill="url(#aqua)"/>
+  <path d="M8 81L42 24L47 21L38 65L48 59L31 88L10 84Z" fill="url(#green)"/>
+  <path d="M46 25L60 47L50 46L70 77L46 64L45 78L36 87Z" fill="#088EBD"/>
+  <path d="M25 54L42 23Q46 16 51 24L71 59L54 52L47 59L41 48Z" fill="#F9FCFF"/>
+  <path d="M47 21L69 57L54 52L47 59L50 44L46 47Z" fill="#BEDEFF"/>
+  <path d="M11 82L32 71L28 81L47 75L42 90Z" fill="#13AE95"/>
+  <path d="M15 84L38 89" fill="none" stroke="#6DEDB6" stroke-width="3"/>
+</svg>

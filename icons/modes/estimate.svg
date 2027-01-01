@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="brass" x1="26%" y1="0%" x2="65%" y2="100%">
+      <stop offset="0%" stop-color="#FFCB47"/>
+      <stop offset="50%" stop-color="#FB8B0E"/>
+      <stop offset="100%" stop-color="#B64207"/>
+    </linearGradient>
+    <linearGradient id="aqua" x1="26%" y1="0%" x2="65%" y2="100%">
+      <stop offset="0%" stop-color="#DAFFF0"/>
+      <stop offset="33%" stop-color="#59F6E1"/>
+      <stop offset="67%" stop-color="#10D3C5"/>
+      <stop offset="100%" stop-color="#00979C"/>
+    </linearGradient>
+    <linearGradient id="silver" x1="26%" y1="0%" x2="65%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="33%" stop-color="#EFF9FF"/>
+      <stop offset="67%" stop-color="#AAD6FF"/>
+      <stop offset="100%" stop-color="#679BE3"/>
+    </linearGradient>
+    <linearGradient id="ruby" x1="26%" y1="0%" x2="65%" y2="100%">
+      <stop offset="0%" stop-color="#FFAC82"/>
+      <stop offset="33%" stop-color="#FF6156"/>
+      <stop offset="67%" stop-color="#F42F56"/>
+      <stop offset="100%" stop-color="#A51C56"/>
+    </linearGradient>
+  </defs>
+  <g transform="rotate(-13 45 55)">
+    <ellipse cx="45" cy="55" rx="38" ry="40" fill="#A72555" stroke="#081337" stroke-width="5"/>
+    <ellipse cx="43" cy="51" rx="37" ry="39" fill="url(#ruby)"/>
+    <ellipse cx="43" cy="51" rx="28" ry="30" fill="url(#silver)"/>
+    <ellipse cx="43" cy="51" rx="20" ry="22" fill="url(#ruby)"/>
+    <ellipse cx="43" cy="51" rx="12" ry="13" fill="#F9FCFF"/>
+    <ellipse cx="43" cy="51" rx="6.5" ry="url(#brass)" fill="undefined"/>
+    <path d="M14 39Q19 25 32 20" fill="none" stroke="#FFB298" stroke-width="4"/>
+  </g>
+  <path d="M44 53L78 22" fill="none" stroke="#081337" stroke-width="10"/>
+  <path d="M44 53L78 22" fill="none" stroke="#FFE06A" stroke-width="5"/>
+  <path d="M63 33L65 19L81 5Q85 3 85 8L85 18L95 18Q99 18 96 22L80 36L67 37Z" fill="url(#aqua)" stroke="#081337" stroke-width="3"/>
+  <path d="M65 33L82 16V9L68 20Z" fill="#C5FFF6"/>
+  <path d="M65 35L81 33L94 21H81Z" fill="#11B7C6"/>
+  <path d="M62 37L83 18" fill="none" stroke="#FFE06A" stroke-width="4"/>
+</svg>

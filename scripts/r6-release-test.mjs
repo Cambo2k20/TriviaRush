@@ -140,9 +140,16 @@ try {
       await frame.locator('[data-do="tab:style"]').click();
       assert.deepEqual((await frame.locator(".portraits .cardName").allTextContents()).slice(0,2),unlocked);
       await frame.getByText("Back to game",{exact:false}).first().click();
+      const voteArt = await page.locator("#partyDialog .pr-mode .pr-mark").evaluateAll(marks => marks.map(mark => {
+        const src = getComputedStyle(mark).backgroundImage.match(/^url\("(.+)"\)$/)?.[1];
+        return src && mark.offsetWidth && mark.offsetHeight ? new URL(src).pathname : null;
+      }));
+      assert.deepEqual(voteArt, ["/icons/modes/rush.svg", "/icons/modes/climb.svg", "/icons/modes/estimate.svg"]);
       await page.locator('#partyDialog [data-party="mode"][data-pick="2"]').click();
       await page.locator('[data-party="start"],[data-party="solo"]').filter({hasText:"Give or Take"}).first().click();
       await page.locator("#gt-range").waitFor();
+      assert.match(await page.locator(".gt-mode .gt-mode-art").evaluate(el => getComputedStyle(el).backgroundImage),
+        /\/icons\/modes\/estimate\.svg\b/);
       await page.locator("#gt-lock").click();
       await page.locator("#gt-lock").waitFor({state:"hidden"});
       assert.deepEqual(errors,[]);

@@ -1038,7 +1038,7 @@
     const empty = document.createElement("div");
     empty.className = "social-active-empty";
     empty.innerHTML = `
-      <span class="social-active-empty-icon" aria-hidden="true">⚔</span>
+      <img class="social-active-empty-icon" src="icons/navigation/duels.svg?v=2" alt="">
       <h3>No active challenges</h3>
       <p>Challenge a friend to start a head-to-head match.</p>
     `;

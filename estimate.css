@@ -33,9 +33,10 @@ body.gt-page::before,body.gt-page::after { display:none }
 .gt #show {display:block;outline:0; width:100%}
 .gt-bar {justify-content:space-between;position:relative;min-height:65px;gap:6px;padding:0 4px}
 .gt-mode {gap:10px;font:800 1.63rem/1 var(--display);letter-spacing:-.02em}
-.gt-mode i,#partyDialog .pr-mode[data-pick="2"] .pr-mark {background:linear-gradient(135deg,#ff9a73,#eb4562);border:1.5px solid #ffaf96;
-  width:35px;height:35px;display:grid;place-items:center;border-radius:12px;transform:rotate(-8deg);box-shadow:inset 0 -3px #8c214454,0 3px #090f29;color:white}
-.gt-mode svg {width:24px;height:24px}
+.gt-mode-art,.pr-mode[data-pick="2"] .pr-mark {
+  background:url("icons/modes/estimate.svg?v=1") center / contain no-repeat;
+}
+.gt-mode-art {width:35px;height:35px;flex:none}
 .gt-steps {gap:14px;color:#d2def7;font-size:.9rem;font-weight:600}
 .gt-steps b {color:white}
 .gt-steps span:last-child {gap:5px}
@@ -164,7 +165,8 @@ body.gt-page::before,body.gt-page::after { display:none }
 .gt .gt-award svg {width:32px;height:32px;color:var(--gold)}
 .gt-final {padding:24px}
 .gt-champ {display:grid;justify-items:center;gap:6px;text-align:center;overflow-wrap:anywhere}
-.gt-champ>svg {color:var(--gold);width:52px;height:52px}
+.gt-champ>svg {color:var(--gold)}
+.gt-champ>svg,.gt-champ>.gt-mode-art {width:52px;height:52px}
 .gt-champ h1 {font-size:clamp(2rem,5vw,3.6rem);color:var(--gold)}
 .gt-overline {color:var(--mint)}
 .gt-rematch {justify-content:center;margin:20px auto;gap:10px;flex-wrap:wrap}
@@ -186,13 +188,12 @@ body.gt-page::before,body.gt-page::after { display:none }
 #partyDialog .pr-mode[data-pick="2"] {background:linear-gradient(126deg,#67365c,#953354)}
 #partyDialog .pr-mode[data-pick="2"]:not([aria-pressed="true"]) {border-color:#c87488}
 #partyDialog .gt-modes .pr-mode {padding:12px}
-#partyDialog .gt-modes .pr-mark {top:9px;right:9px;width:27px;height:27px;border-radius:10px}
-#partyDialog .gt-modes .pr-mark svg {width:80%}
+#partyDialog .gt-modes .pr-mark {top:9px;right:9px;width:27px;height:27px}
 #partyDialog .gt-modes b {font-size:clamp(1.12rem,2.1vw,1.6rem);margin-top:9px}
 @media(max-width:710px) {
   #partyDialog .gt-modes {grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
   #partyDialog .gt-modes .pr-mode {padding:7px 8px;gap:0}
-  #partyDialog .gt-modes .pr-mark {width:21px;height:21px;top:5px;right:5px;border-radius:7px}
+  #partyDialog .gt-modes .pr-mark {width:21px;height:21px;top:5px;right:5px}
   #partyDialog .gt-modes .pr-mode b {font-size:1.1rem;margin-top:0}
   #partyDialog .gt-modes .pr-mode small {padding:0 18px 2px 0;font-size:.65rem}
   #partyDialog .gt-modes .pr-mode[data-pick="2"] {grid-column:1/-1;padding-left:43px;grid-template-columns:1fr auto;align-items:center}
@@ -223,8 +224,7 @@ body.gt-page::before,body.gt-page::after { display:none }
   .gt-nav #options span {display:none}
   .gt-bar {padding:0;min-height:57px}
   .gt-mode {gap:6px;font-size:1.22rem}
-  .gt-mode i {width:25px;height:25px;border-radius:8px}
-  .gt-mode svg {width:18px}
+  .gt-mode-art {width:25px;height:25px}
   .gt-steps {font-size:.75rem;flex-direction:column;gap:3px}
   .gt-steps i {width:12px;height:4px}
   .gt-clock {min-inline-size:64px;min-height:36px;font-size:1.12rem;padding:0 6px;gap:4px;border-radius:11px}
@@ -405,7 +405,7 @@ body.gt-page::before,body.gt-page::after { display:none }
 }
 .gt #gt-field.level span {order:-1}
 .gt-page #partyDialog .party-head button.mix-open, .gt-page #partyDialog .party-head button.mix-lounge {display:none!important}
-#partyDialog .gt-modes .pr-mode[data-pick="2"] .pr-mark {width:26px;height:26px;border-radius:9px}
+#partyDialog .gt-modes .pr-mode[data-pick="2"] .pr-mark {width:26px;height:26px}
 @media(max-width:940px){
   #partyDialog .gt-modes .pr-mode[data-pick="2"] .pr-mark {width:22px;height:22px}
 }
@@ -1043,8 +1043,7 @@ html:has(#numeric[open]) {overflow:hidden}
   #numeric:where(:not([data-fit])) .gt-nav button {font-size:max(14px,.74rem);padding-inline:13px}
   #numeric:where(:not([data-fit])) #show .gt-bar {min-height:52px}
   #numeric:where(:not([data-fit])) .gt-mode {font-size:1.3rem}
-  #numeric:where(:not([data-fit])) .gt-mode i {width:29px;height:29px}
-  #numeric:where(:not([data-fit])) .gt-mode svg {width:20px;height:20px}
+  #numeric:where(:not([data-fit])) .gt-mode-art {width:29px;height:29px}
   #numeric:where(:not([data-fit])) .gt-steps,#numeric:where(:not([data-fit])) .gt-labels {font-size:max(14px,.73rem)}
   #numeric:where(:not([data-fit])) .gt-clock {min-inline-size:76px;min-height:34px;font-size:1.1rem}
   #numeric:where(:not([data-fit])) .gt-stage {border-radius:22px}
