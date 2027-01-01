@@ -160,6 +160,16 @@ test("the clock never lifts the track or interrupts Leda, even on a repeated pol
   assert.equal(filter.frequency.value, cutoff);
 });
 
+test("Leda starts on without overwriting an explicit device preference", () => {
+  for (const saved of [null, "false", "true"]) {
+    const settings = saved === null ? {} : { triviaRushHost: saved };
+    const { audio, gains } = make({ settings });
+    assert.equal(audio.enabled.voice, saved !== "false");
+    assert.equal(gains[2].value, saved === "false" ? 0 : 1);
+    assert.equal(settings.triviaRushHost ?? null, saved);
+  }
+});
+
 test("startup keeps custom levels and muted channels", async () => {
   const settings = { triviaRushHost: "true", triviaRushSound: "false", triviaRushMusic: "true",
     "triviaRushVolume.music": "35", "triviaRushVolume.effects": "62", "triviaRushVolume.voice": "77" };

@@ -17,7 +17,7 @@
   const enabled = {
     music: (get("triviaRushMusic") ?? get("triviaRushSound")) !== "false",
     effects: get("triviaRushSound") !== "false",
-    voice: get("triviaRushHost") === "true"
+    voice: get("triviaRushHost") !== "false"
   };
   const clips = new Map();
   // Decoded 45-second stereo tracks are large. Keep only the current and next timers.

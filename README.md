@@ -57,7 +57,7 @@ A correct answer earns 100 points plus up to 100 for speed. The fastest correct 
 
 **Play again** in a multiplayer game starts a fresh game of the same mode as soon as all connected competitors agree. At least two are required. Anyone can withdraw their own vote while waiting. Spectators can join at the next lobby. Open **Session standings** in the lobby or results to see wins, games, accuracy and best streak for Party Rush in this room.
 
-In **Sound**, turn Leda on, choose **Question only** or **Question and answers**, and set 1×, 1.1× or 1.2×. **Replay question** repeats the current reading while the timer continues.
+Leda starts on unless you previously muted it on this device. In **Sound**, choose **Question only** or **Question and answers**, and set 1×, 1.1× or 1.2×. **Replay question** repeats the current reading while the timer continues.
 
 Use **Add friend** or **Challenge** beside a player in the lobby. Accept or decline requests there. For a duel, choose Live or Take turns, set the time and category, then confirm to leave the lobby. A live invitation appears for the recipient. Only accepted friends can see your Online, In a game or Offline status.
 

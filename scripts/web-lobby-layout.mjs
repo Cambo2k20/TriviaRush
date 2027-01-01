@@ -304,6 +304,20 @@ try {
     await measure(1536, 864, 16);
   }
 
+  // Check the actual app boot path and preference across page loads.
+  for (const [saved, expected] of [[null, true], ["false", false], ["true", true]]) {
+    await page.goto(origin + "/");
+    await page.locator("#globalPlayerProfile .rush-player-title").waitFor();
+    await page.locator("#soloModeButton").click();
+    const toggle = page.locator("#homeHostToggle");
+    await toggle.waitFor();
+    assert.equal(await toggle.getAttribute("aria-pressed"), String(expected));
+    assert.equal(await page.evaluate(() => TriviaRushAudio.enabled.voice), expected);
+    assert.equal(await page.locator('[data-voice-host][aria-pressed="' + !expected + '"]').count(), 0);
+    assert.equal(await page.evaluate(() => localStorage.getItem("triviaRushHost")), saved);
+    if (saved !== "true") await toggle.click();
+  }
+
   for (const query of ["", "?long"]) {
     await page.goto(origin + "/" + query);
     await page.locator("#globalPlayerProfile .rush-player-title").waitFor();
