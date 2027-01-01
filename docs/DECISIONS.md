@@ -143,13 +143,13 @@ Calculate lifetime duel statistics and pages on the server for the same signed-i
 
 **Approved for gameplay · [Leda voice host](solo-voice-playtest.md)**
 
-After the ten-card playtest, the owner approved the 1,500-card recording run and public distribution of 4,898 audio clips in [#81](https://github.com/Cambo2k20/TriviaRush/pull/81). The [Star Wars expansion](https://github.com/Cambo2k20/TriviaRush/pull/82) adds 356 approved recordings and reuses eight existing ones. Reuse identical phrases at the tested speed and pitch. Keep the existing per-device opt-in and let each player interrupt narration independently.
+After the ten-card playtest, the owner approved the 1,500-card recording run and public distribution of 4,898 audio clips in [#81](https://github.com/Cambo2k20/TriviaRush/pull/81). The [Star Wars expansion](https://github.com/Cambo2k20/TriviaRush/pull/82) adds 356 approved recordings and reuses eight existing ones. Reuse identical phrases at the tested speed and pitch. Let each player interrupt narration independently and remember their preference on this device.
 
 Generate privately with a persistent spending record. Only request the visible card in display order. Never ship a catalogue, grading data, credentials or generation tools in the live client. Give a temporarily unavailable recording one retry within a shared loading deadline. If the reading still cannot play, use browser speech for the full card where supported. Preserve the server clock.
 
 ## D16 · Mix match audio on each player's device
 
-Fetch music and cues on demand and share one Web Audio context with Leda. Lower the mix during narration and silence it during Solo microphone input so friends can still talk and answer. Keep narration opt-in, honour previous mutes and store independent levels on the device.
+Fetch music and cues on demand and share one Web Audio context with Leda. Lower the mix during narration and silence it during Solo microphone input so friends can still talk and answer. Start narration on when the device has no saved preference. Honour previous mutes and store independent levels on the device. Enabling Leda does not enable microphone input.
 
 Serve the [credited lounge recording](../audio/CREDITS.md) from the game itself. Stream it through one media element connected to the Music channel unless muted. This keeps a three-minute track out of the decoded match audio cache on mobile.
 

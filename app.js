@@ -5679,7 +5679,8 @@
     state.hostEnabled = !state.hostEnabled;
     window.TriviaRushAudio?.setChannel("voice", state.hostEnabled);
     elements.hostToggle.setAttribute("aria-pressed", String(state.hostEnabled));
-    localStorage.setItem("triviaRushHost", String(state.hostEnabled));
+    try { localStorage.setItem("triviaRushHost", String(state.hostEnabled)); }
+    catch { /* A storage restriction must not stop the player from muting Leda. */ }
 
     if (window.TriviaRushVoice) return window.TriviaRushVoice.setEnabled(state.hostEnabled);
     if (!state.hostEnabled) {
@@ -5692,9 +5693,9 @@
   }
 
   function loadPreferences() {
-    const savedHost = localStorage.getItem("triviaRushHost");
-
-    state.hostEnabled = savedHost === "true";
+    // The mixer restores the device preference before the first question.
+    state.hostEnabled = window.TriviaRushAudio?.enabled?.voice ??
+      (localStorage.getItem("triviaRushHost") !== "false");
     window.TriviaRushAudio?.setChannel("voice", state.hostEnabled);
     window.TriviaRushVoice?.setEnabled(state.hostEnabled);
 
