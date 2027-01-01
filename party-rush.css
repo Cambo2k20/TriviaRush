@@ -110,22 +110,16 @@ button.party-entry { background: #252550; border-color: #5e5b9f; }
 .pr-votes { font-size: .8rem; font-weight: 650; color: var(--pr-dim); }
 .pr-mode[aria-pressed="true"] .pr-votes { color: var(--pr-gold); }
 .pr-mark {
-  position: absolute; display: grid; place-items: center; right: 7%; top: 19%;
-  width: clamp(36px,5vw,54px); aspect-ratio: 1; transform: rotate(12deg);
-  border: 2px solid #bcb0ff80; border-radius: 36%; background: linear-gradient(145deg,#9970fa,#5445cf);
-  box-shadow: inset 0 -5px 0 #3729a785, 0 5px 0 #28206666;
-}
-.pr-mark span {
-  color: transparent; background: #ffe665; width: 58%; height: 74%; transform: rotate(-12deg);
-  clip-path: polygon(56% 0%,100% 0,65% 38%,96% 38%,12% 100%,39% 52%,4% 52%);
+  position: absolute; right: 7%; top: 19%;
+  width: clamp(36px,5vw,54px); aspect-ratio: 1;
+  background: url("icons/modes/rush.svg?v=1") center / contain no-repeat;
 }
 #partyStage p { color: var(--pr-dim); line-height: 1.5; font-size: .98rem; margin: 0; overflow-wrap: anywhere; }
-.pr-mode[data-pick="1"] .pr-mark { transform: rotate(-9deg); background: #209386; border-color: #85f5df; box-shadow: inset 0 -5px 0 #094c56, 0 5px 0 #0628446b; }
-.pr-mode[data-pick="1"] .pr-mark span,.cl-summit {
-  width: 82%; height: 70%; background: linear-gradient(white 47%,#83f5dd 47%);
-  transform: rotate(9deg); clip-path: polygon(2% 86%,43% 9%,62% 50%,74% 34%,100% 86%);
+.pr-mode[data-pick="1"] .pr-mark,
+.ph-game[data-mode="climb"] .pr-mark,
+.cl-summit {
+  background: url("icons/modes/climb.svg?v=1") center / contain no-repeat;
 }
-/* Match the lobby's lightning and mountain emblems in the results list. */
 #partyDialog .pr-history-open, #partyDialog .ph-panel button {
   font-size: .86rem; min-height: 38px; padding: 8px 13px; white-space: nowrap;
 }
@@ -142,12 +136,7 @@ button.party-entry { background: #252550; border-color: #5e5b9f; }
   align-items: center; gap: 13px; padding: 12px 15px; list-style: none; border-radius: inherit;
 }
 .ph-game summary::-webkit-details-marker { display: none; }
-.ph-game .pr-mark { position: static; width: 36px; border-width: 1px; }
-.ph-game[data-mode="climb"] .pr-mark { background: #209386; border-color: #85f5df; box-shadow: inset 0 -4px 0 #094c56; }
-.ph-game[data-mode="climb"] .pr-mark span {
-  background: linear-gradient(white 47%,#83f5dd 47%); width: 85%;
-  clip-path: polygon(2% 86%,43% 9%,62% 50%,74% 34%,100% 86%);
-}
+.ph-game .pr-mark { position: static; width: 36px; }
 .ph-copy { min-width: 0; display: flex; gap: 1px 10px; align-items: baseline; flex-wrap: wrap; }
 .ph-copy strong, .ph-total, .ph-empty strong { font: 750 1.26rem/1.25 var(--pr-font); }
 .ph-copy time, .ph-player small { display: block; color: var(--pr-dim); font-size: .78rem; }
@@ -317,7 +306,7 @@ button.party-entry { background: #252550; border-color: #5e5b9f; }
 }
 @media (max-width: 900px) {
   #partyDialog .pr-mode { padding: 13px; }
-  .pr-mark { top: 8px; right: 9px; width: 26px; border-width: 1px; box-shadow: none !important; }
+  .pr-mark { top: 8px; right: 9px; width: 26px; }
   .pr-mode small { padding-block: 1px 12px; }
 }
 @media (max-width: 390px) {
@@ -407,7 +396,7 @@ button.party-entry { background: #252550; border-color: #5e5b9f; }
 }
 #partyDialog .cl-lifelines button.spent { text-decoration: line-through; opacity: .55; }
 #partyDialog[data-mode="climb"][data-phase="final"] .pr-body { margin: auto 0; }
-.cl-summit { width: 96px; height: 76px; transform: none; }
+.cl-summit { width: 96px; height: 76px; }
 .cl-score { font: 800 clamp(2.1rem,4.6vw,3.45rem)/1 var(--pr-font); }
 @media (max-width: 820px), (max-height: 760px) {
   .cl-ladder li { line-height: 1.52; }

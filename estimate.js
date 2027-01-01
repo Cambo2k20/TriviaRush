@@ -689,7 +689,6 @@ window.EstimateWait=(()=>{
     button.setAttribute("aria-pressed",String(selected));
     button.querySelector("small").textContent=mobile&&up&&!solo?"UP NEXT":"ESTIMATE";
     button.querySelector("b").textContent="Give or Take";
-    button.querySelector(".pr-mark").innerHTML=icon("target");
     button.querySelector(".pr-votes").textContent=solo?(selected?"✓ Selected":"5 estimates"):(selected?"✓ You · ":"")+room.votes[2]+(room.votes[2]===1?" vote":" votes");
     group.append(button);
     group.classList.add("gt-modes");
@@ -777,7 +776,7 @@ window.EstimateWait=(()=>{
     const categoriesDefault={geography:"Geography",gaming:"Gaming",history:"History",science:"Science"};
     function header(){
       const label=root.dataset.daily==='practice'?'Unranked practice':root.dataset.daily==='true'?'Daily Give or Take':'Give or Take';
-      return '<div class="gt-bar"><div class="gt-mode"><i>'+icon("target")+'</i>'+label+'</div>'+
+      return '<div class="gt-bar"><div class="gt-mode"><span class="gt-mode-art" aria-hidden="true"></span>'+label+'</div>'+
         '<div class="gt-steps"><span>Question <b>'+room.number+'</b> of 5</span><span aria-hidden="true">'+
         [1,2,3,4,5].map(i=>'<i class="'+(i===room.number?"now":i<room.number?"done":"")+'"></i>').join("")+'</span></div>'+
         '<div class="gt-clock" role="timer">'+icon("clock")+'<b id="gt-time"></b></div></div>';
@@ -1183,7 +1182,7 @@ window.EstimateWait=(()=>{
         score>stats.previous?"New personal best!":score===stats.previous?"Personal best matched":"Solo complete";
       const locked=e.review.filter(r=>r.estimate!=null).length;
       const metric=(label,value)=>'<div><b>'+escape(value)+'</b><small>'+label+'</small></div>';
-      root.innerHTML='<section class="gt-final gt-solo"><div class="gt-champ">'+icon("target")+
+      root.innerHTML='<section class="gt-final gt-solo"><div class="gt-champ"><span class="gt-mode-art" aria-hidden="true"></span>'+
         '<div class="gt-overline">Give or Take · Solo</div><h1>'+escape(title)+'</h1><b>'+num(score)+' / 5,000 pts</b></div>'+
         '<div class="gt-rematch">'+(me()?.playing?'<button id="gt-again" class="gt-primary">Play again</button>':'')+
         (room.host===room.me?'<button id="gt-back">Back to lobby</button>':'')+'</div>'+

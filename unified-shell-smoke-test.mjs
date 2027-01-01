@@ -117,7 +117,7 @@ assert(
 assert(
   "production page loads unified shell CSS after social CSS",
   index.includes('href="unified-shell.css?v=1"') &&
-    index.includes('social-redesign.css?v=3') && index.indexOf('social-redesign.css?v=3') < index.indexOf('unified-shell.css?v=1')
+    index.includes('social-redesign.css?v=4') && index.indexOf('social-redesign.css?v=4') < index.indexOf('unified-shell.css?v=1')
 );
 assert(
   "production page loads the shell after the home runtime",

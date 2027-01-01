@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="gold" x1="26%" y1="0%" x2="65%" y2="100%">
+      <stop offset="0%" stop-color="#FFFAB4"/>
+      <stop offset="24%" stop-color="#FFE25A"/>
+      <stop offset="58%" stop-color="#FFBD1C"/>
+      <stop offset="100%" stop-color="#FF820C"/>
+    </linearGradient>
+    <linearGradient id="ocean" x1="26%" y1="0%" x2="65%" y2="100%">
+      <stop offset="0%" stop-color="#84F6FF"/>
+      <stop offset="33%" stop-color="#09A5F8"/>
+      <stop offset="67%" stop-color="#2856CD"/>
+      <stop offset="100%" stop-color="#302591"/>
+    </linearGradient>
+    <linearGradient id="silver" x1="26%" y1="0%" x2="65%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="33%" stop-color="#EFF9FF"/>
+      <stop offset="67%" stop-color="#AAD6FF"/>
+      <stop offset="100%" stop-color="#679BE3"/>
+    </linearGradient>
+    <linearGradient id="ruby" x1="26%" y1="0%" x2="65%" y2="100%">
+      <stop offset="0%" stop-color="#FFAC82"/>
+      <stop offset="33%" stop-color="#FF6156"/>
+      <stop offset="67%" stop-color="#F42F56"/>
+      <stop offset="100%" stop-color="#A51C56"/>
+    </linearGradient>
+    <linearGradient id="visor" x1="26%" y1="0%" x2="65%" y2="100%">
+      <stop offset="0%" stop-color="#3568A2"/>
+      <stop offset="33%" stop-color="#192C61"/>
+      <stop offset="67%" stop-color="#0F153D"/>
+      <stop offset="100%" stop-color="#080E2A"/>
+    </linearGradient>
+    <linearGradient id="flame" x1="55%" y1="15%" x2="35%" y2="100%">
+      <stop offset="0%" stop-color="#FFF9AC"/>
+      <stop offset="33%" stop-color="#FFCA16"/>
+      <stop offset="67%" stop-color="#FF7420"/>
+      <stop offset="100%" stop-color="#FF405D"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(1 -1)">
+    <g transform="rotate(40 50 50)">
+      <g transform="translate(50 50) scale(1.012) translate(-50 -50)">
+        <path d="M36 71C36 84 45 91 50 104C58 93 66 85 64 70Z" fill="url(#flame)" stroke="#081337" stroke-width="3"/>
+        <path d="M43 76Q41 81 50 94Q60 82 57 76Z" fill="#FFF886"/>
+        <path d="M36 43C20 46 13 58 15 79Q15 83 19 80L39 68Z" fill="url(#ruby)" stroke="#081337" stroke-width="4"/>
+        <path d="M31 49L18 72Q18 57 31 49Z" fill="#FFA18A"/>
+        <g transform="translate(100 0) scale(-1 1)">
+          <path d="M36 43C20 46 13 58 15 79Q15 83 19 80L39 68Z" fill="url(#ruby)" stroke="#081337" stroke-width="4"/>
+          <path d="M31 49L18 72Q18 57 31 49Z" fill="#FFA18A"/>
+        </g>
+        <rect x="34" y="66" width="32" height="13" rx="5" fill="url(#visor)" stroke="#081337" stroke-width="4"/>
+        <path d="M40 76H60" fill="none" stroke="#40EFE1" stroke-width="4"/>
+        <path d="M50 -4C22 12 20 45 33 68Q50 73 67 68C81 38 74 12 50 -4Z" fill="url(#silver)" stroke="#081337" stroke-width="5"/>
+        <path d="M65 18C69 37 61 55 46 68Q55 70 66 66Q77 42 65 18Z" fill="#79A4E1"/>
+        <path d="M28 22Q33 5 50 -4Q67 5 72 22Q51 31 28 22Z" fill="url(#ruby)" stroke="#B62450" stroke-width="1.3"/>
+        <path d="M36 18Q39 10 48 5" fill="none" stroke="#FFC0A6" stroke-width="4"/>
+        <path d="M33 30L32 38" fill="none" stroke="#F9FCFF" stroke-width="3"/>
+        <ellipse cx="50" cy="44" rx="15" ry="15" fill="#081337"/>
+        <ellipse cx="50" cy="44" rx="13" ry="13" fill="url(#gold)"/>
+        <ellipse cx="50" cy="44" rx="9.8" ry="9.8" fill="url(#visor)"/>
+        <ellipse cx="50" cy="44" rx="7.5" ry="7.5" fill="url(#ocean)"/>
+        <ellipse cx="47" cy="41" rx="3.5" ry="3.5" fill="#F9FCFF"/>
+        <path d="M42 68Q45 52 50 53Q55 53 58 68L51 80H48Z" fill="url(#ruby)" stroke="#BD2851" stroke-width="1.8"/>
+      </g>
+    </g>
+  </g>
+  <path d="M6 72L15 61" fill="none" stroke="#40EFE1" stroke-width="4.6"/>
+  <path d="M31 92L38 83" fill="none" stroke="#40EFE1" stroke-width="4.6"/>
+</svg>

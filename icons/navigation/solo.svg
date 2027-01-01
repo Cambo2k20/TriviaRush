@@ -1,6 +1,45 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">
-  <g id="mark" stroke="none" transform="scale(.25)" fill="var(--nav-ink, #F8F9FF)">
-    <path d="M48 8h30c3.9 0 4.8 2.9 1.8 6.2L57.2 38h22c3.6 0 4.8 3.2 1.6 6.1L30 89.9c-3.4 3-7.7.2-5.8-3.5l15.6-30.6h-20c-3.1 0-4.5-2.8-2.2-5.9l24.2-38.4Q44 8 48 8Z"/>
-    <path fill="var(--nav-streak, #3EE7DB)" d="M12.3 61H31l-5.5 10.3L7 72.5C.4 73 5.6 61 12.3 61Z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+  <g id="mark" transform="scale(.24)" stroke="none" stroke-linecap="round" stroke-linejoin="round">
+    <defs>
+      <linearGradient id="solo-gold" x1="26%" y1="0%" x2="65%" y2="100%">
+        <stop offset="0%" stop-color="#FFFAB4"/>
+        <stop offset="24%" stop-color="#FFE25A"/>
+        <stop offset="58%" stop-color="#FFBD1C"/>
+        <stop offset="100%" stop-color="#FF820C"/>
+      </linearGradient>
+      <linearGradient id="solo-brass" x1="26%" y1="0%" x2="65%" y2="100%">
+        <stop offset="0%" stop-color="#FFCB47"/>
+        <stop offset="50%" stop-color="#FB8B0E"/>
+        <stop offset="100%" stop-color="#B64207"/>
+      </linearGradient>
+      <linearGradient id="solo-silver" x1="26%" y1="0%" x2="65%" y2="100%">
+        <stop offset="0%" stop-color="#FFFFFF"/>
+        <stop offset="33%" stop-color="#EFF9FF"/>
+        <stop offset="67%" stop-color="#AAD6FF"/>
+        <stop offset="100%" stop-color="#679BE3"/>
+      </linearGradient>
+      <linearGradient id="solo-visor" x1="26%" y1="0%" x2="65%" y2="100%">
+        <stop offset="0%" stop-color="#3568A2"/>
+        <stop offset="33%" stop-color="#192C61"/>
+        <stop offset="67%" stop-color="#0F153D"/>
+        <stop offset="100%" stop-color="#080E2A"/>
+      </linearGradient>
+    </defs>
+    <g transform="rotate(9 50 53)">
+      <rect x="39" y="6" width="28" height="14" rx="5" fill="url(#solo-gold)" stroke="#081337" stroke-width="4"/>
+      <rect x="46" y="17" width="14" height="8" rx="2" fill="url(#solo-brass)"/>
+      <g transform="rotate(40 84 31)">
+        <rect x="77" y="23" width="13" height="15" rx="4" fill="url(#solo-silver)" stroke="#081337" stroke-width="4"/>
+      </g>
+      <ellipse cx="50" cy="57" rx="39" ry="39" fill="url(#solo-brass)" stroke="#081337" stroke-width="5"/>
+      <ellipse cx="50" cy="55" rx="38" ry="38" fill="url(#solo-gold)"/>
+      <ellipse cx="50" cy="55" rx="29" ry="29" fill="url(#solo-visor)" stroke="#D1680F" stroke-width="3"/>
+      <path d="M25 47A26 26 0 0 1 73 44Q47 40 25 63Z" fill="#3D568D"/>
+      <path d="M49 33H65L53 50H67L41 78L46 59H33Z" fill="#FFE06A"/>
+      <path d="M21 40Q26 29 39 25" fill="none" stroke="#FFF9B9" stroke-width="4"/>
+      <path d="M45 9H54" fill="none" stroke="#FFF9DF" stroke-width="3"/>
+    </g>
+    <path d="M9.12 58H23l-4.68 9H6.15q-4.95 0 -1.98 -5.4Q5.88 58 9.12 58Z" fill="#40EFE1"/>
+    <path d="M7.76 71H28l-3.64 7H5.45q-3.85 0 -1.54 -4.2Q5.24 71 7.76 71Z" fill="#0BB7CC"/>
   </g>
 </svg>

@@ -301,7 +301,7 @@ const redesignIndex = index.indexOf("social-redesign.js?v=");
 assert("social RPC bridge caches existing data contracts", window.triviaRushSocialRpcCache instanceof window.Map && window.triviaRushSocialRpcCache.size === Object.keys(rpcData).length);
 assert(
   "production page links the social assets in execution order",
-  index.includes('href="social-redesign.css?v=3"') &&
+  index.includes('href="social-redesign.css?v=4"') &&
     bridgeIndex >= 0 &&
     appIndex >= 0 &&
     redesignIndex >= 0 &&

@@ -28,13 +28,23 @@ Place the logo on the left and the Shop, Notifications, Rankings, Account, Sound
 
 Share one scrolling area between Solo controls, rankings, categories and the footer. Keep **All categories** above the topics. Reduce the column count before a word such as **Entertainment** breaks. Test with both enlarged text and a short browser window, a decorated player, a six-digit balance and a full Party. Check touch in both orientations.
 
-## Velocity navigation
+## Velocity utility navigation
 
-Keep one editable [SVG per symbol](../icons/navigation/) with a transparent 24 × 24 viewBox. Use a forward lean, a solid white silhouette and one short turquoise stroke in the lower-left cut. Keep the subject recognisable with that stroke hidden. The gold stopwatch remains the logo.
+Keep one editable [SVG per utility](../icons/navigation/) with a transparent 24 × 24 viewBox. Use a forward lean, a solid white silhouette and one short turquoise stroke in the lower-left cut. Keep the subject recognisable with that stroke hidden. The gold stopwatch remains the logo.
 
-Use 24px utility symbols on desktop and 21px in the phone dock. The current dock page has a gold symbol, label and short underline. Preserve the original focus rings, accessible names, notification count and touch targets. On a selected mode, use dark ink on the existing tab colour. Dailies keeps the UTC day and ranked count as live text. Stack symbols above labels when the bar has less than 18rem available.
+Use 24px utility symbols on desktop and 21px in the phone dock. The current dock page has a gold symbol, label and short underline. Preserve the original focus rings, accessible names, notification count and touch targets.
 
-Each file exposes its drawing as `#mark`. Set `--nav-ink` and `--nav-streak` on the owning control for state changes. Bump all references to a changed file together. Check `node scripts/web-lobby-layout.mjs` against a fresh build and run the mobile and Dailies tests with large text and the partial completion count.
+Each file exposes its drawing as `#mark`. Set `--nav-ink` and `--nav-streak` on the owning control for state changes. Bump all references to a changed file together.
+
+## Arcade game modes
+
+The four [mode tabs](../icons/navigation/) use a calendar for Dailies, a lightning stopwatch for Solo, two players for Party and crossed swords for Duels. Keep the transparent 24 × 24 viewBox and `#mark` reference. Most symbols render at 21px on desktop, 19px on phones and 17px in the narrowest layout. Dailies uses 24px or 23px to fit the live UTC day on its light page. Keep the day and ranked count as text.
+
+Build the [game illustrations](../icons/modes/) on a 100 × 100 canvas. Use a strong silhouette, rounded navy edges, an upper-left highlight and a darker lower rim. Keep colour on selected tabs and use the existing button fill and label to show selection. Desaturate disabled tab icons. Keep artwork decorative and leave keyboard focus on the button.
+
+Party Rush uses the rocket and The Climb uses the summit flag. Reuse them in Party history and bring the mountain back on Climb results. Give or Take uses the same target on the vote, Daily card, game header and solo result. Daily Trivia uses the question mark and buzzer. Keep the vote art at 42px on desktop and 30px in the compact lobby. The larger Daily illustrations scale up to 104px.
+
+Check the icons against both navy backgrounds at 20, 24, 32, 48, 64 and 128px. Run `node scripts/web-lobby-layout.mjs` against a fresh build, `node scripts/party-lobby-layout-test.mjs` and the mobile and Dailies tests. Check the narrow tab bar with large text, a two-digit day and partial progress.
 
 ## Podium achievement badges
 

@@ -108,8 +108,7 @@ body.shared-mode-navigation-ready .mode-nav-button:disabled {
   opacity: 0.48;
 }
 
-/* The artwork owns its default colours. Only active or muted controls
-   override the two inks, including strokes inside a referenced SVG. */
+/* Arcade mode tabs stay in full colour. Velocity utilities inherit state inks. */
 .nav-icon {
   display: block;
   width: 24px;
@@ -119,10 +118,7 @@ body.shared-mode-navigation-ready .mode-nav-button:disabled {
 }
 
 #modeNavigation .nav-icon { width: 21px; height: 21px; }
-#modeNavigation .is-selected {
-  --nav-ink: #0b152d;
-  --nav-streak: var(--nav-ink);
-}
+#modeNavigation button:disabled .nav-icon { filter: grayscale(1); }
 
 .header-actions [aria-current="page"],
 body[data-active-screen="leaderboardScreen"] #leaderboardButton { --nav-ink: #ffd54a; }

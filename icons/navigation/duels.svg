@@ -1,9 +1,53 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">
-  <g id="mark" stroke="none" transform="scale(.25)" fill="var(--nav-ink, #F8F9FF)">
-    <path d="M89.4 7.2 85 26 34 68 23.5 57.5 69 11.2Z"/>
-    <path d="M14 51.5 40.5 77.5" stroke="var(--nav-ink, #F8F9FF)" stroke-width="9" stroke-linecap="round"/>
-    <path d="m11 9 19 4L47 31 35 42 15 27Zm43.5 46.7 11.3-9.5L84.2 69c6 7.1-2.6 13.3-9.4 7.4Z"/>
-    <path d="M57.2 76 83 53" stroke="var(--nav-ink, #F8F9FF)" stroke-width="9" stroke-linecap="round"/>
-    <path fill="var(--nav-streak, #3EE7DB)" d="M14.8 73h9.5l4 4-4.3 9.5L6.2 88C.8 88.5 6.4 73 14.8 73Z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+  <g id="mark" transform="scale(.24)" stroke="none" stroke-linecap="round" stroke-linejoin="round">
+    <defs>
+      <linearGradient id="duels-gold" x1="26%" y1="0%" x2="65%" y2="100%">
+        <stop offset="0%" stop-color="#FFFAB4"/>
+        <stop offset="24%" stop-color="#FFE25A"/>
+        <stop offset="58%" stop-color="#FFBD1C"/>
+        <stop offset="100%" stop-color="#FF820C"/>
+      </linearGradient>
+      <linearGradient id="duels-brass" x1="26%" y1="0%" x2="65%" y2="100%">
+        <stop offset="0%" stop-color="#FFCB47"/>
+        <stop offset="50%" stop-color="#FB8B0E"/>
+        <stop offset="100%" stop-color="#B64207"/>
+      </linearGradient>
+      <linearGradient id="duels-aqua" x1="26%" y1="0%" x2="65%" y2="100%">
+        <stop offset="0%" stop-color="#DAFFF0"/>
+        <stop offset="33%" stop-color="#59F6E1"/>
+        <stop offset="67%" stop-color="#10D3C5"/>
+        <stop offset="100%" stop-color="#00979C"/>
+      </linearGradient>
+      <linearGradient id="duels-silver" x1="26%" y1="0%" x2="65%" y2="100%">
+        <stop offset="0%" stop-color="#FFFFFF"/>
+        <stop offset="33%" stop-color="#EFF9FF"/>
+        <stop offset="67%" stop-color="#AAD6FF"/>
+        <stop offset="100%" stop-color="#679BE3"/>
+      </linearGradient>
+    </defs>
+    <path d="M69 70L87 88" fill="none" stroke="#081337" stroke-width="18"/>
+    <path d="M69 70L87 88" fill="none" stroke="#9661F4" stroke-width="11"/>
+    <ellipse cx="88" cy="89" rx="6" ry="6" fill="url(#duels-brass)" stroke="#081337" stroke-width="4"/>
+    <path d="M7 6L30 10L78 57L58 77L11 30Z" fill="url(#duels-silver)" stroke="#081337" stroke-width="5"/>
+    <path d="M10 10L69 68L59 76L13 29Z" fill="#76A6EB"/>
+    <path d="M10 9L28 12L59 44L26 18Z" fill="#F9FCFF"/>
+    <g transform="rotate(-45 70 70)">
+      <rect x="45" y="63" width="49" height="14" rx="6" fill="url(#duels-brass)" stroke="#081337" stroke-width="4"/>
+      <rect x="46" y="62" width="47" height="10" rx="4" fill="url(#duels-gold)"/>
+      <path d="M50 65H69" fill="none" stroke="#FFF4A8" stroke-width="3"/>
+    </g>
+    <g transform="translate(100 0) scale(-1 1)">
+      <path d="M69 70L87 88" fill="none" stroke="#081337" stroke-width="18"/>
+      <path d="M69 70L87 88" fill="none" stroke="#AC72F7" stroke-width="11"/>
+      <ellipse cx="88" cy="89" rx="6" ry="6" fill="url(#duels-brass)" stroke="#081337" stroke-width="4"/>
+      <path d="M7 6L30 10L78 57L58 77L11 30Z" fill="url(#duels-aqua)" stroke="#081337" stroke-width="5"/>
+      <path d="M10 10L69 68L59 76L13 29Z" fill="#00AEBE"/>
+      <path d="M10 9L28 12L59 44L26 18Z" fill="#F9FCFF"/>
+      <g transform="rotate(-45 70 70)">
+        <rect x="45" y="63" width="49" height="14" rx="6" fill="url(#duels-brass)" stroke="#081337" stroke-width="4"/>
+        <rect x="46" y="62" width="47" height="10" rx="4" fill="url(#duels-gold)"/>
+        <path d="M50 65H69" fill="none" stroke="#FFF4A8" stroke-width="3"/>
+      </g>
+    </g>
   </g>
 </svg>

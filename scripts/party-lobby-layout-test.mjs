@@ -120,6 +120,18 @@ try {
   await start.waitFor();
   await page.getByText(/Casey picks the first category/).waitFor();
   await page.evaluate(() => document.fonts.ready);
+  async function checkModeArt(selector, expected) {
+    const artwork = await page.locator(selector).evaluateAll(marks => Promise.all(marks.map(async mark => {
+      const src = getComputedStyle(mark).backgroundImage.match(/^url\("(.+)"\)$/)?.[1];
+      if (!src || !mark.offsetWidth || !mark.offsetHeight) throw Error("Missing mode artwork on " + mark.className);
+      const image = new Image();
+      image.src = src;
+      await image.decode();
+      return new URL(src).pathname;
+    })));
+    assert.deepEqual(artwork, expected.map(key => "/icons/modes/" + key + ".svg"));
+  }
+  await checkModeArt(".pr-mode .pr-mark", ["rush", "climb"]);
   const checkVisible = async selector => {
     // A media query can replace the result controls between finding a node
     // and measuring it. Resolve the selector and hit-test in one browser task.
@@ -190,6 +202,7 @@ try {
   }
   await page.locator("[data-party=history]").click();
   await page.locator(".ph-game summary").click();
+  await checkModeArt(".ph-game .pr-mark", ["rush"]);
   assert.match(await page.locator(".ph-reason").innerText(),/2–1.*fewer correct answers/);
   await page.locator(".ph-panel .pr-meta button").click();
   await start.click();
@@ -220,6 +233,7 @@ try {
   }
   await page.evaluate(()=>{window.summit=true;});
   await page.getByText("You reached the summit!").waitFor();
+  await checkModeArt(".cl-summit", ["climb"]);
   assert.match(await page.locator("#partyStage .wallet-result").innerText(),/150 Rush Coins/);
   assert.match(await page.locator(".pr-mastery summary").innerText(),/200 category XP.*Protector of the Realm/s);
   for (const [width,height] of [[320,640],[390,844],[1280,800],[1024,576]]) {

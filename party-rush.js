@@ -580,7 +580,6 @@
           mode.setAttribute("aria-pressed",String(chosen));
           const mark = el("span","pr-mark");
           mark.setAttribute("aria-hidden","true");
-          mark.append(el("span"));
           const upNext = mobile && !soloStart && d.mode!=="give_or_take" && Number(coop)===i;
           mode.append(mark,el("small","",upNext ? "UP NEXT" : i ? (soloStart?"LADDER":"CO-OP") : "VERSUS"),el("b","",label),
             el("span","pr-votes",soloStart ? (chosen?"✓ Selected":i?"12 steps":"High score") :
