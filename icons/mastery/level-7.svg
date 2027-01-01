@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <linearGradient id="case" x1="15%" y1="3%" x2="80%" y2="95%">
+      <stop offset="0%" stop-color="#7DFFEE"/>
+      <stop offset="15%" stop-color="#E8FFFF"/>
+      <stop offset="34%" stop-color="#7DFFEE"/>
+      <stop offset="43%" stop-color="#22E1D5"/>
+      <stop offset="53%" stop-color="#7DFFEE"/>
+      <stop offset="67%" stop-color="#22E1D5"/>
+      <stop offset="84%" stop-color="#008FD2"/>
+      <stop offset="100%" stop-color="#7DFFEE"/>
+    </linearGradient>
+    <linearGradient id="edge" x1="38%" y1="0%" x2="62%" y2="100%">
+      <stop offset="0%" stop-color="#008FD2"/>
+      <stop offset="25%" stop-color="#104187"/>
+      <stop offset="50%" stop-color="#104187"/>
+      <stop offset="75%" stop-color="#008FD2"/>
+      <stop offset="100%" stop-color="#22E1D5"/>
+    </linearGradient>
+    <linearGradient id="turquoise" x1="22%" y1="0%" x2="68%" y2="100%">
+      <stop offset="0%" stop-color="#E7FFFF"/>
+      <stop offset="33%" stop-color="#5CFFF2"/>
+      <stop offset="67%" stop-color="#11DCD6"/>
+      <stop offset="100%" stop-color="#0088D8"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="22%" y1="0%" x2="68%" y2="100%">
+      <stop offset="0%" stop-color="#FFF8CB"/>
+      <stop offset="33%" stop-color="#FFD54A"/>
+      <stop offset="67%" stop-color="#FC9626"/>
+      <stop offset="100%" stop-color="#BA4220"/>
+    </linearGradient>
+    <linearGradient id="dial" x1="38%" y1="0%" x2="55%" y2="98%">
+      <stop offset="0%" stop-color="#182449"/>
+      <stop offset="50%" stop-color="#121D40"/>
+      <stop offset="100%" stop-color="#090F2B"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(4 0)">
+    <path d="M8 42H39L29 57H-1ZM11 66H38L30 81H3Z" fill="#104187" stroke="#0A1134" stroke-width="2.4"/>
+    <path d="M8 41H39L29 55H-1ZM11 65H38L30 79H3Z" fill="url(#turquoise)"/>
+    <path d="M8 41H33L6 45ZM11 65H35L9 69Z" fill="#E8FFFF"/>
+    <path d="M60 21V11H76V21" fill="url(#edge)"/>
+    <path d="M57 15Q54 15 54 11V8Q54 4 59 4H77Q82 4 82 8V11Q82 15 78 15Z" fill="url(#gold)" stroke="#104187" stroke-width="1.5"/>
+    <path d="M59 6.8H73" fill="none" stroke="#E8FFFF" stroke-width="2.3"/>
+    <path d="M54.4 11H81.5Q81 14.6 78 14.6H58Q55 14.6 54.4 11" fill="#C3640F"/>
+    <g transform="rotate(42 68 66)">
+      <path d="M59 18V12Q59 9 62 9H74Q77 9 77 12V18" fill="url(#gold)" stroke="#104187" stroke-width="1.6"/>
+      <path d="M62 11H72" fill="none" stroke="#E8FFFF" stroke-width="2"/>
+    </g>
+    <circle cx="68" cy="70" r="52.8" fill="#0A1134"/>
+    <circle cx="68" cy="69" r="51.5" fill="url(#edge)"/>
+    <circle cx="68" cy="66.3" r="51.3" fill="url(#case)"/>
+    <circle cx="68" cy="66.3" r="50.4" fill="none" stroke="#E8FFFF" stroke-width="1.5" opacity=".78"/>
+    <path d="M20 61A48.4 48.4 0 0 1 68 18Q33 25 20 61" fill="#E8FFFF"/>
+    <circle cx="68" cy="66.4" r="43.4" fill="url(#gold)"/>
+    <circle cx="68" cy="67" r="40.8" fill="url(#dial)"/>
+    <circle cx="68" cy="67" r="41" fill="none" stroke="#0A1134" stroke-width="1.8"/>
+    <path d="M33 56A37 37 0 0 1 51 35" fill="none" stroke="#ECFFFF" stroke-width="2.5" opacity=".33"/>
+    <path d="M37 100Q68 114 99 100L87 115L68 122L49 115Z" fill="#104187" stroke="#0A1134" stroke-width="2"/>
+    <path d="M37 99Q68 114 99 99L87 113L68 120L49 113Z" fill="url(#gold)"/>
+    <path d="M43 103L68 112L93 103L86 110L68 116L50 110Z" fill="#FFF6A8"/>
+  </g>
+</svg>

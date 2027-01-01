@@ -53,19 +53,19 @@ let progressionPayload = {
       duel_questions: 0
     },
     ...[
-      ["game_of_thrones", "Game of Thrones", "dragon", "#9B1C1C"],
-      ["mythology", "Mythology", "thunderbolt", "#C9A227"],
-      ["harry_potter", "Harry Potter", "wand", "#4B2E83"],
-      ["marvel_cinematic_universe", "Marvel Cinematic Universe", "shield", "#ED1D24"]
-    ].map(([category_id, label, icon_key, color]) => ({
+      ["game_of_thrones", "Game of Thrones", "dragon", "#9B1C1C", 4],
+      ["mythology", "Mythology", "thunderbolt", "#C9A227", 5],
+      ["harry_potter", "Harry Potter", "wand", "#4B2E83", 9],
+      ["marvel_cinematic_universe", "Marvel Cinematic Universe", "shield", "#ED1D24", 11]
+    ].map(([category_id, label, icon_key, color, level]) => ({
       category_id,
       label,
       icon_key,
       color,
       xp: 0,
-      level: 1,
+      level,
       current_level_xp: 0,
-      next_level: 2,
+      next_level: level + 1,
       next_level_xp: 100,
       xp_into_level: 0,
       xp_to_next_level: 100,
@@ -232,6 +232,10 @@ assert(
   })
 );
 assert("Science server level is shown", window.document.querySelector('[data-category-id="science"] .category-mastery-level')?.textContent === "LV 2");
+const badgeTiers = [...window.document.querySelectorAll(".category-mastery-card")].map(card =>
+  card.querySelector("[data-mastery-tier]")?.dataset.masteryTier ?? "none");
+assert("subject cards show the highest reached tier and keep level 1 plain",
+  badgeTiers.join(",") === "2,none,3,5,7,10");
 assert("Science XP-to-next copy is shown", window.document.querySelector('[data-category-id="science"] .category-mastery-meta span:last-child')?.textContent === "185 XP to LV 3");
 assert("Science trusted accuracy is shown", window.document.querySelector('[data-category-id="science"] .category-mastery-meta span:first-child')?.textContent.includes("91.7% accuracy"));
 assert(

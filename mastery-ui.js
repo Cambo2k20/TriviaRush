@@ -32,12 +32,17 @@
     return { titles, groups, equipped, awards };
   }
 
-  function option(title, equipped) {
+  function option(title, equipped, symbol) {
     const row = document.createElement("label");
     row.innerHTML = `<input type="radio" name="masteryTitle"><small></small><b></b>
       ${equipped ? "<em>Equipped</em>" : title.unlocked ? tick : lock}`;
     const radio = row.querySelector("input");
     radio.value = title.id;
+    const badge = document.createElement("span");
+    badge.dataset.masteryTier = title.level;
+    badge.setAttribute("aria-hidden", "true");
+    badge.append(symbol.cloneNode());
+    radio.after(badge);
     const state = equipped ? "equipped" : title.unlocked ? "unlocked" : "locked";
     const requirement = title.unlocked ? "" : `, ${number(title.requiredXp)} category XP required`;
     radio.setAttribute("aria-label", `Level ${title.level}, ${title.name}, ${state}${requirement}`);
@@ -70,6 +75,7 @@
         <progress aria-hidden="true"></progress>
         <fieldset id="masteryOptions" aria-label="Choose a title to preview"></fieldset>
         <div class="mastery-preview">
+          <span id="masteryBadge" aria-hidden="true"></span>
           <div>
             <span id="masteryCaption"></span>
             <strong id="masteryAlias"></strong>
@@ -120,13 +126,14 @@
       rows.hidden = false;
       select.setAttribute("aria-label", "Title category");
       rows.replaceChildren();
+      editor.style.removeProperty("--category-accent");
       action.removeAttribute("aria-disabled");
       action.classList.remove("remove");
       action.disabled = false;
       bar.removeAttribute("value");
       bar.removeAttribute("max");
       for (const id of ["masteryCount", "masteryTopic", "masteryProgress", "masteryCaption",
-        "masteryAlias", "masteryName", "masteryAction", "masteryPrivacy", "masteryStatus"]) get(id).replaceChildren();
+        "masteryBadge", "masteryAlias", "masteryName", "masteryAction", "masteryPrivacy", "masteryStatus"]) get(id).replaceChildren();
     }
 
     function close() {
@@ -137,6 +144,8 @@
     function showPreview(title) {
       preview = title;
       const active = preview === inventory.equipped;
+      const badge = rows.querySelector("input:checked + [data-mastery-tier]");
+      get("masteryBadge").replaceChildren(...(badge ? [badge.cloneNode(true)] : []));
       get("masteryCaption").textContent = active ? "Equipped" : "Preview";
       get("masteryName").textContent = title.name;
       get("masteryAlias").textContent = get("accountPlayerName").textContent;
@@ -156,9 +165,12 @@
       const next = group.find(title => !title.unlocked);
       const topic = get("masteryTopic");
       topic.textContent = categoryName;
-      const card = [...document.querySelectorAll(".home-category-card")].find(c => c.dataset.categoryId === id);
-      const symbol = card?.querySelector(".home-category-icon [data-category-icon]");
-      if (symbol) topic.prepend(symbol.cloneNode(true));
+      const category = [...get("categorySelect").options].find(item => item.value === id);
+      const symbol = document.createElement("span");
+      symbol.dataset.categoryIcon = category?.dataset.iconKey || "brain";
+      topic.prepend(symbol);
+      const accent = category?.dataset.color;
+      editor.style.setProperty("--category-accent", /^#[0-9a-f]{6}$/i.test(accent) ? accent : "#7C83FF");
       select.value = id;
       get("masteryProgress").textContent = `Category level ${currentLevel} · ${number(currentXp)} XP · ` +
         (next ? `${number(Math.max(0, next.requiredXp - currentXp))} XP to LV ${next.level} · ${next.name}` : "All titles earned");
@@ -166,7 +178,7 @@
       bar.value = next ? currentXp : 1;
       const chosen = preferred || group.find(title => title === inventory.equipped) ||
         group.findLast(title => title.unlocked) || group[0];
-      rows.replaceChildren(...group.map(title => option(title, title === inventory.equipped)));
+      rows.replaceChildren(...group.map(title => option(title, title === inventory.equipped, symbol)));
       rows.elements[group.indexOf(chosen)].checked = true;
       showPreview(chosen);
     }

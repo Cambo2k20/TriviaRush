@@ -1,5 +1,9 @@
 # Trivia Rush changelog
 
+## Timepiece mastery badges · 1 January 2027
+
+Account pairs each of the 80 mastery titles with a Timepiece badge. Preview all five tiers for each subject in **Titles & goals**. **Subject levels** shows your highest earned badge in each category. The unlock requirements and the title other players see stay the same.
+
 ## Podium achievement trophies · 1 January 2027
 
 All 20 achievements have illustrated trophies. Browse each group in **Account → Titles & goals → Achievements**, inspect locked trophies and see your new trophies on the results screen. Your equipped title and progress carry over.

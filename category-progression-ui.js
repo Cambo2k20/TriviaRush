@@ -357,7 +357,17 @@
     level.className = "category-mastery-level";
     level.textContent = `LV ${category.level}`;
 
-    title.append(icon, label);
+    // This depicts the highest milestone reached. The server still owns title eligibility.
+    const tier = [10, 7, 5, 3, 2].find(level => category.level >= level);
+    if (tier) {
+      const badge = document.createElement("span");
+      badge.dataset.masteryTier = tier;
+      badge.setAttribute("aria-hidden", "true");
+      badge.append(icon);
+      title.append(badge, label);
+    } else {
+      title.append(icon, label);
+    }
     heading.append(title, level);
 
     const track = document.createElement("div");
