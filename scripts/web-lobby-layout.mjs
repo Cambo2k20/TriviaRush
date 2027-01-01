@@ -463,6 +463,20 @@ try {
     document.documentElement.style.fontSize = "16px";
   });
   await page.locator("#soloModeButton").click();
+  const art = await page.locator(".home-category-card").evaluateAll(cards => Promise.all(cards.map(async card => {
+    const icon = card.querySelector("[data-category-icon]");
+    const background = getComputedStyle(icon).backgroundImage;
+    const image = new Image();
+    const url = background.match(/^url\("(.+)"\)$/);
+    if (!url) throw Error("Missing artwork for " + card.dataset.categoryId);
+    image.src = url[1];
+    await image.decode();
+    return [card.dataset.categoryId, icon.dataset.categoryIcon, new URL(image.src).pathname,
+      icon.getAttribute("aria-hidden"), icon.offsetWidth > 0 && icon.offsetWidth === icon.offsetHeight];
+  })));
+  const expected = [{ category_id: "mixed", icon_key: "brain" }, ...topics];
+  assert.deepEqual(art, expected.map(({ category_id, icon_key }) =>
+    [category_id, icon_key, "/icons/categories/" + icon_key + ".svg", "true", true]));
   const last = page.locator(".home-category-card").last();
   await last.click();
   assert.equal(await last.getAttribute("aria-pressed"), "true");

@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <defs>
+    <linearGradient id="e-sabres-gold" x1="30%" x2="62%" y1="0" y2="100%">
+      <stop offset="0%" stop-color="#FFF68A"/>
+      <stop offset="50%" stop-color="#FFD833"/>
+      <stop offset="100%" stop-color="#FF862C"/>
+    </linearGradient>
+    <linearGradient id="e-sabres-silver" x1="30%" x2="62%" y1="0" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="50%" stop-color="#A7CBFF"/>
+      <stop offset="100%" stop-color="#5E6BB0"/>
+    </linearGradient>
+  </defs>
+  <g fill="none" stroke="none" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="translate(-.8 -.5) scale(1.035)">
+      <g transform="translate(48 0) scale(-1 1)">
+        <g transform="rotate(45 24 24)">
+          <rect x="20" y="16" width="8" height="31" rx="3" fill="#505590"/>
+          <rect x="21" y="17" width="6" height="30" rx="2" fill="url(#e-sabres-silver)"/>
+          <path d="M21.5 38L26.5 38M21.5 42L26.5 42" fill="none" stroke="#383667" stroke-width="2.5"/>
+          <rect x="20" y="-0.5" width="8" height="34" rx="4" fill="url(#e-sabres-gold)"/>
+          <rect x="22" y="1" width="3.1" height="30" rx="1.5" fill="#FFFDDC"/>
+          <rect x="18" y="30" width="12" height="5" rx="2.5" fill="url(#e-sabres-silver)"/>
+          <rect x="20" y="33" width="8" height="2" rx="1" fill="#596699"/>
+        </g>
+      </g>
+      <path d="M18 31L32 17" fill="none" stroke="#B65611" stroke-width="10"/>
+      <g transform="rotate(45 24 24)">
+        <rect x="20" y="16" width="8" height="31" rx="3" fill="#505590"/>
+        <rect x="21" y="17" width="6" height="30" rx="2" fill="url(#e-sabres-silver)"/>
+        <path d="M21.5 38L26.5 38M21.5 42L26.5 42" fill="none" stroke="#383667" stroke-width="2.5"/>
+        <rect x="20" y="-0.5" width="8" height="34" rx="4" fill="url(#e-sabres-gold)"/>
+        <rect x="22" y="1" width="3.1" height="30" rx="1.5" fill="#FFFDDC"/>
+        <rect x="18" y="30" width="12" height="5" rx="2.5" fill="url(#e-sabres-silver)"/>
+        <rect x="20" y="33" width="8" height="2" rx="1" fill="#596699"/>
+      </g>
+    </g>
+  </g>
+</svg>

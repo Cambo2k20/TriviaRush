@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <defs>
+    <linearGradient id="e-wand-rim" x1="30%" x2="62%" y1="0" y2="100%">
+      <stop offset="0%" stop-color="#9652EE"/>
+      <stop offset="100%" stop-color="#502697"/>
+    </linearGradient>
+    <linearGradient id="e-wand-brim" x1="30%" x2="62%" y1="0" y2="100%">
+      <stop offset="0%" stop-color="#7947EA"/>
+      <stop offset="100%" stop-color="#B079FF"/>
+    </linearGradient>
+    <linearGradient id="e-wand-velvet" x1="30%" x2="62%" y1="0" y2="100%">
+      <stop offset="0%" stop-color="#FFCFFF"/>
+      <stop offset="50%" stop-color="#C979FF"/>
+      <stop offset="100%" stop-color="#7042D5"/>
+    </linearGradient>
+    <linearGradient id="e-wand-band" x1="30%" x2="62%" y1="0" y2="100%">
+      <stop offset="0%" stop-color="#FFF8A5"/>
+      <stop offset="50%" stop-color="#FFCD40"/>
+      <stop offset="100%" stop-color="#FF8E24"/>
+    </linearGradient>
+  </defs>
+  <g fill="none" stroke="none" stroke-linecap="round" stroke-linejoin="round" transform="translate(-1.6 0.5) scale(0.98)">
+    <g transform="rotate(-11 24 26)">
+      <path d="M4 34Q12 26 25 26Q40 28 45 34Q48 43 25 44Q1 43 4 34" fill="url(#e-wand-rim)"/>
+      <path d="M4 33Q17 24 29 27Q44 30 45 33Q46 39 27 39Q5 39 4 33Z" fill="url(#e-wand-brim)"/>
+      <path d="M10 33C18 25 18 13 24 7Q28 3 42 5Q45 6 42 8L33 14Q30 22 39 33Q24 38 10 33Z" fill="url(#e-wand-velvet)"/>
+      <path d="M16 28Q24 32 34 29Q28 24 29 14L34 9Q24 12 24 18L26 21Q17 20 16 28Z" fill="#542BB0" opacity=".55"/>
+      <path d="M14 27Q24 31 35 26L38 31Q26 37 11 32Z" fill="url(#e-wand-band)"/>
+      <path d="M24 27L28 24L33 28L29 34L24 31Z" fill="#FFC64C"/>
+      <path d="M26 28L28 26L31 28L29 32L26 30Z" fill="#3EE7DB"/>
+      <path d="M20 19Q23 8 29 8L35 7" fill="none" stroke="#F0C6FF" stroke-width="2.3"/>
+      <path d="M7 34L13 36" fill="none" stroke="#CFACFF" stroke-width="2.4"/>
+    </g>
+  </g>
+</svg>

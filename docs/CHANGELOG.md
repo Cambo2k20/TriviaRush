@@ -1,5 +1,9 @@
 # Trivia Rush changelog
 
+## Enamel category icons · 1 January 2027
+
+The Solo category picker, topic heading, question card and account views share a new set of illustrated icons. Sport has a football, Mythology a plumed helmet and All categories a pair of question cards. Trivia Rush Studio includes the same artwork offline.
+
 ## Automatic updates and patch numbers · 1 January 2027
 
 The footer shows the current patch beside Terms of Service and Privacy Policy. The website, installed web app and Discord Activity check for updates while you are on a menu and when you return. The game waits until you leave a party, finish reviewing a round or close an open form before loading a new patch.

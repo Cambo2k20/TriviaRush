@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <defs>
+    <linearGradient id="e-brain-side" x1="30%" x2="62%" y1="0" y2="100%">
+      <stop offset="0%" stop-color="#CBFFF1"/>
+      <stop offset="50%" stop-color="#48F1C9"/>
+      <stop offset="100%" stop-color="#038CAA"/>
+    </linearGradient>
+    <linearGradient id="e-brain-gold" x1="30%" x2="62%" y1="0" y2="100%">
+      <stop offset="0%" stop-color="#FFF8A5"/>
+      <stop offset="50%" stop-color="#FFCD40"/>
+      <stop offset="100%" stop-color="#FF8E24"/>
+    </linearGradient>
+  </defs>
+  <g fill="none" stroke="none" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="rotate(-17 24 24)">
+      <rect x="8" y="9" width="26" height="34" rx="5" fill="#1682BD"/>
+      <rect x="8" y="7" width="26" height="33" rx="5" fill="url(#e-brain-side)"/>
+      <path d="M11 16V12Q11 10 13 10H23" fill="none" stroke="#F8F9FF" stroke-width="2.1"/>
+    </g>
+    <g transform="rotate(10 24 24)">
+      <rect x="15" y="6" width="26" height="36" rx="5" fill="#E8781C"/>
+      <rect x="15" y="4" width="26" height="35.5" rx="5" fill="url(#e-brain-gold)"/>
+      <path d="M18 12V10Q18 7 21 7H32" fill="none" stroke="#FFFBCD" stroke-width="2.8"/>
+      <path d="M22.6 18C22.3 10 35 10 34 17.6Q34 21 30 23L28 25.5" fill="none" stroke="#52337C" stroke-width="4.9"/>
+      <circle cx="28" cy="32" r="2.6" fill="#52337C"/>
+    </g>
+  </g>
+</svg>

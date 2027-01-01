@@ -112,7 +112,7 @@ export async function checkProduction(browser) {
       assert.equal(await page.locator("#categorySelect").inputValue(), "family_guy");
       assert.equal(await page.locator("#startTitle").textContent(), "Family Guy Rush");
       const visibleIcon = width < 760 ? "#mobileCategoryToggleIcon" : "#startTitle";
-      assert.ok(await page.locator(visibleIcon + " svg rect").first().isVisible());
+      assert.ok(await page.locator(visibleIcon + ' [data-category-icon="retro_tv"]').isVisible());
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       if (width < 760) await page.click("#mobileCategoryToggle");
       await page.locator('[data-category-id="mixed"].home-category-card').click();
@@ -131,6 +131,7 @@ export async function checkProduction(browser) {
     const button = page.locator("#gameScreen [data-voice-host]");
     await page.waitForSelector('#gameScreen [data-voice-state="playing"]');
     assert.ok(await lounge.evaluate(el => el.paused), "stop Lounge before the first spoken question");
+    assert.equal(await page.getAttribute("#categoryIcon", "data-category-icon"), "sabres");
     const lines = [await page.locator("#questionText").textContent(),
       ...await page.locator("#answerGrid button span:last-child").allTextContents()];
     assert.equal(lines.length, 4);

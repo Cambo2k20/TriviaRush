@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <defs>
+    <linearGradient id="e-utensils-bun" x1="30%" x2="62%" y1="0" y2="100%">
+      <stop offset="0%" stop-color="#FFEE90"/>
+      <stop offset="50%" stop-color="#FFB12D"/>
+      <stop offset="100%" stop-color="#EC7026"/>
+    </linearGradient>
+    <linearGradient id="e-utensils-cheese" x1="30%" x2="62%" y1="0" y2="100%">
+      <stop offset="0%" stop-color="#FFF8A5"/>
+      <stop offset="50%" stop-color="#FFCD40"/>
+      <stop offset="100%" stop-color="#FF8E24"/>
+    </linearGradient>
+    <linearGradient id="e-utensils-patty" x1="30%" x2="62%" y1="0" y2="100%">
+      <stop offset="0%" stop-color="#BC5529"/>
+      <stop offset="100%" stop-color="#742236"/>
+    </linearGradient>
+    <linearGradient id="e-utensils-tomato" x1="30%" x2="62%" y1="0" y2="100%">
+      <stop offset="0%" stop-color="#FFAC72"/>
+      <stop offset="50%" stop-color="#FF535E"/>
+      <stop offset="100%" stop-color="#BD1B43"/>
+    </linearGradient>
+    <linearGradient id="e-utensils-lettuce" x1="30%" x2="62%" y1="0" y2="100%">
+      <stop offset="0%" stop-color="#C0FF65"/>
+      <stop offset="100%" stop-color="#45BC35"/>
+    </linearGradient>
+  </defs>
+  <g fill="none" stroke="none" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="rotate(-7 24 24)">
+      <path d="M5 32H43Q43 43 35 43H13Q5 43 5 32" fill="url(#e-utensils-bun)"/>
+      <rect x="3.5" y="25" width="41" height="11" rx="5.5" fill="url(#e-utensils-patty)"/>
+      <path d="M6 23H42L42 28L35 28L26 34Q24 36 22 34L16 28H6Z" fill="url(#e-utensils-cheese)"/>
+      <rect x="5" y="20" width="38" height="7" rx="3.5" fill="url(#e-utensils-tomato)"/>
+      <path d="M5 16H43Q49 22 42 24C39 25 37 21 32 24Q28 27 24 24T16 24Q11 27 8 24Q0 23 5 16Z" fill="url(#e-utensils-lettuce)"/>
+      <path d="M5 17C6 1 42 0 43 17Q43 20 40 20H8Q5 20 5 17Z" fill="url(#e-utensils-bun)"/>
+      <path d="M10 14Q12 10 18 9" fill="none" stroke="#FFFFCF" stroke-width="2.4"/>
+      <path d="M22 13L23 12M31 11L32 12M16 15L17 15M9 38L12 39" fill="none" stroke="#FFF7BD" stroke-width="2.2"/>
+    </g>
+  </g>
+</svg>

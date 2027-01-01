@@ -1,0 +1,23 @@
+/* Local catalogue keys only. Unknown topics keep the All categories artwork. */
+[data-category-icon] {
+  display: inline-block;
+  flex: none;
+  background: url("icons/categories/brain.svg?v=1") center / contain no-repeat;
+}
+
+[data-category-icon="flask"] { background-image: url("icons/categories/flask.svg?v=1"); }
+[data-category-icon="landmark"] { background-image: url("icons/categories/landmark.svg?v=1"); }
+[data-category-icon="globe"] { background-image: url("icons/categories/globe.svg?v=1"); }
+[data-category-icon="film"] { background-image: url("icons/categories/film.svg?v=1"); }
+[data-category-icon="trophy"] { background-image: url("icons/categories/trophy.svg?v=1"); }
+[data-category-icon="cpu"] { background-image: url("icons/categories/cpu.svg?v=1"); }
+[data-category-icon="gamepad"] { background-image: url("icons/categories/gamepad.svg?v=1"); }
+[data-category-icon="utensils"] { background-image: url("icons/categories/utensils.svg?v=1"); }
+[data-category-icon="paw"] { background-image: url("icons/categories/paw.svg?v=1"); }
+[data-category-icon="palette_book"] { background-image: url("icons/categories/palette_book.svg?v=1"); }
+[data-category-icon="dragon"] { background-image: url("icons/categories/dragon.svg?v=1"); }
+[data-category-icon="thunderbolt"] { background-image: url("icons/categories/thunderbolt.svg?v=1"); }
+[data-category-icon="wand"] { background-image: url("icons/categories/wand.svg?v=1"); }
+[data-category-icon="shield"] { background-image: url("icons/categories/shield.svg?v=1"); }
+[data-category-icon="sabres"] { background-image: url("icons/categories/sabres.svg?v=1"); }
+[data-category-icon="retro_tv"] { background-image: url("icons/categories/retro_tv.svg?v=1"); }

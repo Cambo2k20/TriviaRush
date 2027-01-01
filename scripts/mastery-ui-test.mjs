@@ -224,7 +224,7 @@ async function browserCheck() {
     await page.route("**/*", route => {
       const { pathname } = new URL(route.request().url());
       if (pathname === "/") return route.fulfill({ contentType: "text/html", body: html });
-      if (/^\/(?:[\w-]+\.css|vendor\/fonts\/[\w-]+\.woff2|(?:mastery-ui|wallet-ui|home-redesign)\.js)$/.test(pathname)) {
+      if (/^\/(?:[\w-]+\.css|vendor\/fonts\/[\w-]+\.woff2|icons\/categories\/\w+\.svg|(?:mastery-ui|wallet-ui|home-redesign)\.js)$/.test(pathname)) {
         return route.fulfill({ path: pathname.slice(1) });
       }
       return route.fulfill({ contentType: "application/javascript", body: "" });
@@ -260,6 +260,7 @@ async function browserCheck() {
       await summary.focus();
       await page.keyboard.press("Enter");
       await select.waitFor();
+      assert.ok(await page.locator('#masteryTopic [data-category-icon="sabres"]').isVisible());
       assert.equal(await action.textContent(), "Remove");
       assert.equal(await action.isEnabled(), true);
       if (process.env.MASTERY_SCREENSHOTS) {

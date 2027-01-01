@@ -113,7 +113,6 @@
       action.removeAttribute("aria-disabled");
       action.classList.remove("remove");
       action.disabled = false;
-      get("masteryTopic").style.removeProperty("--category-accent");
       bar.removeAttribute("value");
       bar.removeAttribute("max");
       for (const id of ["masteryCount", "masteryTopic", "masteryProgress", "masteryCaption",
@@ -148,9 +147,8 @@
       const topic = get("masteryTopic");
       topic.textContent = categoryName;
       const card = [...document.querySelectorAll(".home-category-card")].find(c => c.dataset.categoryId === id);
-      const symbol = card?.querySelector(".home-category-icon svg");
+      const symbol = card?.querySelector(".home-category-icon [data-category-icon]");
       if (symbol) topic.prepend(symbol.cloneNode(true));
-      topic.style.setProperty("--category-accent", card?.style.getPropertyValue("--category-accent") || "var(--cyan)");
       select.value = id;
       get("masteryProgress").textContent = `Category level ${currentLevel} · ${number(currentXp)} XP · ` +
         (next ? `${number(Math.max(0, next.requiredXp - currentXp))} XP to LV ${next.level} · ${next.name}` : "All titles earned");
