@@ -1,5 +1,9 @@
 # Trivia Rush changelog
 
+## Automatic updates and patch numbers · 1 January 2027
+
+The footer shows the current patch beside Terms of Service and Privacy Policy. The website, installed web app and Discord Activity check for updates while you are on a menu and when you return. The game waits until you leave a party, finish reviewing a round or close an open form before loading a new patch.
+
 ## Leda on by default · 1 January 2027
 
 Leda starts on across supported modes when a device has no saved preference. Switching Leda off keeps narration muted on future visits. Music, effects and microphone controls remain independent.

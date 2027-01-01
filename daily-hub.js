@@ -667,7 +667,7 @@
         else if(!resultShown&&!view&&!$("Archive").open)void refresh();
       }
     });
-    return {reset(){tab.reset();closeAll();},refreshEntries,screenChanged,initialDaily:tab.initial};
+    return {reset(){tab.reset();closeAll();},refreshEntries,screenChanged,initialDaily:tab.initial,isBusy:()=>busy||inGame};
   }
   window.TriviaRushDailyHub=Object.freeze({enabled,create,estimateFrame});
 })();

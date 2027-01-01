@@ -673,6 +673,13 @@
     } finally {
       launch.abort();
     }
+
+    // Only watch once startup, saved-game recovery and deep links have settled.
+    window.watchTriviaRushUpdates?.(() =>
+      state.starting || (state.runId && !state.gameEnded) || state.savingRunId || state.saveFailed ||
+      state.recoveryMode || state.activeDuelId || pendingDuelRequests ||
+      party?.isActive?.() || dailyHub?.isBusy?.()
+    );
   }
 
   async function sharedDiscordLaunch() {
@@ -5004,6 +5011,14 @@
     return () => request === duelNavigation && state.accountVersion === account && state.activeDuelId === active;
   }
 
+  // A room can be starting while the player still sees the Duels menu.
+  let pendingDuelRequests = 0;
+  async function requestDuelEntry(name, params) {
+    pendingDuelRequests++;
+    try { return await supabaseClient.rpc(name, params); }
+    finally { pendingDuelRequests--; }
+  }
+
   async function createDuel() {
     if (!isPermanentAccount()) {
       openSocialScreen();
@@ -5024,7 +5039,7 @@
       ? "create_turn_challenge"
       : "create_duel";
     const current = beginDuelNavigation();
-    const { data, error } = await supabaseClient.rpc(rpcName, {
+    const { data, error } = await requestDuelEntry(rpcName, {
       p_category: elements.duelCategorySelect.value,
       p_duration_seconds: Number(elements.duelDurationSelect.value),
       p_invited_account_number: invitedAccount
@@ -5063,7 +5078,7 @@
 
     setSocialStatus("Joining duel…");
     const current = beginDuelNavigation();
-    const { data, error } = await supabaseClient.rpc("join_duel", {
+    const { data, error } = await requestDuelEntry("join_duel", {
       p_room_code: code
     });
     if (!current()) return;
@@ -5093,7 +5108,7 @@
     }
     elements.duelWaitingStatus.textContent = "Preparing your private round…";
     const current = beginDuelNavigation();
-    const { data, error } = await supabaseClient.rpc("start_turn_challenge", {
+    const { data, error } = await requestDuelEntry("start_turn_challenge", {
       p_match_id: matchId
     });
     if (!current()) return;

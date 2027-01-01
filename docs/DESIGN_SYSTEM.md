@@ -18,6 +18,8 @@ Align the full leaderboard with the page edges. Show the player count with the h
 
 ## Desktop lobbies
 
+Show the loaded patch as muted, non-interactive text immediately after Privacy Policy. Let the number wrap as one unit on narrow phones and centre it with the legal links. Keep the existing game and picture-in-picture footer visibility rules.
+
 [Desktop lobby styles](../desktop-lobby.css) centre the header, content and footer of Solo, Dailies, Duels and Rankings within the same width. Use Solo’s maximum of 1,140px on the website and 1,220px in the Discord Activity. The Party voting lobby follows the same desktop width. Terms and Privacy use the website maximum and retain a 70ch reading column.
 
 Apply page widths from 760 × 501 CSS pixels, including on tablets. Keep the desktop lobby controls and scrolling rules for fine pointers with hover. Use these same edges for Solo play and results. During play keep the logo, Leda and Sound above the question and reserve the bottom row for Pass and voice input. Restore the shared navigation and profile on results. Stack the score and replay above the breakdown on phones, keeping delayed rewards below replay. Only separate incorrect answers and passes when all misses have been confirmed. Preserve picture in picture and the mobile dock.

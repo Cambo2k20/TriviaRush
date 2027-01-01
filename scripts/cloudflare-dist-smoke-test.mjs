@@ -8,6 +8,7 @@ import {
   buildCloudflareDist,
   collectLocalReferences,
   DIST_DIR,
+  patchNumber,
   ROOT_DIR
 } from "./build-cloudflare.mjs";
 
@@ -162,6 +163,13 @@ async function checkAppBranding() {
 async function checkPlayerPolicies() {
   const load = async (file) => new JSDOM(await readFile(path.join(DIST_DIR, file), "utf8")).window.document;
   const home = await load("index.html");
+  const stamp = new Date("2027-01-02T03:04:05Z");
+  assert(patchNumber("Publish update (#155)\n", stamp) === "155", "Use the release number");
+  assert(patchNumber("Review #155", stamp) === "270102.030405", "Unnumbered build needs a UTC patch");
+  const { patch } = JSON.parse(await readFile(path.join(DIST_DIR, "patch.json"), "utf8"));
+  const label = home.querySelector("footer .legal-links a[href='privacy.html'] + #patchNumber");
+  assert(/^\d{1,10}(?:\.\d{6})?$/.test(patch) && label?.dataset.patch === patch &&
+    label.textContent === "Patch " + patch && !label.hidden, "Footer and update marker must agree");
   for (const [file, title] of [["terms.html", "Terms of Service"], ["privacy.html", "Privacy Policy"]]) {
     const doc = await load(file);
     assert(doc.querySelector("h1")?.textContent === title, `${file} must load its own public page`);
@@ -213,6 +221,8 @@ async function main() {
     "manifest.webmanifest",
     "sw.js",
     "app.js",
+    "client-updates.js",
+    "patch.json",
     "party-rush.js",
     "party-history.js",
     "party-competition.js",

@@ -1311,6 +1311,6 @@
     // sends Leave, otherwise normal presence expiry marks the seat offline.
     window.addEventListener("pagehide",()=>reset(false));
     document.addEventListener("DOMContentLoaded",()=>setTimeout(refreshEntries,0),{once:true});
-    return { open, reset, refreshEntries };
+    return { open, reset, refreshEntries, isActive: () => Boolean(current) };
   };
 })();
