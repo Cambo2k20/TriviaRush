@@ -46,20 +46,21 @@ function createSoloVoicePlayer({ audio, destination, load, status, timeout = 240
   async function prepare(files, signal) {
     const resumed = audio.resume();
     const pending = new Set(files.map(file => clip(file, signal)));
-    // The last outstanding clip can emerge *after* the halfway check.
+    // A remote bank can have a longer deadline. Still race a single slow
+    // clip at 1.2 seconds, even if others finish after the retry check.
     // Never issue a second wave of requests on a slow connection.
-    let halfway = false;
+    let retryDue = false;
     function retryLast() {
-      if (halfway && pending.size === 1) {
+      if (retryDue && pending.size === 1) {
         const [last] = pending;
         last.retry();
       }
     }
-    const midpoint = setTimeout(() => {
-      halfway = true;
+    const retryTimer = setTimeout(() => {
+      retryDue = true;
       retryLast();
-    }, timeout / 2);
-    signal.addEventListener("abort", () => clearTimeout(midpoint), { once: true });
+    }, Math.min(1200, timeout / 2));
+    signal.addEventListener("abort", () => clearTimeout(retryTimer), { once: true });
     const clips = Array.from(pending, async request => {
       const buffer = await request.ready;
       pending.delete(request);

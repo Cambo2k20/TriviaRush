@@ -4,6 +4,14 @@
 
 Solo, Dailies, Duels and Rankings share the same page width, with the utility icons above the player profile. Terms and Privacy follow the website width. Enlarging text no longer swaps the two rows. Phones keep their existing dock.
 
+## Daily Leda playback · 31 December 2026
+
+Leda now gives slow Daily recordings up to six seconds to load in ranked games and calendar practice. The retry still starts at 1.2 seconds for a single slow clip. Answering, leaving or muting cancels the reading. Question timers and core voice playback are unchanged.
+
+## Give or Take sizing and badges · 31 December 2026
+
+Compact desktop questions and reveals keep the score row in view. Formatted estimates make room for units, including longer labels on phones. Daily and practice use the equipped player badge. The Trivia Rush symbol replaces initials when there is no portrait.
+
 ## Compact leaderboard · 31 December 2026
 
 The full leaderboard shows medals beside the top three ranks and adds games played. Filters and personal stats share a row on wide screens. On phones, games, accuracy and streak sit under each name so scores stay easy to compare.
