@@ -69,7 +69,47 @@ async function installFixture(page) {
   }, topics);
 }
 
+async function checkPatchReload() {
+  const tab = await browser.newPage({ viewport: { width: 1440, height: 900 }, serviceWorkers: "block" });
+  await installFixture(tab);
+  await tab.clock.install();
+  const original = readFileSync("dist/index.html", "utf8");
+  const installed = JSON.parse(readFileSync("dist/patch.json", "utf8")).patch;
+  const patch = installed === "156" ? "157" : "156";
+  let navigations = 0, checks = 0;
+  await tab.route(origin + "/patch.json", route => {
+    checks++;
+    return route.fulfill({ json: { patch } });
+  });
+  await tab.route(origin + "/", route => {
+    if (route.request().isNavigationRequest()) navigations++;
+    const html = checks ? original.replace('data-patch="' + installed + '">Patch ' + installed,
+      'data-patch="' + patch + '">Patch ' + patch) : original;
+    return route.fulfill({ contentType: "text/html", body: html });
+  });
+
+  await tab.goto(origin);
+  await tab.locator("#globalPlayerProfile .rush-player-title").waitFor();
+  await tab.locator("#soloModeButton").click();
+  await tab.locator("#startButton:enabled").waitFor();
+  const label = tab.locator("footer .legal-links #patchNumber");
+  assert.equal(await label.innerText(), "Patch " + installed);
+  assert.ok(await label.isVisible());
+  await tab.locator("#partyModeButton").click();
+  await tab.locator("#privateParty[open]").waitFor();
+  await tab.clock.fastForward(65_000);
+  assert.equal(checks, 0, "Do not update while entering a party");
+  await tab.locator("#privateParty [data-close]").click();
+  await tab.clock.fastForward(6_000);
+  await tab.locator('#patchNumber[data-patch="' + patch + '"]').waitFor();
+  assert.equal(await label.innerText(), "Patch " + patch);
+  assert.equal(navigations, 2, "Reload once on returning to a menu");
+  await tab.close();
+  console.log("PASS automatic reload and footer patch number after closing Party");
+}
+
 try {
+  await checkPatchReload();
   const page = await browser.newPage({ locale: "en-GB", reducedMotion: "reduce", serviceWorkers: "block" });
   await installFixture(page);
 
@@ -88,10 +128,31 @@ try {
       const fits = (node, label) => {
         if (node.scrollWidth > node.clientWidth + 1 || node.scrollHeight > node.clientHeight + 1) failures.push(label);
       };
+      // An SVG with a missing external reference still occupies the right CSS box.
+      // Check the painted geometry as well as the control at both breakpoints.
+      const phone = innerWidth < 760;
+      const checkIcon = (button, pixels) => {
+        const svg = button.querySelector("svg.nav-icon");
+        const name = button.id || button.getAttribute("aria-label");
+        const bounds = svg?.getBoundingClientRect();
+        if (!bounds?.width || svg.getBBox().width < 15 || svg.getBBox().height < 15 ||
+            svg.getAttribute("aria-hidden") !== "true") failures.push("missing or unlabelled artwork on " + name);
+        if (pixels && bounds?.width !== pixels) failures.push("icon size on " + name);
+        fits(button, name);
+      };
+      for (const button of document.querySelectorAll("#modeNavigation button:not([hidden])")) checkIcon(button);
+      for (const id of ["leaderboardButton", "globalShopButton", "notificationButton", "accountButton",
+        phone ? "homeButton" : "hostToggle"]) checkIcon(el("#" + id), phone ? 21 : 24);
+      checkIcon(el("#soundToggle"), phone ? 22 : 24);
+      if (size === 16) for (const button of document.querySelectorAll(".solo-audio button")) checkIcon(button);
       if (el("#startScreen [data-open-daily]") || box(".home-selection-row").height) failures.push("duplicate Solo details");
       for (const toggle of document.querySelectorAll(".solo-audio button")) {
         fits(toggle, toggle.getAttribute("aria-label"));
         if (toggle.offsetHeight < 44 || !toggle.querySelector(".home-switch-track").offsetWidth) failures.push("Solo switch");
+      }
+      const patch = el("footer #patchNumber");
+      if (patch.offsetWidth && (box("#patchNumber").right > innerWidth || patch.scrollWidth > patch.clientWidth + 1)) {
+        failures.push("clipped patch number");
       }
       const rows = [...document.querySelectorAll("#homeRankList li")];
       if (rows.some(row => Math.abs(row.offsetHeight - rows[0].offsetHeight) > 1)) failures.push("uneven Solo rows");
@@ -131,7 +192,6 @@ try {
           }
         }
       }
-      for (const button of document.querySelectorAll("#modeNavigation button:not([hidden])")) fits(button, button.id);
       const activity = document.documentElement.dataset.discordHost === "activity";
       const frame = box(".app-shell");
       const limit = activity ? 1220 : 1140;

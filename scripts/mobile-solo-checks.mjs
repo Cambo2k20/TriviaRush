@@ -227,6 +227,13 @@ export async function checkSoloHome(browser, url, topics, capture, desktop = fal
   assert.deepEqual(await page.evaluate(() => window.joins),[["guild","shared"],["guild","shared"]]);
   assert.equal(await at("#partyModeButton").getAttribute("aria-current"), "page");
   assert.equal(await at(".app-shell > #partyDialog[open]:not(:modal)").count(), 1);
+  for (const width of [320, 390]) {
+    await page.setViewportSize({width, height:704});
+    await settle();
+    const switches = await at("#partyAudio button:visible").evaluateAll(buttons => buttons.map(button =>
+      [getComputedStyle(button, "::after").width, button.scrollWidth <= button.clientWidth + 1]));
+    assert.deepEqual(switches, [["46px", true], ["46px", true]], "Party switches stay clear of the symbols at " + width);
+  }
   await tap("#homeButton");
   assert.ok(await at("#partyDialog").isHidden());
   await tap("#soloModeButton");

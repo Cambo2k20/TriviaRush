@@ -198,16 +198,8 @@ body.home-redesign-active .header-actions > button:hover {
 }
 .solo-audio button:first-child { padding-right: 4cqi; }
 .solo-audio button + button { border-left: 1px solid var(--outline); padding-left: 4cqi; }
-.solo-audio svg {
-  width: 1.25em;
-  height: 1.25em;
-  fill: none;
-  stroke: currentColor;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 1.7;
-}
-.solo-audio [aria-pressed="true"] svg { color: var(--cyan); }
+.solo-audio .nav-icon { width: 1.25em; height: 1.25em; }
+.solo-audio [aria-pressed="true"] { --nav-ink: var(--cyan); }
 .home-switch-track {
   --size: clamp(22px, min(7cqi, 1.5rem), 32px);
   display: flex;
@@ -232,7 +224,7 @@ body.home-redesign-active .header-actions > button:hover {
 }
 .solo-audio [aria-pressed="true"] .home-switch-track { background: #0eb9b1; }
 .solo-audio [aria-pressed="true"] .home-switch-track::after { transform: translateX(calc(.85 * var(--size))); }
-@container solo-audio (width < 19rem) or (width < 320px) {
+@container solo-audio (width < 19rem) or (width < 338px) {
   .audio-detail { display: none; }
 }
 @container solo-audio (width < 305px) {
@@ -241,7 +233,7 @@ body.home-redesign-active .header-actions > button:hover {
   .solo-audio button + button { padding-left: 3cqi; }
 }
 @container solo-audio (width < 13rem) {
-  .solo-audio svg { display: none; }
+  .solo-audio .nav-icon { display: none; }
 }
 
 .home-start-button {
@@ -910,13 +902,6 @@ body.home-redesign-active .header-actions > button:hover {
     width: 44px;
     padding: 0;
     font-size: 0;
-  }
-
-  body.home-redesign-active .duel-button svg,
-  body.home-redesign-active .leaderboard-button svg,
-  body.home-redesign-active .account-button svg {
-    width: 21px;
-    height: 21px;
   }
 
   #startScreen.home-screen-v2 {

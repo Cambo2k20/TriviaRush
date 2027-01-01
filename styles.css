@@ -846,6 +846,17 @@ footer {
   overflow-wrap: anywhere;
 }
 
+@media (max-width: 759px) {
+  footer .legal-links { justify-content: center; }
+}
+
+footer #patchNumber {
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
 .legal-links a {
   padding-block: 8px;
   color: #c1cbea;

@@ -18,6 +18,8 @@ Align the full leaderboard with the page edges. Show the player count with the h
 
 ## Desktop lobbies
 
+Show the loaded patch as muted, non-interactive text immediately after Privacy Policy. Let the number wrap as one unit on narrow phones and centre it with the legal links. Keep the existing game and picture-in-picture footer visibility rules.
+
 [Desktop lobby styles](../desktop-lobby.css) centre the header, content and footer of Solo, Dailies, Duels and Rankings within the same width. Use Solo’s maximum of 1,140px on the website and 1,220px in the Discord Activity. The Party voting lobby follows the same desktop width. Terms and Privacy use the website maximum and retain a 70ch reading column.
 
 Apply page widths from 760 × 501 CSS pixels, including on tablets. Keep the desktop lobby controls and scrolling rules for fine pointers with hover. Use these same edges for Solo play and results. During play keep the logo, Leda and Sound above the question and reserve the bottom row for Pass and voice input. Restore the shared navigation and profile on results. Stack the score and replay above the breakdown on phones, keeping delayed rewards below replay. Only separate incorrect answers and passes when all misses have been confirmed. Preserve picture in picture and the mobile dock.
@@ -25,6 +27,14 @@ Apply page widths from 760 × 501 CSS pixels, including on tablets. Keep the des
 Place the logo on the left and the Shop, Notifications, Rankings, Account, Sound and Leda icons on the right. Put modes below the logo and the player card below the icons. Give the profile a separate line if space is tight. Keep Account accessible from the profile and preserve the full alias, title, level, XP and coins. Keep accessible names on icon buttons.
 
 Share one scrolling area between Solo controls, rankings, categories and the footer. Keep **All categories** above the topics. Reduce the column count before a word such as **Entertainment** breaks. Test with both enlarged text and a short browser window, a decorated player, a six-digit balance and a full Party. Check touch in both orientations.
+
+## Velocity navigation
+
+Keep one editable [SVG per symbol](../icons/navigation/) with a transparent 24 × 24 viewBox. Use a forward lean, a solid white silhouette and one short turquoise stroke in the lower-left cut. Keep the subject recognisable with that stroke hidden. The gold stopwatch remains the logo. Categories retain their own colours and line artwork.
+
+Use 24px utility symbols on desktop and 21px in the phone dock. The current dock page has a gold symbol, label and short underline. Preserve the original focus rings, accessible names, notification count and touch targets. On a selected mode, use dark ink on the existing tab colour. Dailies keeps the UTC day and ranked count as live text. Stack symbols above labels when the bar has less than 18rem available.
+
+Each file exposes its drawing as `#mark`. Set `--nav-ink` and `--nav-streak` on the owning control for state changes. Bump all references to a changed file together. Check `node scripts/web-lobby-layout.mjs` against a fresh build and run the mobile and Dailies tests with large text and the partial completion count.
 
 ## Website account actions
 

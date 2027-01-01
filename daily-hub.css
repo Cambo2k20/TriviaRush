@@ -28,18 +28,19 @@
  .dh-question h2{font-size:clamp(1.15rem,5vw,1.7rem);margin:12px 0}
 }
 
-body.shared-mode-navigation-ready #modeNavigation.has-dailies{width:min(100%,574px)}
+body.shared-mode-navigation-ready #modeNavigation.has-dailies{width:min(100%,574px);container:mode-tabs / inline-size}
 body.shared-mode-navigation-ready #modeNavigation #dailyHubModeButton{
   flex:1.58 1 0;gap:8px;letter-spacing:0;
 }
-#dailyHubModeButton .dh-nav-calendar{
-  flex:none;position:relative;display:inline-grid;place-items:center;box-sizing:border-box;
-  width:21px;height:20px;border:1.8px solid currentColor;border-radius:5px;
-  margin-top:2px;padding-top:3px;font:850 11px/1 Inter,sans-serif;letter-spacing:-.04em;
+/* Leave the UTC date in the original time element so a day change
+   never replaces the artwork or the ranked progress indicator. */
+#dailyHubModeButton .dh-nav-date {display:inline-grid;flex:none;place-items:center}
+#dailyHubModeButton .dh-nav-date .nav-icon {grid-area:1/1;width:24px;height:24px}
+#dailyHubModeButton .dh-nav-calendar {
+  grid-area:1/1;padding:7.5px 0 0 3px;position:relative;color:#0c1630;
+  font:800 10px/1 Inter,sans-serif;letter-spacing:-.055em;font-variant-numeric:tabular-nums;
 }
-.dh-nav-calendar::before,.dh-nav-calendar::after{content:"";position:absolute;background:currentColor}
-.dh-nav-calendar::before{height:5px;width:2px;left:3px;top:-4px;border-radius:2px;box-shadow:9px 0 currentColor}
-.dh-nav-calendar::after{height:1.5px;left:0;right:0;top:3px}
+#dailyHubModeButton.is-selected .dh-nav-calendar {color:#ffdb54}
 #dailyHubModeButton .dh-nav-status{
   flex:none;display:inline-grid;place-items:center;min-height:22px;padding:0 7px;
   color:#eeeaff;background:#ffffff17;border-radius:7px;
@@ -59,6 +60,7 @@ body.shared-mode-navigation-ready #modeNavigation #dailyHubModeButton.is-selecte
 }
 body.shared-mode-navigation-ready #modeNavigation.has-dailies .mode-nav-button{padding-inline:10px;gap:6px}
 @media(max-width:759px){
+ #dailyHubModeButton .dh-nav-date .nav-icon {width:23px;height:23px}
  body.shared-mode-navigation-ready #modeNavigation.has-dailies{width:100%}
  body.shared-mode-navigation-ready #modeNavigation.has-dailies #duelButton,
  body.shared-mode-navigation-ready #modeNavigation.has-dailies .mode-nav-button{padding-inline:4px;gap:3px;font-size:.84rem}
@@ -70,14 +72,40 @@ body.shared-mode-navigation-ready #modeNavigation.has-dailies .mode-nav-button{p
  #dailyHubModeButton[data-ranked="2"] .dh-nav-status{width:18px;min-height:18px;font-size:12px}
 }
 @media(max-width:453px){
- body.shared-mode-navigation-ready #modeNavigation.has-dailies .mode-nav-button>svg,
- body.shared-mode-navigation-ready #modeNavigation.has-dailies .mode-nav-button>.mode-nav-icon,
- body.shared-mode-navigation-ready #modeNavigation.has-dailies .mode-nav-button>span:first-child:not(:last-child){display:none!important}
+ body.shared-mode-navigation-ready #modeNavigation #dailyHubModeButton{flex-grow:1.26}
+}
+@media(max-width:365px){
+ body.shared-mode-navigation-ready #modeNavigation #dailyHubModeButton{flex-grow:1.42;gap:3px}
+ body.shared-mode-navigation-ready #modeNavigation.has-dailies :is(#soloModeButton,#partyModeButton,#duelButton){padding-inline:1px;gap:2px}
 }
 @media(max-width:355px){
- body.shared-mode-navigation-ready #modeNavigation #dailyHubModeButton{flex-grow:1.94;gap:3px}
  body.shared-mode-navigation-ready #modeNavigation.has-dailies #duelButton,
  body.shared-mode-navigation-ready #modeNavigation.has-dailies .mode-nav-button{font-size:.78rem}
+}
+
+/* With enlarged text or a narrow scrollbar, place the symbol above its
+   label. The date and completion count share the first row. */
+@container mode-tabs (width < 18rem) {
+  body.shared-mode-navigation-ready #modeNavigation.has-dailies :is(.mode-nav-button,#duelButton) {
+    flex-direction:column;
+    align-self:stretch;
+    padding:1px;
+    gap:1px;
+  }
+  body.shared-mode-navigation-ready #modeNavigation.has-dailies #dailyHubModeButton {
+    flex-grow:1.15;
+    min-width:0;
+    display:grid;
+    grid-template-columns:auto auto;
+    grid-template-rows:22px auto;
+    align-content:center;
+    justify-items:center;
+    column-gap:3px;
+  }
+  #dailyHubModeButton .dh-nav-date {grid-row:1;grid-column:1}
+  #dailyHubModeButton .dh-nav-status {grid-row:1;grid-column:2}
+  #dailyHubModeButton[data-ranked="0"] .dh-nav-date,
+  #dailyHubModeButton .dh-nav-date + span {grid-column:1 / -1}
 }
 
 /* Keep the two primary actions easy to reach on short screens. */

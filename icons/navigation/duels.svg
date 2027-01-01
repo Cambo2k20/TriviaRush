@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">
+  <g id="mark" stroke="none" transform="scale(.25)" fill="var(--nav-ink, #F8F9FF)">
+    <path d="M89.4 7.2 85 26 34 68 23.5 57.5 69 11.2Z"/>
+    <path d="M14 51.5 40.5 77.5" stroke="var(--nav-ink, #F8F9FF)" stroke-width="9" stroke-linecap="round"/>
+    <path d="m11 9 19 4L47 31 35 42 15 27Zm43.5 46.7 11.3-9.5L84.2 69c6 7.1-2.6 13.3-9.4 7.4Z"/>
+    <path d="M57.2 76 83 53" stroke="var(--nav-ink, #F8F9FF)" stroke-width="9" stroke-linecap="round"/>
+    <path fill="var(--nav-streak, #3EE7DB)" d="M14.8 73h9.5l4 4-4.3 9.5L6.2 88C.8 88.5 6.4 73 14.8 73Z"/>
+  </g>
+</svg>
