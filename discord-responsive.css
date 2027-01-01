@@ -649,7 +649,6 @@ body.trivia-shell-ready #duelResultsScreen .result-card {
     & .header-actions > button:not([hidden]) { width: 44px; padding-inline: 0; }
     & #modeNavigation.has-dailies { width: min(100%, 36rem); }
     @container page-header (width < 62rem) {
-      & #modeNavigation svg { display: none; }
       & #modeNavigation.has-dailies :is(.mode-nav-button, #duelButton) {
         font-size: min(.86rem, 17px);
         padding-inline: 4px;
@@ -2356,11 +2355,6 @@ body.rush-global-player-active.shared-mode-navigation-ready[data-active-screen="
     min-height:46px;padding-inline:4px;gap:4px;font-size:.87rem;
   }
 }
-@media (min-width:760px) and (max-width:899px) and (min-height:501px) {
-  body.rush-global-player-active.trivia-page-active .topbar #modeNavigation .mode-nav-button>svg {
-    display:none;
-  }
-}
 
 /* The website has a page to scroll. Size the lobby in text units and let
    both columns contribute to its height. Discord retains its own frame. */
@@ -2379,7 +2373,6 @@ body.rush-global-player-active.shared-mode-navigation-ready[data-active-screen="
       & .topbar .header-actions > button:not([hidden]) { width: 46px; padding-inline: 0; }
     }
     @container web-page (width < 61rem) {
-      & #modeNavigation .mode-nav-button > svg,
       & #dailyHubModeButton[data-ranked="0"] .dh-nav-status { display: none; }
       & #modeNavigation.has-dailies :is(.mode-nav-button, #duelButton) {
         font-size: .86rem;
@@ -2697,11 +2690,20 @@ body.party-page-active .app-shell > #partyDialog.party-page[open] {
     color: #d6def3; background: none; display: flex; align-items: center; width: 100%; gap: 8px;
     border: none; padding: 0; min-height: 44px; font-size: .88rem; font-weight: 600;
   }
-  & #partyAudio [data-lounge-state], & #partyAudio [data-voice-host]::before { display: none; }
+  & #partyAudio [data-lounge-state], & #partyAudio .mix-slash { display: none; }
+  & #partyAudio .nav-icon, & #partyAudio [data-voice-host]::before {
+    flex: none; width: 19px; height: 19px;
+  }
+  /* The same button moves back to the game header with its status dot. */
+  & #partyAudio [data-voice-host]::before {
+    border: 0; border-radius: 0; box-shadow: none;
+    background: url("icons/navigation/leda.svg?v=1") center / contain no-repeat;
+  }
+  & #partyAudio [data-voice-host][aria-pressed="false"]::before { opacity: .65; filter: grayscale(1); }
   & #partyAudio [data-lounge] > span { display: inline; }
   & #partyAudio [data-lounge] > span::after { content: " music"; }
   & #partyAudio button::after {
-    content: ""; margin-left: auto; width: 46px; height: 26px; border-radius: 16px;
+    content: ""; margin-left: auto; flex: none; width: 46px; height: 26px; border-radius: 16px;
     background: radial-gradient(circle at 13px center, white 9px, transparent 10px), #3a4966;
   }
   & #partyAudio button[aria-pressed="true"]::after {
@@ -2725,9 +2727,8 @@ body.party-page-active .app-shell > #partyDialog.party-page[open] {
     & .pr-votes { font-size: .72rem; }
     & #partyStandings.pr-compact { border-inline: 0; padding: 0; }
     & #partyShare:not(:empty), & #partyAudio { margin: 6px 0; padding: 6px 0; }
-    & #partyAudio { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
-    & #partyAudio button:not([hidden]) { font-size: .8rem; text-align: left; }
-    & #partyAudio .mix-icon { display: none; }
+    & #partyAudio { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,10rem),1fr)); gap: 8px 12px; }
+    & #partyAudio button:not([hidden]) { font-size: .8rem; text-align: left; gap: 4px; }
     & #partyShare h3 { font-size: .96rem; }
     & .private-code { font-size: .95rem; flex: 1 0 auto; }
     & .pr-private button { flex: auto; font-size: .8rem; padding: 8px; }

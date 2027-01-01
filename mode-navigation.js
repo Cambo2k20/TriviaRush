@@ -105,7 +105,7 @@
     button.setAttribute("aria-label", "Open Solo mode");
     button.setAttribute("aria-pressed", "true");
     button.innerHTML = `
-      <span class="mode-nav-icon" aria-hidden="true">⚡</span>
+      <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons/navigation/solo.svg?v=1#mark"/></svg>
       <span>Solo</span>
     `;
     button.addEventListener("click", navigateToSolo);
@@ -118,26 +118,8 @@
     button.setAttribute("aria-label", "Duels and friends");
     button.setAttribute("aria-pressed", "false");
 
-    const icon = button.querySelector("span");
-    if (icon) {
-      icon.classList.add("mode-nav-icon");
-      icon.textContent = "◉";
-    }
-
     const label = document.querySelector("#duelButtonText");
     if (label) label.textContent = "Duels";
-  }
-
-  function addModeIcon(button, path) {
-    if (!button) return;
-    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-    const shape = document.createElementNS(svg.namespaceURI, "path");
-    svg.setAttribute("viewBox", "0 0 24 24");
-    svg.setAttribute("aria-hidden", "true");
-    svg.classList.add("mode-symbol");
-    shape.setAttribute("d", path);
-    svg.append(shape);
-    button.prepend(svg);
   }
 
   function ensureDesktopLabel(button, label) {
@@ -252,9 +234,6 @@
     };
 
     state.partyButton = document.getElementById("partyModeButton");
-    addModeIcon(state.soloButton, "M14 2 4 14h7l-1 8 10-12h-7Z");
-    addModeIcon(state.partyButton, "M13 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M2 20v-1a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v1 M17 5a3.5 3.5 0 0 1 0 6.5 M19 15q3 1 3 5");
-    addModeIcon(onlineButton, "m3 3 4 1 13 16m-5-1 4-4 M21 3l-4 1-4 5m-4 5-5 6m5-1-4-4");
     const navigation = document.createElement("nav");
     navigation.id = "modeNavigation";
     navigation.className = "mode-navigation";
@@ -265,7 +244,13 @@
       daily.type = "button";
       daily.className = "mode-nav-button";
       daily.setAttribute("aria-controls", "dailyHubScreen");
-      daily.innerHTML = '<time class="dh-nav-calendar" aria-hidden="true"></time><span>Dailies</span><b class="dh-nav-status" aria-hidden="true"></b>';
+      daily.innerHTML = `
+        <span class="dh-nav-date" aria-hidden="true">
+          <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons/navigation/dailies.svg?v=1#mark"/></svg>
+          <time class="dh-nav-calendar"></time>
+        </span>
+        <span>Dailies</span><b class="dh-nav-status" aria-hidden="true"></b>
+      `;
       daily.addEventListener("click", () => document.dispatchEvent(new Event("trivia-rush:open-dailies")));
       navigation.append(daily);
     }

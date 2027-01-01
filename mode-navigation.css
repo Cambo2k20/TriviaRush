@@ -108,15 +108,41 @@ body.shared-mode-navigation-ready .mode-nav-button:disabled {
   opacity: 0.48;
 }
 
-body.shared-mode-navigation-ready .mode-nav-icon,
-body.shared-mode-navigation-ready #modeNavigation #duelButton > span:first-child {
-  width: auto;
-  height: auto;
-  display: inline-grid;
-  place-items: center;
-  overflow: visible;
-  font-size: 1.12rem;
-  line-height: 1;
+/* The artwork owns its default colours. Only active or muted controls
+   override the two inks, including strokes inside a referenced SVG. */
+.nav-icon {
+  display: block;
+  width: 24px;
+  height: 24px;
+  flex: none;
+  pointer-events: none;
+}
+
+#modeNavigation .nav-icon { width: 21px; height: 21px; }
+#modeNavigation .is-selected {
+  --nav-ink: #0b152d;
+  --nav-streak: var(--nav-ink);
+}
+
+.header-actions [aria-current="page"],
+body[data-active-screen="leaderboardScreen"] #leaderboardButton { --nav-ink: #ffd54a; }
+.header-actions button:disabled .nav-icon { filter: grayscale(1); }
+.header-actions #hostToggle[aria-pressed="true"]:not([hidden]) {
+  background-color: #3ee7db1c;
+  border-color: #3ee7db73;
+}
+:is(#hostToggle, .mobile-audio [data-voice-host], .solo-audio button, #partyAudio button)[aria-pressed="false"] {
+  --nav-ink: #acbbda;
+  --nav-streak: #97adc6;
+}
+.mobile-audio [data-voice-host] { position: relative; }
+.mobile-audio [data-voice-host] .nav-icon { width: 19px; height: 19px; }
+.mobile-audio button[data-voice-host]::before {
+  position: absolute;
+  top: 5px;
+  left: 6px;
+  width: 5px;
+  height: 5px;
 }
 
 body.shared-mode-navigation-ready .header-actions,
@@ -253,7 +279,7 @@ body.shared-mode-navigation-ready #startScreen > .home-quick-actions {
 
 /* Home remains a results shortcut on desktop. On phones the same button
    is also the way back from Rankings and Online. */
-.mobile-audio, .dock-icon,
+.mobile-audio,
 body:not([data-active-screen="resultsScreen"]) .topbar #homeButton,
 .header-actions .notification-badge[hidden] {
   display: none !important;
@@ -309,6 +335,8 @@ body:not([data-active-screen="resultsScreen"]) .topbar #homeButton,
     gap: 8px;
   }
 
+  .mobile-audio #soundToggle .nav-icon { width: 22px; height: 22px; }
+  #modeNavigation .nav-icon { width: 19px; height: 19px; }
   .mobile-audio #soundToggle {
     display: grid;
     place-items: center;
@@ -385,6 +413,7 @@ body:not([data-active-screen="resultsScreen"]) .topbar #homeButton,
 
   body.trivia-shell-ready.shared-mode-navigation-ready > .header-actions {
     grid-area: 2 / 1;
+    container: utility-dock / inline-size;
     width: 100%;
     padding: 5px 6px calc(5px + var(--safe-bottom));
     display: flex;
@@ -425,21 +454,34 @@ body:not([data-active-screen="resultsScreen"]) .topbar #homeButton,
     background: #253052;
   }
 
-  .header-actions .dock-icon {
+  body.shared-mode-navigation-ready > .header-actions > button[aria-current="page"]::before {
+    content: "";
     display: block !important;
-    width: 21px;
-    height: 21px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.9;
-    stroke-linecap: round;
-    stroke-linejoin: round;
+    position: absolute;
+    inset: auto auto 1px calc(50% - 9.5px);
+    width: 19px;
+    height: 3px;
+    border-radius: 2px;
+    background: #ffd54a;
   }
+
+  .header-actions .nav-icon { width: 21px; height: 21px; }
 
   body.shared-mode-navigation-ready > .header-actions > .mobile-utility-button::after {
     content: attr(data-mobile-label);
     font: 700 .7rem/1.15 "Inter", sans-serif;
     white-space: normal;
+  }
+
+  /* Let longer names claim space from shorter ones at large text sizes. */
+  @container utility-dock (width < 18rem) {
+    body.trivia-shell-ready.shared-mode-navigation-ready > .header-actions > .mobile-utility-button:not([hidden]) {
+      flex-basis: auto;
+      min-width: 44px;
+    }
+    body.shared-mode-navigation-ready > .header-actions > .mobile-utility-button::after {
+      font-size: min(.7rem, 5cqi);
+    }
   }
 
   body.shared-mode-navigation-ready .header-actions .notification-badge:not([hidden]) {
@@ -458,6 +500,11 @@ body:not([data-active-screen="resultsScreen"]) .topbar #homeButton,
     outline-offset: 1px;
   }
 
+  @media (max-width: 365px) {
+    #modeNavigation .nav-icon { width: 17px; height: 17px; }
+    .mobile-audio button[data-voice-host]:not([hidden]) { padding-inline: 7px; gap: 3px; }
+  }
+
   /* Leave room for both switches on the narrowest phones. */
   @media (max-width: 350px) {
     body.shared-mode-navigation-ready .topbar > .brand {
@@ -466,7 +513,6 @@ body:not([data-active-screen="resultsScreen"]) .topbar #homeButton,
       gap: 3px;
     }
     body.shared-mode-navigation-ready .topbar .mobile-audio { gap: 5px; }
-    .mobile-audio [data-voice-host]:not([hidden]) { padding-inline: 8px; }
   }
 }
 

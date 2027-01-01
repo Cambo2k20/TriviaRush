@@ -66,7 +66,7 @@ const assert = (name, condition) => {
   if (!condition) process.exitCode = 1;
 };
 
-assert("redesign stylesheet linked", html.includes('href="home-redesign.css?v=9"'));
+assert("redesign stylesheet linked", html.includes('href="home-redesign.css?v=10"'));
 assert("redesign runtime linked", /src="home-redesign\.js\?v=\d+"/.test(html));
 assert("mockup hero markup present", Boolean(window.document.querySelector(".home-hero-v2")));
 assert("desktop hero uses the Solo 60-second framing", window.document.querySelector(".home-hero-v2 .eyebrow")?.textContent.replace(/\s+/g, " ").trim() === "SOLO · 60 SECONDS");

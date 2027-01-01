@@ -8,6 +8,10 @@ The footer shows the current patch beside Terms of Service and Privacy Policy. T
 
 Leda starts on across supported modes when a device has no saved preference. Switching Leda off keeps narration muted on future visits. Music, effects and microphone controls remain independent.
 
+## Velocity navigation · 1 January 2027
+
+The desktop header, mobile dock, mode tabs and audio controls now share 12 illustrated symbols. The active dock page has a gold underline. Phones show icons alongside the mode names, moving them above the labels when space is tight.
+
 ## Solo play, results and Party lobby · 1 January 2027
 
 Solo keeps Leda and Sound above the question. Results show a round breakdown alongside replay and category selection, with the breakdown below on phones. Creating or joining a Party keeps the main navigation and profile in place. The lobby groups voting, player details, invitations and audio settings on one page.

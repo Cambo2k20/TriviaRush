@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">
+  <g id="mark" stroke="none" transform="scale(.25)" fill="var(--nav-ink, #F8F9FF)">
+    <path d="M25 25c.6-4.4 3.4-7.3 8-8.6L81 5c6.2-1.6 8.6 1.7 7.7 7.4l-8.8 52C78 76 65 81.1 55 77.6 39.4 72.3 49.4 50 69.2 53l4.1-24.1-37.5 9.6L29.6 75C28 85.8 16.4 93.1 6.3 88 2 86 3 82.8 6 82l14.2-3.7 7.4-16H18.4Z"/>
+    <path fill="var(--nav-streak, #3EE7DB)" d="M11 66.5h9.2l-3.8 8.9-10.1.8c-5.4.4-1.5-9.7 4.7-9.7Z"/>
+  </g>
+</svg>
