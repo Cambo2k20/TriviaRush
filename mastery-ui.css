@@ -80,6 +80,7 @@
 #masteryTopic [data-category-icon] {
   width: 24px;
   height: 24px;
+  margin: 0;
 }
 
 #masteryCategory {
@@ -117,7 +118,61 @@
 #accountMastery progress::-webkit-progress-value { background: var(--cyan); }
 #accountMastery progress::-moz-progress-bar { background: var(--cyan); }
 
+/* Each 128-unit Timepiece holds one of the existing Enamel icons. The dial
+   shifts right to make room for the speed lines at levels 7 and 10. */
+[data-mastery-tier] {
+  --dial-x: 64;
+  --dial-y: 66;
+  display: block;
+  position: relative;
+  flex: none;
+  aspect-ratio: 1;
+  background: center / contain no-repeat;
+}
+
+[data-mastery-tier="2"] {
+  --dial-y: 63;
+  background-image: url("icons/mastery/level-2.svg?v=1");
+}
+[data-mastery-tier="3"] { background-image: url("icons/mastery/level-3.svg?v=1"); }
+[data-mastery-tier="5"] { background-image: url("icons/mastery/level-5.svg?v=1"); }
+[data-mastery-tier="7"] {
+  --dial-x: 72;
+  background-image: url("icons/mastery/level-7.svg?v=1");
+}
+[data-mastery-tier="10"] {
+  --dial-x: 68;
+  background-image: url("icons/mastery/level-10.svg?v=1");
+}
+
+[data-mastery-tier]::before,
+[data-mastery-tier] > [data-category-icon] {
+  position: absolute;
+  left: calc(var(--dial-x) * 100% / 128);
+  top: calc(var(--dial-y) * 100% / 128);
+  transform: translate(-50%, -50%);
+  width: calc(var(--diameter, 71) * 100% / 128);
+  height: calc(var(--diameter, 71) * 100% / 128);
+  margin: 0;
+}
+
+[data-mastery-tier]::before {
+  content: "";
+  --diameter: 80;
+  top: calc((var(--dial-y) + 1) * 100% / 128);
+  border-radius: 50%;
+  background: linear-gradient(160deg, var(--category-accent), transparent 88%);
+  opacity: .35;
+}
+
+/* Give subjects with more negative space a little extra visual weight. */
+[data-mastery-tier] > :is([data-category-icon="flask"], [data-category-icon="cpu"],
+  [data-category-icon="gamepad"], [data-category-icon="utensils"], [data-category-icon="wand"]) {
+  --diameter: 76;
+}
+
 #masteryOptions:not([hidden]) {
+  --badge-size: 44px;
   display: grid;
   gap: 4px;
   min-width: 0;
@@ -128,15 +183,25 @@
 
 #masteryOptions label {
   display: grid;
-  grid-template-columns: 18px 38px 1fr auto;
+  grid-template-columns: 18px var(--badge-size) 38px minmax(0,1fr) auto;
   align-items: center;
-  gap: 6px;
+  gap: 4px 8px;
   min-height: 44px;
-  padding: 6px 10px;
+  padding: 4px 10px;
   border: 1px solid transparent;
   border-radius: 14px;
   cursor: pointer;
   background: rgba(11,16,37,.33);
+}
+
+#masteryOptions [data-mastery-tier] {
+  width: var(--badge-size);
+  margin: 0;
+}
+
+#masteryOptions .locked [data-mastery-tier] {
+  filter: saturate(.42);
+  opacity: .72;
 }
 
 #masteryOptions input {
@@ -199,7 +264,10 @@
   background: linear-gradient(115deg, #453864, var(--panel-solid));
 }
 
-.mastery-preview > div { flex: 1 1 160px; }
+.mastery-preview > div { flex: 1 1 108px; min-width: 0; }
+#masteryBadge, #masteryBadge [data-mastery-tier] { margin: 0; }
+#masteryBadge:empty { display: none; }
+#masteryBadge [data-mastery-tier] { width: 76px; }
 #masteryCaption { margin-bottom: 2px; }
 #masteryAlias { display: block; font-size: 1.22rem; line-height: 1.13; }
 #masteryName { color: var(--yellow); font-weight: 700; }
@@ -229,17 +297,30 @@
 #masteryAction[aria-disabled="true"] { cursor: wait; opacity: .65; }
 #masteryAction:hover:not(:disabled) { filter: brightness(1.1); }
 
-@media (max-width: 425px) {
-  #masteryAction { flex-grow: 1; }
-  #masteryOptions em {
-    grid-column: 3 / -1;
-    margin-top: -4px;
+@media (max-width: 540px) {
+  #masteryOptions:not([hidden]) { --badge-size: 40px; }
+  #masteryOptions label {
+    grid-template-columns: 16px var(--badge-size) 37px minmax(0,1fr) auto;
+    column-gap: 6px;
+    padding-inline: 9px;
   }
-  #masteryOptions label:has(em) b { grid-column: 3 / -1; }
+  #masteryOptions label:has(em) :is(input,[data-mastery-tier],small) { grid-row: 1 / 3; }
+  #masteryOptions label:has(em) b { grid-column: 4 / -1; align-self: end; }
+  #masteryOptions em {
+    grid-column: 4 / -1;
+    align-self: start;
+    margin-top: -3px;
+  }
+  .mastery-preview { padding: 10px 9px; column-gap: 7px; }
+  #masteryBadge [data-mastery-tier] { width: 58px; }
+  #masteryAction { padding-inline: 12px; }
+  #masteryAction:disabled { flex-grow: 1; }
 }
 
 @media (max-width: 375px) {
   .account-player:has(#accountMastery:not([hidden])) { padding-inline: 12px; }
-  #masteryOptions label { gap: 4px; padding-inline: 8px; }
+  #masteryOptions:not([hidden]) { --badge-size: 36px; }
+  #masteryOptions label { gap: 4px; padding-inline: 6px; }
+  #masteryAction { flex-basis: 100%; }
   #masteryProgress { font-size: .76rem; }
 }

@@ -70,6 +70,7 @@ async function integration() {
     assert.equal(get("masteryCount").textContent,"4 / 8");
     assert.equal(get("achievementTab").querySelector("small").textContent,"2 / 3");
     assert.equal(get("masteryName").textContent,"Researcher");
+    assert.equal(get("masteryBadge").firstElementChild.dataset.masteryTier,"3");
     assert.equal(get("masteryTab").getAttribute("aria-pressed"),"true");
     assert.match(get("masteryProgress").textContent, /Category level 3 .*670 XP to LV 5 · Professor/);
     const guide = get("rewardGuide");
@@ -93,6 +94,7 @@ async function integration() {
     assert.match(goal.textContent,/Daily goals2 \/ 3.*Paid.*3 \/ 6.*Pending/);
     goal.querySelector("details").open=true;
     get("achievementTab").click();
+    assert.equal(get("masteryBadge").childElementCount,0,"Achievements have no category badge");
     const select=get("masteryCategory");
     assert.equal(select.querySelectorAll("optgroup").length,3);
     assert.equal(get("masteryName").textContent,"Walking Wikipedia");
@@ -109,6 +111,7 @@ async function integration() {
     assert.equal(get("masteryName").textContent,"No Assistance Required");
     assert.ok(goal.querySelector("details").open);
     get("masteryTab").click();
+    assert.equal(get("masteryBadge").firstElementChild.dataset.masteryTier,"3");
     assert.match(get("masteryPrivacy").textContent,/No Assistance Required/);
     get("masteryAction").click();
     assert.equal(writes[1].id,"science_3");

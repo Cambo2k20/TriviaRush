@@ -44,6 +44,22 @@ The key stays stable when the drawing changes. Sport uses `trophy.svg` for the f
 
 Map the key with `data-category-icon` and [category-icons.css](../category-icons.css). Unknown keys show the question cards. Bump the asset URL and stylesheet version when replacing a drawing. Studio embeds the same local files for offline use. Check a fresh build with `node scripts/web-lobby-layout.mjs` and run `npm run test:studio`.
 
+## Timepiece mastery badges
+
+In Account, layer the category's Enamel icon over one of [five transparent 128 × 128 frames](../icons/mastery/). Use the category accent lightly inside the navy dial. Keep the bevel lit from the upper left. Centre the subject on the dial, allowing for the speed lines on the left. The [badge styles](../mastery-ui.css) use the same coordinates as the SVGs. Check optical size when adding a new subject.
+
+| Level | Frame |
+| --- | --- |
+| 2 | Round bronze medal with one inset mark |
+| 3 | Silver case with a top button and two marks |
+| 5 | Gold stopwatch with a side button and three marks |
+| 7 | Turquoise case, two swept speed lines and a pointed gold base |
+| 10 | Gold case with three rounded speed lines, turquoise rails and a faceted gem |
+
+Keep plain icons in the 24px picker and before the first milestone. Use 36px badges on Subject levels, 36–44px beside titles and 58–76px in the preview. Keep the level, title, lock and equipped state readable without the artwork. Dim locked rows and show the selected badge in full colour. Achievements have no category frame.
+
+Keep the frames and subjects separate so all 80 combinations reuse the same artwork. Bump the frame URL and stylesheet version when editing a frame. Run `node scripts/mastery-ui-test.mjs --browser` to verify the catalogue, assets and responsive title picker.
+
 ## Website account actions
 
 Place the indigo Discord action above the email tabs in Account. Keep the current player and account number visible during confirmation. Show the verified Discord username and a clear cancel option. Keep the standalone controls out of the Activity, account setup and password recovery.

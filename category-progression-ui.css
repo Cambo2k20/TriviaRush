@@ -64,6 +64,10 @@
   height: 28px;
 }
 
+.category-mastery-card-heading { gap: 7px; }
+.category-mastery-card-title [data-mastery-tier] { width: 36px; }
+.category-mastery-meta span { text-wrap: balance; }
+
 .category-mastery-card-title strong,
 .category-result-row-title strong {
   overflow: hidden;
@@ -82,6 +86,11 @@
   font-family: "Baloo 2", sans-serif;
   font-size: 0.82rem;
   font-weight: 800;
+}
+
+.category-mastery-card-title strong {
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .category-mastery-track,

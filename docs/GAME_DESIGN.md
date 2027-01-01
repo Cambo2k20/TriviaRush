@@ -96,6 +96,8 @@ Open **Account → Titles & goals → Mastery** on a permanent account. Pick a c
 
 Each category has five permanent titles. Reaching a tier also grants any earlier titles. The database uses the saved level and XP thresholds. A returning level 7 Star Wars player can choose any of the first four titles below.
 
+Each title has a private [Timepiece badge](DESIGN_SYSTEM.md#timepiece-mastery-badges). Select any title to inspect its badge, including locked tiers. **Subject levels** shows the highest milestone reached in each category, even when you equip an earlier title or remove it. Level 1 keeps the plain category icon. Equipping a title shares only its name where titles are already visible.
+
 | Level | Total category XP | Star Wars |
 | --- | ---: | --- |
 | 2 | 100 | Youngling |

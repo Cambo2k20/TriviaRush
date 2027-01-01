@@ -105,8 +105,10 @@ async function integration() {
     assert.equal(rows.length, 5);
     assert.equal(get("masteryAlias").textContent, "first");
     assert.equal(get("masteryName").textContent, "Jedi Master");
+    assert.equal(get("masteryBadge").firstElementChild.dataset.masteryTier, "7");
     rows[4].click();
     assert.equal(get("masteryName").textContent, "Grand Master");
+    assert.equal(get("masteryBadge").firstElementChild.dataset.masteryTier, "10");
     assert.ok(action.disabled);
     action.click();
     assert.equal(requests.length, 1, "Locked preview cannot equip");
@@ -116,6 +118,7 @@ async function integration() {
     panel.open = true;
     await Promise.resolve();
     assert.ok(editor.hidden && !rows.length, "A rapid reopen clears the previous preview before paint");
+    assert.equal(panel.querySelector("[data-mastery-tier]"), null);
     assert.equal(requests.length, 2);
     requests.at(-1).resolve(collection());
     await until(() => !editor.hidden);
@@ -126,6 +129,7 @@ async function integration() {
     equip.resolve(collection("star_wars_3"));
     await until(() => action.textContent === "Remove");
     assert.equal(get("masteryName").textContent, "Padawan");
+    assert.equal(get("masteryBadge").firstElementChild.dataset.masteryTier, "3");
     assert.match(status.textContent, /Padawan equipped/);
     select.value = "science";
     select.dispatchEvent(new w.Event("change"));
@@ -167,6 +171,7 @@ async function integration() {
     const late = await save(null);
     authChanged("SIGNED_IN", { user: player("second") });
     assert.ok(panel.hidden && !panel.open && editor.hidden);
+    assert.equal(panel.querySelector("[data-mastery-tier]"), null, "No badge survives an account switch");
     assert.doesNotMatch(panel.textContent, /first|Jedi Master|2,100/);
     await until(() => !panel.hidden);
     const newTitles = all.map(t => ({ ...t, unlocked: true, currentLevel: 10, currentXp: 4500 }));
@@ -224,7 +229,7 @@ async function browserCheck() {
     await page.route("**/*", route => {
       const { pathname } = new URL(route.request().url());
       if (pathname === "/") return route.fulfill({ contentType: "text/html", body: html });
-      if (/^\/(?:[\w-]+\.css|vendor\/fonts\/[\w-]+\.woff2|icons\/categories\/\w+\.svg|(?:mastery-ui|wallet-ui|home-redesign)\.js)$/.test(pathname)) {
+      if (/^\/(?:[\w-]+\.css|vendor\/fonts\/[\w-]+\.woff2|icons\/(?:categories|mastery)\/[\w-]+\.svg|(?:mastery-ui|wallet-ui|home-redesign)\.js)$/.test(pathname)) {
         return route.fulfill({ path: pathname.slice(1) });
       }
       return route.fulfill({ contentType: "application/javascript", body: "" });
@@ -272,11 +277,13 @@ async function browserCheck() {
       await page.keyboard.press("Tab");
       await page.keyboard.press("ArrowUp");
       assert.equal(await page.locator("#masteryName").textContent(), "Jedi Knight");
+      assert.ok(await page.locator('#masteryBadge [data-mastery-tier="5"] [data-category-icon="sabres"]').isVisible());
       await page.keyboard.press("Tab");
       await page.keyboard.press("Enter");
       await page.getByText("Jedi Knight equipped.").waitFor();
       await action.click();
       await page.getByText("Title removed.").waitFor();
+      if (width === 390) await checkBadgeArt(page, select);
       for (const id of ["star_wars", "game_of_thrones", "marvel_cinematic_universe"]) {
         await select.selectOption(id);
         if (id !== "star_wars") {
@@ -297,4 +304,30 @@ async function browserCheck() {
   } finally {
     await browser.close();
   }
+}
+
+async function checkBadgeArt(page, select) {
+  const assets = new Set();
+  for (const { id, icon_key } of categories) {
+    await select.selectOption(id);
+    const layers = await page.locator("#masteryOptions [data-mastery-tier]").evaluateAll(badges => {
+      const file = element => getComputedStyle(element).backgroundImage.match(/icons\/[\w/-]+\.svg/)?.[0];
+      return badges.map(badge => {
+        const icon = badge.querySelector("[data-category-icon]");
+        return [badge.getAttribute("aria-hidden"), badge.offsetWidth, badge.offsetHeight, file(badge), file(icon)];
+      });
+    });
+    assert.deepEqual(layers, [2, 3, 5, 7, 10].map(level =>
+      ["true", 40, 40, "icons/mastery/level-" + level + ".svg", "icons/categories/" + icon_key + ".svg"]), id);
+    assert.equal(await page.locator("#masteryBadge [data-category-icon]").getAttribute("data-category-icon"), icon_key);
+    for (const [, , , frame, icon] of layers) {
+      assets.add(frame);
+      assets.add(icon);
+    }
+  }
+  await page.evaluate(sources => Promise.all(sources.map(async src => {
+    const image = new Image();
+    image.src = src;
+    await image.decode();
+  })), [...assets]);
 }
