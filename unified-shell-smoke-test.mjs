@@ -88,9 +88,9 @@ assert(
 
 await activate("resultsScreen");
 assert(
-  "results use the focused-state shell",
+  "results use the shared page shell",
   window.document.body.dataset.activeScreen === "resultsScreen" &&
-    window.document.body.classList.contains("trivia-focus-active")
+    window.document.body.classList.contains("trivia-page-active")
 );
 
 assert(
@@ -120,10 +120,10 @@ assert(
     index.includes('social-redesign.css?v=3') && index.indexOf('social-redesign.css?v=3') < index.indexOf('unified-shell.css?v=1')
 );
 assert(
-  "production page loads unified shell runtime last",
-  index.includes('src="unified-shell.js?v=2"') &&
+  "production page loads the shell after the home runtime",
+  index.includes('src="unified-shell.js?') &&
     index.includes('src="home-redesign.js?') &&
-    index.indexOf('src="home-redesign.js?') < index.indexOf('src="unified-shell.js?v=2"')
+    index.indexOf('src="home-redesign.js?') < index.indexOf('src="unified-shell.js?')
 );
 
 console.log(results.join("\n"));

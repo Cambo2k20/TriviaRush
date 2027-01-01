@@ -5,6 +5,7 @@
   // authoritative navigation state owned by app.js.
   const PAGE_SCREENS = new Set([
     "startScreen",
+    "resultsScreen",
     "dailyHubScreen",
     "socialScreen",
     "leaderboardScreen"
@@ -17,7 +18,6 @@
 
   const FOCUS_SCREENS = new Set([
     "countdownScreen",
-    "resultsScreen",
     "duelWaitingScreen",
     "duelResultsScreen"
   ]);

@@ -111,7 +111,7 @@ try {
         }));
       } else {
         setText({replayTarget:"Target: beat 1,340 points",resultTopic:"Geography · Solo Rush",finalScore:"1,340",resultComparison:"New personal best!",
-          correctTotal:"8",answeredTotal:"10",resultXp:"+80 XP",playAgainButton:"Play Geography again",
+          correctTotal:"8",incorrectTotal:"1",passedTotal:"1",resultXp:"+80 XP",playAgainButton:"Play Geography again",
           duelResultTitle:"You won!",duelResultMessage:"The match is complete.",duelFinalSelfScore:"1,340",
           duelFinalOpponentName:"Maya",duelFinalOpponentScore:"1,220"});
         card.querySelector(".review-link").hidden=false;
@@ -288,6 +288,15 @@ try {
         await visible(".screen.active .answer-button, .screen.active .game-actions button:not([hidden])");
         await checkKeys();
         await noOverflow(playControls);
+        if (id==="gameScreen" && height===844) {
+          const firstAnswer = at("#answerGrid .answer-button").first();
+          const before = await firstAnswer.boundingBox();
+          await at("#questionText").evaluate(n=>{n.textContent="Which city is in Spain?";});
+          await settle();
+          const after = await firstAnswer.boundingBox();
+          assert.ok(Math.abs(before.y-after.y)<1, "a shorter question keeps the answer rows in position");
+          assert.ok(after.y>height*.36, "use the available phone height");
+        }
       } else {
         await visible(".screen.active .result-actions button");
         await noOverflow(".screen.active .result-card, .screen.active .result-details");

@@ -14,7 +14,9 @@
       panel.classList.toggle("pr-compact", mobile);
       details.hidden = !mobile;
       if (mobile) {
-        dialog.querySelector(".pr-lobby .pr-actions").before(panel);
+        const actions = dialog.querySelector(".pr-lobby .pr-actions");
+        if (dialog.classList.contains("party-page")) actions.after(panel);
+        else actions.before(panel);
         if (invite.parentElement !== header) header.append(invite);
       } else {
         if (panel.parentElement !== grid) grid.append(panel);

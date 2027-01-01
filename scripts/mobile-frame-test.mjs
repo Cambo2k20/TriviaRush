@@ -405,6 +405,9 @@ try {
   assert.equal(await at("body > .header-actions").isVisible(), false);
   assert.equal(await at(".mobile-audio").isVisible(), false);
   await checkTarget("#answerGrid .answer-button:last-child");
+  await checkTarget("#gameScreen [data-voice-host]");
+  await checkTarget("#roundMusicToggle");
+  assert.ok(await at(".topbar").isHidden());
   await snapshot("round");
   // Presentation-only fixtures cover the two different result layouts.
   for (const id of ["resultsScreen", "duelResultsScreen"]) {
@@ -419,7 +422,16 @@ try {
     const result = await at("#" + id).boundingBox();
     const dock = await at("body > .header-actions").boundingBox();
     await snapshot(id);
-    assert.ok(result.y + result.height <= dock.y + 1, JSON.stringify({ id, result, dock }));
+    if (id === "resultsScreen") {
+      await checkTarget("#playAgainButton");
+      await checkTarget("#changeCategory");
+      await at("#resultLeaderboard").scrollIntoViewIfNeeded();
+      const link = await checkTarget("#resultLeaderboard");
+      assert.ok(link.bottom <= dock.y + 1, "last recap action clears the dock");
+      await at(".app-shell").evaluate(node => { node.scrollTop = 0; });
+    } else {
+      assert.ok(result.y + result.height <= dock.y + 1, JSON.stringify({ id, result, dock }));
+    }
     assert.ok(await at("#" + id).evaluate(el => parseFloat(getComputedStyle(el).paddingBottom) <= 16));
   }
   assert.deepEqual(errors, []);

@@ -145,6 +145,13 @@ try {
         if(i)await page.fill("#privateCode",code);
         await page.click('#privateParty [value="'+(i?"join":"create")+'"]');
         const actual=await page.innerText(".private-code");
+        assert.equal(await page.locator(".app-shell > #partyDialog[open]:not(:modal)").count(),1);
+        assert.equal(await page.locator("#partyModeButton").getAttribute("aria-current"),"page");
+        assert.ok(await page.locator("#startScreen").isHidden());
+        assert.ok(await page.locator("#globalPlayerBar").isVisible());
+        assert.equal(await page.locator("#partyDialog :is(.shop-entry,.party-brand:visible)").count(),0);
+        assert.equal(await page.locator("#partyAudio button:visible").count(),2);
+        assert.ok(await page.locator(".app-shell").evaluate(node=>node.scrollWidth<=node.clientWidth));
         if(i)assert.equal(actual,code);
         code=actual;
       }
@@ -155,7 +162,10 @@ try {
         if(process.argv.includes("--capture"))await page.screenshot({path:"artifacts/private-"+page.viewportSize().width+".png"});
       }
       await pages[0].click("#partyDialog [data-party=start]");
-      for(const page of pages)await page.locator('#partyDialog[data-phase=pick]').waitFor();
+      for(const page of pages) {
+        await page.locator('#partyDialog[data-phase=pick]:modal').waitFor();
+        assert.equal(await page.locator(".party-page-active").count(),0);
+      }
       assert.deepEqual(errors,[]);
       console.log("Web host, desktop join, shared vote screen and synced start passed");
     } finally {await browser.close();}

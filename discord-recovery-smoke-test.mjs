@@ -641,7 +641,7 @@ for (const pass of [false, true]) {
     if (name === "start_solo_game") return { ...clock, run_id: "review-run", duration_seconds: 60,
       score: 600, streak: 3, questions_answered: 3, correct_answers: 3,
       question: { position: 4, question_id: 1, category_id: "mythology", category_label: "Mythology", question: prompt, answers: choices } };
-    if (name === "submit_solo_answer") return { ...clock, status: "accepted", is_correct: false, correct_answer: "Poseidon",
+    if (name === "submit_solo_answer") return { ...clock, status: "accepted", position: 4, is_correct: false, correct_answer: "Poseidon",
       next_question_at: new Date(now + 450).toISOString(), streak: 0, questions_answered: 4, correct_answers: 3 };
     if (name === "get_current_solo_question") return { ...clock, status: "completed" };
     if (name === "finish_solo_game") return { session_id: "saved", score: 600, questions_answered: 4, correct_answers: 3 };
@@ -665,6 +665,10 @@ for (const pass of [false, true]) {
     assert.equal(get("#soloMultiplier").textContent, "×1");
     await until(() => !get("#soloReview").hidden && !get("#roundLevel").hidden, "score and XP saved");
     assert.equal(get("#earnedXp").textContent, "+52 XP");
+    assert.equal(get("#passedTotal").parentElement.hidden, false);
+    assert.equal(get("#passedTotal").textContent, pass ? "1" : "0");
+    assert.equal(get("#incorrectTotal").textContent, pass ? "0" : "1");
+    assert.equal(get("#accuracyTotal").textContent, "75%");
     game.click("#soloReview");
     await until(() => get("#reviewList li"), "own review");
     assert.ok(get("#reviewList li").classList.contains("miss"));
