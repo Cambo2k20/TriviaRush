@@ -4,8 +4,10 @@ import {
   mkdir,
   readdir,
   readFile,
-  rm
+  rm,
+  writeFile
 } from "node:fs/promises";
+import { spawnSync } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { publishVoiceAssets } from "./voice/assets.mjs";
@@ -294,6 +296,27 @@ async function listFiles(directory, baseDirectory = directory) {
   return files;
 }
 
+// Squash releases carry the pull request number. Standalone builds without
+// a numbered commit use a UTC stamp instead. Never publish commit messages.
+export function patchNumber(subject, date) {
+  const release = subject.trim().match(/\(#([1-9]\d{0,9})\)$/);
+  if (release) return release[1];
+  const stamp = date.toISOString().replace(/\D/g, "");
+  return stamp.slice(2, 8) + "." + stamp.slice(8, 14);
+}
+
+async function stampPatch() {
+  const git = spawnSync("git", ["log", "-1", "--format=%s"], { cwd: ROOT_DIR, encoding: "utf8" });
+  const patch = patchNumber(git.status === 0 ? git.stdout : "", new Date());
+  const file = path.join(DIST_DIR, "index.html");
+  const html = await readFile(file, "utf8");
+  const placeholder = '<span id="patchNumber" hidden></span>';
+  if (!html.includes(placeholder)) throw new Error("Missing footer patch number");
+  const label = `<span id="patchNumber" data-patch="${patch}">Patch ${patch}</span>`;
+  await writeFile(file, html.replace(placeholder, label));
+  await writeFile(path.join(DIST_DIR, "patch.json"), JSON.stringify({ patch }) + "\n");
+}
+
 export async function buildCloudflareDist() {
   await rm(DIST_DIR, { recursive: true, force: true });
   await mkdir(DIST_DIR, { recursive: true });
@@ -325,6 +348,7 @@ export async function buildCloudflareDist() {
   }
 
   await publishVoiceAssets(DIST_DIR);
+  await stampPatch();
   const files = await listFiles(DIST_DIR);
   console.log(`Built Cloudflare distribution with ${files.length} allowlisted files.`);
   return files;
