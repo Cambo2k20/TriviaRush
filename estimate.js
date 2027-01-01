@@ -723,7 +723,7 @@ window.EstimateWait=(()=>{
     const playing=()=>room.players.filter(p=>p.playing);
     const name=seat=>room.players.find(p=>p.seat===seat)?.name || "Player";
     const mine=seat=>seat===room.me;
-    const avatar=seat=>'<span class="gt-face" aria-hidden="true" '+art(seat)+'>'+escape(Array.from(name(seat)).slice(0,2).join("").toUpperCase())+'</span>';
+    const avatar=seat=>'<span class="gt-face" aria-hidden="true" '+art(seat)+'>'+(viewport?"":escape(Array.from(name(seat)).slice(0,2).join("").toUpperCase()))+'</span>';
     const left=()=>Math.max(0,Math.ceil((until-performance.now())/1000));
     const active=()=>room?.phase==="estimate_question";
     const revealed=()=>room.phase==="estimate_reveal";
@@ -800,7 +800,7 @@ window.EstimateWait=(()=>{
       root.innerHTML=header()+'<section class="gt-stage"><div class="gt-hero" data-theme="'+escape(q.category_id)+'">'+artScene+
         '<div class="gt-subject" style="--category:'+escape(category?.color||"#66efd6")+'">'+
         icon(q.category_id in paths?q.category_id:"target")+escape(category?.label||categoriesDefault[q.category_id]||"Mixed")+'</div>'+
-        '<h1>'+escape(q.prompt)+'</h1></div><div class="gt-console">'+
+        '<h1'+(q.prompt.length>125?' class="gt-long-prompt"':'')+'>'+escape(q.prompt)+'</h1></div><div class="gt-console">'+
         '<div class="gt-readout"><span id="gt-caption"></span><div class="gt-answer">'+
         '<button id="gt-minus" aria-label="Decrease one step">'+icon("minus")+'</button>'+
         '<div class="gt-value"><label id="gt-field"><input id="gt-input" type="text" autocomplete="off" inputmode="'+
@@ -868,8 +868,6 @@ window.EstimateWait=(()=>{
         const value=document.activeElement===input?raw:q.unit==="year"?String(+raw):num(raw,q.precision);
         if(input.value!==value)input.value=value;
       }
-      const width=Math.max(1.5,input.value.length*.92)+"ch";
-      if(input.style.width!==width)input.style.width=width;
       $("field").classList.toggle("wide",input.value.length>6);
       $("field").classList.toggle("long",input.value.length>8);
       if(!invalid){
@@ -888,6 +886,15 @@ window.EstimateWait=(()=>{
         const label="Your estimate in "+noun;
         if(input.getAttribute("aria-label")!==label)input.setAttribute("aria-label",label);
       }
+      // Reserve whole digit columns, including separators. Size the combined
+      // readout in CSS so dragging never needs to force a layout measurement.
+      const field=$("field"), columns=Math.max(1.5,input.value.length);
+      const width="calc("+columns+"ch + 4px)";
+      if(input.style.width!==width)input.style.width=width;
+      const unitLength=field.querySelector("span").textContent.length;
+      const space=columns*.7+unitLength*.38;
+      field.classList.toggle("stack-unit",unitLength>0&&space>7);
+      if(field.style.getPropertyValue("--readout-em")!==String(space))field.style.setProperty("--readout-em",space);
       const free=canEdit();
       const disable=(el,value)=>{if(el&&el.disabled!==value)el.disabled=value;};
       disable($("lock"),invalid||!free);

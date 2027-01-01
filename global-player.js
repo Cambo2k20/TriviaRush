@@ -47,12 +47,20 @@
     }
     function initial() {
       appearance(profile, alias, null);
+      window.dispatchEvent(new Event("trivia-rush:badge-updated"));
       wallet.textContent = "—";
       level.textContent = "Global level —";
       meter.hidden = true;
     }
+    // Use the same client-validated artwork as the header, including accounts
+    // without a public player number. Never copy a profile banner into a game.
+    function badge() {
+      const art = profile.querySelector(".rush-player-avatar")?.dataset;
+      return {portrait: art?.portrait, frame: art?.rushFrame};
+    }
     function paint(data) {
       appearance(profile, alias, data.appearance);
+      window.dispatchEvent(new Event("trivia-rush:badge-updated"));
       wallet.textContent = fmt(data.balance);
       const p = data.progression || {};
       const xp = document.createElement("span");
@@ -168,6 +176,7 @@
         if (renamed || !lastRead) initial();
         sync(); void refresh(renamed);
       },
+      get badge() { return badge(); },
       get answerEffect() { return cache.get(ownAccount)?.look?.cosmetics?.answer_effect; },
       reset, sync, refresh, decorate, changed
     };

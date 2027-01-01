@@ -61,6 +61,24 @@ const controller=EstimateStage.create({root:$('show'),dialog:$('inspect'),announ
   }
 });
 const frames=$('show');
+// A daily has a synthetic "You" seat. Refresh just its badge if the profile
+// loads after the question, without remounting an active input or a reveal.
+function dailyBadge(){
+  if(!daily)return;
+  const face=frames.querySelector('#gt-roster .gt-face');
+  if(!face)return;
+  const {portrait,frame}=window.RushPlayerIdentity?.badge||{};
+  if(validPortrait(portrait))face.dataset.portrait=portrait;
+  else delete face.dataset.portrait;
+  if(face.dataset.rushFrame===frame)return;
+  face.querySelector('.rim')?.remove();
+  delete face.dataset.rushFrame;
+  if(frame){
+    face.dataset.rushFrame=frame;
+    window.rushArt?.decorate(face,'frame',frame);
+  }
+}
+window.addEventListener('trivia-rush:badge-updated',dailyBadge);
 frames.addEventListener('input',e=>{
   if(e.target.id==='gt-range')sound.move(e.target.valueAsNumber/1e6);
 });
@@ -149,6 +167,7 @@ function showDaily(frame,deadline,callbacks){
   $('recover').hidden=true;
   modal('numeric',true);
   controller.render(frame,'bounce','spotlight',deadline,callbacks.reveal);
+  dailyBadge();
   if(frame.phase==='estimate_question'){
     sound.view(frame,{start:first,end:deadline});
     if(callbacks.newQuestion)sound.origin($('gt-range').valueAsNumber/1e6);

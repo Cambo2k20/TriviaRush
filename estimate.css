@@ -998,6 +998,91 @@ body.gt-page::before,body.gt-page::after { display:none }
   .gt-detail dd {margin:0;text-align:right}
 }
 
+
+/* Give or Take shares one board across Party, Daily and practice. */
+html:has(#numeric[open]) {overflow:hidden}
+/* Reflow above the keyboard immediately, without anchoring a previous turn. */
+#numeric {overflow-anchor:none;transition-property:none}
+#numeric #gt-roster:has(>.gt-player:only-child) {grid-template-columns:1fr}
+#numeric .gt-face:not([data-portrait]) {
+  background:#18284e url("/icons/trivia-rush-header-logo.png") center / 80% auto no-repeat;
+}
+#numeric .gt-readout {grid-template-columns:minmax(0,1fr)}
+#numeric #show[data-entry][data-phase=estimate_question]:not(.watching) .gt-value {
+  container-type:inline-size;
+  max-width:380px;
+}
+#numeric #show #gt-field {
+  --fit-size:min(1em,calc((100cqi - 28px) / var(--readout-em,1)));
+}
+#numeric #show #gt-field #gt-input {font-size:max(16px,var(--fit-size));flex:none}
+#numeric #show #gt-field>span {
+  font-size:max(12px,calc(.59 * var(--fit-size)));
+  min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.05;
+}
+/* A long noun can take its own line without shrinking the input hit area. */
+@container (max-width:230px) {
+  #numeric #show #gt-field.stack-unit {
+    flex-direction:column;gap:0;line-height:1;text-align:center;
+  }
+  #numeric #show #gt-field.stack-unit #gt-input {margin-block:-9px;font-size:clamp(16px,10cqi,22px)}
+  #numeric #show #gt-field.stack-unit>span {font-size:13px;max-width:100%}
+}
+#numeric .gt-value:has(#gt-result:not([hidden])) {height:auto;min-height:48px;min-width:0}
+#numeric #show #gt-result {white-space:normal;text-align:center;overflow-wrap:anywhere}
+#numeric #gt-action #gt-breakdown b,#numeric .gt-copy span {white-space:normal;overflow-wrap:anywhere}
+
+/* Keep the whole turn together at desktop size, retaining full touch targets. */
+@media(min-width:760px) and (min-height:511px) {
+  #numeric:where(:not([data-fit])) .gt:has(#show:not([data-phase=estimate_final])) {
+    max-width:876px;--gap:12px;--track:64px;--card:136px;
+  }
+  #numeric:where(:not([data-fit])) .gt-nav {min-height:60px}
+  #numeric:where(:not([data-fit])) .gt-logo {font-size:1.14rem}
+  #numeric:where(:not([data-fit])) .gt-logo img {width:34px;height:30px}
+  #numeric:where(:not([data-fit])) .gt-nav button {font-size:max(14px,.74rem);padding-inline:13px}
+  #numeric:where(:not([data-fit])) #show .gt-bar {min-height:52px}
+  #numeric:where(:not([data-fit])) .gt-mode {font-size:1.3rem}
+  #numeric:where(:not([data-fit])) .gt-mode i {width:29px;height:29px}
+  #numeric:where(:not([data-fit])) .gt-mode svg {width:20px;height:20px}
+  #numeric:where(:not([data-fit])) .gt-steps,#numeric:where(:not([data-fit])) .gt-labels {font-size:max(14px,.73rem)}
+  #numeric:where(:not([data-fit])) .gt-clock {min-inline-size:76px;min-height:34px;font-size:1.1rem}
+  #numeric:where(:not([data-fit])) .gt-stage {border-radius:22px}
+  #numeric:where(:not([data-fit])) #show .gt-hero {padding:16px 30px 21px;gap:8px}
+  #numeric:where(:not([data-fit])) .gt-subject,#numeric:where(:not([data-fit])) #gt-caption {font-size:max(13px,.63rem)}
+  #numeric:where(:not([data-fit])) #show .gt-hero h1 {font-size:clamp(1.6rem,5.5dvh,2.12rem)}
+  #numeric:where(:not([data-fit])) #show .gt-hero h1.gt-long-prompt {font-size:min(1.8rem,4.5dvh);max-width:82%}
+  #numeric:where(:not([data-fit])) .gt-console {padding:14px 38px 18px}
+  #numeric:where(:not([data-fit])) #show .gt-answer {--extra:16px;--text-size:max(14px,.7rem);--tip-gap:5px;gap:12px}
+  #numeric:where(:not([data-fit])) .gt-value {height:58px}
+  #numeric:where(:not([data-fit])) #show #gt-field:not(.wide) {font-size:min(2.65rem,64px)}
+  #numeric:where(:not([data-fit])) #show[data-phase=estimate_reveal] #gt-result {font-size:min(3.2rem,76px)}
+  #numeric:where(:not([data-fit])) #gt-action {min-height:46px;margin-top:6px}
+  #numeric:where(:not([data-fit])) #gt-action .gt-primary {min-height:46px;font-size:1rem}
+  #numeric:where(:not([data-fit])) #gt-lock {width:min(100%,330px)}
+  #numeric:where(:not([data-fit])) #gt-breakdown {font-size:max(14px,.8rem)}
+  #numeric:where(:not([data-fit])) .gt-player {min-height:68px;padding:9px 12px;gap:10px;border-radius:14px}
+  #numeric:where(:not([data-fit])) .gt-player .gt-face {width:36px}
+  #numeric:where(:not([data-fit])) .gt-copy b {font-size:max(16px,.85rem)}
+  #numeric:where(:not([data-fit])) .gt-copy span,#numeric:where(:not([data-fit])) .gt-total small {font-size:max(13px,.65rem)}
+  #numeric:where(:not([data-fit])) .gt-total b {font-size:1.05rem}
+}
+@media(min-width:760px) and (min-height:511px) and (max-height:850px) {
+  #numeric:where(:not([data-fit])) #show .gt-hero {padding:12px 24px;gap:5px}
+  #numeric:where(:not([data-fit])) #show .gt-hero h1 {font-size:clamp(24px,4.9dvh,2rem)}
+  #numeric:where(:not([data-fit])) .gt-hero:not(:has(>svg)) h1 {max-width:90%}
+  #numeric:where(:not([data-fit])) .gt-console {padding-block:10px 14px}
+}
+@media(min-width:760px) and (min-height:511px) and (max-height:650px) {
+  #numeric:where(:not([data-fit])) .gt-nav,#numeric:where(:not([data-fit])) #show .gt-bar {min-height:48px}
+  #numeric:where(:not([data-fit])) .gt-console {padding-block:6px 10px}
+  #numeric:where(:not([data-fit])) #show[data-phase=estimate_reveal] #gt-result {font-size:2rem}
+}
+@media(max-width:365px) and (max-height:620px) {
+  #numeric:not([data-fit]) .gt {--track:60px}
+  #numeric:not([data-fit]) .gt-hero {padding-block:8px}
+}
+
 /* Use the visible area above a phone keyboard. Keep the clock with the controls. */
 #numeric[data-fit] {top:var(--gt-top);height:var(--gt-height);bottom:auto}
 #numeric[data-fit] .gt {--track:54px;--card:0px;padding-top:env(safe-area-inset-top);

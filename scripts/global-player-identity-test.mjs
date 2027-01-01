@@ -26,6 +26,8 @@ await tick();
 assert.match(d.querySelector("#globalPlayerLevel").textContent,/Global Level 7 1,050 XP/);
 assert.equal(d.querySelector("#globalPlayerCoins").textContent,"20");
 assert.equal(model.answerEffect,"answer_effect_tartan_stamp");
+assert.equal(model.badge.portrait,"portrait_sir_waddles");
+assert.equal(model.badge.frame,"bronze");
 assert.equal(d.querySelector("#globalPlayerProfile [data-portrait]").dataset.portrait,"portrait_sir_waddles");
 d.querySelector("#globalShopButton").click(); d.querySelector("#globalPlayerWallet").click(); d.querySelector("#globalPlayerProfile").click();
 assert.deepEqual([shop,wallet,account],[1,1,1]);
@@ -44,6 +46,8 @@ model.reset();assert.equal(original.hidden,false);assert.equal(d.querySelector("
 resolve({data:{balance:999,appearance:looks,progression:{level:100}}});await tick();
 assert.equal(d.querySelector("#globalPlayerCoins").textContent,"—");
 assert.equal(model.answerEffect,undefined);
+assert.equal(model.badge.portrait,undefined);
+assert.equal(model.badge.frame,undefined);
 assert(reads>=2);
 let wardRefresh=0;
 w.HTMLDialogElement.prototype.showModal=function(){this.setAttribute("open","");};
