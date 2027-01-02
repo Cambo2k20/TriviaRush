@@ -2,11 +2,11 @@
 
 ## Player appearance
 
-Reserve the equipped banner and [nameplate accent](../nameplates.css) for the [shared profile](../global-player.css). The shop and My Style can preview these items. The website and Discord use the same rule on desktop, tablet and phone.
+Reserve the equipped banner and [nameplate accent](../nameplates.css) for the [shared profile](../global-player.css). Collection can preview these items in My Look and Discover. The website and Discord use the same rule on desktop, tablet and phone.
 
 Public rows in rankings, Party, friends and Duel results show the portrait, frame, name colour and smaller title when available. Use a plain initial for ranking entries without a portrait. Never draw a banner or nameplate behind an alias in a row. Keep the rank, score and other statistics separate. Use a single subtle teal highlight across the player's row. Check that the Best in Show thistle clears the text.
 
-Below 22rem of phone header space, move the level, XP and progress bar below the profile and wallet. Keep both tap targets at least 44px high. Allow long names to wrap and check Start above the dock with enlarged text and Discord insets. Run `npm run build:cloudflare` and `node scripts/web-lobby-layout.mjs` to compare the header, My Style and Solo rankings after changing or removing a plate. Check the Party seats and shop with `node scripts/shop-layout-test.mjs`.
+Below 22rem of phone header space, move the level, XP and progress bar below the profile and wallet. Keep both tap targets at least 44px high. Allow long names to wrap and check Start above the dock with enlarged text and Discord insets. Run `npm run build:cloudflare` and `node scripts/web-lobby-layout.mjs` to compare the header, My Look and Solo rankings after changing or removing a plate. Check the Party seats and shop with `node scripts/shop-layout-test.mjs`.
 
 ## Solo controls and rankings
 
@@ -24,7 +24,7 @@ Show the loaded patch as muted, non-interactive text immediately after Privacy P
 
 Apply page widths from 760 × 501 CSS pixels, including on tablets. Keep the desktop lobby controls and scrolling rules for fine pointers with hover. Use these same edges for Solo play and results. During play keep the logo, Leda and Sound above the question and reserve the bottom row for Pass and voice input. Restore the shared navigation and profile on results. Stack the score and replay above the breakdown on phones, keeping delayed rewards below replay. Only separate incorrect answers and passes when all misses have been confirmed. Preserve picture in picture and the mobile dock.
 
-Place the logo on the left and the Shop, Notifications, Rankings, Account, Sound and Leda icons on the right. Put modes below the logo and the player card below the icons. Give the profile a separate line if space is tight. Keep Account accessible from the profile and preserve the full alias, title, level, XP and coins. Keep accessible names on icon buttons.
+Place the logo on the left and the Collection, Notifications, Rankings, Account, Sound and Leda icons on the right. Put modes below the logo and the player card below the icons. Give the profile a separate line if space is tight. Keep Account accessible from the profile and preserve the full alias, title, level, XP and coins. Keep accessible names on icon buttons.
 
 Share one scrolling area between Solo controls, rankings, categories and the footer. Keep **All categories** above the topics. Reduce the column count before a word such as **Entertainment** breaks. Test with both enlarged text and a short browser window, a decorated player, a six-digit balance and a full Party. Check touch in both orientations.
 
@@ -104,9 +104,9 @@ Design for a player who is listening to friends while a clock runs. During a que
 
 ## R6 · 27 December 2026
 
-R6 uses three choices in the existing lobby. The estimate screen keeps the slider stable between server polls. Characters, My Style, goals and purchases share a separate same-origin view. Load it on demand and close it on account change or match start. In Discord picture-in-picture, [Shop](../shop.js) closes and refuses to open. Return to the expanded view to browse or buy.
+R6 uses three choices in the existing lobby. The estimate screen keeps the slider stable between server polls. Collection uses a separate same-origin view for My Look, Discover, goals and purchases. Keep the equipped profile in the header while the editor previews changes. Leave the draft untouched when inspecting an item in Discover. Keep prices and the final balance visible at confirmation. Load it on demand and close it on account change or match start. In Discord picture-in-picture, [Collection](../shop.js) closes and refuses to open. Return to the expanded view to browse or buy.
 
-Show unlocked characters before locked ones in the Characters row, character search and My Style. Featured keeps catalogue order within each group. A–Z sorts each group by name. Closest ranks locked characters by progress and keeps unlocked ones in featured order. Open on a new unlock, the equipped character or the first card, in that order.
+Show unlocked characters before locked ones in Characters, character search and My Look. All keeps catalogue order within each group. A–Z sorts each group by name. Closest ranks locked characters by progress and keeps unlocked ones in featured order. A new character gets an unlock card with an optional equip action. On phones, expand character search for the family filter.
 
 ## App branding
 
@@ -146,7 +146,7 @@ In Dailies keep Leda and Sound beside Leave, outside the question content that c
 | Match rewards | Show one private receipt by the result with the confirmed amount and reasons. Keep Play again available immediately. Explain a zero award or show Rewards pending. Suppress the receipt if the server omits it. Keep it out of roster rows, standings and share text. |
 | Climb coins | Below the game values, show coins for the current question, banking now and the protected amount. Show the same per-player bank quote at confirmation. The server supplies the figures. Keep all three lifelines reachable. |
 | Account | Signed-in players can expand **Rush Coins** in their own player card. Show the confirmed balance, pending rewards and recent signed amounts. Keep the balance blank during loading or an error. Clear the display when closed or on an account change. |
-| Shop and collection | Show the private coin balance beside Shop in the lobby. Keep the current alias preview and confirmation controls visible while browsing. Label price, ownership, equipped styles and shortfalls in words. Retain the default look when an asset is missing. Close on match start and keep answer colours unchanged. |
+| Shop and collection | Show the private coin balance in the lobby. Keep the current alias preview and confirmation controls visible while browsing. Label price, ownership, equipped styles and shortfalls in words. Retain the default look when an asset is missing. Close on match start and keep answer colours unchanged. |
 | Achievements and goals | In **Account → Titles & goals**, keep daily progress collapsible above the two title tabs. Show progress as text as well as a bar. Label preview and pending states. On final results keep Play again above the first unlock and collapse extra titles and goal details. Preserve expanded details and the title save state through rematch votes, withdrawals and retries. Keep rematch available during a save and never take focus away from it. |
 | Mastery titles | In Account, give each category one list of five tiers. Preview locked names, label the equipped title and show the XP needed. Use a single line below the alias when space allows. Keep questions and reveals clear. Show new unlocks above the private, expandable XP breakdown so rematch stays within reach. |
 | Lobby | All three mode cards, votes, their own selection, the host and the ready count. State why Start is unavailable. |
@@ -227,4 +227,4 @@ Run `npm run test:frontend` for behaviour and layout assertions. Follow with a r
 
 ### Shared player identity (IDEA-002)
 
-Signed-in players see their equipped appearance, global XP/level and private Rush Coin balance in a compact shared header. Shop opens the existing collection without joining Party; the wallet opens Account. Hide the header and Shop during timed play and picture-in-picture. Rankings, friends and duel results render only equipped public appearance, with a plain-name fallback. Party retains its existing lobby card, entry point and server-authoritative receipts.
+Signed-in players see their equipped appearance, global XP/level and private Rush Coin balance in a compact shared header. Collection opens without joining Party. The wallet opens Account. Hide the header and Collection during timed play and picture-in-picture. Rankings, friends and duel results render only equipped public appearance, with a plain-name fallback. Party retains its existing lobby card, entry point and server-authoritative receipts.

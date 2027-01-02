@@ -64,6 +64,7 @@
     }
 
     function resetAccount() {
+      for (const entry of document.querySelectorAll("[data-open-daily]")) delete entry.dataset.completedUntil;
       reset();
       refreshEntries();
     }
@@ -233,6 +234,10 @@
       }
 
       if (data.status === "complete") {
+        // Keep only the reset time for this signed-in session, never the answers.
+        for (const entry of document.querySelectorAll("[data-open-daily][data-server-ready]")) {
+          entry.dataset.completedUntil = String(Date.now() + remaining);
+        }
         get("Result").hidden = false;
         window.renderRushReward?.(get("Reward"), data.reward);
         mastery?.renderResult?.(get("Achievements"), data.achievements);

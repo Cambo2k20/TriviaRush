@@ -265,7 +265,7 @@
     configureUtility(document.querySelector("#homeButton"), "Home");
     configureUtility(document.querySelector("#notificationButton"), "Alerts", "Notifications");
     configureUtility(document.querySelector("#leaderboardButton"), "Rankings", "Leaderboard");
-    configureUtility(document.querySelector("#globalShopButton"), "Shop");
+    configureUtility(document.querySelector("#globalShopButton"), "Collection");
     configureUtility(document.querySelector("#accountButton"), "Account");
     configureUtility(document.querySelector("#soundToggle"), "Sound");
     // The dock follows width alone. Keep the mobile replay order when a

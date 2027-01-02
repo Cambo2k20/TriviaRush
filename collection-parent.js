@@ -2,7 +2,7 @@
 (()=>{
  let current=null
  let finalState=null
- const wardrobeUrl=new URL('wardrobe.html?v=4',document.currentScript?.src||location.href)
+ const wardrobeUrl=new URL('wardrobe.html?v=5',document.currentScript?.src||location.href)
  const request=args=>Promise.resolve(window.triviaRushSupabaseClient.rpc('rush_collection',{p_args:args}))
  function results(d){
    if(!['estimate_final','final'].includes(d.phase)||!d.players.some(p=>p.seat===d.me&&p.playing)){
@@ -24,7 +24,7 @@
      state.seen=true
      line.setAttribute('role','status')
      if(rewards.length){
-       const hero=R6Config.portraits.find(p=>p.name===rewards[0])
+       const hero=window.R6Config.portraits.find(p=>p.name===rewards[0])
        if(hero){
          const face=document.createElement('span')
          face.className='rushMedal'
@@ -32,7 +32,7 @@
          face.setAttribute('aria-hidden','true')
          line.append(face)
          const art=new Image()
-         art.src=R6Config.sheets[hero.collection]
+         art.src=window.R6Config.sheets[hero.collection]
          art.decode().then(()=>{
            if(!face.isConnected)return
            face.dataset.portrait=hero.id
@@ -75,15 +75,68 @@
    refresh()
    window.dispatchEvent(new Event("trivia-rush:collection-changed"))
  }
+ const byId=id=>document.getElementById(id)
+ const activeFrame=source=>current?.frame.contentWindow===source&&current?.canOpen()
+ const destinations={
+   solo:'soloModeButton',party:'partyModeButton',duels:'duelButton',dailies:'dailyHubModeButton',
+   rankings:'leaderboardButton',alerts:'notificationButton',account:'accountButton',
+   achievements:'accountButton',mastery:'accountButton',sound:'soundToggle',leda:'hostToggle'
+ }
+ function context(source){
+   if(!activeFrame(source))throw Error('Collection closed')
+   const level=byId('globalPlayerLevel')
+   const meter=byId('globalPlayerProgress')?.querySelector('progress')
+   const server=document.querySelector('[data-open-daily][data-server-ready]')
+   return {
+     lobby:current.parent?.id==='partyDialog',
+     activity:!!document.documentElement.dataset.discordLayout,
+     level:level?.firstChild?.textContent?.trim()||'',xp:level?.querySelector('span')?.textContent||'',
+     percent:meter&&!meter.hidden?meter.value:null,
+     host:byId('hostToggle')?.getAttribute('aria-pressed')==='true',
+     server:!!server,dailyUntil:server?Number(server.dataset.completedUntil)||0:0,
+     modes:Object.keys(destinations).filter(k=>{
+       const button=byId(destinations[k])
+       return button&&!button.disabled&&!button.hidden
+     })
+   }
+ }
+ // Use the game's own buttons. Opening an eligible mode must never submit an answer
+ // or start a match. A player in a Party stays in that Party until they leave it.
+ function navigate(where,source){
+   if(!activeFrame(source))return false
+   if(where==='back'){close();return true}
+   const lobby=current.parent?.id==='partyDialog'
+   if(lobby&&where==='party'){close();return true}
+   if(lobby&&['solo','duels','dailies','server','rankings'].includes(where))return false
+   const target=where==='server'?document.querySelector('[data-open-daily][data-server-ready]'):
+     Object.hasOwn(destinations,where)&&byId(destinations[where])
+   if(!target||target.disabled||target.hidden&&where!=='server')return false
+   if(where==='leda'){target.click();return true}
+   const account=byId('accountDialog')
+   close()
+   if(['account','achievements','mastery'].includes(where)){
+     if(!account?.open)target.click()
+     const panel=byId('accountMastery')
+     if(where!=='account'&&account?.open&&panel&&!panel.hidden){
+       if(panel.open)byId(where==='achievements'?'achievementTab':'masteryTab')?.click()
+       else{panel.dataset.collectionTab=where;panel.open=true}
+       panel.scrollIntoView({block:'nearest'})
+     }
+   }else{
+     if(account?.open&&where!=='sound')byId('closeAccountDialogButton')?.click()
+     target.click()
+   }
+   return true
+ }
  window.rushWardrobe={
-  close,results,
-  open(parent,refresh,tab="characters",canOpen=()=>!!parent?.open){
+  close,results,context,navigate,
+  open(parent,refresh,tab="look",canOpen=()=>!!parent?.open){
    if(current||!canOpen())return
    const dialog=document.createElement('dialog')
    dialog.id='rushCollection'
    dialog.setAttribute('aria-label','Rush Collection')
    const frame=document.createElement('iframe')
-   frame.title='Characters, My Style and Shop'
+   frame.title='Collection · My Look and Discover'
    frame.src=new URL('#'+tab,wardrobeUrl).href
    dialog.append(frame)
    document.body.append(dialog)

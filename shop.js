@@ -102,9 +102,9 @@
     }
     function updateEntry(value) {
       if (!lobby) return;
-      lobby.replaceChildren(mark(), "Shop & style");
+      lobby.replaceChildren(mark(), "Collection");
       if (validAmount(value)) lobby.append(element("strong", "", coins(value)));
-      lobby.setAttribute("aria-label", validAmount(value) ? "Shop, " + coins(value) + " Rush Coins" : "Shop");
+      lobby.setAttribute("aria-label", validAmount(value) ? "Collection, " + coins(value) + " Rush Coins" : "Collection");
     }
     async function refreshEntry() {
       const button = lobby;
@@ -395,7 +395,7 @@
           if (player !== owner) return;
           refreshWallet();
           void refreshEntry();
-        }, "shop", allowed);
+        }, "look", allowed);
       },
       closeGlobal() { window.rushWardrobe?.closeGlobal(); },
       lobbyEntry() {
