@@ -19,6 +19,9 @@ export const DIST_DIR = path.join(ROOT_DIR, "dist");
 const ENTRYPOINTS = [
   "index.html",
   "discord-return.html",
+  "profile.html",
+  "profile.css",
+  "profile.js",
   "wardrobe.html",
   "wardrobe.js",
   "wardrobe.css",

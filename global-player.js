@@ -44,6 +44,7 @@
       bar.hidden = shop.hidden = !active();
       document.body.classList.toggle("rush-global-player-active", !bar.hidden);
       if (!active()) closeShop?.();
+      window.RushProfiles?.sync();
     }
     function initial() {
       appearance(profile, alias, null);

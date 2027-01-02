@@ -422,11 +422,28 @@
     rpc: readOptionalRpc,
     refreshWallet: () => wallet?.refresh()
   });
+  const profiles = window.RushProfiles = window.createPlayerShowcase?.({
+    rpc: readOptionalRpc,
+    player: () => isPermanentAccount() && state.profile.id === state.user.id && state.profile.display_name
+      ? {id:state.user.id, number:Number(state.profile.account_number), name:state.profile.display_name} : null,
+    prepare: (account, format) => {
+      openSocialScreen();
+      prepareFriendChallenge(account,format);
+      const config = document.getElementById("duelConfigDialog");
+      if (config && !config.open) config.showModal();
+    },
+    refreshSocial: kind => {
+      if (kind === "friend") void requestNotificationDispatch("friend-request");
+      if (elements.socialScreen.classList.contains("active")) void loadSocialData();
+    }
+  });
+  const showProfile = document.getElementById("accountShowcase");
+  showProfile?.addEventListener("click", () => profiles?.open({origin:"account"}));
   const identity = window.createGlobalPlayerIdentity?.({
     rpc: readOptionalRpc,
     openShop: () => shop?.openGlobal(),
     closeShop: () => shop?.closeGlobal(),
-    openAccount: () => openAccountDialog(),
+    openAccount: () => profiles?.open() || openAccountDialog(),
     openWallet: () => {
       openAccountDialog();
       const section = document.querySelector("#accountWallet");
@@ -736,6 +753,7 @@
     clearReview();
     if (reviewDialog.open) reviewDialog.close();
     playerPrivacy?.reset();
+    profiles?.close();
     identity?.reset();
     shop?.setPlayer(null);
     wallet?.setAvailable(false);
@@ -1173,6 +1191,9 @@
       !setupPending &&
       !isRecovery;
     const canManageRewards = showManage && state.profile?.id === state.user.id;
+    if (showProfile) showProfile.hidden = !canManageRewards || !profiles;
+    if (!canManageRewards) profiles?.close();
+    else profiles?.sync();
     shop?.setPlayer(canManageRewards ? state.user.id : null, playerName);
     identity?.setPlayer(canManageRewards ? state.user.id : null, playerName, state.profile?.account_number);
     wallet?.setAvailable(canManageRewards);
@@ -2674,6 +2695,7 @@
   }
 
   function showScreen(screen) {
+    profiles?.close();
     if (screen === elements.startScreen || !screen.classList.contains("active")) {
       document.querySelector(".app-shell")?.scrollTo?.({ top: 0, behavior: "instant" });
       for (const panel of screen.querySelectorAll?.(".result-card, .result-details") || []) {
@@ -3441,10 +3463,15 @@
     if (player && !featuredPlayer && !leaders.error) appendHomeRank(player, true);
   }
 
-  function decorateRankName(node, row) {
+  function decorateRankName(node, row, origin = "solo") {
     node.classList.add("rank-name");
     node.dataset.initial = Array.from(row.display_name?.trim() || "?")[0].toUpperCase();
     identity?.decorate(node, node.textContent, row.account_number);
+    const options = {origin, account:row.account_number, name:row.display_name,
+      contextual: origin === "duels" ? {wins:row.wins,rate:row.win_rate,score:row.total_duel_score}
+        : {score:row.high_score,accuracy:row.accuracy_percent,streak:row.best_streak}};
+    profiles?.bind(node,options);
+    if (node.nextElementSibling?.classList.contains("rush-player-decoration")) profiles?.bind(node.nextElementSibling,options);
   }
 
   function appendHomeRank(row, isPlayer) {
@@ -4461,7 +4488,7 @@
       row.prepend(rank);
       appendDiscordName(row.querySelector(".social-row-copy"), player.discord_identity);
       elements.duelLeaderboard.appendChild(row);
-      decorateRankName(row.querySelector(".social-row-copy strong"), player);
+      decorateRankName(row.querySelector(".social-row-copy strong"), player, "duels");
     });
     if (!rows.length) {
       renderEmpty(elements.duelLeaderboard, "No completed duels yet.");

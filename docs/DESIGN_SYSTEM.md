@@ -2,7 +2,7 @@
 
 ## Player appearance
 
-Reserve the equipped banner and [nameplate accent](../nameplates.css) for the [shared profile](../global-player.css). Collection can preview these items in My Look and Discover. The website and Discord use the same rule on desktop, tablet and phone.
+Use the equipped banner and [nameplate accent](../nameplates.css) on the [shared profile](../global-player.css), quick card, Showcase and paired Rivalry header. Keep list entries compact. Opening a card preserves its source and returning from a full profile restores the card. Collection can preview these items in My Look and Discover. The website and Discord use the same rule on desktop, tablet and phone.
 
 Public rows in rankings, Party, friends and Duel results show the portrait, frame, name colour and smaller title when available. Use a plain initial for ranking entries without a portrait. Never draw a banner or nameplate behind an alias in a row. Keep the rank, score and other statistics separate. Use a single subtle teal highlight across the player's row. Check that the Best in Show thistle clears the text.
 

@@ -264,3 +264,25 @@ body.rush-global-player-active .header-actions .global-progression-chip { displa
     overflow-wrap: anywhere;
   }
 }
+
+#playerShowcase[open] {
+  display: block;
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  background: transparent;
+  overflow: hidden;
+}
+#playerShowcase iframe { color-scheme: dark; display: block; width: 100%; height: 100%; border: none; }
+#playerShowcase::backdrop { background: #010619ab; backdrop-filter: blur(5px); }
+.profileTarget { cursor: pointer; border-radius: 6px; }
+.profileTarget:focus-visible { outline: 2px solid #4aeee2; outline-offset: 2px; }
+.profileTarget:hover { text-decoration: underline; text-underline-offset: 3px; }
+#accountShowcase:not([hidden]) { margin-block: 8px; width: 100%; color: #54efdc; background: #122a46; border: 1px solid #38567e; border-radius: 12px; min-height: 44px; }

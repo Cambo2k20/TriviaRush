@@ -2719,11 +2719,14 @@
         return goalLanding(i)
       case 'wearGoal':
         return wear({ ...user.worn, portrait: i.id })
+      case 'viewPublic':
+        if (!parent.RushProfiles?.fromCollection(window)) return pop('Player profile','<p>Return to the lobby to view your profile.</p>')
+        return
       case 'profile':
         return pop(
           esc(user.alias),
           profileScene(user.worn, false) +
-            `<div class="walletRow">Rush Coins ${cash(user.balance)}</div><div class="dialogActions">${btn('ref:account', 'Account', 'secondary')}${btn('tab:look', 'Edit look', 'primary')}</div>`,
+            `<div class="walletRow">Rush Coins ${cash(user.balance)}</div>${btn('viewPublic', ico('eye')+' View as another player', 'secondary')}<div class="dialogActions">${btn('ref:account', 'Account', 'secondary')}${btn('tab:look', 'Edit look', 'primary')}</div>`,
         )
       case 'help':
         return pop(

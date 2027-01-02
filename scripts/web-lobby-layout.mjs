@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { chromium } from "playwright-core";
+import { checkProfiles, mockProfiles } from "./profile-ui-test.mjs";
 import { checkCollection } from "./collection-ui-test.mjs";
 
 const origin = "https://playtriviarush.com";
@@ -27,6 +28,7 @@ async function installFixture(page) {
     const file = "dist" + (url.pathname === "/" ? "/index.html" : url.pathname);
     return existsSync(file) ? route.fulfill({ path: file }) : route.abort();
   });
+  await page.addInitScript(mockProfiles);
   await page.addInitScript(topics => {
     const user = { id: "player", email: "player@example.test", is_anonymous: false };
     const name = location.search === "?long" ? "W".repeat(24) : "CopperSky";
@@ -55,6 +57,7 @@ async function installFixture(page) {
         maybeSingle: async () => ok({ id: user.id, display_name: name, account_number: 1234 }) }),
       channel: () => ({ on() { return this; }, subscribe() {} }), removeChannel() {},
       rpc: async (method, args) => {
+        if (method === "player_showcase") return ok(window.fixtureProfile(args.p_args));
         if (method === "rush_collection") {
           if (window.collectionRpc) return window.collectionRpc(args.p_args);
           return ok({ alias: name, worn: appearance.cosmetics, owned: Object.values(appearance.cosmetics),
@@ -112,6 +115,7 @@ async function checkPatchReload() {
 
 try {
   await checkPatchReload();
+  await checkProfiles(browser, installFixture, origin);
   await checkCollection(browser, installFixture, origin);
   const page = await browser.newPage({ locale: "en-GB", reducedMotion: "reduce", serviceWorkers: "block" });
   await installFixture(page);
@@ -501,6 +505,7 @@ try {
   await last.click();
   assert.equal(await last.getAttribute("aria-pressed"), "true");
   await page.locator("#globalPlayerProfile").click();
+  await page.frameLocator("#playerShowcase iframe").locator('[data-act="account"]:visible').first().click();
   await page.locator("#accountDialog[open]").waitFor();
   await page.keyboard.press("Escape");
   await page.locator("#dailyHubModeButton").click();

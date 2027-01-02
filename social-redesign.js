@@ -652,6 +652,7 @@
 
     row.appendChild(controls);
     window.RushPlayerIdentity?.decorate(strong, name, account);
+    if (account) window.RushProfiles?.bind(nameBlock, {origin:"friends",account,name});
     return row;
   }
 
