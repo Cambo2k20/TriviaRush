@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { fixture, boss, medusa, marble, caldera } from './fixture.mjs'
+import { fixture, boss, medusa, marble, caldera, expansion, activatePair, setProgress } from './fixture.mjs'
 
 // Real collection, RPC definitions and arena against throwaway accounts and synthetic cards.
 export async function checkChampions(browser, installFixture, origin) {
@@ -203,7 +203,44 @@ export async function checkChampions(browser, installFixture, origin) {
         await page.close()
       }
     }
-    console.log('PASS Geography and Mythology champions in desktop and phone layouts')
+    for (const { bank } of expansion) await activatePair(db, bank)
+    for (const width of [1280, 390]) {
+      const me = await account('Reader' + width)
+      for (const { category } of expansion) await setProgress(db, me, category, 1000)
+      const page = await browser.newPage({ viewport: { width, height: 820 }, serviceWorkers: 'block' })
+      try {
+        await installFixture(page)
+        await page.exposeFunction('collectionRpc', async args => ({ data: await call(me, 'rush_collection', args) }))
+        await page.exposeFunction('championRpc', async args => ({ data: await call(me, 'champion_battle', args) }))
+        await page.goto(origin)
+        await page.locator('#globalPlayerProfile .rush-player-title').waitFor()
+        await page.locator('#globalShopButton').click()
+        const col = page.frameLocator('#rushCollection iframe')
+        await col.locator('[data-act="tab:champions"]:visible').first().click()
+        await col.locator('.championGrid.expanded').waitFor()
+        assert.equal(await col.locator('.championCard').count(), 6)
+        assert(await col.locator('.championPage').evaluate(el => el.scrollWidth <= el.clientWidth + 1))
+        const arena = col.frameLocator('#championArena iframe')
+        for (const { category, skin, art, variant, name } of expansion) {
+          const card = col.locator('[data-boss="' + category + '"]')
+          for (const quiz of [false, true]) {
+            if (quiz) await card.locator('[data-act="bossStyle:' + skin + '"]').click()
+            assert(await card.locator('.bossStyles').evaluate(el => el.scrollWidth <= el.clientWidth + 1))
+            await card.locator('[data-act^="duelBoss:"]').click()
+            await arena.getByRole('heading', { name: quiz ? variant : name, exact: true }).waitFor()
+            for (const [selector, suffix] of [['#land', '-scene'], ['#face', quiz ? '-5' : '']]) {
+              const url = await arena.locator(selector).evaluate(el => getComputedStyle(el).backgroundImage)
+              assert(url.includes('champions/' + art + suffix + '.webp'), url)
+            }
+            await arena.locator('#collection').click()
+            await col.locator('#championArena').waitFor({ state: 'detached' })
+          }
+        }
+      } finally {
+        await page.close()
+      }
+    }
+    console.log('PASS six champion cards, four paired arenas and variant controls on desktop and phone layouts')
   } finally {
     await db.close()
   }

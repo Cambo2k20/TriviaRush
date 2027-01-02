@@ -1,5 +1,13 @@
 window.R6Config={
   "portraits": [
+    {"id":"portrait_folio","name":"Folio","collection":"champions","cell":4},
+    {"id":"portrait_folio_midnight","name":"Midnight Edition","collection":"champions","cell":5},
+    {"id":"portrait_ronin_core","name":"Cyber Ronin","collection":"champions","cell":6},
+    {"id":"portrait_ronin_overclock","name":"Overclock","collection":"champions","cell":7},
+    {"id":"portrait_dr_flint","name":"Dr Flint","collection":"champions","cell":8},
+    {"id":"portrait_flint_sun_vault","name":"Sun Vault","collection":"champions","cell":9},
+    {"id":"portrait_doctor_core","name":"Plague Doctor","collection":"champions","cell":10},
+    {"id":"portrait_doctor_elixir","name":"Elixir","collection":"champions","cell":11},
     {"id":"portrait_medusa_jade","name":"Jade Viper","collection":"champions","cell":1},
     {"id":"portrait_medusa_marble","name":"Marble Oracle","collection":"champions","cell":2},
     {"id":"portrait_pangaea_caldera","name":"Caldera","collection":"champions","cell":3},

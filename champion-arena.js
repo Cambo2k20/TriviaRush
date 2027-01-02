@@ -13,7 +13,45 @@
   }
   const { name, topic, portrait, total, quiz } = roster
   const medusa = topic === 'Mythology'
-  const voice = medusa ? {
+  const characters = {
+    art_literature: {
+      intro: quiz ? 'Every good mystery hides a clue in plain sight.' : 'I do love a good plot twist.',
+      win: 'A perfect ending. Sign my copy?',
+      loss: 'A cliffhanger! Come back for chapter two.',
+      miss: ['Read between the lines.', 'Lost your place?', 'That was a red herring.'],
+      hurt: 'My pages are curling.',
+      double: 'Two twists in one chapter!',
+      hit: ['A fine detail.', 'You read me well.', 'Nicely drawn.'],
+    },
+    technology: {
+      intro: quiz ? 'Let’s see how fast you really are.' : 'Your move. I’ve calculated mine.',
+      win: 'I didn’t predict that. Well played.',
+      loss: 'Training complete. Ready to reboot?',
+      miss: ['Signal lost.', 'Try a different input.', 'I saw that coming.'],
+      hurt: 'Running hot.',
+      double: 'Two strikes through my guard!',
+      hit: ['Precise.', 'Fast reflexes.', 'Clean strike.'],
+    },
+    history: {
+      intro: quiz ? 'I found the vault. You’ll have to crack the code.' : 'History has a habit of repeating itself.',
+      win: 'This discovery has your name on it.',
+      loss: 'The vault keeps its secrets for now.',
+      miss: ['Wrong century?', 'Another dead end.', 'A convincing decoy.'],
+      hurt: 'The seal is cracking.',
+      double: 'Two clues in a row!',
+      hit: ['Good find.', 'You know your sources.', 'Right on time.'],
+    },
+    science: {
+      intro: quiz ? 'I’ve changed the formula. Care to test it?' : 'A little curiosity never hurt anyone.',
+      win: 'Excellent work. I’ll put your name on the paper.',
+      loss: 'A useful result. Let’s repeat the experiment.',
+      miss: ['Check your notes.', 'An unexpected reaction.', 'Back to the lab.'],
+      hurt: 'My formula is unstable.',
+      double: 'A chain reaction!',
+      hit: ['Sound reasoning.', 'Exactly as predicted.', 'Good observation.'],
+    },
+  }
+  const voice = characters[roster.category] || (medusa ? {
     intro: quiz ? 'A single slip, I can forgive.' : 'Go on. Look me in the eye.',
     win: 'You didn’t blink. Impressive.',
     loss: 'I have just the spot for a new statue.',
@@ -29,6 +67,11 @@
     hurt: 'I’m starting to feel the pressure.',
     double: 'That shook the foundations.',
     hit: ['You know your way around.', 'A solid hit.', 'You found a fault line.'],
+  })
+  const still = Boolean(roster.scene || medusa || quiz)
+  if (roster.scene) {
+    document.body.classList.add('illustrated')
+    el('land').style.backgroundImage = 'url(art/champions/' + roster.scene + ')'
   }
   document.title = name + ' · ' + topic + (quiz ? ' Quiz' : ' Boss Battle') + ' · Trivia Rush'
   document.querySelector('.theatre').setAttribute('aria-label', name + '’s arena')
@@ -47,7 +90,7 @@
   }
   boss.setAttribute('aria-label', medusa && !quiz ? name + ' · ' + portrait : name)
   if (medusa) document.body.classList.add('temple')
-  if (medusa || quiz) {
+  if (still) {
     boss.style.backgroundImage = 'url(art/champions/' + roster.image + ')'
   } else {
     const reactions = new Image()
@@ -308,7 +351,7 @@
       )
   }
   function mood(key) {
-    if (medusa || quiz) boss.dataset.mood = key
+    if (still) boss.dataset.mood = key
     else boss.dataset.face = key
   }
   function impact(hit, damage, finished) {
@@ -443,7 +486,7 @@
       '<div class="invite">' +
       btn('start', icon('clash', 26) + (owned ? 'Start rematch' : quiz ? 'Start quiz' : 'Start battle')) +
       '<p>' +
-      (owned ? 'Portrait collected · Practice round' : quiz ? 'Score 6/7 to unlock ' + portrait : medusa ? 'Win to unlock Jade Viper' : 'Win to unlock Pangaea’s portrait') +
+      (owned ? 'Portrait collected · Practice round' : quiz ? 'Score 6/7 to unlock ' + portrait : medusa ? 'Win to unlock Jade Viper' : 'Win to unlock ' + name + '’s portrait') +
       '</p></div></div>' +
       '<div class="basics">' +
       tutorial
@@ -738,7 +781,7 @@
           )
           .join('') +
         (quiz ? '<hr><p>Reach ' + topic + ' Level 5 at 1,000 XP. Score at least 6/7 to unlock ' + portrait + '.</p>'
-          : '<hr><p>Reach ' + topic + ' Level 2 at 100 XP, then defeat ' + name + ' to unlock ' + (medusa ? 'Jade Viper' : 'his portrait') + '. Each question comes from a separate ' + topic + ' bank.</p>') +
+          : '<hr><p>Reach ' + topic + ' Level 2 at 100 XP, then defeat ' + name + ' to unlock ' + (medusa ? 'Jade Viper' : 'their portrait') + '. Each question comes from a separate ' + topic + ' bank.</p>') +
         btn('close', 'Got it')
     } else {
       const n = roster.count()

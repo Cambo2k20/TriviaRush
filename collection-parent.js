@@ -2,7 +2,7 @@
 (()=>{
  let current=null
  let finalState=null
- const wardrobeUrl=new URL('wardrobe.html?v=10',document.currentScript?.src||location.href)
+ const wardrobeUrl=new URL('wardrobe.html?v=11',document.currentScript?.src||location.href)
  const request=args=>Promise.resolve(window.triviaRushSupabaseClient.rpc('rush_collection',{p_args:args}))
  function results(d){
    if(!['estimate_final','final'].includes(d.phase)||!d.players.some(p=>p.seat===d.me&&p.playing)){

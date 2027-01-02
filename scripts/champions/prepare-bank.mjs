@@ -15,6 +15,22 @@ const banks = new Map([
     champion: 'portrait_medusa_jade', name: 'medusa',
     digest: '54eff16c4262c2e03ac6991b29bdd271d5d020cb926fda31eee68793d1952502',
   }],
+  ['folio_boss', {
+    champion: 'portrait_folio', name: 'folio', paired: true,
+    digest: '1390f15b8f00f7bed626c8ecf2bec627709fe905b907078219fd0016f0f852ca',
+  }],
+  ['ronin_boss', {
+    champion: 'portrait_ronin_core', name: 'ronin', paired: true,
+    digest: '76c0060828c21f7f9c3769cc34292a3e40fe872af92187272b2fc4b333c725b6',
+  }],
+  ['flint_boss', {
+    champion: 'portrait_dr_flint', name: 'flint', paired: true,
+    digest: '201f03bfc6bef082930c20f8e7d25c6aab5b4701d08549d260896253d1a8fb46',
+  }],
+  ['doctor_boss', {
+    champion: 'portrait_doctor_core', name: 'doctor', paired: true,
+    digest: '34c88d2d5cb69b2a043301aa5a4e225bca919d2e610614dc49140471487ce6f8',
+  }],
 ])
 const input = process.argv[2]
 assert(input, 'Provide the private champion draft.json path')
@@ -36,13 +52,14 @@ assert.equal(
   bank.digest,
   'Bank differs from the tested version. Review it before updating the digest.',
 )
+const activation = bank.paired ? `activate_champion('${bank.champion}')` : `activate_${bank.name}()`
 const sql = `begin;
 set local standard_conforming_strings = on;
 insert into trivia_private.champion_cards(champion,id,difficulty,prompt,choices,fact)
 select '${bank.champion}',id,difficulty,prompt,choices,fact
 from jsonb_to_recordset('${payload.replaceAll("'", "''")}'::jsonb)
   as cards(id text,difficulty text,prompt text,choices text[],fact text);
-select trivia_private.activate_${bank.name}();
+select trivia_private.${activation};
 commit;
 `
 writeFileSync(resolve(folder, bank.name + '-private.sql'), sql, { mode: 0o600, flag: 'wx' })
