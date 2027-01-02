@@ -51,7 +51,7 @@ body:has(#championArena[open]) {
   object-position: bottom;
   filter: drop-shadow(0 5px 0 #04123544);
 }
-.championView span {
+.championView > span {
   display: flex;
   align-items: center;
   position: absolute;
@@ -171,7 +171,7 @@ body:has(#championArena[open]) {
   .championView {
     min-height: clamp(170px, 51vw, 255px);
   }
-  .championView span {
+  .championView > span {
     font-size: 0.73rem;
     top: 9px;
     left: 9px;
@@ -279,6 +279,8 @@ body:has(#championArena[open]) {
   background: #0b1434f5;
   border: 1px solid #8b95bf;
 }
+.bossStyle span { text-align: left; line-height: 1.15; }
+.bossStyle small { display: block; font-weight: 600; margin-top: 2px; }
 .bossStyle img { width: 32px; height: 32px; object-fit: contain; }
 .bossStyles .bossStyle[aria-pressed='true'] {
   color: #68fff1;

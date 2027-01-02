@@ -41,9 +41,9 @@ export async function fixture() {
       'Test question '||n, array['A'||n,'B'||n,'C'||n], 'Explanation '||n from generate_series(1,84) n;
     select trivia_private.activate_pangaea();`)
   const mythology = (id, xp) => query(
-    "insert into public.player_category_progress(player_id,category_id,xp,level) values($1,'mythology',$2,$3) " +
+    "insert into public.player_category_progress(player_id,category_id,xp,level) values($1,'mythology',$2,trivia_private.category_level_for_xp($2)) " +
     "on conflict(player_id,category_id) do update set xp=excluded.xp,level=excluded.level",
-    [id, xp, xp >= 100 ? 2 : 1],
+    [id, xp],
   )
   const activateMedusa = () =>
     db.exec(`

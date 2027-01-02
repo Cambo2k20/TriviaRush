@@ -2558,7 +2558,7 @@
     if (arena && key === 'duelBoss') return arena.challenge(value)
     if (arena && key === 'wearBoss') return arena.wear(value)
     if (arena && key === 'bossStyle') return arena.select(value)
-    if (arena && key === 'bossMastery') return goTo('mastery', value + '_2')
+    if (arena && key === 'bossMastery') return goTo('mastery', value)
     if (arena && key === 'browse' && value === 'characters' && !sets.length) return page('champions')
     if (arena && key === 'tab' && value === 'champions') {
       trail = []

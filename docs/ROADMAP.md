@@ -2,7 +2,7 @@
 
 ## Champions · Medusa pending integration
 
-Pangaea is live in Geography. Verify Medusa’s Mythology difficulty, repeat protection and shared portrait reward on a second device before expanding the roster.
+Pangaea is live in Geography. Verify Medusa’s Mythology difficulty, repeat protection and separate Level 2 and Level 5 portrait rewards on a second device before expanding the roster.
 
 ## [Website Discord sign-in](web-discord.md) · 31 December 2026
 

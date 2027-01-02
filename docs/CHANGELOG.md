@@ -2,7 +2,7 @@
 
 ## Medusa · pending integration
 
-Challenge Medusa at Mythology Level 2. Pick Jade Viper or Marble Oracle in Champions and win once to collect both portraits. The battle draws from 84 exclusive questions. Switching portraits keeps the same battle and question history.
+Challenge Medusa at Mythology Level 2. Beat her to earn Jade Viper. At Mythology Level 5, choose Marble Oracle and score at least 6/7 in a harder quiz to collect her variant. Both challenges draw from 84 exclusive questions.
 
 ## Pangaea · 2 January 2027
 

@@ -2476,7 +2476,7 @@ for(const [skin,name] of [["jade","Jade Viper"],["marble","Marble Oracle"]]){
  const id="portrait_medusa_"+skin;
  index.set(id,{
   id,name,category:"mythology",image:"medusa-"+skin+".webp",slot:"portrait",collection:"champions",
-  goal:"Reach Mythology Level 2 and defeat Medusa to unlock both portraits.",achievement:"Mythology champion",
+  goal:skin==="marble"?"Reach Mythology Level 5 and score at least 6/7 in the Marble Oracle quiz.":"Reach Mythology Level 2 and defeat Medusa to unlock Jade Viper.",achievement:"Mythology champion",
   rarity:"Champion",source:"battle",purchasable:false,rule:{kind:"battle"}
  });
 }

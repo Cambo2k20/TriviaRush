@@ -6,7 +6,7 @@ Keep private code admission separate from verified Discord server membership. On
 
 ## Champion variants · 2 January 2027
 
-Route every Medusa challenge through the Jade Viper rule. Use the existing Collection ownership check to derive Marble Oracle from that win. Each portrait can be equipped separately. This preserves one question cycle and one champion count while keeping the retired Medusa and its purchases intact.
+Gate Marble Oracle on Mythology Level 5 and a separate 6/7 quiz. Level 5 alone grants access to the quiz. Each challenge has independent timing, rotation and permanent ownership. Both use Medusa’s private bank and share one collection slot. Keep the retired Medusa and its purchases intact.
 
 ## Champion ownership · 2 January 2027
 

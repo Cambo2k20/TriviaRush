@@ -2,7 +2,7 @@
 
 ## Champion questions
 
-[Pangaea and Medusa](champions.md) each have an isolated 84-question bank for their respective categories. Each includes 24 easy, 36 medium and 24 hard questions. Keep the private import, sources and answers outside the core seed, voice catalogue, repository and static distribution. Automated tests use synthetic content. Recheck overlap and the reviewed digest before replacing any card.
+[Pangaea and Medusa](champions.md) each have an isolated 84-question bank for their respective categories. Each includes 24 easy, 36 medium and 24 hard questions. Marble Oracle draws three medium and four hard cards from Medusa’s bank with separate rotation for each difficulty. Keep the private import, sources and answers outside the core seed, voice catalogue, repository and static distribution. Automated tests use synthetic content. Recheck overlap and the reviewed digest before replacing any card.
 
 ## R7D · Reviewing core questions
 

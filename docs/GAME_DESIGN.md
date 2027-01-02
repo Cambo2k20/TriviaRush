@@ -2,7 +2,9 @@
 
 ## Category champions
 
-After [activation](champions.md), reach Level 2 (100 XP) in Geography to challenge Pangaea or Mythology to challenge Medusa in Collection. Win within seven questions to collect the champion. One Medusa win grants both Jade Viper and Marble Oracle. Each answer has 15 seconds. Three misses end the battle. Hits deal one damage and every second consecutive hit deals two. Each champion has six health. Rematches leave coins and XP unchanged.
+After [activation](champions.md), reach Level 2 (100 XP) in Geography to challenge Pangaea or Mythology to challenge Medusa in Collection. Win within seven questions to collect the champion. A Medusa victory grants Jade Viper. Each answer has 15 seconds. Three misses end the battle. Hits deal one damage and every second consecutive hit deals two. Each champion has six health. Rematches leave coins and XP unchanged.
+
+Mythology Level 5 (1,000 XP) opens Marble Oracle’s quiz. Finish all seven questions with six or more correct to earn the variant. Three questions are medium and four are hard. Allow 15 seconds per question. A timeout counts as a miss and each correct answer earns one point.
 
 ## One player across Discord and the web
 

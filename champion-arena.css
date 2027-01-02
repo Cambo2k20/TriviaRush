@@ -435,6 +435,14 @@ h3 {
   color: var(--red);
   margin-top: -3px;
 }
+#hearts.target {
+  gap: 4px;
+  margin-top: 0;
+}
+.quiz .lives .statHead b,
+.quiz .basics > div:nth-child(2) svg,
+.quiz .guidance:nth-child(2) svg { color: var(--aqua); }
+.target .on { background: #3ee7db; box-shadow: inset 0 -2px #209d9b; }
 #hearts .off {
   color: #475579;
 }

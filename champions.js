@@ -1,5 +1,5 @@
 'use strict'
-// The selected portrait is presentation only. RPCs always use the champion's canonical ID.
+// Each portrait has its own challenge. Both Medusa portraits share one collection slot.
 window.createChampions = ({ champions, marble, user, host, btn, ico, render, refresh, equip }) => {
   const bosses = champions.map(base => {
     const medusa = base.category === 'mythology'
@@ -10,7 +10,10 @@ window.createChampions = ({ champions, marble, user, host, btn, ico, render, ref
       topic: medusa ? 'Mythology' : 'Geography',
       icon: medusa ? 'thunderbolt' : 'globe',
       selected: portraits.find(p => p.id === user.worn.portrait) || base,
-      owned: () => user.owned.includes(base.id),
+      get quiz() { return this.selected === marble },
+      get target() { return this.quiz ? 1000 : 100 },
+      owned() { return user.owned.includes(this.selected.id) },
+      collected: () => portraits.some(p => user.owned.includes(p.id)),
       xp: () => user.xp[base.category] || 0,
     }
   })
@@ -21,25 +24,29 @@ window.createChampions = ({ champions, marble, user, host, btn, ico, render, ref
   function card(b) {
     const owned = b.owned()
     const wearing = user.worn.portrait === b.selected.id
-    const ready = b.xp() >= 100
-    const status = wearing ? 'Equipped' : owned ? 'Collected' : ready ? 'Battle ready' : 'Locked'
+    const ready = b.xp() >= b.target
+    const status = wearing ? 'Equipped' : owned ? 'Collected' : !ready ? 'Locked' : b.quiz ? 'Quiz ready' : 'Battle ready'
     const variants = b.portraits.length > 1
-    const hint = !ready ? 'Reach ' + b.topic + ' Level 2 to challenge ' + b.name + '.'
+    const hint = b.quiz
+      ? !ready ? 'Reach Mythology Level 5 to try the Marble Oracle quiz.'
+        : owned ? 'Marble Oracle unlocked. Beat the quiz again for practice.' : 'Score at least 6/7 to unlock Marble Oracle.'
+      : !ready ? 'Reach ' + b.topic + ' Level 2 to challenge ' + b.name + '.'
       : owned ? 'You defeated the ' + b.topic + ' champion.'
-      : 'Defeat ' + b.name + ' to unlock ' + (variants ? 'both portraits.' : 'his portrait.')
+      : 'Defeat ' + b.name + ' to unlock ' + (variants ? 'Jade Viper.' : 'his portrait.')
     const award = !owned ? '' : wearing ? btn('tab:look', 'My Look', 'secondary')
       : btn('wearBoss:' + b.id, 'Equip ' + b.selected.name, 'primary')
     const action = !ready
-      ? btn('bossMastery:' + b.category, 'View mastery ' + ico('next'), 'secondary')
+      ? btn('bossMastery:' + b.category + (b.quiz ? '_5' : '_2'), 'View mastery ' + ico('next'), 'secondary')
       : host.context(window).lobby
-        ? '<p>Leave your Party to start a battle.</p>'
+        ? '<p>Leave your Party to play.</p>'
         : btn('duelBoss:' + b.id, '<img alt="" src="icons/navigation/duels.svg">' +
-            (owned ? 'Rematch' : 'Challenge'), owned ? 'secondary' : 'primary',
-            (owned ? 'Rematch ' : 'Challenge ') + b.name)
+            (owned ? 'Rematch' : b.quiz ? 'Take quiz' : 'Challenge'), owned ? 'secondary' : 'primary',
+            b.quiz ? (owned ? 'Replay' : 'Take') + ' Marble Oracle quiz' : (owned ? 'Rematch ' : 'Challenge ') + b.name)
     const picker = variants ? '<div class="bossStyles" role="group" aria-label="Medusa portrait">' +
       b.portraits.map(p => btn('bossStyle:' + p.id,
-        '<img alt="" src="art/champions/' + (p === marble ? 'medusa-marble-small.webp' : p.image) + '">' + p.name,
-        'bossStyle', p.name, p === b.selected)).join('') + '</div>' : ''
+        '<img alt="" src="art/champions/' + (p === marble ? 'medusa-marble-small.webp' : p.image) + '"><span>' + p.name +
+          (p === marble ? '<small>Level 5 quiz</small>' : '<small>Level 2 battle</small>') + '</span>',
+        'bossStyle', p.name + (p === marble ? ' · Level 5 quiz' : ' · Level 2 battle'), p === b.selected)).join('') + '</div>' : ''
     return `<article class="championCard" data-boss="${b.category}" aria-label="${b.name}">
       <div class="championView">
         <img src="art/champions/${b.selected.image}" alt="${b.name}${variants ? ' · ' + b.selected.name : ''}">
@@ -50,7 +57,7 @@ window.createChampions = ({ champions, marble, user, host, btn, ico, render, ref
         <div class="championBio">
           <div class="championRole"><img src="icons/categories/${b.icon}.svg" alt="">${b.topic} champion</div>
           <h2>${b.name}</h2><p>${hint}</p>
-          ${ready ? '' : '<div class="championProgress"><progress aria-label="' + b.topic + ' XP" max="100" value="' + b.xp() + '"></progress>' + b.xp() + ' / 100 XP</div>'}
+          ${ready ? '' : '<div class="championProgress"><progress aria-label="' + b.topic + ' XP" max="' + b.target + '" value="' + b.xp() + '"></progress>' + b.xp() + ' / ' + b.target + ' XP</div>'}
         </div>
         <div class="championControls">${award}${action}</div>
       </section>
@@ -59,15 +66,19 @@ window.createChampions = ({ champions, marble, user, host, btn, ico, render, ref
 
   function view() {
     const multi = bosses.length > 1
-    const n = bosses.filter(b => b.owned()).length
+    const n = bosses.filter(b => b.collected()).length
     return `<main class="championPage">
       <div class="championGrid${multi ? ' pair' : ''}">${bosses.map(card).join('')}</div>
       ${message ? '<p role="alert">' + message + '</p>' : ''}
       ${multi ? '<div class="championTotal">Champion collection <strong>' + n + ' / ' + bosses.length + ' collected</strong></div>' : ''}
       <div class="championStats">
+        ${bosses.some(b => b.quiz) ? `
+        <div><strong>Marble Oracle quiz</strong>3 medium and 4 hard questions.</div>
+        <div><strong>6 correct to win</strong>No streak bonuses. Finish all 7.</div>
+        <div><strong>15 seconds each</strong>A timeout counts as a miss.</div>` : `
         <div><strong>6 boss health</strong>Two hits in a row deal bonus damage.</div>
         <div><strong>3 hearts</strong>Lose one for a miss or timeout.</div>
-        <div><strong>Up to 7 questions</strong>15 seconds each. No entry fee.</div>
+        <div><strong>Up to 7 questions</strong>15 seconds each. No entry fee.</div>`}
       </div>
     </main>`
   }
@@ -94,12 +105,12 @@ window.createChampions = ({ champions, marble, user, host, btn, ico, render, ref
 
   function challenge(id) {
     const b = find(id)
-    if (!b || b.xp() < 100 || host.context(window).lobby || window.championBattle) return
+    if (!b || b.xp() < b.target || host.context(window).lobby || window.championBattle) return
     const portrait = b.selected
     const dialog = document.createElement('dialog')
     const frame = document.createElement('iframe')
     dialog.id = 'championArena'
-    dialog.setAttribute('aria-label', b.topic + ' boss battle')
+    dialog.setAttribute('aria-label', b.quiz ? 'Marble Oracle quiz' : b.topic + ' boss battle')
     frame.title = b.name + '’s arena'
     frame.src = 'champion-arena.html?v=2'
     dialog.addEventListener('cancel', e => e.preventDefault())
@@ -120,13 +131,13 @@ window.createChampions = ({ champions, marble, user, host, btn, ico, render, ref
       document.querySelector('[data-act="duelBoss:' + id + '"]')?.focus({ preventScroll: true })
     }
     window.championBattle = {
-      name: b.name, topic: b.topic, icon: b.icon, portrait: portrait.name, image: portrait.image,
+      name: b.quiz ? portrait.name : b.name, quiz: b.quiz, topic: b.topic, icon: b.icon, portrait: portrait.name, image: portrait.image,
       audible: parent.document.querySelector('#soundToggle')?.getAttribute('aria-pressed') !== 'false',
       won: () => won,
-      count: () => bosses.filter(other => other === b ? won : other.owned()).length,
+      count: () => bosses.filter(other => other.collected() || (other === b && won)).length,
       total: bosses.length,
       isEquipped: () => user.worn.portrait === portrait.id,
-      call: args => host.battle({ ...args, champion: b.id }, window),
+      call: args => host.battle({ ...args, champion: portrait.id }, window),
       recruit: () => { won = true },
       display: () => exit(),
       profile: () => exit(true),

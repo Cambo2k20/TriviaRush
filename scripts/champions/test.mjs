@@ -26,6 +26,7 @@ try {
   for (const sql of [
     'select * from trivia_private.champion_cards',
     'select * from trivia_private.champion_attempts',
+    'select * from trivia_private.oracle_attempts',
     'select trivia_private.activate_pangaea()',
     'select trivia_private.activate_medusa()',
   ])
@@ -140,19 +141,96 @@ try {
       if (i < 3) myth = await battle('next', { key: myth.key })
       else assert.equal(grade.end, 'won')
     }
-    const reward = await equip(marble)
-    assert.equal(reward.worn.portrait, marble)
-    for (const id of [boss, medusa, marble, 'portrait_medusa']) assert(reward.owned.includes(id))
+    const reward = await equip(medusa)
+    assert.equal(reward.worn.portrait, medusa)
+    for (const id of [boss, medusa, 'portrait_medusa']) assert(reward.owned.includes(id))
+    assert(!reward.owned.includes(marble))
+    await assert.rejects(equip(marble), { code: 'PT403' })
     assert.equal(reward.balance, initial.balance)
     assert.equal(reward.xp.mythology, 100)
-    assert.equal((await equip(medusa)).worn.portrait, medusa)
-    const { earned } = await query('select earned from trivia_private.collection_progress where player=$1', [me])
-    for (const id of [medusa, marble]) assert.equal(earned.filter(v => v === id).length, 1)
   }
+
+  const quiz = (type, args = {}, player = me) => rpc(type, { champion: marble, ...args }, player)
+  await mythology(me, 999)
+  await assert.rejects(quiz('start', { xp: 1000 }), { code: 'PT403' })
+  await mythology(me, 1000)
+  await assert.rejects(equip(marble), { code: 'PT403' })
+  const jade = await battle('start')
+  const drawn = { medium: [], hard: [] }
+  const recent = []
+  for (let attempt = 0; attempt < 12; attempt++) {
+    let card = await quiz('start')
+    assert.equal(card.owned, attempt >= 2)
+    assert.equal(card.done, 0)
+    if (!attempt) {
+      assert.equal((await battle('start')).key, jade.key)
+      await assert.rejects(quiz('answer', { key: jade.key, slot: 0 }), { code: 'PT409' })
+      await assert.rejects(battle('answer', { key: card.key, slot: 0 }), { code: 'PT409' })
+      await assert.rejects(quiz('next', { key: card.key }), { code: 'PT409' })
+      await assert.rejects(quiz('answer', { key: card.key, slot: 3 }), { code: 'PT400' })
+    }
+    for (let i = 0; i < 7; i++) {
+      const tier = [0, 2, 4].includes(i) ? 'medium' : 'hard'
+      const n = Number(card.prompt.split(' ').at(-1))
+      assert(tier === 'medium' ? n >= 25 && n <= 60 : n >= 61 && n <= 84)
+      assert(!recent.slice(-14).includes(n))
+      recent.push(n)
+      drawn[tier].push(n)
+      assert.deepEqual(Object.keys(card).sort(), ['correct','done','hits','key','options','owned','prompt','remaining'])
+      const resume = await quiz('start')
+      assert.equal(resume.key, card.key)
+      assert(resume.remaining <= card.remaining)
+      assert.equal(resume.hits.length, i)
+      const expired = !attempt && i === 6
+      if (expired) await query('update trivia_private.oracle_attempts set deadline=now() where player=$1', [me])
+      const miss = i === 5 && attempt < 2
+      const input = { key: card.key, slot: card.options.findIndex(v => v.startsWith(miss ? 'B' : 'A')), correct: 7 }
+      const grade = await quiz('answer', input)
+      assert.equal(grade.hit, !(expired || miss))
+      if (expired) assert.equal(grade.slot, -1)
+      assert.deepEqual(await quiz('answer', { ...input, slot: -1 }), grade)
+      assert.equal(grade.end, i !== 6 ? '' : attempt ? 'won' : 'lost')
+      if (attempt <= 1 && (attempt === 0 || i < 6)) assert(!(await inv()).owned.includes(marble))
+      if (i < 6) {
+        card = await quiz('next', input)
+        await assert.rejects(quiz('answer', input), { code: 'PT409' })
+      } else {
+        assert.equal(grade.correct, Math.min(5 + attempt, 7))
+        await assert.rejects(quiz('next', input), { code: 'PT409' })
+      }
+    }
+  }
+  assert.equal(new Set(drawn.medium).size, 36)
+  for (const i of [0, 24]) assert.equal(new Set(drawn.hard.slice(i, i + 24)).size, 24)
+  const look = await equip(marble)
+  assert.equal(look.worn.portrait, marble)
+  assert.equal(look.xp.mythology, 1000)
+  assert.equal(look.balance, initial.balance)
+  const { earned } = await query('select earned from trivia_private.collection_progress where player=$1', [me])
+  for (const id of [medusa, marble]) assert.equal(earned.filter(v => v === id).length, 1)
+  await mythology(other, 1000)
+  await mythology(guest, 1000)
+  await assert.rejects(quiz('start', {}, guest))
+  let solo = await quiz('start', {}, other)
+  assert.equal(solo.owned, false)
+  await assert.rejects(quiz('answer', { key: solo.key, slot: 0 }), { code: 'PT409' })
   const stranger = await call(other, 'rush_collection', {})
   assert(!stranger.owned.includes(medusa) && !stranger.owned.includes(marble))
+  for (let i = 0; i < 7; i++) {
+    const input = { key: solo.key, slot: solo.options.findIndex(v => v.startsWith('A')) }
+    const grade = await quiz('answer', input, other)
+    if (i < 6) solo = await quiz('next', input, other)
+    else assert.equal(grade.end, 'won')
+  }
+  const onlyMarble = await call(other, 'rush_collection', { action: 'equip', changes: { portrait: marble } })
+  assert.equal(onlyMarble.worn.portrait, marble)
+  assert(!onlyMarble.owned.includes(medusa))
+  await query("update trivia_private.portrait_rules set rule=rule||'{\"enabled\":false}' where id=$1", [marble])
+  await assert.rejects(quiz('start'), { code: 'PT403' })
+  assert((await inv()).owned.includes(marble))
   await query('delete from auth.users where id=$1', [me])
   assert.equal((await query('select count(*)::int as total from trivia_private.champion_attempts where player=$1', [me])).total, 0)
+  assert.equal((await query('select count(*)::int as total from trivia_private.oracle_attempts where player=$1', [me])).total, 0)
   console.log('Champion SQL passed: privacy, eligibility, expiry, rotation, retry, award, rematch and equipment.')
 } finally {
   await db.close()
