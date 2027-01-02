@@ -6,7 +6,7 @@ Keep private code admission separate from verified Discord server membership. On
 
 ## Champion variants · 2 January 2027
 
-Gate Marble Oracle on Mythology Level 5 and a separate 6/7 quiz. Level 5 alone grants access to the quiz. Each challenge has independent timing, rotation and permanent ownership. Both use Medusa’s private bank and share one collection slot. Keep the retired Medusa and its purchases intact.
+Use the same 6/7 quiz rules for Caldera (Geography) and Marble Oracle (Mythology). Category Level 5 grants entry without requiring a Level 2 win. Keep one slot per champion and one independent quiz record per player and champion bank. This preserves existing Marble Oracle turns while keeping timers, draw history and ownership separate. Keep the retired Medusa and its purchases intact.
 
 ## Champion ownership · 2 January 2027
 

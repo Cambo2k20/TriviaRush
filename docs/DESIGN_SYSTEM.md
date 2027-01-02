@@ -2,7 +2,7 @@
 
 ## Champion arena
 
-Show Pangaea with the Geography globe and Medusa with the Mythology helmet. Give each champion one card and one challenge control. Pair the two cards on desktop and stack them on phones. Jade Viper is the default. Use the stronger gold fracture on compact Marble Oracle portraits up to 64px and the fine seam on large portraits. Label each selector with its challenge and level. Keep the pressed state visible. Show health and hearts in a battle, score and target in the variant quiz. Keep the server countdown visible during play. Pair colour with checks, crosses and text. Respect reduced motion. Use the same transparent portrait in My Look and public player rows.
+Show Pangaea with the Geography globe and Medusa with the Mythology helmet. Give each champion one card and one challenge control. Pair the two cards on desktop and stack them on phones. Default to Pangaea and Jade Viper unless their variant is equipped. Keep Caldera’s lava fissure and volcanic crest visible against the Geography landscape. Use the same silhouette in the selector, arena and equipped portrait. Use the stronger gold fracture on compact Marble Oracle portraits up to 64px and the fine seam on large portraits. Label each selector with its challenge and level. Keep the pressed state visible. Show health and hearts in a battle, score and target in the variant quiz. Keep the server countdown visible during play. Pair colour with checks, crosses and text. Respect reduced motion. Use the same transparent portrait in My Look and public player rows.
 
 ## Player appearance
 

@@ -1,8 +1,8 @@
 # Trivia Rush roadmap
 
-## Champions · Medusa pending integration
+## Champions · Caldera pending integration
 
-Pangaea is live in Geography. Verify Medusa’s Mythology difficulty, repeat protection and separate Level 2 and Level 5 portrait rewards on a second device before expanding the roster.
+Pangaea and Medusa are live. Verify Caldera’s Geography quiz, independent repeat protection and equipped portrait alongside Marble Oracle on a second device before expanding the roster.
 
 ## [Website Discord sign-in](web-discord.md) · 31 December 2026
 

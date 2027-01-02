@@ -6,7 +6,7 @@ The test client simulates the Discord SDK. Verify native mobile and desktop code
 
 ## Champion battles
 
-[Medusa release checks](champions.md) still need a real Activity, a second signed-in device and a hosted database after approval. Verify clock behaviour under network delay and confirm old clients refresh after activation.
+[Caldera release checks](champions.md) need a real Activity and a second signed-in device. After approved activation, check older clients refresh, switching variants preserves the remaining time under network delay and the equipped portrait appears on another player’s profile view.
 
 ## Website Discord sign-in
 

@@ -229,7 +229,7 @@ body:has(#championArena[open]) {
 .pair [data-boss='mythology'] .championView {
   background-image: url(art/champions/medusa-temple.webp);
 }
-.pair [data-boss='mythology'] .championView > img {
+.championView:has(.bossStyles) > img {
   height: 74%;
   bottom: 19%;
 }
@@ -295,8 +295,8 @@ body:has(#championArena[open]) {
 @media (max-width: 760px) {
   .championGrid.pair { grid-template-columns: 1fr; gap: 15px; }
   .pair .championView { min-height: clamp(161px, 45vw, 245px); }
-  .pair [data-boss='mythology'] .championView { min-height: clamp(208px, 58vw, 290px); }
-  .pair [data-boss='mythology'] .championView > img { height: 68%; bottom: 25%; }
+  .championView:has(.bossStyles) { min-height: clamp(208px, 58vw, 290px); }
+  .championView:has(.bossStyles) > img { height: 68%; bottom: 25%; }
   .pair .championCard section { text-align: left; padding: 12px 14px 15px; gap: 10px; }
   .pair .championRole { justify-content: flex-start; font-size: .76rem; }
   .pair .championRole img { width: 19px; height: 19px; }

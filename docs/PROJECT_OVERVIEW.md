@@ -2,7 +2,7 @@
 
 ## Category champions
 
-[Champions](champions.md) brings Pangaea (Geography) and Medusa (Mythology) to Collection. Each champion has an authenticated battle, permanent rewards and a separately activated question bank.
+[Champions](champions.md) brings Pangaea (Geography) and Medusa (Mythology) to Collection. Each champion has a Level 2 battle and a Level 5 variant quiz with independent permanent rewards. Caldera and Marble Oracle each use their own champion’s private question bank.
 
 ## Website Discord sign-in
 

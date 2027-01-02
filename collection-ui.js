@@ -107,10 +107,11 @@
   const champions = ['portrait_pangaea', 'portrait_medusa_jade']
     .filter(id => Object.hasOwn(user.counts, id)).map(item)
   const [champion] = champions
-  const marble = Object.hasOwn(user.counts, 'portrait_medusa_marble') && item('portrait_medusa_marble')
+  const variants = ['portrait_pangaea_caldera', 'portrait_medusa_marble']
+    .filter(id => Object.hasOwn(user.counts, id)).map(item)
   if (champion) {
     const kept = (i) => user.owned.includes(i.id)
-    const roster = [...champions, ...(marble ? [marble] : []), ...people.filter(kept)]
+    const roster = [...champions, ...variants, ...people.filter(kept)]
     people.splice(0, people.length, ...roster)
     ordered.splice(0, ordered.length, ...roster)
     sets.splice(0, sets.length, ...sets.filter(s => user.owned.includes(s.portrait_id)))
@@ -2448,7 +2449,7 @@
   })
 
   const arena = champion && window.createChampions({
-    champions, marble, user, host, btn, ico, render: () => draw(),
+    champions, variants, user, host, btn, ico, render: () => draw(),
     refresh: async () => {
       const before = user.worn
       update(await host.request({}, window))

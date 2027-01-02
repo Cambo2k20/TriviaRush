@@ -1,6 +1,10 @@
 # Trivia Rush changelog
 
-## Medusa · pending integration
+## Caldera · pending integration
+
+Select Caldera on Pangaea’s card at Geography Level 5. Score at least 6/7 in the timed quiz to earn his volcanic portrait. Your standard battles and Marble Oracle quiz keep their own progress.
+
+## Medusa · 2 January 2027
 
 Challenge Medusa at Mythology Level 2. Beat her to earn Jade Viper. At Mythology Level 5, choose Marble Oracle and score at least 6/7 in a harder quiz to collect her variant. Both challenges draw from 84 exclusive questions.
 
