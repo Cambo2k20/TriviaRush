@@ -10,6 +10,9 @@ try {
   const inv = (args = {}) => call(me, 'rush_collection', args)
   const rpc = (type, args = {}, player = me) => call(player, 'champion_battle', { champion: boss, type, ...args })
   const wear = { action: 'equip', changes: { portrait: boss } }
+  const shortcuts = id => call(id, 'solo_champions')
+  assert.deepEqual(await shortcuts(me), {})
+  await assert.rejects(shortcuts(guest))
   await assert.rejects(rpc('start'), { code: 'PT403' })
   await assert.rejects(db.exec('select trivia_private.activate_pangaea()'))
   await query(
@@ -22,6 +25,7 @@ try {
   await assert.rejects(db.exec('select trivia_private.activate_medusa()'), /Incomplete Mythology/)
   assert(!Object.hasOwn((await inv()).counts, medusa))
   await db.exec('set role anon')
+  await assert.rejects(query('select public.solo_champions()'), { code: '42501' })
   await assert.rejects(query("select public.champion_battle('{}')"), { code: '42501' })
   await db.exec('reset role;set role authenticated')
   for (const sql of [
@@ -279,9 +283,11 @@ try {
   for (const { bank, skin, category } of expansion) {
     await assert.rejects(install(bank), /Incomplete champion/)
     for (const id of [bank, skin]) assert(!Object.hasOwn((await inventory()).counts, id))
+    assert(!Object.hasOwn(await shortcuts(player), bank))
     await activatePair(db, bank)
     await setProgress(db, player, category, 99)
     for (const id of [bank, skin]) {
+      assert.deepEqual((await shortcuts(player))[id], { xp: 99, owned: false })
       assert(Object.hasOwn((await inventory()).counts, id))
       await assert.rejects(attempt(id, 'start', { category: 'geography', xp: 1000 }), { code: 'PT403' })
     }
@@ -308,8 +314,12 @@ try {
       assert.equal(equipped.worn.portrait, id)
       assert.equal(equipped.owned.includes(bank), id === bank)
       assert(equipped.owned.includes(skin))
+      assert.deepEqual((await shortcuts(player))[id], { xp: 1000, owned: true })
+      assert.equal((await shortcuts(low))[id].owned, false)
     }
     await query("update trivia_private.portrait_rules set rule=rule||'{\"enabled\":false}' where id=$1", [skin])
+    assert(!Object.hasOwn(await shortcuts(player), skin))
+    assert(Object.hasOwn(await shortcuts(player), bank))
     await install(bank)
     await assert.rejects(attempt(skin), { code: 'PT403' })
     assert((await inventory()).owned.includes(skin))

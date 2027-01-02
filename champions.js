@@ -110,7 +110,7 @@ window.createChampions = ({ champions, variants, user, host, btn, ico, render, r
     dialog.id = 'championArena'
     dialog.setAttribute('aria-label', b.quiz ? portrait.name + ' quiz' : b.topic + ' boss battle')
     frame.title = b.name + '’s arena'
-    frame.src = 'champion-arena.html?v=4'
+    frame.src = 'champion-arena.html?v=5'
     dialog.addEventListener('cancel', e => e.preventDefault())
     let won = b.owned()
     async function exit(toProfile = false) {

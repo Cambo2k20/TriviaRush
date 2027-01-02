@@ -14,6 +14,34 @@
   const { name, topic, portrait, total, quiz } = roster
   const medusa = topic === 'Mythology'
   const characters = {
+    entertainment: {
+      intro: quiz ? 'Let’s see if you can keep up with the encore.' : 'Soundcheck’s over. You’re up.',
+      win: 'You stole the show.', loss: 'Time for a remix.',
+      miss: ['Off beat.', 'Missed the drop.', 'Rewind that one.'],
+      hurt: 'My headphones are rattling!', double: 'Double time!',
+      hit: ['Right on cue.', 'In the groove.', 'The crowd loves it.'],
+    },
+    sport: {
+      intro: quiz ? 'Let’s find out who can hold their nerve.' : 'Think you can go the distance?',
+      win: 'A victory worth a song!', loss: 'Back to the training ground.',
+      miss: ['A wee stumble.', 'Out of bounds.', 'Just wide!'],
+      hurt: 'You’ve got me on the ropes.', double: 'Twice the force!',
+      hit: ['A fine strike!', 'Right on target.', 'Good form.'],
+    },
+    gaming: {
+      intro: quiz ? 'I’ve been saving my sharpest teeth for you.' : 'Go on. Open the chest.',
+      win: 'You found the real treasure.', loss: 'Better luck next chest.',
+      miss: ['Mind the teeth.', 'That was a trap.', 'Wrong key.'],
+      hurt: 'My lock is breaking!', double: 'A critical hit!',
+      hit: ['A weak spot!', 'You cracked the lock.', 'There goes a gem.'],
+    },
+    food_drink: {
+      intro: quiz ? 'Seven questions. No free samples.' : 'I saw those chips first.',
+      win: 'Fine. The last chip is yours.', loss: 'I’m keeping the lot.',
+      miss: ['Missed a crumb.', 'Too salty.', 'Back to the fryer.'],
+      hurt: 'Oi! My chips!', double: 'Two in one go?',
+      hit: ['One less chip.', 'Fresh out of the fryer.', 'Good catch!'],
+    },
     art_literature: {
       intro: quiz ? 'Every good mystery hides a clue in plain sight.' : 'I do love a good plot twist.',
       win: 'A perfect ending. Sign my copy?',

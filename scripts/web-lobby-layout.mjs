@@ -61,6 +61,7 @@ async function installFixture(page) {
         maybeSingle: async () => ok({ id: user.id, display_name: name, account_number: 1234 }) }),
       channel: () => ({ on() { return this; }, subscribe() {} }), removeChannel() {},
       rpc: async (method, args) => {
+        if (method === "solo_champions" && window.soloChampionRpc) return window.soloChampionRpc();
         if (method === "champion_battle" && window.championRpc) return window.championRpc(args.p_args);
         const response = window.fixtureAwards?.(method, args);
         if (response) return response;

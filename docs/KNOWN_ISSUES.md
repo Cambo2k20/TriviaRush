@@ -6,7 +6,7 @@ The test client simulates the Discord SDK. Verify native mobile and desktop code
 
 ## Champion battles
 
-[Champion release checks](champions.md) need a real Activity and a second signed-in device. The client discovers new pairs when Collection reopens after a private import. Disabling a rule blocks play but can leave its card visible. After approved activation, check older clients refresh, switching variants preserves the remaining time under network delay and the equipped portrait appears on another player’s profile view.
+[Champion release checks](champions.md) need a real Activity and a second signed-in device. The client discovers new pairs when Collection reopens after a private import. Refresh Solo after an operator changes availability. If the optional lookup fails, use Collection. Disabling a rule blocks play but can leave its card visible. After approved activation, check older clients refresh, switching variants preserves the remaining time under network delay and the equipped portrait appears on another player’s profile view.
 
 ## Website Discord sign-in
 

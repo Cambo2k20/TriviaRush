@@ -2,7 +2,7 @@
 (()=>{
  let current=null
  let finalState=null
- const wardrobeUrl=new URL('wardrobe.html?v=11',document.currentScript?.src||location.href)
+ const wardrobeUrl=new URL('wardrobe.html?v=12',document.currentScript?.src||location.href)
  const request=args=>Promise.resolve(window.triviaRushSupabaseClient.rpc('rush_collection',{p_args:args}))
  function results(d){
    if(!['estimate_final','final'].includes(d.phase)||!d.players.some(p=>p.seat===d.me&&p.playing)){
@@ -91,6 +91,7 @@
    const server=document.querySelector('[data-open-daily][data-server-ready]')
    return {
      lobby:current.parent?.id==='partyDialog',awardTitle:current.journey?.title,
+     championTarget:current.championTarget,
      activity:!!document.documentElement.dataset.discordLayout,
      level:level?.firstChild?.textContent?.trim()||'',xp:level?.querySelector('span')?.textContent||'',
      percent:meter&&!meter.hidden?meter.value:null,
@@ -141,7 +142,7 @@
      frame.dispatchEvent(new frame.CustomEvent('trivia-rush:award-update',{detail}))
    }
   },
-  open(parent,refresh,tab="look",canOpen=()=>!!parent?.open,journey){
+  open(parent,refresh,tab="look",canOpen=()=>!!parent?.open,journey,championTarget){
    if(current||!canOpen())return
    const dialog=document.createElement('dialog')
    dialog.id='rushCollection'
@@ -153,7 +154,7 @@
    document.body.append(dialog)
    // Fetch only on demand, in parallel with the frame. Never share reads across openings.
    const opening=request({}).catch(()=>null)
-   current={dialog,frame,refresh,parent,opening,canOpen,journey}
+   current={dialog,frame,refresh,parent,opening,canOpen,journey,championTarget}
    dialog.oncancel=e=>{e.preventDefault();close(true)}
    dialog.showModal()
   },

@@ -1,5 +1,9 @@
 # Trivia Rush changelog
 
+## Champions on Solo · pending integration
+
+Challenge the selected category’s champion directly from Solo or open the Level 5 quiz. DJ Capybara, The Highlander, The Mimic and Chip Thief join the collection with four new arenas, four variants and 336 private questions.
+
 ## Friends desktop layout · pending integration
 
 Friends now uses the shared icon-only desktop header. With no pending invitations or requests, the list keeps its width beside profile sharing, recent players and the name search setting.
@@ -10,7 +14,7 @@ Friends now uses the shared icon-only desktop header. With no pending invitation
 - Added optional name discovery, exact player number lookup, recent opponents, profile links and locally generated QR codes. Players can withdraw outgoing requests.
 - Added in-game invitations for private parties, including cross-play, multi-select and confirmation before leaving a lobby. Existing party codes and Discord's own invites still work.
 
-## Four more champions · pending integration
+## Four more champions · 2 January 2027
 
 Meet Folio in Art & Literature, Cyber Ronin in Technology, Dr Flint in History and Plague Doctor in Science. Win each Level 2 battle for the original portrait. Earn Midnight Edition, Overclock, Sun Vault and Elixir through separate Level 5 quizzes. Each arena has 84 exclusive questions.
 

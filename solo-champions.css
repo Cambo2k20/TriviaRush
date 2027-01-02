@@ -1,0 +1,146 @@
+#soloRival[hidden] {
+  display: none !important;
+}
+#startScreen #soloRival:not([hidden]) {
+  display: grid;
+  grid-template-columns: 1.55fr 1fr;
+  gap: 6px;
+  max-width: 100%;
+  width: 100%;
+  align-items: stretch;
+  order: 0;
+}
+#soloRival button {
+  font: 700 .88rem/1.1 Inter,sans-serif;
+  cursor: pointer;
+  min-width: 0;
+  padding: 7px 10px 7px 6px;
+  display: flex;
+  align-items: center;
+  text-align: left;
+  gap: 8px;
+  min-height: 60px;
+  background: linear-gradient(115deg,#173e51,#182748 85%);
+  color: #f8f9ff;
+  border: 1px solid #337c8a;
+  border-radius: 14px;
+  box-shadow: none;
+}
+#soloRival img {
+  width: 46px;
+  height: 46px;
+  object-fit: contain;
+  flex: none;
+}
+#soloRival span {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+#soloRival strong {
+  font: 800 clamp(14px,3.8cqi,19px)/1.02 'Baloo 2',sans-serif;
+  letter-spacing: -.02em;
+}
+#soloRival small {
+  color: #65f4e4;
+  font: 700 11px/1.2 Inter,sans-serif;
+}
+#soloRival button.rivalQuiz {
+  background: linear-gradient(115deg,#342955,#222448);
+  border-color: #645190;
+}
+#soloRival .rivalQuiz small {
+  color: #ffd86b;
+}
+#soloRival button:focus-visible,#soloRival button:hover {
+  border-color: #63efe6;
+  outline: 1px solid #63efe6;
+}
+#soloRival button.rivalQuiz:is(:hover,:focus-visible) {
+  outline-color: #ffdc6b;
+  border-color: #ffdc6b;
+}
+#soloRival [data-locked=true] img {
+  filter: saturate(.38);
+}
+
+@media (max-width:759px) {
+  #startScreen #soloRival:not([hidden]) {
+    margin: 9px 0 3px;
+    grid-template-columns: 1.3fr 1fr;
+    order: 7;
+  }
+  #soloRival button {
+    padding: 5px;
+    gap: 5px;
+    min-height: 57px;
+  }
+  #soloRival img {
+    width: 37px;
+    height: 37px;
+  }
+  #soloRival strong {
+    font-size: 15px;
+  }
+  #soloRival small {
+    font-size: 10px;
+  }
+}
+
+@media (max-width:360px) {
+  #soloRival img {
+    width: 30px;
+    height: 30px;
+  }
+  #soloRival strong {
+    font-size: 13px;
+  }
+}
+
+#soloRival button span {
+  min-width: 0;
+}
+#soloRival strong,#soloRival small {
+  text-wrap: balance;
+}
+
+@media (min-width:760px) and (max-width:1130px) {
+  #soloRival button {
+    gap: 4px;
+    padding-inline: 5px;
+  }
+  #soloRival img {
+    width: 34px;
+    height: 34px;
+  }
+  #soloRival strong {
+    font-size: 15px;
+  }
+}
+
+#soloRival .compact {
+  display: none;
+}
+
+@media (max-width:1130px) {
+  #soloRival .full {
+    display: none;
+  }
+  #soloRival .compact {
+    display: flex;
+  }
+}
+
+#soloRival button:only-child {
+  grid-column: 1/-1;
+}
+#soloRival button[data-locked=true] {
+  background: #18223e;
+  border-color: #485579;
+}
+#soloRival button[data-locked=true] small {
+  color: #c1d0ea;
+}
+html[data-discord-layout="pip"] #startScreen #soloRival {
+  display: none !important;
+}

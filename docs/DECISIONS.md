@@ -10,9 +10,13 @@ Keep party invitations in the game. The notification contains only an invitation
 
 Keep private code admission separate from verified Discord server membership. Only new eligible games enter the shared weekly boards. Show aggregate wins and equipped looks under current aliases. The initial rules require at least three active players who each answer at least half the questions. The first three qualifying finishes per group count each UTC day. This limits repeated easy wins and preserves two-player casual games. The values remain open to playtesting. See [private parties](private-parties.md).
 
+## Solo champion entry · 2 January 2027
+
+Share a single portrait catalogue between Solo and Collection. Use a small authenticated lookup for enabled rewards, XP and ownership. Never start a timer from a navigation action. Keep the existing arena and server checks for both entry points. Give returning characters new reward IDs to preserve older purchases.
+
 ## Champion variants · 2 January 2027
 
-Use the same 6/7 quiz rules for all six variants. A private mapping binds each quiz reward to its bank and category. Use distinct reward IDs for Cyber Ronin and Plague Doctor so earlier shop ownership and matching sets stay intact. Category Level 5 grants entry without requiring a Level 2 win. Keep one slot per champion and one independent quiz record per player and champion bank. This preserves existing Marble Oracle turns while keeping timers, draw history and ownership separate. Keep the retired Medusa and its purchases intact.
+Use the same 6/7 quiz rules for all ten variants. A private mapping binds each quiz reward to its bank and category. Use distinct reward IDs for Cyber Ronin and Plague Doctor so earlier shop ownership and matching sets stay intact. Category Level 5 grants entry without requiring a Level 2 win. Keep one slot per champion and one independent quiz record per player and champion bank. This preserves existing Marble Oracle turns while keeping timers, draw history and ownership separate. Keep the retired Medusa and its purchases intact.
 
 ## Champion ownership · 2 January 2027
 

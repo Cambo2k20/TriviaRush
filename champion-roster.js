@@ -1,0 +1,23 @@
+// Shared artwork and labels. The server controls which portraits are available.
+window.TriviaRushChampions = [
+ {category:"geography",topic:"Geography",icon:"globe",champion:"Pangaea",
+  base:["portrait_pangaea","Pangaea","portrait.webp"],variant:["portrait_pangaea_caldera","Caldera","pangaea-caldera.webp"]},
+ {category:"mythology",topic:"Mythology",icon:"thunderbolt",champion:"Medusa",
+  base:["portrait_medusa_jade","Jade Viper","medusa-jade.webp"],variant:["portrait_medusa_marble","Marble Oracle","medusa-marble.webp","medusa-marble-small.webp"]},
+ {category:"art_literature",topic:"Art & Literature",icon:"palette_book",champion:"Folio",scene:"folio-scene.webp",
+  base:["portrait_folio","Folio","folio.webp"],variant:["portrait_folio_midnight","Midnight Edition","folio-5.webp"]},
+ {category:"technology",topic:"Technology",icon:"cpu",champion:"Cyber Ronin",scene:"ronin-scene.webp",
+  base:["portrait_ronin_core","Cyber Ronin","ronin.webp"],variant:["portrait_ronin_overclock","Overclock","ronin-5.webp"]},
+ {category:"history",topic:"History",icon:"landmark",champion:"Dr Flint",scene:"flint-scene.webp",
+  base:["portrait_dr_flint","Dr Flint","flint.webp"],variant:["portrait_flint_sun_vault","Sun Vault","flint-5.webp"]},
+ {category:"science",topic:"Science",icon:"flask",champion:"Plague Doctor",scene:"doctor-scene.webp",
+  base:["portrait_doctor_core","Plague Doctor","doctor.webp"],variant:["portrait_doctor_elixir","Elixir","doctor-5.webp"]},
+ {category:"entertainment",topic:"Entertainment",icon:"film",champion:"DJ Capybara",scene:"dj-scene.webp",
+  base:["portrait_dj_stage","DJ Capybara","dj.webp"],variant:["portrait_dj_after_hours","After Hours","dj-5.webp"]},
+ {category:"sport",topic:"Sport",icon:"trophy",champion:"The Highlander",scene:"highlander-scene.webp",
+  base:["portrait_highlander_games","The Highlander","highlander.webp"],variant:["portrait_highlander_frostborn","Frostborn","highlander-5.webp"]},
+ {category:"gaming",topic:"Gaming",icon:"gamepad",champion:"The Mimic",scene:"mimic-scene.webp",
+  base:["portrait_mimic_vault","The Mimic","mimic.webp"],variant:["portrait_mimic_soul","Soul Vault","mimic-5.webp"]},
+ {category:"food_drink",topic:"Food & Drink",icon:"utensils",champion:"Chip Thief",scene:"chip-scene.webp",
+  base:["portrait_chip_harbour","Chip Thief","chip.webp"],variant:["portrait_chip_special","Chef’s Special","chip-5.webp"]},
+];

@@ -2,7 +2,7 @@
 
 ## Category champions
 
-[Champions](champions.md) pairs Pangaea, Medusa, Folio, Cyber Ronin, Dr Flint and Plague Doctor with six categories in Collection. Each champion has a Level 2 battle and a Level 5 variant quiz with independent permanent rewards. Each pair draws from one private bank of 84 questions, separate from the main game.
+[Champions](champions.md) pairs Pangaea, Medusa, Folio, Cyber Ronin, Dr Flint, Plague Doctor, DJ Capybara, The Highlander, The Mimic and Chip Thief with ten categories in Collection. Choose a matching category on Solo to open either challenge directly. Each champion has a Level 2 battle and a Level 5 variant quiz with independent permanent rewards. Each pair draws from one private bank of 84 questions, separate from the main game.
 
 ## Website Discord sign-in
 

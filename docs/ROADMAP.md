@@ -1,8 +1,8 @@
 # Trivia Rush roadmap
 
-## Champions · four new pairs pending integration
+## Champions · Solo access and four new pairs pending integration
 
-Pangaea and Medusa are live with Caldera and Marble Oracle. Review the four new private banks and verify their [staged activation](champions.md#four-champion-expansion) on a second device and in Discord.
+Six champions are live. Verify the [four new pairs](champions.md#champions-710) and direct Solo access for all ten on a second device and in Discord after approved activation.
 
 ## [Website Discord sign-in](web-discord.md) · 31 December 2026
 
