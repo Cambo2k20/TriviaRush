@@ -1,5 +1,11 @@
 # Trivia Rush decision log
 
+## Friends and invitations · pending integration
+
+Friends owns discovery and requests. Duels owns game setup. The Friends button retains the unread count and leads to notification preferences. Name discovery requires consent. Sharing exposes a random reference to a player card, with no automatic request, friendship or admission.
+
+Keep party invitations in the game. The notification contains only an invitation ID. The server verifies the recipient, current friendship, blocks, expiry, lobby and capacity before using private party admission. Inviting from a Discord server creates a separate private party after confirmation. Never give a website player access to a Discord server through Friends.
+
 ## Cross-play standings · 2 January 2027
 
 Keep private code admission separate from verified Discord server membership. Only new eligible games enter the shared weekly boards. Show aggregate wins and equipped looks under current aliases. The initial rules require at least three active players who each answer at least half the questions. The first three qualifying finishes per group count each UTC day. This limits repeated easy wins and preserves two-player casual games. The values remain open to playtesting. See [private parties](private-parties.md).

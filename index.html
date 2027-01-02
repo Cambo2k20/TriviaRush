@@ -25,7 +25,7 @@
   <link rel="stylesheet" href="unified-shell.css?v=1">
   <link rel="stylesheet" href="mobile-shell-polish.css?v=2">
   <link rel="stylesheet" href="mobile-home-hotfix.css?v=1">
-  <link rel="stylesheet" href="mode-navigation.css?v=11">
+  <link rel="stylesheet" href="mode-navigation.css?v=12">
   <link rel="stylesheet" href="daily-server.css?v=2">
   <link rel="stylesheet" href="round-feedback.css?v=2">
   <link rel="stylesheet" href="party-rush.css?v=12">
@@ -46,6 +46,7 @@
   <link rel="stylesheet" href="nameplates.css?v=2">
   <link rel="stylesheet" href="desktop-lobby.css?v=8">
   <link rel="stylesheet" href="rankings.css?v=2">
+  <link rel="stylesheet" href="friends.css?v=1">
   <link rel="stylesheet" href="discord-responsive.css?v=36">
   <script src="r6-config.js?v=4"></script>
   <script src="collection-art.js?v=2"></script>
@@ -84,10 +85,10 @@
           id="notificationButton"
           class="icon-button notification-button"
           type="button"
-          aria-label="Open notifications"
+          aria-label="Friends and notifications"
           hidden
         >
-          <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons/navigation/alerts.svg?v=1#mark"/></svg>
+          <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 21v-2a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v2 M13 6a4 4 0 1 1-8 0 4 4 0 0 1 8 0 M17 3a4 4 0 0 1 0 7.5 M18 14a6 6 0 0 1 4 5.7V21" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.2"/></svg>
           <span id="notificationBadge" class="notification-badge" hidden>0</span>
         </button>
 
@@ -147,6 +148,11 @@
         <button type="button" data-voice-host hidden aria-label="Leda voice host" aria-pressed="false"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons/navigation/leda.svg?v=1#mark"/></svg>Leda</button>
       </div>
     </header>
+
+    <div id="friendInviteBanner" class="tr-friends" hidden></div>
+    <section class="screen" id="friendsScreen" aria-label="Friends">
+      <div id="friendsPage" class="tr-friends"></div>
+    </section>
 
     <section id="startScreen" class="screen active home-screen-v2" aria-labelledby="startTitle">
       <div class="home-hero-v2">
@@ -1310,6 +1316,10 @@
     <ol id="reviewList" class="answer-review"></ol>
   </dialog>
 
+  <div id="friendsStatus" role="status" aria-live="polite"></div>
+  <dialog id="friendsOverlay" aria-label="Friends"><div class="tr-friends"></div></dialog>
+  <dialog id="friendsDialog" aria-labelledby="friendsDialogTitle"><div class="tr-friends"></div></dialog>
+
   <dialog id="privateParty" aria-labelledby="privateTitle">
     <form>
       <header><h2 id="privateTitle">Private party</h2>
@@ -1360,8 +1370,9 @@
           </header>
           <ol id="partyPlayers"></ol>
           <div id="partyShare"></div>
+          <button type="button" class="party-subtle" id="partyFriendPicker" hidden>Invite friends</button>
           <div id="partyAudio"></div>
-          <button type="button" class="party-subtle" id="partyInvite" hidden>+ Invite friends</button>
+          <button type="button" class="party-subtle" id="partyInvite" hidden>Invite on Discord</button>
         </aside>
       </div>
     </div>
@@ -1608,18 +1619,20 @@
   <script src="party-competition.js?v=7"></script>
   <script src="party-social.js?v=5"></script>
   <script src="private-party.js?v=2"></script>
-  <script src="party-rush.js?v=41"></script>
+  <script src="party-rush.js?v=42"></script>
   <script src="estimate.js?v=8"></script>
   <script type="module" src="r6-client.js?v=8"></script>
   <script src="global-player.js?v=8"></script>
   <script src="web-discord.js?v=1"></script>
   <script src="client-updates.js?v=1"></script>
   <script src="rankings.js?v=2"></script>
-  <script src="app.js?v=89"></script>
-  <script src="social-redesign.js?v=12"></script>
-  <script src="home-redesign.js?v=12"></script>
-  <script src="unified-shell.js?v=3"></script>
-  <script src="mode-navigation.js?v=16"></script>
+  <script src="vendor/qrcode.js?v=144"></script>
+  <script src="friends.js?v=1"></script>
+  <script src="app.js?v=90"></script>
+  <script src="social-redesign.js?v=13"></script>
+  <script src="home-redesign.js?v=13"></script>
+  <script src="unified-shell.js?v=4"></script>
+  <script src="mode-navigation.js?v=17"></script>
   <script src="discord-layout.js?v=3"></script>
 </body>
 </html>

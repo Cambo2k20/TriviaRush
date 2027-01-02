@@ -136,6 +136,7 @@ try {
           if(name==="get_party_competition")return {data:await call(i,"public.get_party_competition($1,$2)",[p.p_guild,p.p_lobby_only])};
           if(name==="party_rankings")return {data:await call(i,"public.party_rankings($1,$2,$3)",[p.p_scope,p.p_start,p.p_step])};
           if(name==="player_showcase")return {data:await call(i,"public.player_showcase($1)",[p.p_args])};
+          if(name==="friends_hub")return {data:await call(i,"public.friends_hub($1,$2)",[p.p_action,p.p_args])};
           if(name==="private_party")return {data:await admit(i,p.p_code,p.p_request)};
           if(name==="party_rush")return {data:await call(i,"public.party_rush($1,$2,$3,$4,$5,$6)",
             [p.p_guild,p.p_instance,p.p_client,p.p_action,p.p_step,p.p_pick])};
@@ -229,6 +230,38 @@ try {
         if(i)assert.equal(actual,code);
         code=actual;
       }
+      // Stay in a Discord server until explicit confirmation. Both recipients
+      // must arrive in the web host's new private room without entering a code.
+      const [host,guest,discord]=pages;
+      const accounts=await Promise.all(users.slice(0,3).map(async id=>
+        Number((await db.query("select account_number from public.profiles where id=$1",[id])).rows[0].account_number)));
+      for(const i of [1,2]){
+        const request=await call(0,"public.send_friend_request($1)",[accounts[i]]);
+        await call(i,"public.respond_friend_request($1,true)",[request]);
+      }
+      const lastGame=await call(0,"public.friends_hub('recent')",[]);
+      assert.ok(lastGame.some(p=>p.account_number===accounts[1]) && lastGame.every(p=>p.account_number!==accounts[0]));
+      await discord.click("#partyRoomSwitch");
+      await discord.locator('#partyDialog[aria-label="Discord party"][data-phase=lobby]').waitFor();
+      for(const tab of [guest,host])await tab.click("#partyLeave");
+      await host.click("#notificationButton");
+      await host.click('#friendsPage [data-act="pick"]');
+      await host.click('#friendsDialog [data-act="select:'+accounts[1]+'"]');
+      await host.click('#friendsDialog [data-act="select:'+accounts[2]+'"]');
+      await host.click('#friendsDialog [data-act="invite"]');
+      const invitedCode=await host.innerText(".private-code");
+      assert.notEqual(invitedCode,code);
+      await guest.click("#notificationButton");
+      await guest.click('#friendsPage .invite [data-act^="join:"]');
+      assert.equal(await guest.innerText(".private-code"),invitedCode);
+      await discord.click("#notificationButton");
+      await discord.click('#friendsOverlay .invite [data-act^="join:"]');
+      assert.ok(await discord.locator('#partyDialog[aria-label="Discord party"]').isVisible());
+      await discord.click('#friendsDialog [data-act="close"]');
+      await discord.click('#friendsOverlay .invite [data-act^="join:"]');
+      await discord.click('#friendsDialog [data-act="switch"]');
+      assert.equal(await discord.innerText(".private-code"),invitedCode);
+      console.log("Friends invitations, server switch confirmation and cross-play admission passed");
       for(const page of pages){
         await page.getByText("Vote for a game",{exact:true}).waitFor();
         await page.locator(".pr-ranked-note strong").filter({hasText:"Weekly rankings"}).waitFor();

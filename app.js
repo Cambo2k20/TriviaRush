@@ -434,6 +434,7 @@
     },
     refreshSocial: kind => {
       if (kind === "friend") void requestNotificationDispatch("friend-request");
+      void friends?.refresh();
       if (elements.socialScreen.classList.contains("active")) void loadSocialData();
     }
   });
@@ -584,6 +585,31 @@
     verify: verifyServer
   });
 
+  const friends = window.createRushFriends?.({
+    player: () => isPermanentAccount() && state.profile.id === state.user.id ? state.user : null,
+    rpc: readOptionalRpc, show: showScreen, party, profiles, joinDuel,
+    returnHome: () => showScreen(elements.startScreen),
+    dispatch: requestNotificationDispatch, updateBadge: updateUnreadNotificationCount,
+    openAccount: openAccountDialog,
+    challenge(account, format) {
+      openSocialScreen();
+      prepareFriendChallenge(account, format);
+      const config = document.getElementById("duelConfigDialog");
+      if (config && !config.open) config.showModal();
+    },
+    openNotice: notice => openNotification(notice, () => notice.data.challenge
+      ? openTurnChallenge(notice.data.challenge) : joinDuel(notice.data.duel)),
+    async settings() {
+      const account = state.accountVersion;
+      const { data, error } = await readOptionalRpc("get_notification_preferences", {});
+      if (account !== state.accountVersion) return;
+      if (error || !data) throw new Error("Notification preferences unavailable");
+      renderNotificationPreferences(Array.isArray(data) ? data[0] : data);
+      const dialog = document.getElementById("notificationDialog");
+      if (dialog && !dialog.open) dialog.showModal();
+    }
+  });
+
   const dailyServer = window.createDailyServerChallenge?.({
     renderReview, mastery,
     getContext: () => ({ sdk: discordSdk, user: state.user }),
@@ -636,6 +662,7 @@
     presenceUser = state.user.id;
     const version = state.accountVersion;
     await setPresence(true);
+    if (version === state.accountVersion) void friends?.refresh();
     if (version !== state.accountVersion || !elements.socialScreen.classList.contains("active")) return;
     const {data,error} = await readOptionalRpc("get_social_dashboard", {});
     if (version === state.accountVersion && data && !error && elements.socialScreen.classList.contains("active")) {
@@ -766,6 +793,8 @@
     historyPage = null;
     state.accountVersion++;
     rankings?.reset();
+    friends?.reset();
+    if (document.getElementById("friendsScreen")?.classList.contains("active")) showScreen(elements.startScreen);
     if (elements.leaderboardScreen?.classList.contains("active")) showScreen(elements.startScreen);
     if (previousId) webDiscord?.reset();
     window.TriviaRushVoice?.stop();
@@ -893,7 +922,11 @@
       }
 
       await loadPlayerProfile();
-      if (state.accountVersion === version) await refreshNotificationRuntime();
+      if (state.accountVersion === version) {
+        await refreshNotificationRuntime();
+        if (event === "SIGNED_IN" && isPermanentAccount() && !state.recoveryMode &&
+            elements.startScreen.classList.contains("active") && !party?.isActive?.()) friends?.linkIntent();
+      }
     }
   }
 
@@ -2361,7 +2394,7 @@
       showHome();
     });
     document.addEventListener("trivia-rush:navigate-home", showHome);
-    elements.notificationButton?.addEventListener("click", openNotifications);
+    elements.notificationButton?.addEventListener("click", () => friends ? void friends.open() : openNotifications());
     elements.duelButton?.addEventListener("click", openSocialScreen);
     elements.closeSocialButton?.addEventListener("click", closeSocialScreen);
     elements.openAccountForDuelButton?.addEventListener("click", () => openAccountDialog(true));
@@ -2746,6 +2779,7 @@
     });
 
     dailyHub?.screenChanged?.(screen);
+    friends?.screenChanged(screen);
     const gameIsRunning =
       screen === elements.gameScreen ||
       screen === elements.countdownScreen ||
@@ -4190,7 +4224,12 @@
       return;
     }
 
+    if (!url.searchParams.has("duel") && !recovery?.duel && !recovery?.solo && friends?.linkIntent()) return;
     const socialView = url.searchParams.get("social")?.trim();
+    if (friends && isPermanentAccount() && ["friends", "notifications"].includes(socialView)) {
+      await friends.open(socialView === "friends" ? "list" : "notices");
+      return;
+    }
     if (socialView) {
       openSocialScreen();
       window.setTimeout(() => {
@@ -4645,7 +4684,7 @@
     }
     elements.notificationButton?.setAttribute(
       "aria-label",
-      safeCount ? `Open ${safeCount} unread notifications` : "Open notifications"
+      safeCount ? `Friends · ${safeCount} unread notifications` : "Friends and notifications"
     );
     if ("setAppBadge" in navigator && safeCount) {
       void Promise.resolve(navigator.setAppBadge(safeCount)).catch(() => {});
@@ -4681,6 +4720,7 @@
         filter: `recipient_id=eq.${state.user.id}`
       }, () => {
         void updateUnreadNotificationCount();
+        void friends?.refresh();
         if (elements.socialScreen?.classList.contains("active")) {
           void loadSocialData();
         }

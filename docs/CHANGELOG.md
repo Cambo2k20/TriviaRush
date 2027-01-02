@@ -1,5 +1,11 @@
 # Trivia Rush changelog
 
+## Friends and invitations · pending integration
+
+- Friends replaces the bell in the signed-in navigation. Overview, Requests and Notifications share the same screen. Duels keeps its challenge picker.
+- Added optional name discovery, exact player number lookup, recent opponents, profile links and locally generated QR codes. Players can withdraw outgoing requests.
+- Added in-game invitations for private parties, including cross-play, multi-select and confirmation before leaving a lobby. Existing party codes and Discord's own invites still work.
+
 ## Caldera · pending integration
 
 Select Caldera on Pangaea’s card at Geography Level 5. Score at least 6/7 in the timed quiz to earn his volcanic portrait. Your standard battles and Marble Oracle quiz keep their own progress.

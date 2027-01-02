@@ -7,6 +7,7 @@
     "startScreen",
     "resultsScreen",
     "dailyHubScreen",
+    "friendsScreen",
     "socialScreen",
     "leaderboardScreen"
   ]);

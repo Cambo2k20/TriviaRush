@@ -476,7 +476,7 @@ body:not([data-active-screen="resultsScreen"]) .topbar #homeButton,
       min-width: 44px;
     }
     body.shared-mode-navigation-ready > .header-actions > .mobile-utility-button::after {
-      font-size: min(.7rem, 5cqi);
+      font-size: min(.7rem, 4.35cqi);
     }
   }
 
