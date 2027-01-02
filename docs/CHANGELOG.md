@@ -1,6 +1,10 @@
 # Trivia Rush changelog
 
-## Friends and invitations · pending integration
+## Friends desktop layout · pending integration
+
+Friends now uses the shared icon-only desktop header. With no pending invitations or requests, the list keeps its width beside profile sharing, recent players and the name search setting.
+
+## Friends and invitations · 2 January 2027
 
 - Friends replaces the bell in the signed-in navigation. Overview, Requests and Notifications share the same screen. Duels keeps its challenge picker.
 - Added optional name discovery, exact player number lookup, recent opponents, profile links and locally generated QR codes. Players can withdraw outgoing requests.

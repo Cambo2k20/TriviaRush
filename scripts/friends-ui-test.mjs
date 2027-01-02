@@ -15,9 +15,15 @@ export async function checkFriends(browser, installFixture, origin) {
     const ok=data=>({data,error:null});
     const link="1c9a65ae-f8f2-4c54-a919-4d51fe370982";
     let searchable=null, invitations=[{id:crypto.randomUUID(),mode:"rush",sender:people[2],players:2,expires:new Date(Date.now()+600000).toISOString()}];
+    const quiet = location.search === "?quiet";
+    if (quiet) {
+      list.splice(3);
+      for (const p of list) Object.assign(p,{presence_status:"Offline",title:null,cosmetics:{}});
+      incoming.length=outgoing.length=invitations.length=0;
+    }
     window.friendCalls=[];
     window.fixtureAwards=(method,args)=>{
-      if(method==="get_duel_invitations")return ok([{match_id:crypto.randomUUID(),host_display_name:"River",host_account_number:1233,duration_seconds:60,room_code:"TEST"}]);
+      if(method==="get_duel_invitations")return ok(quiet?[]:[{match_id:crypto.randomUUID(),host_display_name:"River",host_account_number:1233,duration_seconds:60,room_code:"TEST"}]);
       if(method==="get_notifications")return ok([]);
       if(method==="respond_friend_request"){
         const [p]=incoming.splice(incoming.findIndex(p=>p.friendship_id===args.p_friendship_id),1);
@@ -109,6 +115,52 @@ export async function checkFriends(browser, installFixture, origin) {
     await page.clock.fastForward(601_000);
     await page.locator("#friendsPage .invite").waitFor({state:"detached"});
     assert.equal(await page.locator('#friendsPage [data-act^="join:"]').count(),0);
+    // Three offline friends with no inbox items used to shrink to a centred card.
+    await page.setViewportSize({width:2400,height:1150});
+    await page.goto(origin+"?quiet");
+    await wait("#globalPlayerProfile .rush-player-title");
+    await page.evaluate(()=>document.documentElement.style.fontSize="25px");
+    await page.locator("#notificationButton").click();
+    await wait("#friendsPage .name-consent");
+    await page.evaluate(async()=>document.fonts.ready);
+    await capture("friends-offline");
+    const verifyRoster=async()=>{
+      await wait("#friendsPage .roster");
+      assert.equal(await page.locator("#friendsPage .person").count(),3);
+      const failures=await page.evaluate(()=>{
+        const issues=[];
+        const box=sel=>document.querySelector(sel).getBoundingClientRect();
+        const header=box(".topbar"), roster=box("#friendsPage .roster");
+        const labels=document.querySelectorAll(".topbar :is(.header-action-label,.mode-navigation-label)");
+        if([...labels].some(el=>el.offsetWidth))issues.push("extra header labels");
+        if(box(".brand").right>box(".header-actions").left+1)issues.push("overlapping logo");
+        if(Math.abs(header.left-roster.left)>1||roster.width<header.width*.55)issues.push("narrow or detached roster");
+        return issues;
+      });
+      assert.deepEqual(failures,[]);
+    };
+    await verifyRoster();
+    await click("choice:no");
+    await wait(".name-saved");
+    await verifyRoster();
+    await page.locator("#soloModeButton").click();
+    await page.locator("#notificationButton").click();
+    await verifyRoster();
+    await capture("friends-returning");
+    await page.locator('#friendsPage [data-act="section:share"]').click();
+    await wait("#friendsDialog .ff-qr svg");
+    await click("close");
+    await page.locator('#friendsPage [data-act="section:recent"]').click();
+    await wait("#friendsDialog .ff-recent");
+    await click("close");
+    await click("manage");
+    assert.equal(await page.locator(".ff-toggle").getAttribute("aria-checked"),"false");
+    await click("close");
+    await page.evaluate(()=>document.documentElement.style.fontSize="16px");
+    for(const w of [1366,820,736,390,320]){
+      await view(w);await check("offline "+w);
+      if(w>=820)await verifyRoster();
+    }
     console.log("PASS Friends screens, consent, requests, invitations, expiry, duel and link preview");
   } finally {await page.close()}
 }

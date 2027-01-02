@@ -115,7 +115,7 @@ window.createRushFriends = ({ player, rpc, show, returnHome, party, profiles, ch
     return `<section class="name-consent" data-card="${number(data.me)}" aria-labelledby="frQuestion">
       <span class="name-lens">${face(data.me,72)}<span class="lens-icon">${ic("search")}</span></span>
       <div class="name-words"><h2 id="frQuestion">Let players find you by name?</h2>
-      <p>Players who search for <b class="alias">${esc(data.me.display_name)}</b> can see your player card and send a request. Your number and link work either way.</p></div>
+      <p>Players can find <b class="alias">${esc(data.me.display_name)}</b> and send a request. Your number and link work either way.</p></div>
       <div class="name-pick">${btn("choice:yes",ic("search",16)+"Allow search")}${btn("choice:no",ic("private",16)+"Keep it off")}</div></section>`;
   }
   const invitation = p => invitations.find(i=>number(i.sender)===number(p));
@@ -164,15 +164,28 @@ window.createRushFriends = ({ player, rpc, show, returnHome, party, profiles, ch
       ${rows.map(n=>`<div class="checkline"><span class="grow"><b>${n.read_at?"":"• "}${esc(n.title)}</b>
         <small>${esc(n.body)} · ${when(n.created_at)}</small></span>${btn("notice:"+n.notification_id,n.data?.challenge?"Play":n.data?.duel?"Join":"View","action line")}</div>`).join("")||"<small>No recent activity.</small>"}</section></div>`;
   }
+  function discovery(){
+    const links=btn("section:share",ic("share",17)+"Share profile","action line")+
+      btn("section:recent",ic("clock",17)+"Recent players","action quiet");
+    const privacy=btn("manage",ic(data.searchable?"search":"private",17)+
+      "Name search is "+(data.searchable?"on":"off")+ic("right",16),"link");
+    return `<aside class="discovery" aria-label="Your friend details">
+      <div class="ff-idbox">${myCard()}<div class="shortcuts">${links}</div>
+        ${ask||changed?"":privacy}</div>
+      ${consent()}</aside>`;
+  }
   function overview(){
     const side=[invitations[0]&&partyCard(invitations[0]),
       data.incoming[0]&&'<section class="panel"><h2 class="subhead only-desk">Friend request</h2>'+requestRow(data.incoming[0])+'</section>',
       !invitations.length&&duels[0]&&duelCard(duels[0])].filter(Boolean).join("");
     const list=data.friends.slice().sort((a,b)=>["Online","In a game","Offline"].indexOf(a.presence_status)-["Online","In a game","Offline"].indexOf(b.presence_status));
+    const online=list.filter(p=>p.presence_status==="Online").length;
     const host=btn("pick",ic("plus",16)+(lobby?.scope?"Invite friends":"Create party"),"action gold");
     const roster=list.length?`<section class="panel roster"><div class="roster-top"><div class="row"><h2>${list.length} friend${list.length===1?"":"s"}</h2>
-      <span class="presence online">${list.filter(p=>p.presence_status==="Online").length} online</span></div>${host}</div>${list.map(person).join("")}</section>`
+      <span class="presence ${online?"online":""}">${online} online</span></div>${host}</div>${list.map(person).join("")}</section>`
       :'<div class="panel">'+empty("Who do you play with?","Find someone by name or number, share your profile or add a recent opponent.",btn("add","Add friend","action teal"))+'</div>';
+    // Keep the roster in place as invitations and requests arrive or expire.
+    if(!side&&list.length&&!lobby)return '<div class="columns">'+roster+discovery()+'</div>';
     return consent()+'<div class="columns '+(side?"":"one")+'">'+roster+(side?'<aside class="rail">'+side+'</aside>':"")+'</div>';
   }
   function render(focus){

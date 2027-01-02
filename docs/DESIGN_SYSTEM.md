@@ -2,7 +2,7 @@
 
 ## Friends
 
-Use the shared shell for Friends and keep the lobby open behind the Friends panel when entered from Party. Show the roster first, with presence in words and a single invitation rail beside it on wide screens. Stack the panels at narrow widths. Keep search, recent players and sharing inside Add friend. Give each action an accessible name and return focus when closing the panel. Keep invitation banners out of gameplay and open dialogs.
+Friends uses the same desktop page edges and icon-only header as Solo and Rankings. Keep the lobby open behind the Friends panel when entered from Party. On wide screens, align the roster to the left even when there are no requests or invitations. In that case the right column links to profile sharing, recent players and the name search setting. Invitations and requests take priority there. On phones keep those shortcuts inside Add friend and stack any invitations above the roster. Show presence in words. Give each action an accessible name and return focus when closing the panel. Keep invitation banners out of gameplay and open dialogs.
 
 ## Champion arena
 
@@ -30,7 +30,7 @@ Stack the podium, personal rank and list when the container is narrower than 45r
 
 Show the loaded patch as muted, non-interactive text immediately after Privacy Policy. Let the number wrap as one unit on narrow phones and centre it with the legal links. Keep the existing game and picture-in-picture footer visibility rules.
 
-[Desktop lobby styles](../desktop-lobby.css) centre the header, content and footer of Solo, Dailies, Duels and Rankings within the same width. Use Solo’s maximum of 1,140px on the website and 1,220px in the Discord Activity. The Party voting lobby follows the same desktop width. Terms and Privacy use the website maximum and retain a 70ch reading column.
+[Desktop lobby styles](../desktop-lobby.css) centre the header, content and footer of Solo, Dailies, Duels, Friends and Rankings within the same width. Use Solo’s maximum of 1,140px on the website and 1,220px in the Discord Activity. The Party voting lobby follows the same desktop width. Terms and Privacy use the website maximum and retain a 70ch reading column.
 
 Apply page widths from 760 × 501 CSS pixels, including on tablets. Keep the desktop lobby controls and scrolling rules for fine pointers with hover. Use these same edges for Solo play and results. During play keep the logo, Leda and Sound above the question and reserve the bottom row for Pass and voice input. Restore the shared navigation and profile on results. Stack the score and replay above the breakdown on phones, keeping delayed rewards below replay. Only separate incorrect answers and passes when all misses have been confirmed. Preserve picture in picture and the mobile dock.
 

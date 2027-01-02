@@ -639,7 +639,8 @@ body.trivia-shell-ready #duelResultsScreen .result-card {
 @media (min-width: 760px) and (min-height: 501px) {
   html:not([data-discord-layout="pip"]) body.trivia-shell-ready.rush-global-player-active.trivia-page-active:is(
     [data-active-screen="startScreen"], [data-active-screen="dailyHubScreen"],
-    [data-active-screen="socialScreen"], [data-active-screen="leaderboardScreen"], [data-active-screen="resultsScreen"]
+    [data-active-screen="socialScreen"], [data-active-screen="leaderboardScreen"],
+    [data-active-screen="friendsScreen"], [data-active-screen="resultsScreen"]
   ) .app-shell > .topbar {
     container: page-header / inline-size;
     & .header-actions #globalShopButton { order: -1; }
