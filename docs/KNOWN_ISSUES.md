@@ -1,5 +1,9 @@
 # Trivia Rush known issues
 
+## Geography champion
+
+[Release checks](champions.md) still need a real Activity, a second signed-in device and a hosted database after approval. Verify clock behaviour under network delay and confirm old clients refresh after activation.
+
 ## Website Discord sign-in
 
 A separate browser can open for installed-app consent. Use the private return code only in the original waiting game. If the original window has lost its temporary state, restart from Account. Check real Discord consent and iOS home-screen return separately. [Test plan](web-discord.md).

@@ -1,5 +1,9 @@
 # Trivia Rush project overview
 
+## Category champions
+
+[Geography champion](champions.md) adds an authenticated battle and permanent portrait to Collection. Its private bank has a separate activation step.
+
 ## Website Discord sign-in
 
 On the standalone [game](https://playtriviarush.com/), **Account → Continue with Discord** resolves the same player ID as the Activity. A signed-in email player can use **Link Discord** after verifying the password. See [account rules, rollout and rollback](web-discord.md).

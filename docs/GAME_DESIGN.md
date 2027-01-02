@@ -1,5 +1,9 @@
 # How Trivia Rush plays
 
+## Category champions
+
+After [activation](champions.md), reach 100 Geography XP to challenge Pangaea in Collection. Win within seven questions to earn his portrait. Each answer has 15 seconds. Three misses end the battle. Hits deal one damage and every second consecutive hit deals two. Pangaea has six health. Rematches leave coins and XP unchanged.
+
 ## One player across Discord and the web
 
 Signing in with a linked Discord account restores the original profile, wallet, inventory, XP, friends and Daily history. Linking adds a way to sign in to an existing player. A new Discord player starts separately. Preserve separate guest or conflicting accounts. The website login grants no server or Activity privileges.
@@ -44,7 +48,7 @@ Regular Give or Take keeps a history for each server. It uses unseen facts first
 
 On the 30-second result screen, expand a question to compare your own estimate with the answer and read the explanation and source. Skipped questions show **No estimate**. Review stays open through vote updates and closes when the next game or lobby opens. Spectators can see revealed guesses and final standings. Personal reviews are only for the player who took part. Saved Give or Take history lists your results for that server without the individual estimates.
 
-Portraits are earned through milestones or titles. Earn the portrait before buying matching cosmetics with existing coins.
+Before champion activation, milestones and titles unlock portraits. Earn the portrait before buying matching cosmetics with existing coins.
 
 ## Rush Coins
 
@@ -73,7 +77,7 @@ Select a name in rankings, Friends or the Party lobby for a quick card. It prese
 
 ## Shop and collection
 
-Open **Collection** from the header, Party lobby or **Account → Rush Coins**. With no items yet, **Discover** offers a free character goal. Returning players start on **My Look**. Select a slot to preview a change, compare with your equipped look, undo a change or discard the draft. Preview scenes include the profile, lobby, scoreboard, answer, entrance and victory.
+Open **Collection** from the header, Party lobby or **Account → Rush Coins**. Before champion activation, with no items yet, **Discover** offers a free character goal. Once active, **Champions** opens first until you earn Pangaea. Returning owners start on **My Look**. Select a slot to preview a change, compare with your equipped look, undo a change or discard the draft. Preview scenes include the profile, lobby, scoreboard, answer, entrance and victory.
 
 **Discover → For you** suggests goals and matching pieces. Browse **Characters** to inspect a set or track an unlock. **All items** lets you search and filter individual cosmetics. The game checks eligibility when you open a challenge. You must leave a Party before switching modes.
 

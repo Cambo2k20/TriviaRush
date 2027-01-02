@@ -1,5 +1,6 @@
 window.R6Config={
   "portraits": [
+    {"id":"portrait_pangaea","name":"Pangaea","collection":"champions","cell":0},
     {
       "id": "portrait_sir_waddles",
       "name": "Sir Waddles",

@@ -1,0 +1,42 @@
+import { randomUUID } from 'node:crypto'
+import { PGlite } from '@electric-sql/pglite'
+import { readFileSync, readdirSync } from 'node:fs'
+
+export const boss = 'portrait_pangaea'
+export async function fixture() {
+  const db = await PGlite.create()
+  const apply = (path) => db.exec(readFileSync(path, 'utf8'))
+  await apply('scripts/test-supabase-bootstrap.sql')
+  for (const file of readdirSync('supabase/migrations').sort()) {
+    if (file.endsWith('.sql') && !file.includes('finalise_overdue')) await apply('supabase/migrations/' + file)
+  }
+  await apply('supabase/seed.sql')
+  const query = async (sql, args = []) => (await db.query(sql, args)).rows[0]
+  async function account(name, xp = 100, guest = false) {
+    const id = randomUUID()
+    await query('insert into auth.users(id,is_anonymous) values ($1,$2)', [id, guest])
+    await query('insert into public.profiles(id,display_name) values ($1,$2)', [id, name])
+    await query(
+      "insert into public.player_category_progress(player_id,category_id,xp,level) values($1,'geography',$2,$3)",
+      [id, xp, xp >= 100 ? 2 : 1],
+    )
+    return id
+  }
+  const call = (id, fn, args) =>
+    db.transaction(async (tx) => {
+      await tx.query("select set_config('request.jwt.claim.sub',$1,true)", [id])
+      await tx.exec('set local role authenticated')
+      const sql =
+        fn === 'champion_battle'
+          ? 'select public.champion_battle($1) data'
+          : 'select public.rush_collection($1) data'
+      return (await tx.query(sql, [JSON.stringify(args)])).rows[0].data
+    })
+  const activate = () =>
+    db.exec(`
+    insert into trivia_private.champion_cards
+      select 'portrait_pangaea','fixture-'||n,case when n<=24 then 'easy' when n<=60 then 'medium' else 'hard' end,
+      'Test question '||n, array['A'||n,'B'||n,'C'||n], 'Explanation '||n from generate_series(1,84) n;
+    select trivia_private.activate_pangaea();`)
+  return { db, query, account, call, activate, apply }
+}

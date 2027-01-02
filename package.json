@@ -25,7 +25,7 @@
     "test:questions": "node scripts/build-question-seed.mjs",
     "test:content": "node scripts/audit-question-bank.mjs",
     "test:daily-hub": "node --test scripts/daily-hub/*.test.mjs",
-    "test:database": "node scripts/database-smoke-test.mjs && node scripts/web-discord-db.mjs",
+    "test:database": "node scripts/database-smoke-test.mjs && node scripts/web-discord-db.mjs && node scripts/champions/test.mjs",
     "test:baseline": "node scripts/supabase-baseline-smoke-test.mjs && node scripts/core-fact-spacing-test.mjs && node scripts/core-fact-spacing-test.mjs --upgrade",
     "test:r5e": "node --test scripts/r5e-diagnostics.mjs scripts/party-eligibility-test.mjs scripts/r5e/clients.test.mjs",
     "test:solo-cron": "node scripts/solo-expiry-cron-test.mjs",

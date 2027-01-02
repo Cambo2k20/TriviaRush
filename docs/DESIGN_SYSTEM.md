@@ -1,5 +1,9 @@
 # Trivia Rush design system
 
+## Champion arena
+
+Show the Geography globe, the mountain portrait and one primary challenge control on the Collection card. Stack the artwork above the controls on phones. Keep health, hearts and the server countdown visible during play. Pair colour with checks, crosses and text. Respect reduced motion. Use the same transparent portrait in My Look and public player rows.
+
 ## Player appearance
 
 Use the equipped banner and [nameplate accent](../nameplates.css) on the [shared profile](../global-player.css), quick card, Showcase and paired Rivalry header. Keep list entries compact. Opening a card preserves its source and returning from a full profile restores the card. Collection can preview these items in My Look and Discover. The website and Discord use the same rule on desktop, tablet and phone.
