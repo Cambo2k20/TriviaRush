@@ -1,6 +1,6 @@
 # Trivia Rush changelog
 
-## Awards · Unreleased
+## Awards · 2 January 2027
 
 Open **Awards** from Account or your profile to see your next trophy, mastery badges, daily goals and global level. Track a private goal, feature three earned trophies and try titles in **Collection → My Look**. Results groups awards from the same game and keeps quick equip available.
 

@@ -1,6 +1,6 @@
 # Trivia Rush decision log
 
-## Awards in the player profile · Unreleased
+## Awards in the player profile · 2 January 2027
 
 Give progress one home and keep appearance changes in Collection. Show suggestions without saving them. Reuse the existing private tracking slot and serialise explicit changes with Collection. The dedicated read avoids settling a character discovery while looking at an award. Keep the detailed celebration optional so a voting deadline or rematch remains reachable.
 
