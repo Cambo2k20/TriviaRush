@@ -1,5 +1,7 @@
 window.R6Config={
   "portraits": [
+    {"id":"portrait_medusa_jade","name":"Jade Viper","collection":"champions","cell":1},
+    {"id":"portrait_medusa_marble","name":"Marble Oracle","collection":"champions","cell":2},
     {"id":"portrait_pangaea","name":"Pangaea","collection":"champions","cell":0},
     {
       "id": "portrait_sir_waddles",

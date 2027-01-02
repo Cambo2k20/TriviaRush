@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
-import { fixture, boss } from './fixture.mjs'
+import { fixture, boss, medusa, marble } from './fixture.mjs'
 
-const { db, query, account, call, activate } = await fixture()
+const { db, query, account, call, activate, activateMedusa, mythology } = await fixture()
 try {
   const me = await account('PlayerOne'),
     other = await account('PlayerTwo'),
@@ -16,7 +16,10 @@ try {
     "insert into trivia_private.collection_progress(player,earned,portrait,tracked,captain) values($1,'{portrait_sir_waddles}','portrait_sir_waddles','portrait_anubis',true)",
     [me],
   )
+  await assert.rejects(db.exec('select trivia_private.activate_medusa()'), /catalogue/)
   await activate()
+  await assert.rejects(db.exec('select trivia_private.activate_medusa()'), /Incomplete Mythology/)
+  assert(!Object.hasOwn((await inv()).counts, medusa))
   await db.exec('set role anon')
   await assert.rejects(query("select public.champion_battle('{}')"), { code: '42501' })
   await db.exec('reset role;set role authenticated')
@@ -24,6 +27,7 @@ try {
     'select * from trivia_private.champion_cards',
     'select * from trivia_private.champion_attempts',
     'select trivia_private.activate_pangaea()',
+    'select trivia_private.activate_medusa()',
   ])
     await assert.rejects(query(sql), { code: '42501' })
   await db.exec('reset role')
@@ -106,6 +110,47 @@ try {
     )
   }
   assert(!(await call(other, 'rush_collection', {})).owned.includes(boss))
+  // An old Medusa portrait must neither disappear nor count as a victory.
+  await query("update trivia_private.collection_progress set earned=array_append(earned,'portrait_medusa') where player=$1", [me])
+  const geo = await rpc('start')
+  await activateMedusa()
+  const battle = (type, args = {}) => rpc(type, { champion: medusa, ...args })
+  const equip = portrait => inv({ action: 'equip', changes: { portrait } })
+  const initial = await inv()
+  assert(initial.owned.includes('portrait_medusa'))
+  assert.equal(initial.worn.portrait, boss)
+  assert(!initial.owned.includes(medusa) && !initial.owned.includes(marble))
+  await assert.rejects(equip(marble), { code: 'PT403' })
+  await assert.rejects(equip(medusa), { code: 'PT403' })
+  await mythology(me, 99)
+  await assert.rejects(battle('start'), { code: 'PT403' })
+  await mythology(me, 100)
+  await assert.rejects(rpc('start', { champion: marble }), { code: 'PT403' })
+  let myth = await battle('start')
+  assert.match(myth.prompt, /^Myth test /)
+  assert.equal(myth.owned, false)
+  assert.equal((await battle('start')).key, myth.key)
+  await assert.rejects(battle('answer', { key: geo.key, slot: 0 }), { code: 'PT409' })
+  assert.equal((await rpc('start')).key, geo.key)
+  for (let round = 0; round < 2; round++) {
+    if (round) myth = await battle('start')
+    assert.equal(myth.owned, !!round)
+    for (let i = 0; i < 4; i++) {
+      const grade = await battle('answer', { key: myth.key, slot: myth.options.findIndex(x => x.startsWith('A')) })
+      if (i < 3) myth = await battle('next', { key: myth.key })
+      else assert.equal(grade.end, 'won')
+    }
+    const reward = await equip(marble)
+    assert.equal(reward.worn.portrait, marble)
+    for (const id of [boss, medusa, marble, 'portrait_medusa']) assert(reward.owned.includes(id))
+    assert.equal(reward.balance, initial.balance)
+    assert.equal(reward.xp.mythology, 100)
+    assert.equal((await equip(medusa)).worn.portrait, medusa)
+    const { earned } = await query('select earned from trivia_private.collection_progress where player=$1', [me])
+    for (const id of [medusa, marble]) assert.equal(earned.filter(v => v === id).length, 1)
+  }
+  const stranger = await call(other, 'rush_collection', {})
+  assert(!stranger.owned.includes(medusa) && !stranger.owned.includes(marble))
   await query('delete from auth.users where id=$1', [me])
   assert.equal((await query('select count(*)::int as total from trivia_private.champion_attempts where player=$1', [me])).total, 0)
   console.log('Champion SQL passed: privacy, eligibility, expiry, rotation, retry, award, rematch and equipment.')

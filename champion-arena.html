@@ -4,12 +4,9 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <meta name="theme-color" content="#0b1025" />
-    <title>Pangaea · Geography Boss Battle · Trivia Rush</title>
+    <title>Boss Battle · Trivia Rush</title>
     <link rel="icon" href="icons/trivia-rush-header-logo.png" />
-    <link rel="preload" as="image" href="art/champions/divide.webp" />
-    <link rel="preload" as="image" href="art/champions/portrait.webp" />
-    <link rel="preload" as="image" href="art/champions/reactions.webp" />
-    <link rel="stylesheet" href="champion-arena.css?v=1" />
+    <link rel="stylesheet" href="champion-arena.css?v=2" />
   </head>
   <body>
     <div class="contours" aria-hidden="true"></div>
@@ -35,7 +32,7 @@
           </button>
         </nav>
       </header>
-      <section class="theatre" aria-label="Pangaea's arena">
+      <section class="theatre" aria-label="Champion arena">
         <div id="stage">
           <div id="land">
             <div id="water"></div>
@@ -45,13 +42,13 @@
           <div id="rays"></div>
           <div id="champ">
             <div class="seal"><div class="rim"></div></div>
-            <div id="face" role="img" aria-label="Pangaea" data-face="base"><div></div></div>
+            <div id="face" role="img" aria-label="Champion" data-face="base"><div></div></div>
           </div>
           <canvas id="dust" aria-hidden="true"></canvas>
-          <div class="biome"><img alt="" src="icons/categories/globe.svg" />Geography<span>Lv 2</span></div>
+          <div class="biome"><img alt="" /><b id="topic"></b><span>Lv 2</span></div>
           <div id="hud">
             <div class="stat boss">
-              <div class="statHead">Pangaea <b id="hpLabel"></b></div>
+              <div class="statHead"><span id="bossName"></span> <b id="hpLabel"></b></div>
               <div id="hp" class="segments"></div>
             </div>
             <div class="stat lives">
@@ -65,12 +62,12 @@
         <div id="panel"></div>
       </section>
       <div class="lower">
-        <span><span data-icon="lock"></span>Geography champion</span>
+        <span><span data-icon="lock"></span><b id="categoryName"></b> champion</span>
         <button data-act="goal" id="goals" aria-label="Collection progress"></button>
         <span id="key"></span>
       </div>
     </main>
     <dialog id="modal" aria-labelledby="modalTitle"></dialog>
-    <script src="champion-arena.js?v=1"></script>
+    <script src="champion-arena.js?v=2"></script>
   </body>
 </html>

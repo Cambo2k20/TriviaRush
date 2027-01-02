@@ -1,13 +1,14 @@
 import assert from 'node:assert/strict'
-import { fixture, boss } from './fixture.mjs'
+import { fixture, boss, medusa, marble } from './fixture.mjs'
 
 // Real collection, RPC definitions and arena against throwaway accounts and synthetic cards.
 export async function checkChampions(browser, installFixture, origin) {
-  const { db, account, activate, call } = await fixture()
+  const { db, account, activate, activateMedusa, mythology, call } = await fixture()
   try {
     await activate()
     for (const width of [1280, 390]) {
       const me = await account('Atlas' + width, width === 390 ? 99 : 100)
+      if (width === 390) await mythology(me, 99)
       const page = await browser.newPage({ viewport: { width, height: 820 }, serviceWorkers: 'block' })
       try {
         await installFixture(page)
@@ -27,17 +28,32 @@ export async function checkChampions(browser, installFixture, origin) {
             .first()
             .click()
         await click('tab:champions')
-        await col.locator('.championCard').waitFor()
-        if (width === 390) {
-          await col.getByText('99 / 100 XP').waitFor()
-          assert.equal(await col.locator('[data-act="duelBoss"]').count(), 0)
-          await db.query('update public.player_category_progress set xp=100,level=2 where player_id=$1', [me])
+        // First visit before the second bank is active still has one card.
+        if (width === 1280) {
+          await col.locator('.championCard').waitFor()
+          assert.equal(await col.locator('.championCard').count(), 1)
+          await activateMedusa()
+          await mythology(me, 99)
           await page.reload()
           await page.locator('#globalPlayerProfile .rush-player-title').waitFor()
           await page.locator('#globalShopButton').click()
           await click('tab:champions')
         }
-        await click('duelBoss')
+        const gorgon = col.locator('[data-boss="mythology"]')
+        await gorgon.getByText('99 / 100 XP').waitFor()
+        assert.equal(await col.locator('.championCard').count(), 2)
+        assert.equal(await gorgon.locator('[data-act^="duelBoss:"]').count(), 0)
+        assert.equal(await gorgon.locator('[data-act="bossMastery:mythology"]').count(), 1)
+        if (width === 390) {
+          await col.locator('[data-boss="geography"]').getByText('99 / 100 XP').waitFor()
+          assert.equal(await col.locator('[data-act^="duelBoss:"]').count(), 0)
+          await db.query("update public.player_category_progress set xp=100,level=2 where player_id=$1 and category_id='geography'", [me])
+          await page.reload()
+          await page.locator('#globalPlayerProfile .rush-player-title').waitFor()
+          await page.locator('#globalShopButton').click()
+          await click('tab:champions')
+        }
+        await click('duelBoss:' + boss)
         const arena = col.frameLocator('#championArena iframe')
         const press = (key) =>
           arena
@@ -60,11 +76,56 @@ export async function checkChampions(browser, installFixture, origin) {
         await click('tab:look')
         await col.locator('.lookPane').waitFor()
         assert(await col.locator('.portrait[style*="champions/portrait.webp"]').count())
+        await mythology(me, 100)
+        await page.reload()
+        await page.locator('#globalPlayerProfile .rush-player-title').waitFor()
+        await page.locator('#globalShopButton').click()
+        await click('tab:champions')
+        await gorgon.locator('button[aria-pressed="true"][aria-label="Jade Viper"]').waitFor()
+        // The appearance must not grant another draw or restart the clock.
+        await click('duelBoss:' + medusa)
+        await press('start')
+        await arena.locator('.answerBox:enabled').first().waitFor()
+        const firstTurn = await call(me, 'champion_battle', { champion: medusa, type: 'start' })
+        await press('pause')
+        await arena.locator('#modal [data-act="home"]').click()
+        await click('bossStyle:' + marble)
+        assert.match(await gorgon.locator('.championView > img').getAttribute('src'), /medusa-marble.webp/)
+        await click('duelBoss:' + medusa)
+        await arena.getByRole('heading', { name: 'Medusa' }).waitFor()
+        assert.match(await arena.locator('#goals').innerText(), /1 \/ 2/)
+        assert.match(await arena.locator('#face').getAttribute('aria-label'), /Marble Oracle/)
+        await press('start')
+        await arena.locator('.answerBox:enabled').first().waitFor()
+        const resumed = await call(me, 'champion_battle', { champion: medusa, type: 'start' })
+        assert.equal(resumed.key, firstTurn.key)
+        assert(resumed.remaining < firstTurn.remaining)
+        assert.equal(await arena.locator('#ask').innerText(), firstTurn.prompt)
+        for (let i = 0; i < 4; i++) {
+          await arena.locator('.answerBox:enabled').first().waitFor()
+          assert.match(await arena.locator('#ask').innerText(), /Myth test/)
+          await arena.locator('.answerBox').filter({ hasText: /A\d+$/ }).click()
+          await press('next')
+        }
+        await arena.getByText('Medusa unlocked!').waitFor()
+        assert.match(await arena.locator('#goals').textContent(), /2 \/ 2/)
+        await press('equip')
+        await press('home')
+        await gorgon.getByText('Equipped', { exact: true }).waitFor()
+        assert.equal((await call(me, 'rush_collection', {})).worn.portrait, marble)
+        await click('tab:look')
+        await col.locator('.lookPane .marbleOracle').first().waitFor()
+        await click('tab:champions')
+        await click('bossStyle:' + medusa)
+        await click('wearBoss:' + medusa)
+        await gorgon.getByText('Equipped', { exact: true }).waitFor()
+        assert.equal((await call(me, 'rush_collection', {})).worn.portrait, medusa)
+        assert(await col.locator('.championPage').evaluate(el => el.scrollWidth <= el.clientWidth + 1))
       } finally {
         await page.close()
       }
     }
-    console.log('PASS Geography champion in desktop and phone layouts')
+    console.log('PASS Geography and Mythology champions in desktop and phone layouts')
   } finally {
     await db.close()
   }

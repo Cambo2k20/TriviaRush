@@ -1,6 +1,10 @@
 # Trivia Rush changelog
 
-## Pangaea · pending integration
+## Medusa · pending integration
+
+Challenge Medusa at Mythology Level 2. Pick Jade Viper or Marble Oracle in Champions and win once to collect both portraits. The battle draws from 84 exclusive questions. Switching portraits keeps the same battle and question history.
+
+## Pangaea · 2 January 2027
 
 Challenge the first Geography champion from Collection at Level 2. Win his portrait, equip it on your profile and play again with a rotating set of exclusive questions. Existing owners keep their earlier portraits and purchases.
 

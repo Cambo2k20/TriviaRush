@@ -103,11 +103,14 @@
       retry.onclick = resolve
     })
   }
-  // The server adds this rule only when the complete private bank is available.
-  const champion = Object.hasOwn(user.counts, 'portrait_pangaea') && item('portrait_pangaea')
+  // Battle rules are installed only with complete private banks. A variant isn't a third boss.
+  const champions = ['portrait_pangaea', 'portrait_medusa_jade']
+    .filter(id => Object.hasOwn(user.counts, id)).map(item)
+  const [champion] = champions
+  const marble = Object.hasOwn(user.counts, 'portrait_medusa_marble') && item('portrait_medusa_marble')
   if (champion) {
     const kept = (i) => user.owned.includes(i.id)
-    const roster = [champion, ...people.filter(kept)]
+    const roster = [...champions, ...(marble ? [marble] : []), ...people.filter(kept)]
     people.splice(0, people.length, ...roster)
     ordered.splice(0, ordered.length, ...roster)
     sets.splice(0, sets.length, ...sets.filter(s => user.owned.includes(s.portrait_id)))
@@ -2445,15 +2448,15 @@
   })
 
   const arena = champion && window.createChampions({
-    champion, user, host, btn, ico, render: () => draw(),
+    champions, marble, user, host, btn, ico, render: () => draw(),
     refresh: async () => {
       const before = user.worn
       update(await host.request({}, window))
       settleLook(before)
     },
-    equip: async () => {
+    equip: async id => {
       const before = user.worn
-      await save({ action: 'equip', changes: { portrait: champion.id } })
+      await save({ action: 'equip', changes: { portrait: id } })
       settleLook(before)
     },
   })
@@ -2552,9 +2555,10 @@
   }
   async function route(key, value, el) {
     if (busy || checkout?.pending) return
-    if (arena && key === 'duelBoss') return arena.challenge()
-    if (arena && key === 'wearBoss') return arena.wear()
-    if (arena && key === 'bossMastery') return goTo('mastery', 'geography_2')
+    if (arena && key === 'duelBoss') return arena.challenge(value)
+    if (arena && key === 'wearBoss') return arena.wear(value)
+    if (arena && key === 'bossStyle') return arena.select(value)
+    if (arena && key === 'bossMastery') return goTo('mastery', value + '_2')
     if (arena && key === 'browse' && value === 'characters' && !sets.length) return page('champions')
     if (arena && key === 'tab' && value === 'champions') {
       trail = []
@@ -3054,7 +3058,7 @@
   const previewTitle = item(host.context(window).awardTitle)
   if (previewTitle?.slot === 'title' && own(previewTitle)) {
     putOn(previewTitle, 'title', true)
-  } else if (arena && (entry === 'champions' || entry === 'characters' || (entry === 'look' && !own(champion)))) {
+  } else if (arena && (entry === 'champions' || entry === 'characters' || (entry === 'look' && champions.some(i => !own(i))))) {
     page('champions')
   } else if (['characters', 'items', 'shop'].includes(entry)) {
     ui.page = 'discover'

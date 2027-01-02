@@ -1,8 +1,8 @@
 # Trivia Rush roadmap
 
-## Champions · pending integration
+## Champions · Medusa pending integration
 
-Start with Pangaea in Geography. Verify eligibility, difficulty, repeated attempts and the permanent reward before selecting another champion.
+Pangaea is live in Geography. Verify Medusa’s Mythology difficulty, repeat protection and shared portrait reward on a second device before expanding the roster.
 
 ## [Website Discord sign-in](web-discord.md) · 31 December 2026
 

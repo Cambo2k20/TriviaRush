@@ -1,49 +1,69 @@
 'use strict'
-// Collection owns the account and outfit. The arena receives a turn at a time.
-window.createChampions = ({ champion, user, host, btn, ico, render, refresh, equip }) => {
-  const owned = () => user.owned.includes(champion.id)
-  const wearing = () => user.worn.portrait === champion.id
-  const xp = () => user.xp.geography || 0
+// The selected portrait is presentation only. RPCs always use the champion's canonical ID.
+window.createChampions = ({ champions, marble, user, host, btn, ico, render, refresh, equip }) => {
+  const bosses = champions.map(base => {
+    const medusa = base.category === 'mythology'
+    const portraits = medusa && marble ? [base, marble] : [base]
+    return {
+      id: base.id, category: base.category, portraits,
+      name: medusa ? 'Medusa' : 'Pangaea',
+      topic: medusa ? 'Mythology' : 'Geography',
+      icon: medusa ? 'thunderbolt' : 'globe',
+      selected: portraits.find(p => p.id === user.worn.portrait) || base,
+      owned: () => user.owned.includes(base.id),
+      xp: () => user.xp[base.category] || 0,
+    }
+  })
+  const find = id => bosses.find(b => b.id === id)
   const profile = () => host.navigate('champProfile', window)
   let message = ''
 
-  function view() {
-    const ready = xp() >= 100
-    const status = wearing() ? 'Equipped' : owned() ? 'Collected' : ready ? 'Battle ready' : 'Locked'
-    const hint = owned()
-      ? 'You defeated the Geography champion.'
-      : ready
-        ? 'Defeat Pangaea to unlock his portrait.'
-        : 'Reach Geography Level 2 to challenge Pangaea.'
-    const lobby = host.context(window).lobby
-    const award = !owned()
-      ? ''
-      : wearing()
-        ? btn('tab:look', 'My Look', 'secondary')
-        : btn('wearBoss', 'Equip Pangaea', 'primary')
+  function card(b) {
+    const owned = b.owned()
+    const wearing = user.worn.portrait === b.selected.id
+    const ready = b.xp() >= 100
+    const status = wearing ? 'Equipped' : owned ? 'Collected' : ready ? 'Battle ready' : 'Locked'
+    const variants = b.portraits.length > 1
+    const hint = !ready ? 'Reach ' + b.topic + ' Level 2 to challenge ' + b.name + '.'
+      : owned ? 'You defeated the ' + b.topic + ' champion.'
+      : 'Defeat ' + b.name + ' to unlock ' + (variants ? 'both portraits.' : 'his portrait.')
+    const award = !owned ? '' : wearing ? btn('tab:look', 'My Look', 'secondary')
+      : btn('wearBoss:' + b.id, 'Equip ' + b.selected.name, 'primary')
     const action = !ready
-      ? btn('bossMastery', 'View mastery ' + ico('next'), 'secondary')
-      : lobby
+      ? btn('bossMastery:' + b.category, 'View mastery ' + ico('next'), 'secondary')
+      : host.context(window).lobby
         ? '<p>Leave your Party to start a battle.</p>'
-        : btn(
-            'duelBoss',
-            '<img alt="" src="icons/navigation/duels.svg">' + (owned() ? 'Rematch' : 'Challenge Pangaea'),
-            owned() ? 'secondary' : 'primary',
-          )
-    return `<main class="championPage">
-      <article class="championCard">
-        <div class="championView">
-          <img src="art/champions/portrait.webp" alt="Pangaea">
-          <span>${owned() ? ico('check') : !ready ? ico('lock') : ''}${status}</span>
+        : btn('duelBoss:' + b.id, '<img alt="" src="icons/navigation/duels.svg">' +
+            (owned ? 'Rematch' : 'Challenge'), owned ? 'secondary' : 'primary',
+            (owned ? 'Rematch ' : 'Challenge ') + b.name)
+    const picker = variants ? '<div class="bossStyles" role="group" aria-label="Medusa portrait">' +
+      b.portraits.map(p => btn('bossStyle:' + p.id,
+        '<img alt="" src="art/champions/' + (p === marble ? 'medusa-marble-small.webp' : p.image) + '">' + p.name,
+        'bossStyle', p.name, p === b.selected)).join('') + '</div>' : ''
+    return `<article class="championCard" data-boss="${b.category}" aria-label="${b.name}">
+      <div class="championView">
+        <img src="art/champions/${b.selected.image}" alt="${b.name}${variants ? ' · ' + b.selected.name : ''}">
+        <span>${owned ? ico('check') : !ready ? ico('lock') : ''}${status}</span>
+        ${picker}
+      </div>
+      <section>
+        <div class="championBio">
+          <div class="championRole"><img src="icons/categories/${b.icon}.svg" alt="">${b.topic} champion</div>
+          <h2>${b.name}</h2><p>${hint}</p>
+          ${ready ? '' : '<div class="championProgress"><progress aria-label="' + b.topic + ' XP" max="100" value="' + b.xp() + '"></progress>' + b.xp() + ' / 100 XP</div>'}
         </div>
-        <section>
-          <div class="championRole"><img src="icons/categories/globe.svg" alt="">Geography champion</div>
-          <h2>Pangaea</h2><p>${hint}</p>
-          ${ready ? '' : '<div class="championProgress"><progress aria-label="Geography XP" max="100" value="' + xp() + '"></progress>' + xp() + ' / 100 XP</div>'}
-          <div class="championControls">${award}${action}</div>
-          ${message ? '<p role="alert">' + message + '</p>' : ''}
-        </section>
-      </article>
+        <div class="championControls">${award}${action}</div>
+      </section>
+    </article>`
+  }
+
+  function view() {
+    const multi = bosses.length > 1
+    const n = bosses.filter(b => b.owned()).length
+    return `<main class="championPage">
+      <div class="championGrid${multi ? ' pair' : ''}">${bosses.map(card).join('')}</div>
+      ${message ? '<p role="alert">' + message + '</p>' : ''}
+      ${multi ? '<div class="championTotal">Champion collection <strong>' + n + ' / ' + bosses.length + ' collected</strong></div>' : ''}
       <div class="championStats">
         <div><strong>6 boss health</strong>Two hits in a row deal bonus damage.</div>
         <div><strong>3 hearts</strong>Lose one for a miss or timeout.</div>
@@ -52,9 +72,19 @@ window.createChampions = ({ champion, user, host, btn, ico, render, refresh, equ
     </main>`
   }
 
-  async function wear() {
+  function select(id) {
+    const b = bosses.find(b => b.portraits.some(p => p.id === id))
+    if (!b || window.championBattle) return
+    b.selected = b.portraits.find(p => p.id === id)
+    render()
+    document.querySelector('[data-act="bossStyle:' + id + '"]')?.focus({ preventScroll: true })
+  }
+
+  async function wear(id) {
+    const b = find(id)
+    if (!b?.owned()) return
     try {
-      await equip()
+      await equip(b.selected.id)
       message = ''
     } catch {
       message = 'Couldn’t confirm your look. Reopen Collection to check it.'
@@ -62,16 +92,18 @@ window.createChampions = ({ champion, user, host, btn, ico, render, refresh, equ
     render()
   }
 
-  function challenge() {
-    if (xp() < 100 || host.context(window).lobby || window.championBattle) return
+  function challenge(id) {
+    const b = find(id)
+    if (!b || b.xp() < 100 || host.context(window).lobby || window.championBattle) return
+    const portrait = b.selected
     const dialog = document.createElement('dialog')
     const frame = document.createElement('iframe')
     dialog.id = 'championArena'
-    dialog.setAttribute('aria-label', 'Geography boss battle')
-    frame.title = 'Pangaea’s arena'
-    frame.src = 'champion-arena.html?v=1'
-    dialog.addEventListener('cancel', (e) => e.preventDefault())
-    let won = owned()
+    dialog.setAttribute('aria-label', b.topic + ' boss battle')
+    frame.title = b.name + '’s arena'
+    frame.src = 'champion-arena.html?v=2'
+    dialog.addEventListener('cancel', e => e.preventDefault())
+    let won = b.owned()
     async function exit(toProfile = false) {
       if (!dialog.open) return
       dialog.close()
@@ -85,23 +117,23 @@ window.createChampions = ({ champion, user, host, btn, ico, render, refresh, equ
         message = 'Couldn’t refresh your collection. Reopen it to check your progress.'
       }
       render()
-      document.querySelector('[data-act="duelBoss"]')?.focus({ preventScroll: true })
+      document.querySelector('[data-act="duelBoss:' + id + '"]')?.focus({ preventScroll: true })
     }
     window.championBattle = {
+      name: b.name, topic: b.topic, icon: b.icon, portrait: portrait.name, image: portrait.image,
       audible: parent.document.querySelector('#soundToggle')?.getAttribute('aria-pressed') !== 'false',
       won: () => won,
-      count: () => Number(won),
-      isEquipped: wearing,
-      call: (args) => host.battle({ ...args, champion: champion.id }, window),
-      recruit: () => {
-        won = true
-      },
+      count: () => bosses.filter(other => other === b ? won : other.owned()).length,
+      total: bosses.length,
+      isEquipped: () => user.worn.portrait === portrait.id,
+      call: args => host.battle({ ...args, champion: b.id }, window),
+      recruit: () => { won = true },
       display: () => exit(),
       profile: () => exit(true),
       equip: async () => {
         try {
           await refresh()
-          await equip()
+          await equip(portrait.id)
           return true
         } catch {
           const button = frame.contentDocument.querySelector('[data-act="equip"]')
@@ -118,5 +150,5 @@ window.createChampions = ({ champion, user, host, btn, ico, render, refresh, equ
     document.body.append(dialog)
     dialog.showModal()
   }
-  return { view, challenge, wear, profile }
+  return { view, challenge, wear, select }
 }

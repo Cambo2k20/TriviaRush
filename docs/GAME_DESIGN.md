@@ -2,7 +2,7 @@
 
 ## Category champions
 
-After [activation](champions.md), reach 100 Geography XP to challenge Pangaea in Collection. Win within seven questions to earn his portrait. Each answer has 15 seconds. Three misses end the battle. Hits deal one damage and every second consecutive hit deals two. Pangaea has six health. Rematches leave coins and XP unchanged.
+After [activation](champions.md), reach Level 2 (100 XP) in Geography to challenge Pangaea or Mythology to challenge Medusa in Collection. Win within seven questions to collect the champion. One Medusa win grants both Jade Viper and Marble Oracle. Each answer has 15 seconds. Three misses end the battle. Hits deal one damage and every second consecutive hit deals two. Each champion has six health. Rematches leave coins and XP unchanged.
 
 ## One player across Discord and the web
 
@@ -91,7 +91,7 @@ Select a name in rankings, Friends or the Party lobby for a quick card. It prese
 
 ## Shop and collection
 
-Open **Collection** from the header, Party lobby or **Account → Rush Coins**. Before champion activation, with no items yet, **Discover** offers a free character goal. Once active, **Champions** opens first until you earn Pangaea. Returning owners start on **My Look**. Select a slot to preview a change, compare with your equipped look, undo a change or discard the draft. Preview scenes include the profile, lobby, scoreboard, answer, entrance and victory.
+Open **Collection** from the header, Party lobby or **Account → Rush Coins**. Before champion activation, with no items yet, **Discover** offers a free character goal. Once active, **Champions** opens first until you earn every active champion. Players with the complete roster start on **My Look**. Select a slot to preview a change, compare with your equipped look, undo a change or discard the draft. Preview scenes include the profile, lobby, scoreboard, answer, entrance and victory.
 
 **Discover → For you** suggests goals and matching pieces. Browse **Characters** to inspect a set or track an unlock. **All items** lets you search and filter individual cosmetics. The game checks eligibility when you open a challenge. You must leave a Party before switching modes.
 

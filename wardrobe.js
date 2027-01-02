@@ -2422,7 +2422,10 @@ const scenery=document.createElement("style");
 scenery.textContent=Object.keys(palettes).map(k=>`[data-sky="${k}"]{background-image:url("data:image/svg+xml,${encodeURIComponent(landscape(k))}");--accent:${accent(k)}}`).join("");
 document.head.append(scenery);
 function portrait(p,cl=""){
- if(p?.source==="battle")return `<span aria-hidden="true" class="portrait ${cl}" style="background:url(art/champions/portrait.webp) center/contain no-repeat"></span>`;
+ if(p?.source==="battle"){
+  if(p.id==="portrait_medusa_marble")return `<span aria-hidden="true" class="portrait marbleOracle ${cl}"></span>`;
+  return `<span aria-hidden="true" class="portrait ${cl}" style="background:url(art/champions/${p.image}) center/contain no-repeat"></span>`;
+ }
  if(!p)return `<span class="portrait initials ${cl}" aria-hidden="true">${esc(Array.from(alias).slice(0,2).join("").toUpperCase())}</span>`;
  return `<span aria-hidden="true" class="portrait ${cl}" data-sheet="${p.collection}" style="background-position:${p.cell%3*50}% ${Math.floor(p.cell/3)*100}%"></span>`;
 }
@@ -2465,10 +2468,18 @@ const everything=[...people,...goods,...DB.basics,...DB.legacy,...titles];
 const index=new Map(everything.map(i=>[i.id,i]));
 // A public profile can display an earned champion without loading the owner's private collection.
 index.set("portrait_pangaea",{
- id:"portrait_pangaea",name:"Pangaea",category:"geography",slot:"portrait",collection:"champions",
+ id:"portrait_pangaea",name:"Pangaea",image:"portrait.webp",category:"geography",slot:"portrait",collection:"champions",
  goal:"Reach Geography Level 2 and defeat Pangaea in a boss battle.",achievement:"Geography champion",
  rarity:"Champion",source:"battle",purchasable:false,rule:{kind:"battle"}
 });
+for(const [skin,name] of [["jade","Jade Viper"],["marble","Marble Oracle"]]){
+ const id="portrait_medusa_"+skin;
+ index.set(id,{
+  id,name,category:"mythology",image:"medusa-"+skin+".webp",slot:"portrait",collection:"champions",
+  goal:"Reach Mythology Level 2 and defeat Medusa to unlock both portraits.",achievement:"Mythology champion",
+  rarity:"Champion",source:"battle",purchasable:false,rule:{kind:"battle"}
+ });
+}
 const item=id=>index.get(id);
 const suit=id=>sets.find(c=>c.portrait_id===id);
 const bySlot=(c,slot)=>c?.pieces.find(i=>i.slot===slot);
