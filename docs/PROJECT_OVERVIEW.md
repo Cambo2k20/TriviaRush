@@ -2,7 +2,7 @@
 
 ## Category champions
 
-[Geography champion](champions.md) adds an authenticated battle and permanent portrait to Collection. Its private bank has a separate activation step.
+[Champions](champions.md) brings Pangaea (Geography) and Medusa (Mythology) to Collection. Each champion has an authenticated battle, permanent rewards and a separately activated question bank.
 
 ## Website Discord sign-in
 

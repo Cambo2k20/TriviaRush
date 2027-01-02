@@ -4,6 +4,10 @@
 
 Keep private code admission separate from verified Discord server membership. Only new eligible games enter the shared weekly boards. Show aggregate wins and equipped looks under current aliases. The initial rules require at least three active players who each answer at least half the questions. The first three qualifying finishes per group count each UTC day. This limits repeated easy wins and preserves two-player casual games. The values remain open to playtesting. See [private parties](private-parties.md).
 
+## Champion variants · 2 January 2027
+
+Gate Marble Oracle on Mythology Level 5 and a separate 6/7 quiz. Level 5 alone grants access to the quiz. Each challenge has independent timing, rotation and permanent ownership. Both use Medusa’s private bank and share one collection slot. Keep the retired Medusa and its purchases intact.
+
 ## Champion ownership · 2 January 2027
 
 Use the existing earned portrait inventory and equipment checks. Only a server-graded win grants a champion. Keep the exclusive bank and per-account rotation private. Enable the new catalogue only with a complete import. Preserve earned items when retiring milestone-based acquisition.

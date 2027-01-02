@@ -435,6 +435,14 @@ h3 {
   color: var(--red);
   margin-top: -3px;
 }
+#hearts.target {
+  gap: 4px;
+  margin-top: 0;
+}
+.quiz .lives .statHead b,
+.quiz .basics > div:nth-child(2) svg,
+.quiz .guidance:nth-child(2) svg { color: var(--aqua); }
+.target .on { background: #3ee7db; box-shadow: inset 0 -2px #209d9b; }
 #hearts .off {
   color: #475579;
 }
@@ -1711,4 +1719,22 @@ dialog hr {
   .resControls button {
     width: 100%;
   }
+}
+
+body.temple {
+  background: radial-gradient(ellipse at 50% 26%, #302762 0%, #151940 47%, #0b1025 80%);
+}
+.temple #land { background-image: url(art/champions/medusa-temple.webp); }
+.temple #face { filter: drop-shadow(0 5px 6px #20123842); }
+.temple #face[data-mood='shock'] { filter: brightness(1.18) saturate(.8); }
+.temple #face[data-mood='laugh'] { filter: contrast(1.06); }
+.temple #face[data-mood='grit'] { filter: saturate(1.14); }
+.temple .floorShade { bottom: 11%; width: 33%; }
+@media (max-width: 570px) {
+  .temple #land { background-size: 108% 100%; }
+  .temple .biome { padding-right: 7px; }
+}
+@media (min-width: 367px) and (max-width: 570px) and (min-height: 780px) {
+  .temple #arena[data-phase='intro'] #stage { height: clamp(248px, 31svh, 286px); --size: 69%; }
+  .temple #arena:is([data-phase='playing'], [data-phase='feedback']) #stage { height: clamp(220px, 29svh, 263px); --size: 68%; }
 }

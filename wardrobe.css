@@ -1090,3 +1090,16 @@ button>.cash .coin{flex:none}
  .app .infoBox h2{font-size:clamp(1.6rem,4vw,2.6rem)}
  .app .infoBox .goal{margin-block:9px}
 }
+
+/* Size the fracture to the actual portrait, including profile and My Look previews. */
+.portrait.marbleOracle { container-type: inline-size; }
+.portrait.marbleOracle::after {
+  content: "";
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: url(art/champions/medusa-marble.webp) center / contain no-repeat;
+}
+@container (max-width: 64px) {
+  .portrait.marbleOracle::after { background-image: url(art/champions/medusa-marble-small.webp); }
+}

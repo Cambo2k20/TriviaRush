@@ -91,3 +91,5 @@
  [data-rush-banner][data-sky]{background-size:cover;background-position:center}
 
 [data-portrait="portrait_pangaea"]{background:url(art/champions/portrait.webp) center/contain no-repeat!important;color:transparent!important}
+[data-portrait="portrait_medusa_jade"]{background:url(art/champions/medusa-jade.webp) center/contain no-repeat!important;color:transparent!important}
+[data-portrait="portrait_medusa_marble"]{background:url(art/champions/medusa-marble-small.webp) center/contain no-repeat!important;color:transparent!important}

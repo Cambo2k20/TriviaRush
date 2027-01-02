@@ -51,7 +51,7 @@ body:has(#championArena[open]) {
   object-position: bottom;
   filter: drop-shadow(0 5px 0 #04123544);
 }
-.championView span {
+.championView > span {
   display: flex;
   align-items: center;
   position: absolute;
@@ -171,7 +171,7 @@ body:has(#championArena[open]) {
   .championView {
     min-height: clamp(170px, 51vw, 255px);
   }
-  .championView span {
+  .championView > span {
     font-size: 0.73rem;
     top: 9px;
     left: 9px;
@@ -210,4 +210,100 @@ body:has(#championArena[open]) {
   .championStats strong {
     font-size: 1.08rem;
   }
+}
+
+.championGrid.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+.pair .championCard {
+  grid-template-columns: 1fr;
+  grid-template-rows: auto 1fr;
+}
+.pair .championView {
+  min-height: clamp(245px, min(28vw, 42svh), 340px);
+  background-size: 116% 100%;
+  border-bottom: 1px solid #ffffff24;
+}
+.pair [data-boss='mythology'] .championView {
+  background-image: url(art/champions/medusa-temple.webp);
+}
+.pair [data-boss='mythology'] .championView > img {
+  height: 74%;
+  bottom: 19%;
+}
+.pair .championCard section {
+  display: flex;
+  align-self: stretch;
+  flex-direction: column;
+  gap: 15px;
+  padding: 18px 22px 22px;
+}
+.pair .championCard h2 {
+  font-size: clamp(2.1rem, 3.3vw, 2.75rem);
+  margin: 4px 0;
+}
+.pair .championCard p { font-size: .89rem; }
+.pair .championControls { margin-top: auto; }
+.pair .championControls button { min-height: 46px; font-size: .98rem; }
+.pair .championRole { font-size: .83rem; gap: 7px; }
+.pair .championRole img { width: 23px; height: 23px; }
+.championTotal {
+  display: flex;
+  justify-content: space-between;
+  margin: 22px 6px 0;
+  font-weight: 700;
+  font-size: .94rem;
+}
+.championTotal strong { color: #3ee7db; }
+.bossStyles {
+  position: absolute;
+  bottom: 10px;
+  left: 0;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+}
+.bossStyles .bossStyle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 13px;
+  min-height: 44px;
+  padding: 4px 10px 4px 6px;
+  color: #e3eaff;
+  font-size: .79rem;
+  font-weight: 750;
+  background: #0b1434f5;
+  border: 1px solid #8b95bf;
+}
+.bossStyle span { text-align: left; line-height: 1.15; }
+.bossStyle small { display: block; font-weight: 600; margin-top: 2px; }
+.bossStyle img { width: 32px; height: 32px; object-fit: contain; }
+.bossStyles .bossStyle[aria-pressed='true'] {
+  color: #68fff1;
+  border-color: #3ee7db;
+  box-shadow: inset 0 0 0 1px #3ee7db;
+}
+.bossStyles .bossStyle:last-child[aria-pressed='true'] {
+  color: #ffe292;
+  border-color: #ffd54a;
+  box-shadow: inset 0 0 0 1px #ffd54a;
+}
+@media (max-width: 760px) {
+  .championGrid.pair { grid-template-columns: 1fr; gap: 15px; }
+  .pair .championView { min-height: clamp(161px, 45vw, 245px); }
+  .pair [data-boss='mythology'] .championView { min-height: clamp(208px, 58vw, 290px); }
+  .pair [data-boss='mythology'] .championView > img { height: 68%; bottom: 25%; }
+  .pair .championCard section { text-align: left; padding: 12px 14px 15px; gap: 10px; }
+  .pair .championRole { justify-content: flex-start; font-size: .76rem; }
+  .pair .championRole img { width: 19px; height: 19px; }
+  .pair .championCard p { font-size: .82rem; }
+  .pair .championCard h2 { font-size: 2rem; }
+  .pair .championProgress { margin-top: 8px; }
+  .championTotal { font-size: .82rem; }
+  .bossStyles { bottom: 7px; }
+  .bossStyles .bossStyle { font-size: .73rem; padding-right: 8px; gap: 4px; }
 }

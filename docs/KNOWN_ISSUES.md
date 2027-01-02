@@ -4,9 +4,9 @@
 
 The test client simulates the Discord SDK. Verify native mobile and desktop code entry, clipboard fallback, simultaneous rematch votes, server return and the separate browser player on real devices. The daily group limit does not detect one person controlling several active accounts or cycling through different groups.
 
-## Geography champion
+## Champion battles
 
-[Release checks](champions.md) still need a real Activity, a second signed-in device and a hosted database after approval. Verify clock behaviour under network delay and confirm old clients refresh after activation.
+[Medusa release checks](champions.md) still need a real Activity, a second signed-in device and a hosted database after approval. Verify clock behaviour under network delay and confirm old clients refresh after activation.
 
 ## Website Discord sign-in
 

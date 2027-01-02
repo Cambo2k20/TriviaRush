@@ -11,6 +11,48 @@
     location.replace('./')
     return
   }
+  const { name, topic, portrait, total, quiz } = roster
+  const medusa = topic === 'Mythology'
+  const voice = medusa ? {
+    intro: quiz ? 'A single slip, I can forgive.' : 'Go on. Look me in the eye.',
+    win: 'You didn’t blink. Impressive.',
+    loss: 'I have just the spot for a new statue.',
+    miss: ['Don’t look away.', 'Feeling a little stiff?', 'My garden could use another statue.'],
+    hurt: 'You’re making me crack.',
+    double: 'Two hits? My snakes are rattled.',
+    hit: ['A clever answer.', 'A solid hit.', 'You saw through me.'],
+  } : {
+    intro: 'Back in my day, we only had one continent.',
+    win: 'You’ve moved mountains. I respect that.',
+    loss: 'Perhaps you should consult an atlas.',
+    miss: ['Lost already?', 'Taken a wrong turn?', 'I could lend you a compass.'],
+    hurt: 'I’m starting to feel the pressure.',
+    double: 'That shook the foundations.',
+    hit: ['You know your way around.', 'A solid hit.', 'You found a fault line.'],
+  }
+  document.title = name + ' · ' + topic + (quiz ? ' Quiz' : ' Boss Battle') + ' · Trivia Rush'
+  document.querySelector('.theatre').setAttribute('aria-label', name + '’s arena')
+  document.querySelector('.biome img').src = 'icons/categories/' + roster.icon + '.svg'
+  el('topic').textContent = el('categoryName').textContent = topic
+  el('bossName').textContent = quiz ? 'Score' : name
+  if (quiz) {
+    document.querySelector('.biome span').textContent = 'Lv 5'
+    document.querySelector('.bread').lastChild.textContent = 'Variant quiz'
+    document.body.classList.add('quiz')
+    el('pause').setAttribute('aria-label', 'Leave quiz')
+    document.querySelector('.lives .statHead').firstChild.textContent = 'Target '
+    el('lifeLabel').textContent = '6/7'
+    el('hearts').className = 'segments target'
+    el('hearts').innerHTML = segments(6, 7)
+  }
+  boss.setAttribute('aria-label', medusa && !quiz ? name + ' · ' + portrait : name)
+  if (medusa) {
+    document.body.classList.add('temple')
+    boss.style.backgroundImage = 'url(art/champions/' + roster.image + ')'
+  } else {
+    const reactions = new Image()
+    reactions.src = 'art/champions/reactions.webp'
+  }
   let waiting = false
   async function request(type, extra = {}) {
     if (waiting) return
@@ -23,7 +65,7 @@
       phase = 'disconnected'
       if (modal.open) modal.close()
       modal.innerHTML =
-        '<h2 id="modalTitle">Battle interrupted</h2><p>Open Champions to check your progress and try again.</p>' +
+        '<h2 id="modalTitle">Challenge interrupted</h2><p>Open Champions to check your progress and try again.</p>' +
         btn('home', 'View champions')
       modal.showModal()
     } finally {
@@ -266,7 +308,8 @@
       )
   }
   function mood(key) {
-    boss.dataset.face = key
+    if (medusa) boss.dataset.mood = key
+    else boss.dataset.face = key
   }
   function impact(hit, damage, finished) {
     clearTimeout(animTimer)
@@ -355,7 +398,11 @@
     '">' +
     Array.from({ length: m }, (_, i) => '<i class="' + (i < n ? 'on' : '') + '"></i>').join('') +
     '</div>'
-  const tutorial = [
+  const tutorial = quiz ? [
+    ['gem', '7 questions', 'Play all seven questions from Medusa’s bank. Three are medium and four are hard.'],
+    ['check', '6 correct to win', 'One point per correct answer. No streak bonuses. You can retry for free.'],
+    ['timer', '15 seconds each', 'A timeout counts as a miss. The clock stops between questions.'],
+  ] : [
     ['clash', '6 boss health', 'Two correct answers in a row deal 1 damage, then 2. Each new pair starts at 1.'],
     ['heart', '3 hearts', 'A miss or timeout costs a heart and resets your streak. You can always retry.'],
     ['timer', '7 questions maximum', 'You have 15 seconds per answer. The clock stops between questions.'],
@@ -368,14 +415,14 @@
     el('how').hidden = fighting
     el('collection').hidden = fighting
     el('goals').hidden = fighting
-    el('goals').innerHTML = icon('grid', 15) + '<b>' + roster.count() + ' / 1</b> collected'
-    el('goals').setAttribute('aria-label', 'Collection progress, ' + roster.count() + ' of 1 collected')
+    el('goals').innerHTML = icon('grid', 15) + '<b>' + roster.count() + ' / ' + total + '</b> collected'
+    el('goals').setAttribute('aria-label', 'Collection progress, ' + roster.count() + ' of ' + total + ' collected')
     el('key').innerHTML = fighting
       ? p === 'playing'
         ? '<kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> Answer &nbsp; <kbd>Esc</kbd> Leave'
         : '<kbd>Enter</kbd> Continue'
       : p === 'intro'
-        ? '<kbd>Enter</kbd> ' + (roster.won() ? 'Rematch' : 'Start battle')
+        ? '<kbd>Enter</kbd> ' + (roster.won() ? 'Rematch' : quiz ? 'Start quiz' : 'Start battle')
         : ''
     el('impact').textContent = ''
     if (!fighting) stage.classList.remove('pressure')
@@ -392,11 +439,11 @@
     mood('base')
     const owned = roster.won()
     panel.innerHTML =
-      '<div class="introRow"><div><div class="eyebrow"><img alt="" src="icons/navigation/duels.svg">Geography champion</div><h1>Pangaea</h1><blockquote>“Back in my day, we only had one continent.”</blockquote></div>' +
+      '<div class="introRow"><div><div class="eyebrow"><img alt="" src="icons/navigation/duels.svg">' + topic + (quiz ? ' · Level 5 quiz' : ' champion') + '</div><h1>' + name + '</h1><blockquote>“' + voice.intro + '”</blockquote></div>' +
       '<div class="invite">' +
-      btn('start', icon('clash', 26) + (owned ? 'Start rematch' : 'Start battle')) +
+      btn('start', icon('clash', 26) + (owned ? 'Start rematch' : quiz ? 'Start quiz' : 'Start battle')) +
       '<p>' +
-      (owned ? 'Portrait collected · Practice battle' : 'Win to unlock Pangaea’s portrait') +
+      (owned ? 'Portrait collected · Practice round' : quiz ? 'Score 6/7 to unlock Marble Oracle' : medusa ? 'Win to unlock Jade Viper' : 'Win to unlock Pangaea’s portrait') +
       '</p></div></div>' +
       '<div class="basics">' +
       tutorial
@@ -407,9 +454,8 @@
             '<div><strong>' +
             title +
             '</strong><small>' +
-            ['Hit twice in a row for bonus damage', 'Miss an answer and lose a heart', '15 seconds per question'][
-              i
-            ] +
+            (quiz ? ['3 medium and 4 hard', 'No streak bonuses', 'Timeouts count as misses']
+              : ['Hit twice in a row for bonus damage', 'Miss an answer and lose a heart', '15 seconds per question'])[i] +
             '</small></div></div>',
         )
         .join('') +
@@ -436,13 +482,18 @@
     window.scrollTo(0, 0)
   }
 
+  function segments(value, length) {
+    return Array.from({ length }, (_, i) => '<i class="' + (i < value ? 'on' : '') + '"></i>').join('')
+  }
   function hud() {
+    if (quiz) {
+      el('hpLabel').textContent = g.correct + '/7'
+      el('hp').innerHTML = segments(g.correct, 7)
+      return
+    }
     el('hpLabel').textContent = g.hp + '/6'
     el('lifeLabel').textContent = g.hearts + '/3'
-    el('hp').innerHTML = Array.from(
-      { length: 6 },
-      (_, i) => '<i class="' + (i < g.hp ? 'on' : '') + '"></i>',
-    ).join('')
+    el('hp').innerHTML = segments(g.hp, 6)
     el('hearts').innerHTML = [0, 1, 2]
       .map((i) => '<span class="' + (i < g.hearts ? '' : 'off') + '">' + icon('heart', 22) + '</span>')
       .join('')
@@ -477,7 +528,7 @@
     g.card.seq = [1, 2, 3]
     g.remaining = card.remaining
     g.at = clock()
-    mood(g.hp <= 3 ? 'grit' : 'base')
+    mood(!quiz && g.hp <= 3 ? 'grit' : 'base')
     hud()
     const c = [card.prompt, ...card.options]
     panel.innerHTML =
@@ -503,7 +554,7 @@
       (g.charged ? 'boost' : '') +
       '">' +
       icon(g.charged ? 'bolt' : 'clash', 19) +
-      (g.charged ? 'Double hit ready · 2 damage' : 'Next hit · 1 damage') +
+      (quiz ? 'Target · 6 correct' : g.charged ? 'Double hit ready · 2 damage' : 'Next hit · 1 damage') +
       '</div><div class="pips" aria-hidden="true">' +
       Array.from(
         { length: 7 },
@@ -540,18 +591,21 @@
     if (win) roster.recruit()
     hud()
     const line = win
-      ? 'You’ve moved mountains. I respect that.'
+      ? voice.win
       : lost
-        ? 'Perhaps you should consult an atlas.'
+        ? voice.loss
         : !hit
-          ? pick(['Lost already?', 'Taken a wrong turn?', 'I could lend you a compass.'])
-          : g.hp <= 2
-            ? 'I’m starting to feel the pressure.'
+          ? pick(voice.miss)
+          : !quiz && g.hp <= 2
+            ? voice.hurt
             : damage === 2
-              ? 'That shook the foundations.'
-              : pick(['You know your way around.', 'A solid hit.', 'You found a fault line.'])
+              ? voice.double
+              : pick(voice.hit)
     say(line)
-    impact(hit, damage, win)
+    if (quiz) {
+      play(hit ? 'correct' : 'miss')
+      mood(hit ? 'grit' : 'laugh')
+    } else impact(hit, damage, win)
     const opts = panel.querySelectorAll('.answerBox')
     opts.forEach((node, n) => {
       node.disabled = true
@@ -567,7 +621,9 @@
     bar.classList.remove('urgent')
     bar.querySelector('.timeLine i').style.transform = 'scaleX(0)'
     bar.querySelector('.clock').textContent = ''
-    const message = hit
+    const message = quiz
+      ? (hit ? 'Correct!' : slot === -1 ? 'Time’s up!' : 'Miss!') + ' · ' + correct + '/7'
+      : hit
       ? (damage === 2 ? 'Double hit!' : 'Correct!') + ' −' + g.lastDamage + ' health'
       : (slot === -1 ? 'Time’s up!' : 'Miss!') + ' −1 heart'
     panel.querySelector('.actionRow').innerHTML =
@@ -602,17 +658,17 @@
       }, 450)
     } else play('miss', 0.83)
     const title = first
-      ? 'Pangaea unlocked!'
+      ? name + ' unlocked!'
       : win
         ? 'Rematch won!'
-        : g.hearts === 0
+        : quiz ? 'Target missed' : g.hearts === 0
           ? 'Out of hearts'
           : 'Out of questions'
-    const quote = win ? 'You’ve moved mountains. I respect that.' : 'Perhaps you should consult an atlas.'
+    const quote = win ? voice.win : voice.loss
     const actions = win
       ? (roster.isEquipped()
           ? '<span class="eq">' + icon('check') + 'Equipped</span>'
-          : btn('equip', icon('user') + 'Equip Pangaea')) + btn('home', 'Collection', 'outline')
+          : btn('equip', icon('user') + 'Equip ' + portrait)) + btn('home', 'Collection', 'outline')
       : btn('start', icon('again') + 'Try again') + btn('home', 'Collection', 'outline')
     const n = roster.count()
     panel.innerHTML =
@@ -620,7 +676,7 @@
       (win ? '' : 'fail') +
       '">' +
       icon(win ? 'gem' : 'clash', 19) +
-      (first ? 'New champion' : win ? 'Victory' : 'Defeat') +
+      (first ? (quiz ? 'New variant' : 'New champion') : win ? 'Victory' : 'Defeat') +
       '</div><h1>' +
       title +
       '</h1><p>“' +
@@ -633,18 +689,18 @@
       ' / ' +
       g.done +
       '</b> correct</span><span><b>' +
-      (win ? g.hearts + ' / 3' : g.hp + ' / 6') +
+      (quiz ? '6 / 7' : win ? g.hearts + ' / 3' : g.hp + ' / 6') +
       '</b> ' +
-      (win ? 'hearts' : 'boss health') +
+      (quiz ? 'target' : win ? 'hearts' : 'boss health') +
       '</span>' +
       (win
         ? '<div class="progressBlock"><div class="progressHead"><span>Champion collection</span><b>' +
           n +
-          ' / 1 collected</b></div>' +
-          counts(n, 1, 'track') +
+          ' / ' + total + ' collected</b></div>' +
+          counts(n, total, 'track') +
           '</div>' +
           btn('start', 'Rematch', 'again')
-        : '<span>Two in a row earn a double hit.</span>') +
+        : quiz ? '<span>One miss allowed. Try again!</span>' : '<span>Two in a row earn a double hit.</span>') +
       '</div></div>'
     if (first) {
       const last = panel.querySelector('.track .on:last-of-type') || panel.querySelectorAll('.track .on')[n - 1]
@@ -663,9 +719,9 @@
       }
       stopAudio()
       modal.innerHTML =
-        '<h2 id="modalTitle">Leave this battle?</h2><p>The 15-second clock keeps running. You can challenge Pangaea again from Champions.</p>' +
+        '<h2 id="modalTitle">Leave this ' + (quiz ? 'quiz' : 'battle') + '?</h2><p>The 15-second clock keeps running. You can challenge ' + name + ' again from Champions.</p>' +
         btn('resume', 'Keep playing') +
-        btn('home', 'Leave battle', 'outline')
+        btn('home', quiz ? 'Leave quiz' : 'Leave battle', 'outline')
     } else if (type === 'help') {
       modal.innerHTML =
         '<h2 id="modalTitle">How to play</h2>' +
@@ -681,17 +737,18 @@
               '</small></div></div>',
           )
           .join('') +
-        '<hr><p>Reach Geography Level 2 at 100 XP, then defeat Pangaea to collect his portrait. Each question comes from a separate Geography bank.</p>' +
+        (quiz ? '<hr><p>Reach Mythology Level 5 at 1,000 XP. Score at least 6/7 to unlock Marble Oracle.</p>'
+          : '<hr><p>Reach ' + topic + ' Level 2 at 100 XP, then defeat ' + name + ' to unlock ' + (medusa ? 'Jade Viper' : 'his portrait') + '. Each question comes from a separate ' + topic + ' bank.</p>') +
         btn('close', 'Got it')
     } else {
       const n = roster.count()
       modal.innerHTML =
         '<h2 id="modalTitle">Champion collection</h2><p>' +
         n +
-        ' of 1 champion collected</p>' +
-        counts(n, 1, 'track') +
+        ' of ' + total + (total === 1 ? ' champion' : ' champions') + ' collected</p>' +
+        counts(n, total, 'track') +
         '<p>' +
-        'Win a category battle to unlock its champion.' +
+        (quiz ? 'Both Medusa portraits count as one champion.' : 'Win a category battle to unlock its champion.') +
         '</p>' +
         btn('home', 'View collection') +
         btn('close', 'Back', 'outline')
@@ -750,7 +807,7 @@
         panel.querySelector('.resControls').innerHTML =
           '<span class="eq" role="status">' +
           icon('check') +
-          'Pangaea equipped</span>' +
+          portrait + ' equipped</span>' +
           btn('profile', 'See my profile', 'outline') +
           btn('home', 'Collection', 'outline')
         break

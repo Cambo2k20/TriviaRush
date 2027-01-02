@@ -1,6 +1,10 @@
 # Trivia Rush changelog
 
-## Pangaea · pending integration
+## Medusa · pending integration
+
+Challenge Medusa at Mythology Level 2. Beat her to earn Jade Viper. At Mythology Level 5, choose Marble Oracle and score at least 6/7 in a harder quiz to collect her variant. Both challenges draw from 84 exclusive questions.
+
+## Pangaea · 2 January 2027
 
 Challenge the first Geography champion from Collection at Level 2. Win his portrait, equip it on your profile and play again with a rotating set of exclusive questions. Existing owners keep their earlier portraits and purchases.
 

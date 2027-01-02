@@ -3,6 +3,8 @@ import { PGlite } from '@electric-sql/pglite'
 import { readFileSync, readdirSync } from 'node:fs'
 
 export const boss = 'portrait_pangaea'
+export const medusa = 'portrait_medusa_jade'
+export const marble = 'portrait_medusa_marble'
 export async function fixture() {
   const db = await PGlite.create()
   const apply = (path) => db.exec(readFileSync(path, 'utf8'))
@@ -38,5 +40,16 @@ export async function fixture() {
       select 'portrait_pangaea','fixture-'||n,case when n<=24 then 'easy' when n<=60 then 'medium' else 'hard' end,
       'Test question '||n, array['A'||n,'B'||n,'C'||n], 'Explanation '||n from generate_series(1,84) n;
     select trivia_private.activate_pangaea();`)
-  return { db, query, account, call, activate, apply }
+  const mythology = (id, xp) => query(
+    "insert into public.player_category_progress(player_id,category_id,xp,level) values($1,'mythology',$2,trivia_private.category_level_for_xp($2)) " +
+    "on conflict(player_id,category_id) do update set xp=excluded.xp,level=excluded.level",
+    [id, xp],
+  )
+  const activateMedusa = () =>
+    db.exec(`
+    insert into trivia_private.champion_cards
+      select 'portrait_medusa_jade','test-'||n,case when n<=24 then 'easy' when n<=60 then 'medium' else 'hard' end,
+      'Myth test '||n, array['A'||n,'B'||n,'C'||n], 'Myth explanation '||n from generate_series(1,84) n;
+    select trivia_private.activate_medusa();`)
+  return { db, query, account, call, activate, activateMedusa, mythology, apply }
 }
