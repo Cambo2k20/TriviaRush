@@ -89,3 +89,5 @@
  #rushCollection iframe{display:block;width:100%;height:100%;border:none}
  [data-rush-frame]>.rim{position:absolute;inset:-9%;width:118%;height:118%;pointer-events:none}
  [data-rush-banner][data-sky]{background-size:cover;background-position:center}
+
+[data-portrait="portrait_pangaea"]{background:url(art/champions/portrait.webp) center/contain no-repeat!important;color:transparent!important}

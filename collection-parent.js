@@ -2,7 +2,7 @@
 (()=>{
  let current=null
  let finalState=null
- const wardrobeUrl=new URL('wardrobe.html?v=7',document.currentScript?.src||location.href)
+ const wardrobeUrl=new URL('wardrobe.html?v=8',document.currentScript?.src||location.href)
  const request=args=>Promise.resolve(window.triviaRushSupabaseClient.rpc('rush_collection',{p_args:args}))
  function results(d){
    if(!['estimate_final','final'].includes(d.phase)||!d.players.some(p=>p.seat===d.me&&p.playing)){
@@ -106,6 +106,11 @@
  // or start a match. A player in a Party stays in that Party until they leave it.
  function navigate(where,source,id){
    if(!activeFrame(source))return false
+   if(where==='champProfile'&&!current.parent){
+     close()
+     byId('globalPlayerProfile')?.click()
+     return true
+   }
    if(where==='back'){close(true);return true}
    if(where==='equipped'&&current.journey){close(true,true);return true}
    if(['achievements','mastery'].includes(where)){
@@ -142,7 +147,7 @@
    dialog.id='rushCollection'
    dialog.setAttribute('aria-label','Rush Collection')
    const frame=document.createElement('iframe')
-   frame.title='Collection · My Look and Discover'
+   frame.title='Collection · My Look, Champions and Discover'
    frame.src=new URL('#'+tab,wardrobeUrl).href
    dialog.append(frame)
    document.body.append(dialog)
@@ -154,6 +159,13 @@
   },
   parent:()=>current?.parent,
   isOpen:()=>!!current,
+  async battle(args,source){
+   if(!activeFrame(source)||context(source).lobby)throw Error('Battle unavailable')
+   const active=current
+   const {data,error}=await window.triviaRushSupabaseClient.rpc('champion_battle',{p_args:args})
+   if(active!==current||!activeFrame(source)||error||!data)throw Error('Battle interrupted')
+   return data
+  },
   closeGlobal:()=>{if(current&&!current.parent)close()},
   async request(args,source){
    const active=current

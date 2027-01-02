@@ -1,5 +1,9 @@
 # Trivia Rush changelog
 
+## Pangaea · pending integration
+
+Challenge the first Geography champion from Collection at Level 2. Win his portrait, equip it on your profile and play again with a rotating set of exclusive questions. Existing owners keep their earlier portraits and purchases.
+
 ## Awards · 2 January 2027
 
 Open **Awards** from Account or your profile to see your next trophy, mastery badges, daily goals and global level. Track a private goal, feature three earned trophies and try titles in **Collection → My Look**. Results groups awards from the same game and keeps quick equip available.

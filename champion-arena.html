@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#0b1025" />
+    <title>Pangaea · Geography Boss Battle · Trivia Rush</title>
+    <link rel="icon" href="icons/trivia-rush-header-logo.png" />
+    <link rel="preload" as="image" href="art/champions/divide.webp" />
+    <link rel="preload" as="image" href="art/champions/portrait.webp" />
+    <link rel="preload" as="image" href="art/champions/reactions.webp" />
+    <link rel="stylesheet" href="champion-arena.css?v=1" />
+  </head>
+  <body>
+    <div class="contours" aria-hidden="true"></div>
+    <main id="arena" data-phase="intro">
+      <header class="mast">
+        <div class="logoLock">
+          <img width="46" height="46" alt="" src="icons/trivia-rush-header-logo.png" />
+          <div>Trivia <em>Rush</em></div>
+        </div>
+        <div class="bread"><span></span>Boss Arena</div>
+        <nav aria-label="Arena controls">
+          <button id="collection" data-act="home" class="subtle" aria-label="Champions">
+            <span data-icon="grid"></span><b>Champions</b>
+          </button>
+          <button id="how" data-act="help" class="round" aria-label="How to play">
+            <span data-icon="help"></span>
+          </button>
+          <button id="audio" data-act="audio" class="round" aria-label="Mute sound" aria-pressed="true">
+            <span data-icon="sound"></span>
+          </button>
+          <button id="pause" data-act="pause" class="round" aria-label="Leave battle" hidden>
+            <span data-icon="x"></span>
+          </button>
+        </nav>
+      </header>
+      <section class="theatre" aria-label="Pangaea's arena">
+        <div id="stage">
+          <div id="land">
+            <div id="water"></div>
+            <div class="dusk"></div>
+          </div>
+          <div class="floorShade"></div>
+          <div id="rays"></div>
+          <div id="champ">
+            <div class="seal"><div class="rim"></div></div>
+            <div id="face" role="img" aria-label="Pangaea" data-face="base"><div></div></div>
+          </div>
+          <canvas id="dust" aria-hidden="true"></canvas>
+          <div class="biome"><img alt="" src="icons/categories/globe.svg" />Geography<span>Lv 2</span></div>
+          <div id="hud">
+            <div class="stat boss">
+              <div class="statHead">Pangaea <b id="hpLabel"></b></div>
+              <div id="hp" class="segments"></div>
+            </div>
+            <div class="stat lives">
+              <div class="statHead">You <b id="lifeLabel"></b></div>
+              <div id="hearts"></div>
+            </div>
+          </div>
+          <div id="impact" aria-hidden="true"></div>
+          <div id="speech" aria-live="polite"></div>
+        </div>
+        <div id="panel"></div>
+      </section>
+      <div class="lower">
+        <span><span data-icon="lock"></span>Geography champion</span>
+        <button data-act="goal" id="goals" aria-label="Collection progress"></button>
+        <span id="key"></span>
+      </div>
+    </main>
+    <dialog id="modal" aria-labelledby="modalTitle"></dialog>
+    <script src="champion-arena.js?v=1"></script>
+  </body>
+</html>

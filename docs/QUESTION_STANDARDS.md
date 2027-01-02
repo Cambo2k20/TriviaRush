@@ -1,5 +1,9 @@
 # Trivia Rush question standards
 
+## Champion questions
+
+[Pangaea](champions.md) has an isolated 84-question Geography bank. Keep the private import, sources and answers outside the core seed, voice catalogue, repository and static distribution. Automated tests use synthetic content. Recheck overlap and the reviewed digest before replacing any card.
+
 ## R7D · Reviewing core questions
 
 Run `node scripts/audit-question-bank.mjs --output artifacts/question-review.json` from the checkout after creating the local artifacts directory. Keep the report private. The audit covers all active categories. It scans broad topics for references to specialist topics, including Family Guy. Newly added topics enter the broad scan by default until a specialist rule is supplied.

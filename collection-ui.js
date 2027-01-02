@@ -103,6 +103,18 @@
       retry.onclick = resolve
     })
   }
+  // The server adds this rule only when the complete private bank is available.
+  const champion = Object.hasOwn(user.counts, 'portrait_pangaea') && item('portrait_pangaea')
+  if (champion) {
+    const kept = (i) => user.owned.includes(i.id)
+    const roster = [champion, ...people.filter(kept)]
+    people.splice(0, people.length, ...roster)
+    ordered.splice(0, ordered.length, ...roster)
+    sets.splice(0, sets.length, ...sets.filter(s => user.owned.includes(s.portrait_id)))
+    shop.splice(0, shop.length, ...shop.filter(i => !i.requires_owned_portrait || kept(i) || user.owned.includes(i.requires_owned_portrait)))
+    slots.portrait = 'Portraits'
+    groups.champions = 'Champions'
+  }
   let busy = false,
     stale = false
   async function save(args) {
@@ -191,7 +203,7 @@
   const blocked = () => (user.spending ? 'Unavailable' : 'Purchases paused')
   const blockedButton = () => btn('unavailable', blocked(), 'secondary', '', undefined, true)
   const sky = (look) => item(look.banner)?.collection || look.banner || 'midnight'
-  const tabs = { look: 'My Look', discover: 'Discover' }
+  const tabs = { look: 'My Look', ...(champion ? { champions: 'Champions' } : {}), discover: 'Discover' }
   const small = () => innerWidth <= 760
   const ratio = (i) => {
     const [a, b] = progress(i)
@@ -242,7 +254,7 @@
   const ui = {
     page: 'look',
     list: 'characters',
-    selected: user.worn.portrait || 'portrait_sir_waddles',
+    selected: user.worn.portrait || people[0].id,
     detail: false,
     group: 'all',
     sort: 'all',
@@ -474,7 +486,7 @@
     leavePicks()
     trail = []
     Object.assign(catalogue, { kind: 'all', filter: 'all', query: '' })
-    routeTo('picks')
+    routeTo(champion && !sets.length ? 'items' : 'picks')
   }
   function rememberRoute(opener = '') {
     if (ui.page !== 'discover' && !(ui.page === 'look' && opener)) return
@@ -553,9 +565,9 @@
     const player = (name, avatar, score, title, me) =>
       `<div class="guest ${me ? 'you' : ''}">${avatar}<span class="handle"><b style="color:${me && item(look.colour) ? swatch(item(look.colour)) : 'inherit'}">${esc(name)}</b><small>${title || ''}</small></span><strong>${where === 'board' ? score : 'Ready ' + ico('check')}</strong></div>`
     return `<div class="compactScene"><div class="miniLabel">${where === 'lobby' ? 'Party Rush · Lobby' : 'Solo · Top players'}</div>
- ${player('Willow', face(item('portrait_sir_waddles'), item('royal_gold')), '2,980', 'Lab Assistant')}
+ ${player('Willow', face(champion || item('portrait_sir_waddles'), item('royal_gold')), '2,980', 'Lab Assistant')}
  ${player(user.alias, who(look), '2,780', at(look, 'title'), true)}
- ${player('Pine', face(item('portrait_wee_nessie')), '2,580', 'Researcher')}</div>`
+ ${player('Pine', face(champion ? null : item('portrait_wee_nessie')), '2,580', 'Researcher')}</div>`
   }
   function profileScene(look, editable = true) {
     const entry = (k, label, cl) =>
@@ -1041,6 +1053,7 @@
     return !server ? 'web' : dailyUntil > Date.now() ? 'played' : 'server'
   }
   function journeyMode(i) {
+    if (i.source === 'battle') return ['solo', i.achievement, i.goal]
     if (i.id === firstId)
       return [
         'solo',
@@ -1097,6 +1110,7 @@
     return i.goal
   }
   function goalCTA(i) {
+    if (i.source === 'battle') return btn('tab:champions', 'View champion ' + ico('next'), 'primary')
     const [mode] = journeyMode(i)
     const label =
       i.id === firstId
@@ -1169,6 +1183,7 @@
     return '<p>' + base + '</p><p>Daily Trivia and Give or Take do not count towards Solar Eclipse.</p>'
   }
   function goalLanding(i) {
+    if (i.source === 'battle') return page('champions')
     const [mode, heading, note] = journeyMode(i)
     if (i.id !== eclipseId) return goTo(mode)
     const open = dailyState() === 'server'
@@ -2429,6 +2444,19 @@
     close()
   })
 
+  const arena = champion && window.createChampions({
+    champion, user, host, btn, ico, render: () => draw(),
+    refresh: async () => {
+      const before = user.worn
+      update(await host.request({}, window))
+      settleLook(before)
+    },
+    equip: async () => {
+      const before = user.worn
+      await save({ action: 'equip', changes: { portrait: champion.id } })
+      settleLook(before)
+    },
+  })
   function draw(scroll = false) {
     const previous = $('.shelfScroll')?.scrollTop || 0
     if (inItems() && $('#catalogueResults') && !scroll) saveShelves()
@@ -2438,10 +2466,12 @@
       lastSlot = ui.slot
     }
     document.body.dataset.galleryActive = currentTab() ? 'yes' : 'no'
-    document.body.dataset.entry = ui.page === 'discover' ? ui.list : 'look'
+    document.body.dataset.entry = ui.page === 'discover' ? ui.list : ui.page
     header()
     let main
-    if (ui.page === 'look') {
+    if (ui.page === 'champions') {
+      main = arena.view()
+    } else if (ui.page === 'look') {
       main = '<main class="playPanel lookPane inSlot">' + styling() + shelf() + '</main>' + footer()
     } else if (currentTab()) {
       const shape = ui.detail ? 'spotlightOpen' : 'albumOpen'
@@ -2479,6 +2509,7 @@
     modal.scrollTop = 0
   }
   function showGoal(i) {
+    if (i.source === 'battle') return page('champions')
     if (i.slot === 'title') return goTo(i.mastery ? 'mastery' : 'achievements', i.id)
     const earned = own(i)
     pop(
@@ -2521,6 +2552,14 @@
   }
   async function route(key, value, el) {
     if (busy || checkout?.pending) return
+    if (arena && key === 'duelBoss') return arena.challenge()
+    if (arena && key === 'wearBoss') return arena.wear()
+    if (arena && key === 'bossMastery') return goTo('mastery', 'geography_2')
+    if (arena && key === 'browse' && value === 'characters' && !sets.length) return page('champions')
+    if (arena && key === 'tab' && value === 'champions') {
+      trail = []
+      return page('champions')
+    }
     if (key === 'back') return goTo('back')
     if (key === 'ref') return goTo(value)
     if (key === 'close' && !checkout) return close()
@@ -2902,6 +2941,7 @@
     else if (slot === 'banner') fade(scope + ' .liveProfile')
   }
   function section() {
+    if (ui.page === 'champions') return 'champions'
     return ui.page === 'look' ? 'look' : ui.list === 'characters' && ui.detail ? 'spotlight' : ui.list
   }
   async function act(key, value, el) {
@@ -3014,6 +3054,8 @@
   const previewTitle = item(host.context(window).awardTitle)
   if (previewTitle?.slot === 'title' && own(previewTitle)) {
     putOn(previewTitle, 'title', true)
+  } else if (arena && (entry === 'champions' || entry === 'characters' || (entry === 'look' && !own(champion)))) {
+    page('champions')
   } else if (['characters', 'items', 'shop'].includes(entry)) {
     ui.page = 'discover'
     ui.list = 'picks'

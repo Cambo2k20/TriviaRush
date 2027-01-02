@@ -1,5 +1,9 @@
 # Trivia Rush roadmap
 
+## Champions · pending integration
+
+Start with Pangaea in Geography. Verify eligibility, difficulty, repeated attempts and the permanent reward before selecting another champion.
+
 ## [Website Discord sign-in](web-discord.md) · 31 December 2026
 
 IDEA-001 covers returning players, first-time creation and explicit linking in the standalone game and installed app. Verify a real consent round trip on iPhone and Android separately from the simulated browser checks.

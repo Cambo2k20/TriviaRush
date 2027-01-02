@@ -2422,6 +2422,7 @@ const scenery=document.createElement("style");
 scenery.textContent=Object.keys(palettes).map(k=>`[data-sky="${k}"]{background-image:url("data:image/svg+xml,${encodeURIComponent(landscape(k))}");--accent:${accent(k)}}`).join("");
 document.head.append(scenery);
 function portrait(p,cl=""){
+ if(p?.source==="battle")return `<span aria-hidden="true" class="portrait ${cl}" style="background:url(art/champions/portrait.webp) center/contain no-repeat"></span>`;
  if(!p)return `<span class="portrait initials ${cl}" aria-hidden="true">${esc(Array.from(alias).slice(0,2).join("").toUpperCase())}</span>`;
  return `<span aria-hidden="true" class="portrait ${cl}" data-sheet="${p.collection}" style="background-position:${p.cell%3*50}% ${Math.floor(p.cell/3)*100}%"></span>`;
 }
@@ -2462,6 +2463,12 @@ const tId="portrait_tartan_terror",djId="portrait_dj_capybara",vId="portrait_the
 const people=DB.portraits,sets=DB.collections,goods=sets.flatMap(s=>s.pieces),titles=DB.titles;
 const everything=[...people,...goods,...DB.basics,...DB.legacy,...titles];
 const index=new Map(everything.map(i=>[i.id,i]));
+// A public profile can display an earned champion without loading the owner's private collection.
+index.set("portrait_pangaea",{
+ id:"portrait_pangaea",name:"Pangaea",category:"geography",slot:"portrait",collection:"champions",
+ goal:"Reach Geography Level 2 and defeat Pangaea in a boss battle.",achievement:"Geography champion",
+ rarity:"Champion",source:"battle",purchasable:false,rule:{kind:"battle"}
+});
 const item=id=>index.get(id);
 const suit=id=>sets.find(c=>c.portrait_id===id);
 const bySlot=(c,slot)=>c?.pieces.find(i=>i.slot===slot);
@@ -2475,6 +2482,7 @@ function setup(data){
  masteryXP=data.xp
 }
 function progress(i){
+ if(i.source==="battle")return [Number(has(i.id)),1,"victory"];
  if(i.slot==="portrait"&&i.rule.kind==="title")return progress(item(i.rule.ids[0]));
  if(i.slot==="portrait"&&i.rule.kind==="all_titles")return [i.rule.ids.filter(has).length,i.rule.ids.length,"titles"];
  const target=i.target||i.rule?.target||1;
@@ -2521,12 +2529,12 @@ function simulateScene(look,where,cl=""){
   if(where==="lobby"){
     const dog=entrance==="tartan_terror"?`<div class="scottie">${portrait(item(tId))}</div>`:entryEffect(entrance);
     body=`<div class="overline">${ico("users")} Party Rush · Lobby</div><div class="seats">
-      ${companion("portrait_wee_nessie","Cam")}<div class="seat ${entrance||""}">${dog}${player}${id}</div>${companion("portrait_sharky","Sam")}
+      ${companion(Object.hasOwn(counts,"portrait_pangaea")?"portrait_pangaea":"portrait_wee_nessie","Cam")}<div class="seat ${entrance||""}">${dog}${player}${id}</div>${companion(Object.hasOwn(counts,"portrait_pangaea")?null:"portrait_sharky","Sam")}
       </div>`;
   }
   if(where==="board"){
     body=`<div class="overline">${ico("trophy")} Standings</div><div class="scores">
-        ${companion("portrait_wee_nessie","Cam","1,320")}<div class="peer me">${player}${id}<b>1,250</b></div>${companion("portrait_sharky","Sam","1,080")}
+        ${companion(Object.hasOwn(counts,"portrait_pangaea")?"portrait_pangaea":"portrait_wee_nessie","Cam","1,320")}<div class="peer me">${player}${id}<b>1,250</b></div>${companion(Object.hasOwn(counts,"portrait_pangaea")?null:"portrait_sharky","Sam","1,080")}
       </div>`;
   }
   if(where==="answer"){

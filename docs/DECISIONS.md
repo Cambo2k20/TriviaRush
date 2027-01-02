@@ -1,5 +1,9 @@
 # Trivia Rush decision log
 
+## Champion ownership · 2 January 2027
+
+Use the existing earned portrait inventory and equipment checks. Only a server-graded win grants a champion. Keep the exclusive bank and per-account rotation private. Enable the new catalogue only with a complete import. Preserve earned items when retiring milestone-based acquisition.
+
 ## Awards in the player profile · 2 January 2027
 
 Give progress one home and keep appearance changes in Collection. Show suggestions without saving them. Reuse the existing private tracking slot and serialise explicit changes with Collection. The dedicated read avoids settling a character discovery while looking at an award. Keep the detailed celebration optional so a voting deadline or rematch remains reachable.

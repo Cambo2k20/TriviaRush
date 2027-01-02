@@ -23,6 +23,7 @@ const ENTRYPOINTS = [
   "profile.css",
   "profile.js",
   "wardrobe.html",
+  "champion-arena.html",
   "wardrobe.js",
   "wardrobe.css",
   "r6-player.js",
