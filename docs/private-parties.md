@@ -2,7 +2,7 @@
 
 ## Playing together
 
-Open **Party** on the website or in the installed web app. In Discord, open **Party → Party code** from the server lobby. Either client can create a room or enter a friend's code. Cancelling or entering a bad code keeps your server seat. A match starting in that lobby closes the code prompt. Choosing **Server lobby** from a private room leaves the code room and requests membership in the Activity lobby again.
+Open **Party** on the website or in the installed web app. In a signed-in Discord server Activity, open **Party → Party code** from the server lobby. Direct messages have no server lobby or Party button. Either client can create a room or enter a friend's code. Cancelling or entering a bad code keeps your server seat. A match starting in that lobby closes the code prompt. Choosing **Server lobby** from a private room leaves the code room and requests membership in the Activity lobby again.
 
 Guests can open Account here. Sign in with a permanent account and choose a nickname. Select **Create party**, then **Copy code**. Friends enter the twelve characters under **Party** and choose **Join party**. Spaces and case are optional. Keep the code within the group. Anyone with it and an eligible account can request a seat. A room expires after an hour without activity.
 

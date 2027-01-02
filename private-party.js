@@ -10,8 +10,11 @@ window.createPrivateParty = function ({ getContext, admit, enter }) {
   const controls = [...form.querySelectorAll("button[value], input")];
   let owner, generation = 0, requestId, saved;
   const available = () => {
-    const { user } = getContext();
-    return !!user?.id;
+    const { sdk, user, embedded } = getContext();
+    if (!user?.id) return false;
+    if (!embedded && !sdk) return true;
+    // In Discord, codes are reached through a signed-in server lobby.
+    return Boolean(sdk?.guildId && sdk.instanceId && !user.is_anonymous);
   };
   const eligible = () => {
     const { user } = getContext();
