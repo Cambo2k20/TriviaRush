@@ -6,6 +6,30 @@ export const boss = 'portrait_pangaea'
 export const medusa = 'portrait_medusa_jade'
 export const caldera = 'portrait_pangaea_caldera'
 export const marble = 'portrait_medusa_marble'
+export const expansion = [
+  { category: 'art_literature', bank: 'portrait_folio', skin: 'portrait_folio_midnight', name: 'Folio', variant: 'Midnight Edition', art: 'folio' },
+  { category: 'technology', bank: 'portrait_ronin_core', skin: 'portrait_ronin_overclock', name: 'Cyber Ronin', variant: 'Overclock', art: 'ronin' },
+  { category: 'history', bank: 'portrait_dr_flint', skin: 'portrait_flint_sun_vault', name: 'Dr Flint', variant: 'Sun Vault', art: 'flint' },
+  { category: 'science', bank: 'portrait_doctor_core', skin: 'portrait_doctor_elixir', name: 'Plague Doctor', variant: 'Elixir', art: 'doctor' },
+]
+
+export async function activatePair(db, bank) {
+  await db.query(
+    `insert into trivia_private.champion_cards
+       select $1, 'sample-'||n, case when n<=24 then 'easy' when n<=60 then 'medium' else 'hard' end,
+       $1||' sample '||n, array['A'||n,'B'||n,'C'||n], 'Explanation '||n from generate_series(1,84) n`,
+    [bank],
+  )
+  await db.query('select trivia_private.activate_champion($1)', [bank])
+}
+
+export const setProgress = (db, id, category, xp) => db.query(
+  `insert into public.player_category_progress(player_id,category_id,xp,level)
+   values($1,$2,$3,trivia_private.category_level_for_xp($3))
+   on conflict(player_id,category_id) do update set xp=excluded.xp,level=excluded.level`,
+  [id, category, xp],
+)
+
 export async function fixture() {
   const db = await PGlite.create()
   const apply = (path) => db.exec(readFileSync(path, 'utf8'))

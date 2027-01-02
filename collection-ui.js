@@ -104,10 +104,10 @@
     })
   }
   // Battle rules are installed only with complete private banks. A variant isn't a third boss.
-  const champions = ['portrait_pangaea', 'portrait_medusa_jade']
+  const champions = window.CollectionArt.championRoster.map(entry => entry.base[0])
     .filter(id => Object.hasOwn(user.counts, id)).map(item)
   const [champion] = champions
-  const variants = ['portrait_pangaea_caldera', 'portrait_medusa_marble']
+  const variants = window.CollectionArt.championRoster.map(entry => entry.variant[0])
     .filter(id => Object.hasOwn(user.counts, id)).map(item)
   if (champion) {
     const kept = (i) => user.owned.includes(i.id)

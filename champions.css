@@ -307,3 +307,25 @@ body:has(#championArena[open]) {
   .bossStyles { bottom: 7px; }
   .bossStyles .bossStyle { font-size: .73rem; padding-right: 8px; gap: 4px; }
 }
+
+/* Expanded collection. Preserve the single and dual champion layouts during rollout. */
+.championPage:has(.expanded) { max-width: 1450px; }
+.expanded .championCard { min-width: 0; }
+.expanded .championView > span { top: 9px; left: 8px; padding: 6px 9px; font-size: 12px; }
+.expanded .bossStyles { gap: 4px; padding: 0 4px; }
+.expanded .bossStyle { min-width: 0; gap: 4px; font-size: .75rem; padding: 5px 7px; }
+.expanded .bossStyle img { flex: none; width: 30px; height: 30px; }
+.expanded .bossStyle span { white-space: normal; }
+@media (min-width: 1050px) {
+  .championGrid.expanded { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .expanded .championView { min-height: clamp(222px, 19vw, 286px); }
+  .expanded .championView:has(.bossStyles) > img { height: 68%; bottom: 24%; }
+  .expanded .championCard section { padding: 14px 16px 16px; gap: 13px; }
+  .expanded .championCard h2 { font-size: 2rem; }
+  .expanded .championCard p { font-size: .82rem; }
+  .expanded .championControls button { font-size: .9rem; }
+}
+@media (max-width: 370px) {
+  .expanded .bossStyles .bossStyle { font-size: .69rem; padding: 4px; }
+  .expanded .bossStyle img { width: 26px; height: 26px; }
+}

@@ -4,13 +4,13 @@
 
 Open **Collection → Champions** from the main menu. Each card shows progress towards Level 2 (100 XP) in its own category and links to mastery until eligible. Leave any Party before challenging a champion. The player starts with three hearts against six boss health. One hit deals one damage. A second consecutive hit deals two and consumes the bonus. A miss or timeout costs a heart and clears the bonus. Defeat the champion within seven turns. Each question has a 15-second server deadline. Reading feedback between questions is untimed.
 
-A standard win permanently grants Pangaea or Jade Viper. Select **Caldera** on Pangaea’s card or **Marble Oracle** on Medusa’s. Level 5 (1,000 XP) in Geography or Mythology respectively opens that quiz even if the standard portrait is still locked. Complete all seven questions and score at least 6/7 to unlock the selected variant. Each question has a 15-second deadline. No streak bonuses apply. A timeout counts as a miss.
+A standard win permanently grants the first portrait. Select the second portrait on the same card to enter its quiz. Level 5 (1,000 XP) in the corresponding category opens that quiz even if the standard portrait is still locked. Complete all seven questions and score at least 6/7 to unlock the selected variant. Each question has a 15-second deadline. No streak bonuses apply. A timeout counts as a miss.
 
-Each portrait is earned independently. Either portrait counts towards its champion’s slot. Owning all four portraits counts as two champions. Equip a reward immediately or through My Look. Rematches give no additional reward. Battles never spend coins or change the main question pool, game results, rankings, XP or wallet. Keep earned legacy portraits, purchases and matching sets available to their owners. Retire unearned portrait goals and keep existing title goals.
+Each portrait is earned independently. Either portrait counts towards its champion’s slot. Owning all twelve portraits counts as six champions. Equip a reward immediately or through My Look. Rematches give no additional reward. Battles never spend coins or change the main question pool, game results, rankings, XP or wallet. Keep earned legacy portraits, purchases and matching sets available to their owners. Retire unearned portrait goals and keep existing title goals.
 
 ## Server boundary
 
-The same-origin arena uses the current Collection frame. The parent checks the session before and after each call. The authenticated `champion_battle(p_args jsonb)` function uses the permanent player identity, the enabled rule and the saved category XP. It takes the same per-player transaction lock as Collection. Send `portrait_pangaea` or `portrait_medusa_jade` for a standard battle. `portrait_pangaea_caldera` and `portrait_medusa_marble` route to `trivia_private.champion_quiz`. Each player has an independent deadline, receipt, score and draw history per champion bank in `trivia_private.variant_attempts`. The retired `portrait_medusa` cannot start either challenge.
+The same-origin arena uses the current Collection frame. The parent checks the session before and after each call. The authenticated `champion_battle(p_args jsonb)` function uses the permanent player identity, the enabled rule and the saved category XP. It takes the same per-player transaction lock as Collection. Send the selected portrait ID. The six quiz IDs route to `trivia_private.champion_quiz`. The server resolves the quiz bank and category from `trivia_private.champion_pairs`. Each player has an independent deadline, receipt, score and draw history per champion bank in `trivia_private.variant_attempts`. The retired `portrait_medusa` cannot start either challenge.
 
 | Action | Request | Result |
 |---|---|---|
@@ -50,6 +50,23 @@ For recovery set `enabled` to false on each affected rule (Jade battle, Marble q
 4. Reopen Collection. Check Geography at 999 and 1,000 XP, a 5/7 loss, a 6/7 unlock and a rematch. Switch between Caldera and Marble Oracle with open turns, verify the remaining time and confirm the equipped look on a second device.
 
 For recovery, set `enabled` to false on `portrait_pangaea_caldera` to block quiz calls. The card remains visible to clients that support it. Keep the saved attempts, rule, ownership and bank. Revert the static client independently if needed.
+
+## Four champion expansion
+
+| Category | Level 2 portrait | Level 5 portrait | Private import |
+|---|---|---|---|
+| Art & Literature | Folio | Midnight Edition | `folio-private.sql` |
+| Technology | Cyber Ronin | Overclock | `ronin-private.sql` |
+| History | Dr Flint | Sun Vault | `flint-private.sql` |
+| Science | Plague Doctor | Elixir | `doctor-private.sql` |
+
+1. After release approval, verify the existing champion catalogue and apply `20270102141952_four_category_champions.sql` after Caldera. This extends the variant bank constraint in place and updates routing. The RPC signature, existing attempts, main seed and Edge Functions stay unchanged.
+2. Deploy the matching static client. Verify the original two champions still work before adding content. The migration alone leaves the four new pairs hidden.
+3. For each reviewed draft, use the same offline `prepare-bank.mjs` procedure as Pangaea. Reuse a verified private output if already prepared. The tool checks the digest and IDs. Keep all four files outside the checkout, client and logs.
+4. Execute each approved transaction once as database owner through the private SQL channel. Each inserts its own 84 rows and calls `trivia_private.activate_champion` for that bank. It checks the difficulty counts and distinct answers before enabling both portraits together. Reopen Collection after each import. Confirm one additional slot, both XP gates, the correct arena and independent equipment.
+5. Check an existing owner of either legacy shop portrait. Neither the old Cyber Ronin nor the old Plague Doctor ID grants a new battle reward. Verify the older sets still work.
+
+To stop a pair, set `enabled` to false for both the bank and variant IDs listed in `trivia_private.champion_pairs`. Each rule controls its own challenge. Keep all rules, cards, attempts and earned portraits. A disabled challenge can remain visible. Revert the client independently as needed.
 
 ## Verification
 
