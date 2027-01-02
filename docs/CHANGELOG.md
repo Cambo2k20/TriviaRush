@@ -1,6 +1,6 @@
 # Trivia Rush changelog
 
-## Personal Collection · Unreleased
+## Personal Collection · 2 January 2027
 
 Open **Collection** from the header, Account or the Party lobby. **My Look** lets you compare changes before you equip them. **Discover** brings together character goals, matching sets and individual items. Review the pieces and remaining Rush Coins, then choose **Buy only** or **Buy & equip**. You can retry a failed equip without purchasing again.
 
