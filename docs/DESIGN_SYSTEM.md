@@ -50,7 +50,7 @@ Check the icons against both navy backgrounds at 20, 24, 32, 48, 64 and 128px. R
 
 Use [one transparent 128 × 128 SVG](../icons/achievements/) per achievement. The filename matches its catalogue ID. Keep the short gold and navy plinth centred at x=64 with the rim at y=96. The turquoise inlay faces forward. Light the enamel subject from the upper left and give each trophy its own outline. Keep the yellow eye openings on the mask wide and the helmet horns above the brow so they stay distinct in greyscale.
 
-In **Titles & goals**, pair the selected group with an unlocked count and keep the native picker for all titles. Give each trophy at least a 44px target. A gold outline marks the preview, a tick marks the equipped title and a lock marks unearned titles. Show the preview in full colour even when locked. Keep the artwork private.
+In **Awards**, lead with one suggested or tracked goal. Keep three shortcuts and three gold plinths together on phones. Use a star for featured trophies and text for earned, locked and tracked states. Give each trophy at least a 44px target. Keep personal progress and tracking off visitor cards.
 
 Check the artwork at 20, 24, 32, 48, 64 and 128px on navy. The usual phone and desktop sizes are 40 and 60px in the group, 58 and 82px in the preview, and 46 and 54px on results. Keep a text label alongside result artwork. Check long titles, narrow screens and keyboard selection with `node scripts/achievement-ui-test.mjs --browser`.
 
@@ -64,7 +64,7 @@ Map the key with `data-category-icon` and [category-icons.css](../category-icons
 
 ## Timepiece mastery badges
 
-In Account, layer the category's Enamel icon over one of [five transparent 128 × 128 frames](../icons/mastery/). Use the category accent lightly inside the navy dial. Keep the bevel lit from the upper left. Centre the subject on the dial, allowing for the speed lines on the left. The [badge styles](../mastery-ui.css) use the same coordinates as the SVGs. Check optical size when adding a new subject.
+In Awards, layer the category's Enamel icon over one of [five transparent 128 × 128 frames](../icons/mastery/). Use the category accent lightly inside the navy dial. Keep the bevel lit from the upper left. Centre the subject on the dial, allowing for the speed lines on the left. Check optical size when adding a new subject.
 
 | Level | Frame |
 | --- | --- |
@@ -147,8 +147,8 @@ In Dailies keep Leda and Sound beside Leave, outside the question content that c
 | Climb coins | Below the game values, show coins for the current question, banking now and the protected amount. Show the same per-player bank quote at confirmation. The server supplies the figures. Keep all three lifelines reachable. |
 | Account | Signed-in players can expand **Rush Coins** in their own player card. Show the confirmed balance, pending rewards and recent signed amounts. Keep the balance blank during loading or an error. Clear the display when closed or on an account change. |
 | Shop and collection | Show the private coin balance in the lobby. Keep the current alias preview and confirmation controls visible while browsing. Label price, ownership, equipped styles and shortfalls in words. Retain the default look when an asset is missing. Close on match start and keep answer colours unchanged. |
-| Achievements and goals | In **Account → Titles & goals**, keep daily progress collapsible above the two title tabs. Show progress as text as well as a bar. Label preview and pending states. On final results keep Play again above the first unlock and collapse extra titles and goal details. Preserve expanded details and the title save state through rematch votes, withdrawals and retries. Keep rematch available during a save and never take focus away from it. |
-| Mastery titles | In Account, give each category one list of five tiers. Preview locked names, label the equipped title and show the XP needed. Use a single line below the alias when space allows. Keep questions and reveals clear. Show new unlocks above the private, expandable XP breakdown so rematch stays within reach. |
+| Achievements and goals | In **Profile → Awards**, show progress as text and a bar. Preserve the server's preview, pending and paid states. Keep Play again above the first unlock. Preserve expanded details and quick equip across rematch votes, withdrawals and retries. Never move focus into a result celebration automatically. |
+| Mastery titles | Show all five tiers for a subject. Highlight the exact level opened from Collection, name the next trackable title and show the XP needed. Preserve the selected slot, draft and filter on return. |
 | Lobby | All three mode cards, votes, their own selection, the host and the ready count. State why Start is unavailable. |
 | Party Rush question | Round number, question within the round, difficulty, A/B/C options, countdown and connected answer count. Show **Locking in…** while saving and **Locked in** after acceptance. Hide choices from other players. |
 | Reveal | Mark the correct answer with a tick. Identify the player's own pick and mark a wrong pick with a cross. Show times and awards only when the server releases them. |

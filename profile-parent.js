@@ -1,12 +1,13 @@
 // A single on-demand frame, scoped to the initiating player and current screen.
 ;(() => {
   'use strict'
-  const url = new URL('profile.html?v=1', document.currentScript?.src || location.href)
+  const url = new URL('profile.html?v=2', document.currentScript?.src || location.href)
   const byId = (id) => document.getElementById(id)
-  const forbidden = () =>
+  const forbidden = view =>
     document.documentElement.dataset.discordLayout === 'pip' ||
+    (byId('dailyServerDialog')?.open && !(view?.origin === 'results' && byId('dailyResult')?.hidden === false)) ||
     document.querySelector(
-      '#gameScreen.active,#countdownScreen.active,#duelGameScreen.active,#duelWaitingScreen.active,#dailyServerDialog[open]',
+      '#gameScreen.active,#countdownScreen.active,#duelGameScreen.active,#duelWaitingScreen.active',
     )
   window.createPlayerShowcase = ({ player, rpc, prepare, refreshSocial }) => {
     let current
@@ -22,7 +23,7 @@
       view &&
       view === current &&
       view.owner === player()?.id &&
-      !forbidden() &&
+      !forbidden(view) &&
       (!view.allowed || view.allowed()) &&
       (!view.lobby || byId('partyDialog')?.open)
     function sync() {
@@ -30,7 +31,7 @@
     }
     function open(options = {}) {
       const account = player()
-      if (current || !account?.number || forbidden() || (options.allowed && !options.allowed())) return false
+      if (current || !account?.number || forbidden(options) || (options.allowed && !options.allowed())) return false
       const owner = account.id
       const dialog = document.createElement('dialog')
       const frame = document.createElement('iframe')
@@ -73,7 +74,8 @@
       }
     }
     function verify(source) {
-      if (!valid(current) || source !== current.frame.contentWindow) throw Error('Profile closed')
+      if (!current || source !== current.frame.contentWindow) throw Error('Profile closed')
+      if (!valid(current)) { close(); throw Error('Profile closed') }
       return current
     }
     async function request(source, args = {}) {
@@ -90,14 +92,18 @@
       const { data, error } = await rpc('player_showcase', { p_args: params })
       if (!valid(view) || error || !data) throw Error(error?.code || 'unavailable')
       view.target = data.number
+      view.privateAwards = view.own && !view.preview && data.self && !data.view && !params.view
+      if (!view.privateAwards) view.inventory = null
       view.rivals = data.rivals.map((item) => item.number)
       const level = byId('globalPlayerLevel')
       return {
         data,
         origin: view.origin || 'home',
+        awards: view.privateAwards ? view.awards : null,
         quick: !view.own || !!view.preview,
         contextual: view.contextual,
-        lobby: view.lobby,
+        lobby: view.lobby || !!byId('dailyServerDialog')?.open,
+        inGameResult: !!byId('dailyServerDialog')?.open || (view.lobby && byId('partyDialog')?.dataset.phase !== 'lobby'),
         preview: !!view.preview,
         header: {
           name: player().name,
@@ -107,6 +113,55 @@
           percent: byId('globalPlayerProgress')?.querySelector('progress')?.value,
         },
       }
+    }
+    function ownerView(source) {
+      const view = verify(source)
+      if (!view.privateAwards) throw Error('Owner only')
+      return view
+    }
+    // Share the private Collection goal without consuming character discoveries.
+    async function awards(source) {
+      const view = ownerView(source)
+      const [titles, progress, goals] = await Promise.all([
+        rpc('get_my_titles'),
+        rpc('get_my_global_progression'),
+        rpc('my_tracked_award', { p_change: null }),
+      ])
+      if (view !== ownerView(source) || titles.error || !Array.isArray(titles.data?.achievements) ||
+          !Array.isArray(titles.data?.titles)) throw Error('Awards unavailable')
+      view.inventory = [...titles.data.achievements, ...titles.data.titles]
+      view.tracked = goals.data?.track
+      return {
+        ...titles.data, progress: progress.data, tracked: view.tracked,
+        canTrack: !goals.error && !!goals.data && Object.hasOwn(goals.data, 'track'),
+      }
+    }
+    async function track(source, id) {
+      const view = ownerView(source)
+      if (id !== null && !view.inventory?.some(t => t.id === id && !t.unlocked)) throw Error('Unavailable')
+      const { data, error } = await rpc('my_tracked_award', { p_change: { expected: view.tracked, title: id } })
+      if (view !== ownerView(source) || error || data?.track !== id) throw Error('Unconfirmed')
+      view.tracked = id
+      if (view.origin === 'collection') window.rushWardrobe?.awardUpdate({ track: id })
+    }
+    function tryTitle(source, id, path) {
+      const view = ownerView(source)
+      if (!view.inventory?.some(t => t.id === id && t.unlocked)) throw Error('Unavailable')
+      if (view.origin === 'collection') {
+        close()
+        return window.rushWardrobe.awardUpdate({ title: id })
+      }
+      const lobby = view.lobby && byId('partyDialog')
+      if (lobby && lobby.dataset.phase !== 'lobby') throw Error('Finish the party first')
+      const allowed = () => player()?.id === view.owner && !forbidden(view) &&
+        (!view.allowed || view.allowed()) && (!lobby || (lobby.open && lobby.dataset.phase === 'lobby'))
+      close()
+      window.rushWardrobe.open(lobby || null, () => {}, 'style', allowed, {
+        title: id,
+        resume: changed => {
+          if (allowed()) open({ origin: view.origin, awards: { ...view.awards, path, changed }, allowed })
+        },
+      })
     }
     async function action(source, kind, number) {
       const view = verify(source)
@@ -126,7 +181,7 @@
         kind === 'leda' ||
         kind === 'wallet'
       ) {
-        if (view.lobby) return
+        if (view.lobby || byId('dailyServerDialog')?.open) return
         const dest = {
           home: 'homeButton',
           rankings: 'leaderboardButton',
@@ -182,6 +237,14 @@
       open,
       bind,
       request,
+      awards,
+      track,
+      tryTitle,
+      collectionAwards(source, entry) {
+        const allowed = () => window.rushWardrobe?.isOpen() &&
+          byId('rushCollection')?.querySelector('iframe')?.contentWindow === source
+        return open({ origin: 'collection', awards: entry, allowed })
+      },
       action,
       sync,
       close,

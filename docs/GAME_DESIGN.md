@@ -92,7 +92,7 @@ Your equipped banner and nameplate appear on your profile in the header. Preview
 
 ## Where to check rewards
 
-Open **Account → How rewards work** for the modes, participation rules and awards. **Global Level** in the header and **Global Lv** in the Party lobby refer to the same account level. Timed Solo and Duels earn global XP. **Titles & goals → Mastery** shows your category level and the name and XP requirement of the next title. Category XP stays separate from global XP.
+Open **Account → How rewards work** for the modes, participation rules and awards. **Global Level** in the header and **Global Lv** in the Party lobby refer to the same account level. Timed Solo and Duels earn global XP. **Awards → Mastery** shows your category level and the name and XP requirement of the next title. Category XP stays separate from global XP.
 
 Only multiplayer Party Rush and team Climb advance the group goal. On the day that requires both, play each mode once. Regular Give or Take, the two ranked Dailies and practice do not advance those goals. The server daily challenge has its own rules. See [daily goals](achievements.md#daily-goals) for the complete rotation.
 
@@ -100,17 +100,19 @@ Only multiplayer Party Rush and team Climb advance the group goal. On the day th
 
 Each achievement has a private [Podium trophy](DESIGN_SYSTEM.md#podium-achievement-badges). Select a trophy to see the title, requirement and progress. The title list switches between The Climb, Party Rush and Personal. A new title also shows its trophy on the player’s own result.
 
-Open **Account → Titles & goals** to switch between **Mastery** and **Achievements**. You can wear one title from either collection. An unlock never changes what you wear. Your result shows **Equip title** for the first new achievement. Expand the list to see the others. In Party Rush and The Climb you can still equip a title after choosing **Play again** or **Cancel rematch** while the result is open.
+Open **Account → Awards** or the **Awards** tab on your profile. The suggestion follows your nearest unearned trophy by progress, then the nearest mastery milestone once all trophies are earned. Choose a goal to override it. Tracking shares one private slot with Collection. Replacing a character goal needs an explicit choice. When you earn the goal, suggestions resume. Changing your three featured trophies never changes your goal or the title you wear.
+
+Results keeps **Equip title** on the first new achievement. Expand the list to see the others. A tracked goal, first trophy or mastery level 5 or 10 takes priority, in that order. Select the review button to see awards from the same game together. Rematch stays available during quick equip. An unlock never changes what you wear.
 
 The [20 achievements](achievements.md#titles) recognise Climb decisions, multiplayer races and personal milestones. Today’s [three goals](achievements.md#daily-goals) reset at midnight UTC. The first two can be completed alone. The third encourages playing together in a Discord lobby. Goals begin in preview. A later bonus trial can add up to 25 Rush Coins per day across all servers. Neither titles nor goals change scores, checkpoints or lifelines.
 
 ## Category mastery
 
-Open **Account → Titles & goals → Mastery** on a permanent account. Pick a category to preview, equip or remove a title. Nothing is equipped automatically. The collection stays private. A worn title appears under a visible alias in the party lobby, round standings, results, session table and weekly server standings. A block in either direction hides the title.
+Open **Awards → Mastery** on a permanent account. Pick a category to see the next trackable milestone. Select an earned title to try it in **Collection → My Look**. Confirm to wear it or choose **None** to remove it. A locked title links back to the relevant requirement. A worn title appears under a visible alias in the party lobby, round standings, results, session table and weekly server standings. A block in either direction hides the title.
 
 Each category has five permanent titles. Reaching a tier also grants any earlier titles. The database uses the saved level and XP thresholds. A returning level 7 Star Wars player can choose any of the first four titles below.
 
-Each title has a private [Timepiece badge](DESIGN_SYSTEM.md#timepiece-mastery-badges). Select any title to inspect its badge, including locked tiers. **Subject levels** shows the highest milestone reached in each category, even when you equip an earlier title or remove it. Level 1 keeps the plain category icon. Equipping a title shares only its name where titles are already visible.
+Each title has a [Timepiece badge](DESIGN_SYSTEM.md#timepiece-mastery-badges). **Mastery** shows the highest milestone reached in each category, even when you equip an earlier title or remove it. Level 1 keeps the plain category icon. Your featured badge and equipped title are separate choices.
 
 | Level | Total category XP | Star Wars |
 | --- | ---: | --- |

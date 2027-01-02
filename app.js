@@ -438,6 +438,10 @@
     }
   });
   const showProfile = document.getElementById("accountShowcase");
+  const showAwards = document.getElementById("accountAwards");
+  const showLook = document.getElementById("accountLook");
+  showAwards?.addEventListener("click", () => profiles?.open({origin:"account", awards:{}}));
+  showLook?.addEventListener("click", () => document.getElementById("walletShop")?.click());
   showProfile?.addEventListener("click", () => profiles?.open({origin:"account"}));
   const identity = window.createGlobalPlayerIdentity?.({
     rpc: readOptionalRpc,
@@ -451,6 +455,8 @@
     }
   });
   const mastery = window.createMasteryTitles?.({
+    awards: profiles && showAwards,
+    readTracking: () => readOptionalRpc("my_tracked_award", { p_change: null }),
     readAll: () => readOptionalRpc("get_my_titles"),
     equipAll: id => readOptionalRpc("equip_title", { p_title_id: id }),
     read: () => readOptionalRpc("get_my_mastery_titles"),
@@ -1192,6 +1198,8 @@
       !isRecovery;
     const canManageRewards = showManage && state.profile?.id === state.user.id;
     if (showProfile) showProfile.hidden = !canManageRewards || !profiles;
+    if (showAwards) showAwards.hidden = !canManageRewards || !profiles;
+    if (showLook) showLook.hidden = !canManageRewards || !shop || !window.rushWardrobe;
     if (!canManageRewards) profiles?.close();
     else profiles?.sync();
     shop?.setPlayer(canManageRewards ? state.user.id : null, playerName);
@@ -3320,7 +3328,7 @@
       if (finalPayload) {
         state.completedSessionId = finalPayload.session_id || null;
         window.renderRushReward?.(document.querySelector("#soloReward"), finalPayload.reward);
-        mastery?.renderResult?.(document.querySelector("#soloAchievements"), finalPayload.achievements);
+        mastery?.renderResult?.(document.querySelector("#soloAchievements"), finalPayload.achievements, runId);
         applyAuthoritativeStats(finalPayload);
         state.leaderboardRows = [];
         void loadHomeRankings();
@@ -5636,7 +5644,7 @@
     };
     document.querySelector("#duelReview").hidden = !self.questions_answered;
     window.renderRushReward?.(document.querySelector("#duelReward"), data.reward);
-    mastery?.renderResult?.(document.querySelector("#duelAchievements"), data.achievements);
+    mastery?.renderResult?.(document.querySelector("#duelAchievements"), data.achievements, data.match_id);
     showScreen(elements.duelResultsScreen);
     if (outcome === "win") window.TriviaRushAudio?.cue("round-win");
   }

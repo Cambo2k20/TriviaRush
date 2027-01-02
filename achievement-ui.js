@@ -106,9 +106,10 @@
           if (result?.error || result?.data?.equippedId !== entry.id) throw new Error("Unconfirmed");
           for (const action of buttons) action.textContent = action === button ? "Equipped" : "Equip title";
           status.textContent = entry.name + " equipped.";
+          window.dispatchEvent(new Event("trivia-rush:collection-changed"));
         } catch {
           if (!card.isConnected) return;
-          status.textContent = "Couldn’t confirm this change. Check Titles in Account.";
+          status.textContent = "Couldn’t confirm this change. Check your title in Collection.";
           for (const action of buttons) action.textContent = "Equip title";
         } finally {
           for (const action of buttons) {
@@ -144,5 +145,67 @@
     slot.hidden = !slot.childElementCount;
   }
 
-  window.TriviaRushAchievements = { addToCollection, badge, board, result };
+  // A category summary can arrive either side of the finish receipt. Keep the
+  // existing quick-equip buttons alive while grouping only this game's unlocks.
+  const receipts = new WeakMap();
+  const summaries = new WeakMap();
+  function mastered(slot, source, rows) {
+    if (!slot || !source) return;
+    const names = (rows || []).flatMap(row => Array.isArray(row.unlocked_titles) ? row.unlocked_titles : []);
+    const previous = summaries.get(slot);
+    if (previous?.source === source && previous?.names.length === names.length &&
+        names.every((name, index) => previous.names[index] === name)) return;
+    summaries.set(slot, { source, names });
+    const receipt = receipts.get(slot);
+    if (receipt?.source === source && names.length) receipt.refresh(names);
+  }
+  function review(slot, data, source, load) {
+    receipts.delete(slot);
+    if (!load) { summaries.delete(slot); return; }
+    const ids = Array.isArray(data?.titles) ? data.titles.filter(title).map(t => t.id) : [];
+    const receipt = { source, refresh };
+    receipts.set(slot, receipt);
+    const ready = summaries.get(slot);
+    let scheduled;
+    refresh(source && ready?.source === source ? ready.names : []);
+    function refresh(names) {
+      if (!ids.length && !names.length) return;
+      const ticket = {};
+      receipt.latest = ticket;
+      scheduled ??= load();
+      scheduled.then(({ inventory, tracked }) => {
+        if (receipts.get(slot) !== receipt || receipt.latest !== ticket || !slot.isConnected) return;
+        const trophies = inventory.achievements.filter(t => t.unlocked);
+        const earned = trophies.filter(t => ids.includes(t.id));
+        const badges = inventory.titles.filter(t => t.unlocked && names.includes(t.name));
+        const rewards = [...earned, ...badges];
+        if (!rewards.length) return;
+        const goal = rewards.find(t => t.id === tracked);
+        const first = earned.length && earned.length === trophies.length && earned[0];
+        const major = badges.filter(t => t.level === 5 || t.level === 10).sort((a,b) => b.level - a.level)[0];
+        const lead = goal || first || major || rewards[0];
+        const reason = goal ? "Goal complete" : first ? "Your first trophy" :
+          major ? major.level === 10 ? "Category mastered" : "Mastery milestone" : "";
+        const entry = { lead: lead.id, rewards: rewards.map(t => t.id), reason };
+        const panel = slot.querySelector(".new-awards") || el("div", "new-awards");
+        if (!panel.parentNode) slot.prepend(panel);
+        panel.classList.toggle("majorAward", !!reason);
+        const heading = panel.querySelector(".award-kicker") || el("div", "award-kicker");
+        heading.textContent = reason || (rewards.length === 1 ? "New award" : "New awards");
+        if (!heading.parentNode) panel.prepend(heading);
+        let open = panel.querySelector(".reviewAwards");
+        if (!open) {
+          open = el("button", "reviewAwards");
+          open.type = "button";
+          panel.append(open);
+        }
+        open.textContent = (badges.length ? badges.map(t => t.name).join(" · ") + " · " : "") +
+          (rewards.length > 1 ? "Review " + rewards.length + " awards" : "View award") + " ›";
+        open.onclick = () => window.RushProfiles?.open({ origin: "results", awards: entry,
+          allowed: () => receipts.get(slot) === receipt && slot.isConnected && !slot.hidden });
+        slot.hidden = false;
+      }).catch(() => {}); // The original receipt remains usable if enrichment fails.
+    }
+  }
+  window.TriviaRushAchievements = { addToCollection, badge, board, result, mastered, review };
 })();

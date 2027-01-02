@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { chromium } from "playwright-core";
 import { checkProfiles, mockProfiles } from "./profile-ui-test.mjs";
+import { checkAwards } from "./awards-ui-test.mjs";
 import { checkCollection } from "./collection-ui-test.mjs";
 
 const origin = "https://playtriviarush.com";
@@ -57,6 +58,8 @@ async function installFixture(page) {
         maybeSingle: async () => ok({ id: user.id, display_name: name, account_number: 1234 }) }),
       channel: () => ({ on() { return this; }, subscribe() {} }), removeChannel() {},
       rpc: async (method, args) => {
+        const response = window.fixtureAwards?.(method, args);
+        if (response) return response;
         if (method === "player_showcase") return ok(window.fixtureProfile(args.p_args));
         if (method === "rush_collection") {
           if (window.collectionRpc) return window.collectionRpc(args.p_args);
@@ -116,6 +119,7 @@ async function checkPatchReload() {
 try {
   await checkPatchReload();
   await checkProfiles(browser, installFixture, origin);
+  await checkAwards(browser, installFixture, origin);
   await checkCollection(browser, installFixture, origin);
   const page = await browser.newPage({ locale: "en-GB", reducedMotion: "reduce", serviceWorkers: "block" });
   await installFixture(page);

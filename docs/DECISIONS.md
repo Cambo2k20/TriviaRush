@@ -1,5 +1,9 @@
 # Trivia Rush decision log
 
+## Awards in the player profile · 2 January 2027
+
+Give progress one home and keep appearance changes in Collection. Show suggestions without saving them. Reuse the existing private tracking slot and serialise explicit changes with Collection. The dedicated read avoids settling a character discovery while looking at an award. Keep the detailed celebration optional so a voting deadline or rematch remains reachable.
+
 ## Discord account ownership · 31 December 2026
 
 Both sign-in paths use the verified Discord ID and existing one-to-one links. No email or display-name matching. Linking requires confirming the displayed Discord identity and authenticating the existing email account again. Preserve both accounts on conflicts. [Verification and recovery](web-discord.md).

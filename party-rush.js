@@ -765,16 +765,20 @@
           if (masteryOpen) body.querySelector(".pr-mastery")?.setAttribute("open","");
         }
         if (!earlyVote) finalActions(d,me,host,body);
-        if (me.playing && d.achievements && mastery?.renderResult) {
+        const credited = d.category_xp?.status === "credited" ? d.category_xp.categories : null;
+        const newBadges = credited?.some(row => row.unlocked_titles?.length);
+        if (me.playing && (d.achievements || newBadges) && mastery?.renderResult) {
           // Keep an expanded goal board and outstanding equip request through rematch votes.
           const key = JSON.stringify([d.step,d.achievements]);
           let slot = stage.querySelector(".achievement-result");
           if (!slot || s.achievementKey !== key) {
             slot = el("div","achievement-result");
-            mastery.renderResult(slot,d.achievements);
+            mastery.renderResult(slot,d.achievements,d.step,credited);
+          } else if (newBadges) {
+            window.TriviaRushAchievements?.mastered(slot,d.step,credited);
           }
           s.achievementKey = key;
-          if (!slot.hidden) body.append(slot);
+          if (!slot.hidden || newBadges) body.append(slot);
         }
         if (me.playing) body.append(resultControl({
           mode:c?"climb":"rush",players:players.map(p=>({...p,you:p.seat===d.me})),questions:d.number,
@@ -903,7 +907,7 @@
 
     function accept(s,data,latency) {
       const previous = s.data;
-      if (previous?.phase === "lobby" && data.phase !== "lobby") window.RushProfiles?.closeLobby();
+      if (["lobby","final"].includes(previous?.phase) && data.phase !== previous.phase) window.RushProfiles?.closeLobby();
       if (previous?.phase === "lobby" && data.phase !== "lobby") {
         shop?.endLobby();
         roster.reset();

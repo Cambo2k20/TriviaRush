@@ -52,7 +52,7 @@
     return row;
   }
 
-  window.createMasteryTitles = ({ read, equip, readAll, equipAll }) => {
+  window.createMasteryTitles = ({ read, equip, readAll, equipAll, awards, readTracking }) => {
     let combined = !!(achievements && readAll && equipAll);
     const get = id => document.getElementById(id);
     const dialog = get("accountDialog");
@@ -389,17 +389,29 @@
     retry.addEventListener("click", () => refresh());
 
     return {
-      renderResult(slot, data) {
+      renderResult(slot, data, source, categories) {
         achievements?.result(slot, data, owner && combined ? saveFromResult : null);
+        if (!awards || !slot) return;
+        if (categories) achievements.mastered(slot, source, categories);
+        const player = owner;
+        achievements.review(slot, data, source, player && (data || source) ? async () => {
+          const [all, result] = await Promise.all([readAll(), readTracking()]);
+          if (owner !== player || all.error) throw Error("Stale awards");
+          return { inventory: all.data, tracked: result.data?.track };
+        } : null);
       },
       setAvailable(available, userId) {
         if (!available || owner !== userId) {
           close();
           saving = null;
-          document.querySelectorAll(".achievement-result").forEach(slot => achievements?.result(slot));
+          document.querySelectorAll(".achievement-result").forEach(slot => {
+            achievements?.review(slot);
+            achievements?.result(slot);
+          });
         }
         owner = available ? userId : null;
-        panel.hidden = !available;
+        // Keep the earlier account picker only for shells without player profiles.
+        panel.hidden = !available || !!awards;
         if (!editor.hidden) get("masteryAlias").textContent = get("accountPlayerName").textContent;
       }
     };

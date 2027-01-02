@@ -17,7 +17,7 @@
   <link rel="stylesheet" href="category-progression-ui.css?v=4">
   <link rel="stylesheet" href="wallet-ui.css?v=2">
   <link rel="stylesheet" href="mastery-ui.css?v=4">
-  <link rel="stylesheet" href="achievement-ui.css?v=3">
+  <link rel="stylesheet" href="achievement-ui.css?v=4">
   <link rel="stylesheet" href="shop.css?v=1">
   <link rel="stylesheet" href="cosmetics.css?v=4">
   <link rel="stylesheet" href="home-redesign.css?v=11">
@@ -48,8 +48,8 @@
   <link rel="stylesheet" href="discord-responsive.css?v=36">
   <script src="r6-config.js"></script>
   <script src="collection-art.js?v=2"></script>
-  <script src="collection-parent.js?v=7"></script>
-  <script src="profile-parent.js?v=1"></script>
+  <script src="collection-parent.js?v=8"></script>
+  <script src="profile-parent.js?v=2"></script>
 </head>
 <body>
   <audio id="soloMusic" preload="none" loop>
@@ -815,7 +815,12 @@
         <ol id="walletTransactions" aria-label="Recent transactions"></ol>
         <button id="walletRefresh" class="text-button" type="button">Refresh</button>
       </details>
+      <button id="accountAwards" type="button" hidden aria-haspopup="dialog">
+        <img src="icons/achievements/ach_king.svg" width="48" height="48" alt="">
+        <span>Awards<small>Achievements, mastery and daily goals</small></span>
+      </button>
       <button id="accountShowcase" type="button" hidden aria-haspopup="dialog">My profile</button>
+      <button id="accountLook" type="button" hidden aria-haspopup="dialog">Collection</button>
       <details id="accountMastery" hidden></details>
       <details id="rewardGuide">
         <summary>
@@ -824,8 +829,8 @@
         </summary>
         <div class="reward-rules">
           <p><b>Global level</b> grows with XP from Timed Solo and Duels. Your Party lobby shows this same account level.</p>
-          <p><b>Category mastery</b> tracks each subject separately. Correct answers earn 10, 15 or 25 category XP on easy, medium or hard questions. Find your next title under Titles &amp; goals.</p>
-          <p><b>Daily goals</b> reset at midnight UTC. Only multiplayer Party Rush and team Climb count towards the group goal. Open Titles &amp; goals for today’s targets.</p>
+          <p><b>Category mastery</b> tracks each subject separately. Correct answers earn 10, 15 or 25 category XP on easy, medium or hard questions. Check progress in Awards and equip earned titles in Collection.</p>
+          <p><b>Daily goals</b> reset at midnight UTC. Only multiplayer Party Rush and team Climb count towards the group goal. Open Awards for today’s targets.</p>
           <h3>What counts in each mode?</h3>
           <dl>
             <dt>Timed Solo</dt>
@@ -1575,7 +1580,7 @@
   <script src="vendor/supabase.js"></script>
   <script src="social-rpc-bridge.js?v=3"></script>
   <script src="progression-ui.js?v=5"></script>
-  <script src="category-progression-ui.js?v=13"></script>
+  <script src="category-progression-ui.js?v=14"></script>
   <script src="vendor/discord-embedded-app-sdk.js"></script>
   <script src="server-membership.js?v=1"></script>
   <script src="match-audio.js?v=9"></script>
@@ -1587,8 +1592,8 @@
   <script src="daily-hub.js?v=7"></script>
   <script src="player-privacy.js?v=1"></script>
   <script src="wallet-ui.js?v=5"></script>
-  <script src="achievement-ui.js?v=3"></script>
-  <script src="mastery-ui.js?v=8"></script>
+  <script src="achievement-ui.js?v=4"></script>
+  <script src="mastery-ui.js?v=9"></script>
   <script src="cosmetics.js?v=3"></script>
   <script src="shop.js?v=7"></script>
   <script src="voice-answers.js?v=1"></script>
@@ -1597,13 +1602,13 @@
   <script src="party-competition.js?v=6"></script>
   <script src="party-social.js?v=4"></script>
   <script src="private-party.js"></script>
-  <script src="party-rush.js?v=38"></script>
+  <script src="party-rush.js?v=39"></script>
   <script src="estimate.js?v=8"></script>
   <script type="module" src="r6-client.js?v=8"></script>
   <script src="global-player.js?v=8"></script>
   <script src="web-discord.js?v=1"></script>
   <script src="client-updates.js?v=1"></script>
-  <script src="app.js?v=86"></script>
+  <script src="app.js?v=87"></script>
   <script src="social-redesign.js?v=11"></script>
   <script src="home-redesign.js?v=12"></script>
   <script src="unified-shell.js?v=3"></script>
