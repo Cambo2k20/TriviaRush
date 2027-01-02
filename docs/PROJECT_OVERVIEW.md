@@ -16,9 +16,9 @@ The [Dailies page](daily-hub-foundation.md) sits beside Solo, Party and Duels. I
 
 Past dailies lets signed-in players revisit earlier published packs. A separate practice record preserves the player's ranked history. Open the calendar from the streak panel.
 
-## Private parties · Phase 1 · 29 December 2026
+## Private parties · Cross-play
 
-The standalone browser and installed web app can open private parties from **Party**. Discord opens the server lobby when other players are already in the Activity. A lone player can choose **Party** to start one. See [room access and release checks](private-parties.md).
+The standalone browser and installed web app can open private parties from **Party**. Discord opens the server lobby when other players are already in the Activity. A lone player can choose **Party** to start one. Discord's **Party code** opens the web room controls. The shared weekly boards use `party_rankings` for Global and Friends. The server board continues to use `get_party_competition`. See [room access and release checks](private-parties.md).
 
 Trivia Rush is a quiz game for friends in a Discord voice call. Play alone for a personal best in any lobby mode. With friends, open the same Activity, meet in the lobby and vote for Party Rush, The Climb or Give or Take. A private web party has the same three games.
 

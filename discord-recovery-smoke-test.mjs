@@ -87,7 +87,7 @@ async function fixture({ pageUrl, local = false, recovery, mockRpc, previousDuel
     } }),
     rpc: async (name, parameters) => {
       calls.push({ name, parameters });
-      if (missingData && (name==="get_question_categories" || name==="get_leaderboard_v2" && parameters.p_limit===20) &&
+      if (missingData && (name==="get_question_categories" || name==="get_leaderboard_v2" && parameters.p_limit===100) &&
           calls.filter(c=>c.name===name && c.parameters?.p_limit===parameters?.p_limit).length===1) {
         return {data:null,error:{code:"PGRST202",message:"Missing database function"}};
       }
@@ -220,10 +220,11 @@ async function fixture({ pageUrl, local = false, recovery, mockRpc, previousDuel
     click("#startStatus button");
     await until(()=>!d.querySelector("#startButton").disabled,"restored question bank");
     click("#leaderboardButton");
-    await until(()=>!d.querySelector("#leaderboardRetryButton").hidden,"ranking retry");
-    assert.match(d.querySelector("#leaderboardStatus").textContent,/temporarily unavailable/);
-    click("#leaderboardRetryButton");
-    await until(()=>d.querySelector("#leaderboardRetryButton").hidden,"rankings restored");
+    await until(()=>d.querySelector(".rk-message button"),"ranking retry");
+    assert.match(d.querySelector(".rk-message").textContent,/unavailable/);
+    click(".rk-message button");
+    await until(()=>d.querySelector(".rk-standing"),"rankings restored");
+    assert.equal(d.querySelector(".rk-message button"),null);
     console.log("PASS In-app retries restore questions and rankings without migration instructions");
   } finally {game.dom.window.close();}
 }
@@ -315,6 +316,51 @@ try {
   assert.equal(f.calls.filter((c) => c.name === "start_solo_game").length, startCalls, "PIP cannot start an invisible round");
   console.log("PASS Rejected save preserves Home; PIP blocks round start");
 } finally { f.dom.window.close(); }
+
+{
+  const game = await fixture({mythologyBest:60,mockRpc:(method,args)=>{
+    if (method==="rankings_result" && args.p_id==="session") return {
+      board:"mythology",before:12,after:9,best:60,score:100,played_at:"2027-01-02T12:00:00Z"
+    };
+    if (method==="rankings_page") return {
+      total:1, start:0, day:"2027-01-02", seen_at:"2027-01-02T12:01:00Z",
+      rows:[{slot:0,account_number:1,display_name:"Tester",leaderboard_rank:1,high_score:100,is_current_player:true}]
+    };
+  }});
+  try {
+    const {w,d,click,active}=game;
+    const key="rush.rankings.1.test-user";
+    w.localStorage.setItem(key,JSON.stringify({mode:"duels",format:"live",scope:"friends"}));
+    w.localStorage.setItem(key+".places",JSON.stringify({"solo/global/all/all/mythology":{
+      self:10,visited:"2027-01-02T10:00:00Z"
+    }}));
+    click('[data-category-id="mythology"]');
+    click("#startButton");
+    await until(()=>active()==="resultsScreen"&&!d.querySelector("#soloRankImpact").hidden,"Solo result rank");
+    assert.match(d.querySelector("#soloRankImpact").textContent,/#12 → #9/);
+    assert.match(d.querySelector("#resultComparison").textContent,/Personal best! \+40 points/);
+    click("#resultLeaderboard");
+    await until(()=>d.querySelector(".rk-since"),"movement since last visit");
+    assert.equal(d.querySelector("#leaderboardCategoryButtonText").textContent,"Mythology");
+    assert.equal(d.querySelector('[data-choice="scope-global"]').getAttribute("aria-pressed"),"true");
+    click(".rk-since");
+    assert.match(d.querySelector(".rk-path").textContent,/Before this game#10 → #12.*After this game#12 → #9.*Now#9 → #1/);
+    click("#closeLeaderboardButton");
+    assert.equal(active(),"resultsScreen");
+    click("#resultLeaderboard");
+    await until(()=>d.querySelector(".rk-since"),"return to same board");
+    click(".rk-since");
+    assert.doesNotMatch(d.querySelector(".rk-path").textContent,/Before this game/);
+    click("#closeLeaderboardButton");
+    click("#homeButton");
+    click("#leaderboardButton");
+    assert.equal(d.querySelector('select[data-filter="format"]').value,"live");
+    assert.equal(d.querySelector('[data-choice="scope-friends"]').getAttribute("aria-pressed"),"true");
+    await until(()=>d.querySelector(".rk-standing"),"ordinary ranking reload");
+    await pause(10);
+    console.log("PASS Game impact, previous visit, repeat visits and temporary result filters");
+  } finally { game.w.close(); }
+}
 
 for (const [mythologyBest, score, answered, comparison] of [
   [720, 760, 1, "New Mythology best · up 40"],
@@ -1018,6 +1064,33 @@ console.log("PASS Solo reveal, pass, next multiplier, XP and private round revie
 
 {
   // Test the rendered actions separately from the full SQL match.
+  const party=await fixture({party:true,mockRpc:(name,p)=>{
+    if (name==="party_rush") return {
+      mode:"rush",phase:"final",step:"final-1",host:1,me:1,number:9,server_now:new Date().toISOString(),
+      rematch:{mine:false,ready:0,total:2},players:["Tester","Finlay"].map((name,i)=>({
+        seat:1+i,name,ready:true,playing:true,online:true,score:300-i*50,rank:1+i,hits:2,streak:2,stats:{best:2},rounds_won:2-i
+      }))
+    };
+    if (name==="rankings_result" && p.p_id==="final-1")return {board:"party",before:7,after:4};
+    if (name==="get_party_competition")return {
+      week_start:"2026-12-28",week_end:"2027-01-04",weekly:[{name:"Tester",rank:4,games:3,wins:2,diff:1,average:123,you:true}]
+    };
+  }});
+  try {
+    const {d,click}=party;
+    await until(()=>d.querySelector(".rk-party .rk-change"),"Party result movement");
+    assert.match(d.querySelector(".rk-party").textContent,/#7 → #4/);
+    const again=d.querySelector('[data-party="again"]');
+    assert.ok(again);
+    click(".rk-week summary");
+    await until(()=>d.querySelector(".rk-week .pc-you"),"inline weekly standings");
+    assert.equal(again.isConnected,true);
+    assert.equal(again.disabled,false);
+    console.log("PASS Party rank and weekly standings keep the rematch vote active");
+  } finally {party.w.close();}
+}
+
+{
   let phase="lobby", mode="rush", mine=null, version=1;
   const party=await fixture({party:true,mockRpc:(name,p)=>{
     if (name!=="party_rush") return;

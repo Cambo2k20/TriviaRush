@@ -189,6 +189,6 @@
       }
       void fetchStats();
     }
-    return {entry,updateEntry,summary,open};
+    return {entry,updateEntry,summary,open,weekly};
   };
 })();

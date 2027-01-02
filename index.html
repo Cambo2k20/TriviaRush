@@ -39,12 +39,13 @@
   <link rel="stylesheet" href="mobile-play.css?v=3">
   <link rel="stylesheet" href="estimate.css?v=4">
   <link rel="stylesheet" href="looks.css?v=2">
-  <link rel="stylesheet" href="private-party.css?v=2">
+  <link rel="stylesheet" href="private-party.css?v=3">
   <link rel="stylesheet" href="global-player.css?v=9">
   <link rel="stylesheet" href="daily-hub.css?v=8">
   <link rel="stylesheet" href="web-discord.css?v=1">
   <link rel="stylesheet" href="nameplates.css?v=2">
   <link rel="stylesheet" href="desktop-lobby.css?v=8">
+  <link rel="stylesheet" href="rankings.css?v=2">
   <link rel="stylesheet" href="discord-responsive.css?v=36">
   <script src="r6-config.js?v=2"></script>
   <script src="collection-art.js?v=2"></script>
@@ -408,6 +409,7 @@
               <h1 id="resultTitle">Round complete!</h1>
               <div class="solo-points"><strong id="finalScore">0</strong> points</div>
               <p id="resultComparison"></p>
+              <div id="soloRankImpact" class="rk-impact" role="status" hidden></div>
             </header>
             <div class="result-overview">
               <p id="resultXp" aria-live="polite"></p>
@@ -452,7 +454,7 @@
             </details>
             <button class="music-toggle" type="button" data-solo-music aria-label="Lounge music" aria-pressed="false">♫ Lounge off</button>
           </div>
-          <button id="resultLeaderboard" class="secondary-button" type="button">View leaderboard</button>
+          <button id="resultLeaderboard" class="secondary-button" type="button">View Solo rankings</button>
         </section>
       </div>
     </section>
@@ -638,8 +640,10 @@
         <div id="duelReward" class="wallet-result" role="status" hidden></div>
         <div id="duelAchievements" class="achievement-result" hidden></div>
         <button type="button" id="duelReview" data-review="duel" class="review-link" hidden>Review your answers</button>
+        <div id="duelRankImpact" class="rk-impact" role="status" hidden></div>
         <div class="result-actions">
           <button id="duelRematchButton" class="primary-button" type="button">Create rematch</button>
+          <button id="duelViewRankings" class="secondary-button" type="button">View Duel rankings</button>
           <button id="duelResultsHomeButton" class="secondary-button" type="button">Friends &amp; history</button>
         </div>
       </div>
@@ -1311,7 +1315,8 @@
       <header><h2 id="privateTitle">Private party</h2>
         <button type="button" data-close aria-label="Close private party">×</button>
       </header>
-      <p>Play Party Rush, The Climb or Give or Take. Anyone with your code can join.</p>
+      <p>Play together on the web and Discord. Share the code only with friends. Anyone signed in with the code can join.</p>
+      <p class="private-switch" hidden>Creating or joining a party leaves this server lobby.</p>
       <button type="button" data-account hidden>Create an account or sign in</button>
       <button type="button" value="resume" hidden>Rejoin last party</button>
       <button type="button" value="create">Create party</button>
@@ -1334,6 +1339,7 @@
           <span>Lounge <span data-lounge-state>off</span></span>
         </button>
         <button type="button" class="mix-open" data-audio-settings aria-haspopup="dialog" aria-label="Sound settings" title="Sound settings"><svg class="nav-icon mix-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="icons/navigation/sound.svg?v=1#mark"/></svg></button>
+        <button type="button" class="party-subtle" id="partyRoomSwitch" hidden>Party code</button>
         <button type="button" class="party-subtle" id="partyLeave">Other modes</button>
       </header>
       <div id="partyExit" hidden>
@@ -1589,7 +1595,7 @@
   <script src="leda-host.js?v=6"></script>
   <script src="daily-server.js?v=12"></script>
   <script src="daily-practice.js?v=1"></script>
-  <script src="daily-hub.js?v=7"></script>
+  <script src="daily-hub.js?v=8"></script>
   <script src="player-privacy.js?v=1"></script>
   <script src="wallet-ui.js?v=5"></script>
   <script src="achievement-ui.js?v=4"></script>
@@ -1599,17 +1605,18 @@
   <script src="voice-answers.js?v=1"></script>
   <script src="the-climb.js?v=7"></script>
   <script src="party-history.js?v=8"></script>
-  <script src="party-competition.js?v=6"></script>
-  <script src="party-social.js?v=4"></script>
-  <script src="private-party.js"></script>
-  <script src="party-rush.js?v=39"></script>
+  <script src="party-competition.js?v=7"></script>
+  <script src="party-social.js?v=5"></script>
+  <script src="private-party.js?v=2"></script>
+  <script src="party-rush.js?v=41"></script>
   <script src="estimate.js?v=8"></script>
   <script type="module" src="r6-client.js?v=8"></script>
   <script src="global-player.js?v=8"></script>
   <script src="web-discord.js?v=1"></script>
   <script src="client-updates.js?v=1"></script>
-  <script src="app.js?v=87"></script>
-  <script src="social-redesign.js?v=11"></script>
+  <script src="rankings.js?v=2"></script>
+  <script src="app.js?v=89"></script>
+  <script src="social-redesign.js?v=12"></script>
   <script src="home-redesign.js?v=12"></script>
   <script src="unified-shell.js?v=3"></script>
   <script src="mode-navigation.js?v=16"></script>

@@ -188,7 +188,7 @@
     return panel;
   }
 
-  window.createPartyRush = function ({ getContext, shop, admit, request, history, collection, competition, social, onDuel, notify, verify, mastery }) {
+  window.createPartyRush = function ({ getContext, shop, admit, request, history, collection, competition, partyRankings, social, onDuel, notify, verify, mastery }) {
     const $ = id => document.getElementById("party" + id);
     const dialog = $("Dialog"), stage = $("Stage"), list = $("Players");
     if (!dialog) return;
@@ -201,7 +201,31 @@
     const entries = new Map();
     let current = null;
 
-    const rooms = admit && window.createPrivateParty?.({ getContext, admit, enter: room => open(room) });
+    const rooms = admit && window.createPrivateParty?.({ getContext, admit, enter: room => {
+      // Keep the server seat until admission succeeds. A start invalidates
+      // the code dialog, including any reply still on its way.
+      if (current) {
+        if (!switchable(current) || current.room) return;
+        reset();
+      }
+      open(room);
+    }});
+    const roomButton = $("RoomSwitch");
+    function switchable(s) {
+      return live(s) && !s.pending && !s.socialBusy && (!s.data || s.data.phase === "lobby");
+    }
+    function updateRoomButton(s) {
+      if (!roomButton) return;
+      roomButton.hidden = !rooms?.eligible() || !available() || (!!s.data && s.data.phase!=="lobby");
+      roomButton.textContent = s.room ? "Server lobby" : "Party code";
+      roomButton.setAttribute("aria-label",s.room ? "Leave private party and join server lobby" : "Create or join a private party with a code");
+    }
+    roomButton?.addEventListener("click", () => {
+      if (!current || !switchable(current)) return;
+      if (!current.room) return rooms.open(true);
+      reset();
+      open();
+    });
 
     // Admission and the lobby share the site shell. Keep match play modal
     // so the underlying mode controls cannot interrupt a live game.
@@ -255,7 +279,7 @@
       const enabled = available();
       const modeButton = $("ModeButton");
       if (modeButton) {
-        const web = Boolean(rooms?.available());
+        const web = !enabled && Boolean(rooms?.available());
         modeButton.hidden = !enabled && !web;
         modeButton.toggleAttribute("data-private",web);
         modeButton.setAttribute("aria-controls",web ? "privateParty" : "partyDialog");
@@ -340,6 +364,7 @@
         data: null, serial: 0, previewVersion: 0, pending: false, failures: 0, faces: new Map(), rosterKey: "", stageKey: ""
       };
       dialog.dataset.phase = "joining";
+      if (roomButton) roomButton.hidden=true;
       $("Standings").hidden = true;
       $("Connection").textContent = "Connecting";
       $("Leave").textContent = "Other modes";
@@ -635,6 +660,12 @@
         bar.append(toggle);
         body.append(bar);
         if (invite && mobile) body.append(invite);
+        if (!coop && d.mode!=="give_or_take" && !soloStart) {
+          const info=el("p","pr-ranked-note");
+          info.append(el("strong","",ready>=3?"Weekly rankings":"Casual Party Rush"),
+            document.createTextNode(ready>=3?" · Global and Friends can show your name and look.":" · Global and Friends need 3 active players."));
+          body.append(info);
+        }
         if (s.room) {
           const code = s.room.code.match(/.{4}/g).join(" ");
           const copy = button("Copy code", "copy-code", "party-subtle");
@@ -662,6 +693,7 @@
           "The captain rotates each question. Only the captain can bank points or spend a shared lifeline. A miss drops you to the last checkpoint, 100 after question 4 or 2,000 after question 8. At zero, the captain’s selection counts, then the leading team choice. An unresolved tie or no answer counts as a miss." :
           "When all connected players answer or time runs out, everyone sees the results. Earn 100 for a correct answer, up to 100 for speed, 25 for fastest correct and 50 for every third hit in a streak. No points for a miss or timeout."));
         if (!coop && !soloStart) rules.append(el("p","","Each round goes from easy to medium to hard. Most points in a round wins it. Tied rounds award no win. After three rounds, total points break a tie on rounds won. Equal totals share the result. Picks rotate across games. Players who haven’t picked go first, then whoever picked least recently."));
+        if (!coop && !soloStart) rules.append(el("p","","Global and Friends count the first three eligible games with the same active group each UTC day. At least three players must each answer half the questions and stay to the finish. A winner must qualify and score. Ranked aliases and equipped looks appear in weekly standings. Party codes and room details stay private."));
         if (!s.room) rules.append(el("p","","To avoid repeats, both modes remember when this server last saw each question."));
         if (!s.room) rules.append(el("p","","Verified server members can see Party Rush standings and winners under game aliases. The Climb shows a team record without names. Only participants can open a full result."));
         const more = el("div","pr-more");
@@ -765,6 +797,13 @@
           if (masteryOpen) body.querySelector(".pr-mastery")?.setAttribute("open","");
         }
         if (!earlyVote) finalActions(d,me,host,body);
+        if (!c && !d.solo && me.playing && d.mode==="rush" && partyRankings) {
+          if (s.rankingStep!==d.step) {
+            s.rankingStep=d.step;
+            s.rankingPanel=partyRankings(d.step,standings.weekly,!!s.room);
+          }
+          if (s.rankingPanel) body.append(s.rankingPanel);
+        }
         const credited = d.category_xp?.status === "credited" ? d.category_xp.categories : null;
         const newBadges = credited?.some(row => row.unlocked_titles?.length);
         if (me.playing && (d.achievements || newBadges) && mastery?.renderResult) {
@@ -908,6 +947,7 @@
     function accept(s,data,latency) {
       const previous = s.data;
       if (["lobby","final"].includes(previous?.phase) && data.phase !== previous.phase) window.RushProfiles?.closeLobby();
+      if (data.phase !== "lobby" && document.getElementById("privateParty")?.open) rooms?.reset();
       if (previous?.phase === "lobby" && data.phase !== "lobby") {
         shop?.endLobby();
         roster.reset();
@@ -915,6 +955,7 @@
       const different = s.data?.step !== data.step;
       if (different || s.data?.picker!==data.picker) s.confirm=null;
       s.data=data;
+      updateRoomButton(s);
       window.RushProfiles?.sync();
       if (different || (data.phase==="lobby" && data.mode!=="give_or_take")) s.shortage=false;
       s.needsConsent=false;
@@ -1083,6 +1124,7 @@
           shop?.endLobby();
           try { window.R6?.hide?.(); } catch { closeEstimateStage(); }
           s.data=null;
+          updateRoomButton(s);
           s.panel=null;
           s.stageKey="";
           s.rosterKey="";
@@ -1213,7 +1255,7 @@
     }
     $("ModeButton")?.addEventListener("click", () => {
       if (document.documentElement.dataset.discordLayout !== "pip" && !document.querySelector("dialog[open]")) {
-        if (rooms?.available()) rooms.open(); else open();
+        if (available()) open(); else rooms?.open();
       }
     });
     $("Leave").addEventListener("click",askLeave);

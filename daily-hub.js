@@ -127,7 +127,7 @@
     return {reset,refreshAccount,ranked,readCalendar,sync,initial:()=>initial};
   }
 
-  function create({getContext,request,category,revealChoices,showScreen,standings,verify,calendar,practice,voiceBase}) {
+  function create({getContext,request,category,revealChoices,showScreen,standings,verify,calendar,practice,voiceBase,openRankings}) {
     const dialog = document.getElementById("dailyHubDialog");
     if (!dialog || !enabled()) return { reset(){}, refreshEntries(){} };
     const body = document.getElementById("dhBody"), status = document.getElementById("dhMessage");
@@ -611,7 +611,19 @@
         recap.append(make("p","dh-unranked","Practice only. Your ranked scores and streak are unchanged."),details,
           button("Back to calendar",()=>void refresh(data.day)),
           button("Practise again",()=>void act(data.mode,"replay",data),false));
-      }else recap.append(details,button("Back to Dailies",()=>void refresh()));
+      }else {
+        recap.append(details,button("Back to Dailies",()=>void refresh()));
+        if(openRankings){
+          const link=button("View today’s rankings",()=>openRankings(data.mode),false);
+          recap.append(link);
+          const token=epoch,id=owner;
+          void standings({p_mode:data.mode,p_scope:"global",p_guild_id:null}).then(({data:r,error})=>{
+            if(!current(token,id)||!link.isConnected||error||r?.day!==data.day||r?.mode!==data.mode||r.scope!=="global")return;
+            const me=r.leaders?.find(p=>p.is_you);
+            if(me&&Number.isInteger(me.rank)&&me.rank>0)link.textContent="Today’s rank #"+me.rank+" · View rankings";
+          });
+        }
+      }
       body.replaceChildren(recap);status.textContent="";dialog.scrollTop=0;recap.querySelector("button").focus({preventScroll:true});
     }
     async function act(mode,action,data,pick,restored=false){

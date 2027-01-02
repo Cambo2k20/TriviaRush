@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { chromium } from "playwright-core";
 import { checkProfiles, mockProfiles } from "./profile-ui-test.mjs";
+import { checkRankings } from "./rankings-ui-test.mjs";
 import { checkAwards } from "./awards-ui-test.mjs";
 import { checkChampions } from "./champions/browser.mjs";
 import { checkCollection } from "./collection-ui-test.mjs";
@@ -121,6 +122,7 @@ async function checkPatchReload() {
 try {
   await checkPatchReload();
   await checkProfiles(browser, installFixture, origin);
+  await checkRankings(browser, installFixture, origin);
   await checkAwards(browser, installFixture, origin);
   await checkCollection(browser, installFixture, origin);
   await checkChampions(browser, installFixture, origin);
@@ -428,15 +430,19 @@ try {
     await measure(1536,864,16);
   }
   await page.locator("#leaderboardButton").click();
-  for (const section of ["#leaderboardList", "#duelLeaderboard"]) {
-    const board = page.locator(section);
-    await board.locator(".rush-player-mini [data-rush-frame]").first().waitFor();
+  for (const mode of ["duels", "solo"]) {
+    await page.locator("select[data-filter=mode]").selectOption(mode);
+    const board = page.locator("#leaderboardList");
+    await board.locator(".rk-row [data-rush-frame]").first().waitFor();
     assert.equal(await board.locator("[data-rush-banner], [data-rush-plate]").count(), 0);
-    assert.equal(await board.locator(".rank-name[data-initial=R]").isVisible(), true);
+    assert.equal(await board.locator(".rk-person.profileTarget .rk-alias").filter({hasText:"River"}).isVisible(), true);
+    assert.equal(await board.locator(".current-player").count(), 1);
+    assert.equal(await board.locator(".rk-medal").count(), 3);
+    assert.equal(await page.locator(".rk-pod").count(), 3);
+    await page.locator(".rk-standing .rk-primary").click();
+    assert.equal(await page.locator(".rk-detail .rk-fighter").count(), 2);
+    await page.locator(".rk-detail .rk-secondary").click();
   }
-  assert.equal(await page.locator("#duelLeaderboard .current-player").count(), 1);
-  assert.equal(await page.locator("#leaderboardList .leaderboard-medal").count(), 3);
-  assert.equal(await page.locator("#leaderboardList .leaderboard-games").count(), 3);
   for (const [width, height, size, host] of [[1440,900,16,"browser"], [1024,768,20,"activity"],
       [1920,919,24,"browser"], [1440,900,16,"activity"], [768,1024,16,"browser"], [844,390,16,"activity"],
       [390,844,16,"browser"], [320,640,20,"activity"]]) {
@@ -453,22 +459,22 @@ try {
       const issues = [];
       const box = selector => document.querySelector(selector).getBoundingClientRect();
       if (box(".topbar").bottom > box(".leaderboard-header").top + 1) issues.push("overlapping navigation");
-      const row = box(".leaderboard-row");
-      const metrics = box(".leaderboard-games");
-      const score = box(".leaderboard-score");
+      const grid = box(".rk-grid");
+      const row = box(".rk-row");
+      if (box(".rk-person").right > box(".rk-pick").left) issues.push("player and score overlap");
       if (innerWidth >= 1400) {
         const limit = host === "activity" ? 1220 : 1140;
-        if (Math.abs(box(".leaderboard-card").width - limit) > 1 || metrics.right > score.left) issues.push("desktop columns");
+        if (Math.abs(grid.width - limit) > 1 || box(".rk-arena").right > box(".rk-board").left) issues.push("desktop columns");
       }
       if (innerWidth >= 760 && innerHeight > 500) {
         const header = box(".topbar");
-        if (Math.abs(row.left - header.left) > 1 || Math.abs(row.right - header.right) > 1) issues.push("ranking edges");
+        if (Math.abs(grid.left - header.left) > 1 || Math.abs(grid.right - header.right) > 1) issues.push("ranking edges");
       }
-      if (innerWidth === 1440 && row.height > 60) issues.push("row density");
-      if (innerWidth <= 390 && (metrics.top < score.bottom || box(".leaderboard-player").right > score.left)) issues.push("mobile stats");
-      for (const node of document.querySelectorAll("#leaderboardScreen :is(.rush-player-mini, .leaderboard-row, .leaderboard-player-line, .leaderboard-filter, .current-player-stat)")) {
+      if (innerWidth === 1440 && row.height > 80) issues.push("row density on three-player board");
+      if (innerWidth <= 390 && box(".rk-arena").bottom > box(".rk-board").top) issues.push("mobile standings");
+      for (const node of document.querySelectorAll("#leaderboardScreen :is(.rk-grid, .rk-row, .rk-person, .rk-pick, .rk-toolbar, .rk-standing, .rk-pod)")) {
         if (node.scrollWidth > node.clientWidth + 1) issues.push(node.className);
-        if (node.matches(".rush-player-mini") && getComputedStyle(node).backgroundImage !== "none") issues.push("player banner");
+        if (node.matches(".rk-person") && getComputedStyle(node).backgroundImage !== "none") issues.push("player banner");
       }
       return issues;
     }, [size, host]);
@@ -571,7 +577,7 @@ try {
   }
   await touch.setViewportSize({ width: 844, height: 390 });
   await touch.locator("#leaderboardButton").tap();
-  const firstRank = touch.locator("#leaderboardList .leaderboard-row").first();
+  const firstRank = touch.locator("#leaderboardList .rk-row").first();
   await firstRank.waitFor();
   assert.ok(await firstRank.evaluate(row => row.getBoundingClientRect().bottom <= innerHeight),
     "First rank visible on a landscape phone");
@@ -579,8 +585,8 @@ try {
   await touch.locator("#leaderboardCategoryButton").tap();
   await touch.locator(".leaderboard-category-option").filter({ hasText: "Marvel Cinematic Universe" }).tap();
   assert.equal(await touch.locator("#leaderboardCategoryButtonText").innerText(), "Marvel Cinematic Universe");
-  assert.ok(await touch.locator(".leaderboard-filter-panel").evaluate(panel =>
-    [...panel.querySelectorAll("button:not(.leaderboard-category-option)")].every(button =>
+  assert.ok(await touch.locator(".rk-toolbar").evaluate(panel =>
+    [...panel.querySelectorAll("button:not(.leaderboard-category-option),select[data-filter]")].filter(button => button.offsetWidth).every(button =>
       button.offsetHeight >= 44 && button.scrollWidth <= button.clientWidth + 1)), "Ranking filters on touch");
   await touch.locator(".leaderboard-back-button").tap();
   // Exercise both Solo phases with the full signed-in header and dock.

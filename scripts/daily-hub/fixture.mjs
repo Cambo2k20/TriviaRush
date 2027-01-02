@@ -60,6 +60,7 @@ document.addEventListener("trivia-rush:navigate-home",()=>showScreen(document.qu
 document.getElementById("partyModeButton").hidden=false;
 window.hub=TriviaRushDailyHub.create({getContext:()=>({user:window.testUser,profile:{}}),request,showScreen,category:()=> "Science",
   voiceBase:"/supabase-api/storage/v1/object/public/daily-voice/",
+  openRankings:mode=>{window.rankingMode=mode;},
   ...window.practiceFixture,
   async standings({p_mode:mode,p_scope:scope}){
     const mine=records[window.testUser.id+"/"+mode];

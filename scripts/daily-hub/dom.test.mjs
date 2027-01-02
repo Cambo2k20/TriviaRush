@@ -59,6 +59,9 @@ test("daily front-end uses existing game components, resumes attempts and isolat
       await click(".dh-question .game-actions button");
     }
     assert.equal($(".dh-result h2").textContent,"500 points");
+    assert.match($(".dh-result button:last-child").textContent,/Today’s rank #1/);
+    await click(".dh-result button:last-child");
+    assert.equal(w.rankingMode,"trivia");
     assert.equal(effects.length,5);
     assert.ok(effects.every(([el,slot,id])=>el.matches(".score-box")&&slot==="answer_effect"&&id===w.RushPlayerIdentity.answerEffect));
     await click(".dh-result button");

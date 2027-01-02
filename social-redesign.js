@@ -338,6 +338,10 @@
   }
 
   function moveDuelLeaderboardToMainLeaderboard() {
+    if (window.createRushRankings) {
+      refs.duelLeaderboardCard?.remove();
+      return;
+    }
     const leaderboardCard = document.querySelector("#leaderboardScreen .leaderboard-card");
     if (!leaderboardCard || !refs.duelLeaderboardCard) return;
 
@@ -955,6 +959,7 @@
   }
 
   function refreshDuelLeaderboardOnMainPage() {
+    if (window.createRushRankings) return;
     window.setTimeout(() => {
       const active = document.querySelector("[data-duel-leaderboard-format].active")
         || document.querySelector("[data-duel-leaderboard-format='all']");

@@ -8,6 +8,18 @@ After [activation](champions.md), reach 100 Geography XP to challenge Pangaea in
 
 Signing in with a linked Discord account restores the original profile, wallet, inventory, XP, friends and Daily history. Linking adds a way to sign in to an existing player. A new Discord player starts separately. Preserve separate guest or conflicting accounts. The website login grants no server or Activity privileges.
 
+## Rankings
+
+The trophy opens **Solo → Global → All time → Overall** on the first visit. Choosing a different board or compact podium saves that preference for this player on this device. Opening Rankings from a result temporarily selects its board. A deliberate filter change becomes the new preference.
+
+**Around me** centres a five-player window on your position where possible. **All players** starts at the top. Solo and Duels include accepted friends on the Friends board and exclude blocked pairs in either direction. Solo uses high score, accuracy across the selected games and best streak. Duels uses wins, eligibility for a win rate after five matches, win rate and total points. Equal results share a place. Filters and comparisons never change scores or awards.
+
+Select an eligible player's name for their profile. Select their score to compare with them. Dailies keeps its top five plus your place. Party Rush's Global and Friends boards span both platforms and use the five-player window. Server keeps the top 25 plus your place for verified members. No Party board exposes player account numbers or room details. Party results open the weekly table inside the room so the rematch vote stays available.
+
+**Since last visit** compares the same board and UTC period on this device. A new day or week starts a fresh comparison on that period's board. Only placements, visit time and board preferences are stored locally. A missing baseline leaves the arrow blank. A dash means no change.
+
+A completed Solo round shows its all-time category movement, or Overall for Mixed. Duels uses the completed format. Party Rush shows the movement earned on Global and, for a verified server match, on Server. These reads use completed games through the event time and current eligibility. A first result shows a single rank. Unconfirmed changes stay hidden. Ranked Dailies show today's global place. Practice stays separate.
+
 ## R7B · Shop and rewards
 
 Review the current total before confirming a purchase. A price or availability change requires a new confirmation. Pausing purchases still allows players to try on styles. The first eligible server Daily per UTC day counts for Solar Eclipse if perfect. An incomplete or ineligible pack does not use that opportunity. A character announcement stays with its original result. Give or Take’s FX control leaves music and narration unchanged.
@@ -20,9 +32,11 @@ Each permanent account gets one ranked attempt in each of two five-question chal
 
 In **Past dailies**, choose a published date before today and practise either mode, even after a ranked finish. The original five questions and timers apply. Resume a practice run or play again after finishing it. The latest practice result is private. Practice cannot use a ranked attempt, earn rewards, repair a missed streak day or change a leaderboard.
 
-## Private parties · Phase 1 · 29 December 2026
+## Party cross-play and weekly rankings
 
-From **Party**, sign in and choose **Create party** or enter a code. Play alone or vote with up to 16 ready players. Private rooms use the same three games, late spectators, host transfer and rematch rules as the Activity. Private scores stay separate from Discord server standings. [Details](private-parties.md).
+From **Party**, sign in and choose **Create party** or enter a code. Play alone or vote with up to 16 ready players. Private rooms use the same three games, late spectators, host transfer and rematch rules as the Activity. Discord players can create or join a private room under **Party code**. A code never grants server access.
+
+Global and Friends count the first three qualifying finishes per group per UTC day. At least three players must each answer half the questions and stay to the finish. A winner must qualify with a positive score. Shared winners each earn a win. Ties use round difference, then points per question. The week resets on Monday at midnight UTC. Other games remain playable. Private scores stay separate from Discord server standings. [Details](private-parties.md).
 
 [Project overview](PROJECT_OVERVIEW.md) · [Decisions](DECISIONS.md) · [Possible changes](ROADMAP.md)
 

@@ -114,18 +114,27 @@ try {
     try {
       const pages=[];
       let code;
-      for(const [i,width] of [[0,390],[1,1140]]) {
+      // A linked Activity player still needs a code to join the web room.
+      await db.query("insert into public.discord_links(user_id,discord_user_id,discord_username) values ($1,'240','HiddenDiscord')",[users[2]]);
+      await db.query("insert into trivia_private.daily_server_members(guild_id,player_id,expires_at) values('456780',$1,now()+interval '1 hour')",[users[2]]);
+      for(const [i,width] of [[0,390],[1,1140],[2,390]]) {
+        const activity=i===2;
+        const origin=activity?"https://123456789.discordsays.com":"https://example.test";
         const page=await browser.newPage({viewport:{width,height:740},reducedMotion:"reduce"});
         pages.push(page);
         page.setDefaultTimeout(8000);
         page.on("pageerror",e=>{errors.push(e.message);console.error(e.message);});
         await page.route("**/*",route=>{
           const u=new URL(route.request().url());
-          if(u.origin!=="https://example.test")return route.abort();
+          if(u.origin!==origin)return route.abort();
+          if(activity&&u.pathname.endsWith("/functions/v1/discord-auth"))return route.fulfill({json:{token_hash:"local-only"}});
+          if(activity&&u.pathname==="/vendor/discord-embedded-app-sdk.js")return route.fulfill({contentType:"application/javascript",body:""});
           if(u.pathname==="/vendor/supabase.js")return route.fulfill({contentType:"application/javascript",body:""});
           return route.fulfill({path:"dist"+(u.pathname==="/"?"/index.html":u.pathname)});
         });
         await page.exposeFunction("localRpc",async (name,p)=>{
+          if(name==="get_party_competition")return {data:await call(i,"public.get_party_competition($1,$2)",[p.p_guild,p.p_lobby_only])};
+          if(name==="party_rankings")return {data:await call(i,"public.party_rankings($1,$2,$3)",[p.p_scope,p.p_start,p.p_step])};
           if(name==="player_showcase")return {data:await call(i,"public.player_showcase($1)",[p.p_args])};
           if(name==="private_party")return {data:await admit(i,p.p_code,p.p_request)};
           if(name==="party_rush")return {data:await call(i,"public.party_rush($1,$2,$3,$4,$5,$6)",
@@ -134,16 +143,53 @@ try {
             get_game_recovery:{},get_unread_notification_count:0})[name]??[]};
         });
         const account=Number((await db.query("select account_number from public.profiles where id=$1",[users[i]])).rows[0].account_number);
-        await page.addInitScript(({id,account})=>{
+        await page.addInitScript(({id,account,activity})=>{
+          if(activity)window.DiscordEmbeddedApp={DiscordSDK:class{
+            guildId="456780";instanceId="group";clientId="123456789";
+            async ready(){} async subscribeToLayoutModeUpdatesCompat(){}
+            commands={authorize:async()=>({code:"test"}),setConfig:async()=>({}),
+              getActivityInstanceConnectedParticipants:async()=>({participants:[{id:"240"},{id:"241"}]})}
+          }};
           const user={id,email:"demo@example.test",is_anonymous:false};
           window.supabase={createClient:()=>({
-            auth:{getSession:async()=>({data:{session:{user}}}),onAuthStateChange:()=>({data:{}})},
+            auth:{verifyOtp:async()=>({data:{user,session:{user}}}),getSession:async()=>({data:{session:{user}}}),onAuthStateChange:()=>({data:{}})},
             from:()=>({select(){return this;},eq(){return this;},maybeSingle:async()=>({data:{id,display_name:"Player",account_number:account}})}),
             channel:()=>({on(){return this;},subscribe(){}}),rpc:window.localRpc
           })};
-        },{id:users[i],account});
-        await page.goto("https://example.test/");
-        await page.locator("#partyModeButton").click();
+        },{id:users[i],account,activity});
+        await page.goto(origin+"/");
+        if(activity){
+          // Retain the server seat until a valid code has actually been admitted.
+          await page.locator("#partyDialog[data-phase=lobby] #partyRoomSwitch").waitFor();
+          for(const width of [320,390,1024]){
+            await page.setViewportSize({width,height:740});
+            const trigger=page.locator("#partyRoomSwitch");
+            assert.ok(await trigger.evaluate(b=>b.clientWidth>=44&&b.offsetHeight>=44&&b.getBoundingClientRect().right<=innerWidth&&
+              b.parentNode.scrollWidth<=b.parentNode.clientWidth+1));
+            if(process.argv.includes("--capture"))await page.screenshot({path:"artifacts/server-"+width+".png"});
+          }
+          await page.setViewportSize({width,height:740});
+          await page.click("#partyLeave");
+          await page.click("#leaderboardButton");
+          await page.locator("select[data-filter=mode]").selectOption("party");
+          await page.locator(".rk-row").first().waitFor();
+          await page.click("[data-choice=scope-friends]");
+          await page.locator(".rk-row").first().waitFor();
+          await page.click("[data-choice=scope-server]");
+          await page.locator(".rk-standing").waitFor();
+          assert.equal(await page.locator(".rk-row").count(),0);
+          assert.match(await page.locator("#leaderboardStatus").innerText(),/Server/);
+          await page.click("#closeLeaderboardButton");
+          await page.click("#partyModeButton");
+          await page.click("#partyRoomSwitch");
+          await page.fill("#privateCode","AAAAAAAAAAAA");
+          await page.click('#privateParty [value=join]');
+          await page.getByText(/Party unavailable/).waitFor();
+          await page.click("#privateParty [data-close]");
+          assert.equal(await page.locator("#partyDialog[data-phase=lobby]").count(),1);
+          await page.click("#partyRoomSwitch");
+          if(process.argv.includes("--capture"))await page.screenshot({path:"artifacts/party-code.png"});
+        }else await page.locator("#partyModeButton").click();
         if(i)await page.fill("#privateCode",code);
         await page.click('#privateParty [value="'+(i?"join":"create")+'"]');
         const actual=await page.innerText(".private-code");
@@ -154,11 +200,39 @@ try {
         assert.equal(await page.locator("#partyDialog :is(.shop-entry,.party-brand:visible)").count(),0);
         assert.equal(await page.locator("#partyAudio button:visible").count(),2);
         assert.ok(await page.locator(".app-shell").evaluate(node=>node.scrollWidth<=node.clientWidth));
+        if(activity){
+          assert.equal(await page.locator("#partyRoomSwitch").innerText(),"Server lobby");
+          assert.ok(await page.locator("#partyInvite").isHidden());
+          await page.click("#partyRoomSwitch");
+          await page.locator('#partyDialog[aria-label="Discord party"][data-phase=lobby]').waitFor();
+          assert.equal(await page.locator(".private-code").count(),0);
+          await page.click("#partyRoomSwitch");
+          await page.click('#privateParty [value=create]');
+          const hosted=await page.innerText(".private-code");
+          assert.notEqual(hosted,actual);
+          const web=pages[1];
+          await web.click("#partyLeave");
+          await web.click("#partyModeButton");
+          await web.fill("#privateCode",hosted);
+          await web.click('#privateParty [value=join]');
+          assert.equal(await web.innerText(".private-code"),hosted);
+          await page.getByText("Vote for a game",{exact:true}).waitFor();
+          for(const tab of [web,page]){
+            await tab.click("#partyLeave");
+            await tab.click("#partyModeButton");
+            if(tab===page)await tab.click("#partyRoomSwitch");
+            await tab.fill("#privateCode",code);
+            await tab.click('#privateParty [value=join]');
+            assert.equal(await tab.innerText(".private-code"),code);
+          }
+        }
         if(i)assert.equal(actual,code);
         code=actual;
       }
       for(const page of pages){
         await page.getByText("Vote for a game",{exact:true}).waitFor();
+        await page.locator(".pr-ranked-note strong").filter({hasText:"Weekly rankings"}).waitFor();
+        assert.ok(await page.locator(".pr-ranked-note").evaluate(p=>p.getBoundingClientRect().top<innerHeight));
         assert.equal(await page.locator("#partyDialog [data-party=mode]").count(),3);
         assert.equal(await page.locator("#partyDialog [data-party=history]").count(),0);
         if(process.argv.includes("--capture"))await page.screenshot({path:"artifacts/private-"+page.viewportSize().width+".png"});
@@ -176,7 +250,13 @@ try {
       }
       await visitor.locator("#playerShowcase").waitFor({state:"detached"});
       assert.deepEqual(errors,[]);
-      console.log("Web host, desktop join, shared vote screen and synced start passed");
+      console.log("Web and simulated Activity hosts, rejected code, server return, shared vote screen and synced start passed");
+    } catch (error) {
+      for(const [i,tab] of browser.contexts().flatMap(c=>c.pages()).entries()){
+        console.error(i,(await tab.locator("body").innerText()).slice(-435));
+        if(process.argv.includes("--capture"))await tab.screenshot({path:"artifacts/problem-"+i+".png"});
+      }
+      throw error;
     } finally {await browser.close();}
   }
 } finally {
