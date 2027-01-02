@@ -285,7 +285,10 @@
       }
       goals.replaceChildren(...(summary ? [summary] : []));
       const preferred = titles.get(preferredId) || equipped;
-      chooseMode(!!preferred?.group, preferred);
+      const requested = panel.dataset.collectionTab;
+      delete panel.dataset.collectionTab;
+      if (requested) chooseMode(requested === "achievements" && !!awards.length);
+      else chooseMode(!!preferred?.group, preferred);
       editor.hidden = false;
     }
 
@@ -364,6 +367,7 @@
     new MutationObserver(() => {
       clear();
       if (panel.open) void refresh();
+      else delete panel.dataset.collectionTab;
     }).observe(panel, { attributes: true, attributeFilter: ["open"] });
     dialog.addEventListener("close", close);
     window.addEventListener("pagehide", close);

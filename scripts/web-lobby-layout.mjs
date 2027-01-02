@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { chromium } from "playwright-core";
+import { checkCollection } from "./collection-ui-test.mjs";
 
 const origin = "https://playtriviarush.com";
 const topics = JSON.parse(readFileSync("data/questions.json", "utf8")).categories
@@ -55,6 +56,7 @@ async function installFixture(page) {
       channel: () => ({ on() { return this; }, subscribe() {} }), removeChannel() {},
       rpc: async (method, args) => {
         if (method === "rush_collection") {
+          if (window.collectionRpc) return window.collectionRpc(args.p_args);
           return ok({ alias: name, worn: appearance.cosmetics, owned: Object.values(appearance.cosmetics),
             balance: 123456, xp: {}, counts: {}, spending: false });
         }
@@ -110,6 +112,7 @@ async function checkPatchReload() {
 
 try {
   await checkPatchReload();
+  await checkCollection(browser, installFixture, origin);
   const page = await browser.newPage({ locale: "en-GB", reducedMotion: "reduce", serviceWorkers: "block" });
   await installFixture(page);
 
@@ -253,7 +256,7 @@ try {
           portrait: "portrait_tartan_terror", frame: "frame_best_in_show" });
         window.rushWardrobe.open(null, () => {}, "style", () => true);
       }, plate);
-      const preview = page.frameLocator("#rushCollection iframe").locator(".stage.profile .idplate");
+      const preview = page.frameLocator("#rushCollection iframe").locator(".fittingRoom .liveProfile .idplate");
       const expected = await preview.evaluate(artwork);
       assert.match(expected.accent, /^linear-gradient\(/);
       assert.deepEqual(expected, { plate, ink: "rgb(255, 219, 101)", image: "none", fill: "rgba(0, 0, 0, 0)",
@@ -627,7 +630,7 @@ try {
   }
   await touch.close();
   assert.deepEqual(errors, []);
-  console.log("PASS shared web and Activity player card, phone and tablet touch, My Style plates, rankings, Dailies and Duels");
+  console.log("PASS shared web and Activity player card, phone and tablet touch, My Look plates, rankings, Dailies and Duels");
 } finally {
   await browser.close();
 }

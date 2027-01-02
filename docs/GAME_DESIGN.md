@@ -65,7 +65,11 @@ A five-hit Party Rush win pays **70** on the first win of the day and **45** the
 
 ## Shop and collection
 
-Open **Shop** next to the lobby balance or from **Account → Rush Coins**. Preview a style on your alias, check the price and remaining balance, then confirm. With 205 coins you can buy Mint and keep 5. If the price changes, review the new quote before confirming again.
+Open **Collection** from the header, Party lobby or **Account → Rush Coins**. With no items yet, **Discover** offers a free character goal. Returning players start on **My Look**. Select a slot to preview a change, compare with your equipped look, undo a change or discard the draft. Preview scenes include the profile, lobby, scoreboard, answer, entrance and victory.
+
+**Discover → For you** suggests goals and matching pieces. Browse **Characters** to inspect a set or track an unlock. **All items** lets you search and filter individual cosmetics. The game checks eligibility when you open a challenge. You must leave a Party before switching modes.
+
+Review the selected pieces, their current prices and your balance after purchase. You can leave pieces out. With 205 coins you can buy Mint and keep 5. If the price changes, review the new quote before confirming again. Examples from the catalogue follow.
 
 | Slot | Styles and prices in Rush Coins |
 | --- | --- |
@@ -74,9 +78,9 @@ Open **Shop** next to the lobby balance or from **Account → Rush Coins**. Prev
 | Nameplate | Neon Rush 500, Arcade 650 |
 | Avatar frame | Bronze 500, Royal Gold 750, Starlight 1,000 |
 
-Purchases stay with the account. Choose **Equip now** or open **Collection** later. Wear one style in each slot together with your chosen title. Switching styles and restoring each default are free. You can still wear an item if it leaves the shop or spending is paused.
+Purchases stay with the account. **Buy only** keeps your current look. **Buy & equip** saves the purchase first, then applies the previewed changes shown at checkout. If that second step fails, you can retry equipping the owned pieces. A lost purchase reply triggers a fresh ownership and balance check. Wear one style in each slot together with your chosen title. Switching styles and restoring each default are free. You can still wear an item if it leaves the shop or spending is paused.
 
-Your equipped banner and nameplate appear on your profile in the header. You can preview them in the shop and My Style. Other players can see your portrait, frame, name colour and title in supported player lists. Your collection, purchases and balance stay private. A new game closes the shop. Cosmetics leave questions, scores, lifelines, XP and titles unchanged.
+Your equipped banner and nameplate appear on your profile in the header. Preview them in **My Look**. Other players can see your portrait, frame, name colour and title in supported player lists. Your collection, purchases and balance stay private. A new game closes Collection. Cosmetics leave questions, scores, lifelines, XP and titles unchanged.
 
 ## Where to check rewards
 
