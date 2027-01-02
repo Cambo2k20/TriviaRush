@@ -1,5 +1,9 @@
 # Trivia Rush design system
 
+## Friends
+
+Use the shared shell for Friends and keep the lobby open behind the Friends panel when entered from Party. Show the roster first, with presence in words and a single invitation rail beside it on wide screens. Stack the panels at narrow widths. Keep search, recent players and sharing inside Add friend. Give each action an accessible name and return focus when closing the panel. Keep invitation banners out of gameplay and open dialogs.
+
 ## Champion arena
 
 Show Pangaea with the Geography globe and Medusa with the Mythology helmet. Give each champion one card and one challenge control. Show up to three cards per row on wide screens, two on tablets and one on phones. Start with the base portrait unless the variant is equipped. Reuse each arena behind its card. Pair Folio with the library, Cyber Ronin with the rooftop, Dr Flint with the ruins and Plague Doctor with the laboratory. Keep Caldera’s lava fissure and volcanic crest visible against the Geography landscape. Use the same silhouette in the selector, arena and equipped portrait. Use the stronger gold fracture on compact Marble Oracle portraits up to 64px and the fine seam on large portraits. Label each selector with its challenge and level. Keep the pressed state visible. Show health and hearts in a battle, score and target in the variant quiz. Keep the server countdown visible during play. Pair colour with checks, crosses and text. Respect reduced motion. Use the same transparent portrait in My Look and public player rows.
@@ -30,7 +34,7 @@ Show the loaded patch as muted, non-interactive text immediately after Privacy P
 
 Apply page widths from 760 × 501 CSS pixels, including on tablets. Keep the desktop lobby controls and scrolling rules for fine pointers with hover. Use these same edges for Solo play and results. During play keep the logo, Leda and Sound above the question and reserve the bottom row for Pass and voice input. Restore the shared navigation and profile on results. Stack the score and replay above the breakdown on phones, keeping delayed rewards below replay. Only separate incorrect answers and passes when all misses have been confirmed. Preserve picture in picture and the mobile dock.
 
-Place the logo on the left and the Collection, Notifications, Rankings, Account, Sound and Leda icons on the right. Put modes below the logo and the player card below the icons. Give the profile a separate line if space is tight. Keep Account accessible from the profile and preserve the full alias, title, level, XP and coins. Keep accessible names on icon buttons.
+Place the logo on the left and the Collection, Friends, Rankings, Account, Sound and Leda icons on the right. Put modes below the logo and the player card below the icons. Give the profile a separate line if space is tight. Keep Account accessible from the profile and preserve the full alias, title, level, XP and coins. Keep accessible names on icon buttons.
 
 Share one scrolling area between Solo controls, rankings, categories and the footer. Keep **All categories** above the topics. Reduce the column count before a word such as **Entertainment** breaks. Test with both enlarged text and a short browser window, a decorated player, a six-digit balance and a full Party. Check touch in both orientations.
 

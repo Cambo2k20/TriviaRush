@@ -62,7 +62,7 @@
 
     const locked = LOCKED_SCREENS.has(activeId);
     const current = state.selectedMode === "party" ? null : activeId === "startScreen" ? "homeButton" :
-      activeId === "leaderboardScreen" ? "leaderboardButton" : null;
+      activeId === "leaderboardScreen" ? "leaderboardButton" : activeId === "friendsScreen" ? "notificationButton" : null;
     for (const button of state.headerActions.querySelectorAll(".mobile-utility-button")) {
       if (button.id === current && state.mobileQuery.matches) button.setAttribute("aria-current", "page");
       else button.removeAttribute("aria-current");
@@ -75,7 +75,7 @@
       [document.getElementById("dailyHubModeButton"), "dailies"]
     ].forEach(([button, mode]) => {
       if (!button) return;
-      const selected = state.selectedMode === mode;
+      const selected = activeId !== "friendsScreen" && state.selectedMode === mode;
       button.classList.toggle("is-selected", selected);
       button.setAttribute("aria-pressed", String(selected));
       if (selected) {
@@ -263,7 +263,8 @@
     }
 
     configureUtility(document.querySelector("#homeButton"), "Home");
-    configureUtility(document.querySelector("#notificationButton"), "Alerts", "Notifications");
+    if (document.getElementById("friendsScreen")) configureUtility(document.querySelector("#notificationButton"), "Friends");
+    else configureUtility(document.querySelector("#notificationButton"), "Alerts", "Notifications");
     configureUtility(document.querySelector("#leaderboardButton"), "Rankings", "Leaderboard");
     configureUtility(document.querySelector("#globalShopButton"), "Collection");
     configureUtility(document.querySelector("#accountButton"), "Account");

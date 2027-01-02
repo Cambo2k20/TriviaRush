@@ -427,6 +427,8 @@
       $("Count").textContent = lobby ? rows.filter(p => p.ready).length + (compactLobby(d) ? " ready" : " / 16") :
         d.phase === "question" ? connected.filter(p => p.locked).length + " / " + connected.length + " in" :
         playing(d).length + " playing";
+      const inviteFriends = document.getElementById("partyFriendPicker");
+      if (inviteFriends) inviteFriends.hidden = !lobby || !rooms?.eligible();
       $("Invite").hidden = !lobby || !!s.room || !s.sdk.commands.openInviteDialog;
       if (d.climb) {
         $("ListTitle").textContent = "Your team";
@@ -1367,6 +1369,25 @@
     // sends Leave, otherwise normal presence expiry marks the seat offline.
     window.addEventListener("pagehide",()=>reset(false));
     document.addEventListener("DOMContentLoaded",()=>setTimeout(refreshEntries,0),{once:true});
-    return { open, reset, refreshEntries, isActive: () => Boolean(current) };
+    // Never leave a lobby on a stale invitation response, or after a match starts.
+    function friendLobby() {
+      if (!current || !live(current) || current.data?.phase !== "lobby") return null;
+      return { session: current.client, scope: current.room?.scope };
+    }
+    function exitFriendLobby(previous) {
+      if (!previous) return !current;
+      if (friendLobby()?.session !== previous.session || !switchable(current)) return false;
+      reset();
+      return true;
+    }
+    function enterFriendRoom(room, previous) {
+      const id = rooms?.eligible();
+      if (!id || !/^private:[0-9a-f-]{36}$/i.test(room.scope) || !/^[0-9A-F]{12}$/.test(room.code) ||
+          !exitFriendLobby(previous)) return false;
+      try { sessionStorage.setItem("tr.private." + id, room.code); } catch {}
+      open(room);
+      return current?.room === room;
+    }
+    return { open, reset, refreshEntries, friendLobby, exitFriendLobby, enterFriendRoom, isActive: () => Boolean(current) };
   };
 })();

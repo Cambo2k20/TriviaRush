@@ -1,5 +1,11 @@
 # Trivia Rush changelog
 
+## Friends and invitations · pending integration
+
+- Friends replaces the bell in the signed-in navigation. Overview, Requests and Notifications share the same screen. Duels keeps its challenge picker.
+- Added optional name discovery, exact player number lookup, recent opponents, profile links and locally generated QR codes. Players can withdraw outgoing requests.
+- Added in-game invitations for private parties, including cross-play, multi-select and confirmation before leaving a lobby. Existing party codes and Discord's own invites still work.
+
 ## Four more champions · pending integration
 
 Meet Folio in Art & Literature, Cyber Ronin in Technology, Dr Flint in History and Plague Doctor in Science. Win each Level 2 battle for the original portrait. Earn Midnight Edition, Overclock, Sun Vault and Elixir through separate Level 5 quizzes. Each arena has 84 exclusive questions.

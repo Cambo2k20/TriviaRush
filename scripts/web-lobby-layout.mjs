@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { chromium } from "playwright-core";
 import { checkProfiles, mockProfiles } from "./profile-ui-test.mjs";
+import { checkFriends } from "./friends-ui-test.mjs";
 import { checkRankings } from "./rankings-ui-test.mjs";
 import { checkAwards } from "./awards-ui-test.mjs";
 import { checkChampions } from "./champions/browser.mjs";
@@ -123,6 +124,7 @@ try {
   await checkPatchReload();
   await checkProfiles(browser, installFixture, origin);
   await checkRankings(browser, installFixture, origin);
+  await checkFriends(browser, installFixture, origin);
   await checkAwards(browser, installFixture, origin);
   await checkCollection(browser, installFixture, origin);
   await checkChampions(browser, installFixture, origin);

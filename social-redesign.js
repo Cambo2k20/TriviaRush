@@ -238,7 +238,15 @@
     refs.requestView.id = "friendRequestsCompactList";
     refs.requestView.className = "social-compact-list social-request-list";
     requestSection.appendChild(refs.requestView);
-    requestColumn.append(addSection, requestSection);
+    if (window.createRushFriends && document.getElementById("friendsScreen")) {
+      const manage = document.createElement("button");
+      manage.type = "button";
+      manage.className = "social-outline-action";
+      manage.textContent = "Open Friends";
+      manage.onclick = () => document.getElementById("notificationButton").click();
+      requestColumn.append(manage);
+      refs.legacyDepot.append(addSection, requestSection);
+    } else requestColumn.append(addSection, requestSection);
 
     layout.append(friendsColumn, requestColumn);
     panel.appendChild(layout);
@@ -421,7 +429,7 @@
       window.history.replaceState({}, "", url);
     });
 
-    const notificationButton = document.querySelector("#notificationButton");
+    const notificationButton = window.createRushFriends && document.getElementById("friendsScreen") ? null : document.querySelector("#notificationButton");
     notificationButton?.addEventListener("click", () => {
       refs.notificationReturnScreen = [...document.querySelectorAll(".screen")]
         .find((screen) => screen.classList.contains("active") && screen !== refs.socialScreen) || null;
@@ -1055,7 +1063,7 @@
     challengeButton.textContent = "Challenge a friend";
     challengeButton.addEventListener("click", () => {
       setActiveTab("friends", true);
-      window.setTimeout(() => refs.friendAccountNumber?.focus(), 0);
+      window.setTimeout(() => (window.createRushFriends ? refs.friendView.querySelector("button") || refs.panels.friends.querySelector("button") : refs.friendAccountNumber)?.focus(), 0);
     });
     empty.appendChild(challengeButton);
     return empty;

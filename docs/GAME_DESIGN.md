@@ -1,5 +1,13 @@
 # How Trivia Rush plays
 
+## Friends and invitations
+
+Permanent players can find one another by exact account number. Name search needs three characters and only shows players who opted in. Friends asks once, with discovery off by default. Change it in **Add friend**. Sharing a link or QR code opens a card for review. The recipient chooses whether to send a request. **Recent** shows up to 24 players from completed shared games in the last 30 days. Blocks apply in both directions. Only accepted friends see presence.
+
+Use **Requests** to accept, decline or withdraw. **Notifications** keeps game alerts and delivery preferences together. A party invitation lasts up to ten minutes and stays in the game. Choose **Later** to dismiss the banner and keep the invitation in Friends. Starting the game or leaving as the inviting player ends pending invitations.
+
+Create a private party with up to 15 friends or invite more friends into your current private lobby. Joining requires an available place. Confirm before switching out of a server lobby. The existing private code, Discord invitation and Duel flows remain available.
+
 ## Category champions
 
 After [activation](champions.md), reach Level 2 (100 XP) in a champion’s category to challenge them in Collection. Win within seven questions to collect the champion. A Medusa victory grants Jade Viper. Each answer has 15 seconds. Three misses end the battle. Hits deal one damage and every second consecutive hit deals two. Each champion has six health. Rematches leave coins and XP unchanged.

@@ -323,7 +323,8 @@
       elements.categoryGrid.scrollIntoView({ behavior: "smooth", block: "center" });
     });
     document.querySelector("#homeFriendsShortcut")?.addEventListener("click", () => {
-      document.querySelector("#duelButton")?.click();
+      const friends = document.querySelector("#notificationButton:not([hidden])");
+      (friends || document.querySelector("#duelButton"))?.click();
     });
     document.querySelector("#homeLeaderboardShortcut")?.addEventListener("click", () => {
       document.querySelector("#leaderboardButton")?.click();
