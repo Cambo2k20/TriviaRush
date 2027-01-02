@@ -139,7 +139,8 @@ test("real Daily Hub, shared Solo card and Give or Take stage (local browser and
     assert.equal(await paused(),false);
     assert.equal(await page.evaluate(()=>window.loops),1,"same game track through five reveals");
     clips.length=0;
-    await dialog.locator(".dh-result button").click();
+    await dialog.locator(".dh-result button").filter({hasText:"Today’s rank #1"}).waitFor();
+    await dialog.getByRole("button",{name:"Back to Dailies"}).last().click();
     await hub.locator(".dh-trivia").getByRole("button",{name:"View results"}).waitFor();
     assert.equal(await nav.locator(".dh-nav-status").innerText(),"1/2");
     await checkTabs();
@@ -219,7 +220,8 @@ test("real Daily Hub, shared Solo card and Give or Take stage (local browser and
     await dialog.getByText("5,000 points",{exact:true}).waitFor();
     assert.equal(await paused(),false);
     await page.emulateMedia({reducedMotion:"no-preference"});
-    await dialog.locator(".dh-result button").click();
+    await dialog.locator(".dh-result button").filter({hasText:"Today’s rank #1"}).waitFor();
+    await dialog.getByRole("button",{name:"Back to Dailies"}).last().click();
     await hub.locator(".dh-estimate").getByRole("button",{name:"View results"}).waitFor();
     assert.equal(await nav.locator(".dh-nav-status").innerText(),"✓");
     await checkTabs();

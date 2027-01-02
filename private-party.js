@@ -10,8 +10,8 @@ window.createPrivateParty = function ({ getContext, admit, enter }) {
   const controls = [...form.querySelectorAll("button[value], input")];
   let owner, generation = 0, requestId, saved;
   const available = () => {
-    const { sdk, user, embedded } = getContext();
-    return !embedded && !sdk && !!user?.id;
+    const { user } = getContext();
+    return !!user?.id;
   };
   const eligible = () => {
     const { user } = getContext();
@@ -28,8 +28,9 @@ window.createPrivateParty = function ({ getContext, admit, enter }) {
     busy(false);
     if (panel.open) panel.close();
   }
-  function open() {
+  function open(fromServer = false) {
     reset();
+    panel.querySelector(".private-switch").hidden = !fromServer;
     owner = eligible();
     if (!available()) return;
     account.hidden = !!owner;
@@ -75,7 +76,7 @@ window.createPrivateParty = function ({ getContext, admit, enter }) {
           ? "Sign in and set a nickname first." : "Couldn’t connect. Check your sign-in and try again.";
         return;
       }
-      if (!data?.scope || !data.code) {
+      if (!/^private:[0-9a-f-]{36}$/i.test(data?.scope) || !/^[0-9A-F]{12}$/.test(data?.code)) {
         status.textContent = data?.status === "slow" ? "Please wait a minute before trying again." :
           "Party unavailable. Check the code or ask for a new party.";
         if (action === "resume" && data?.status === "unavailable") resume.hidden = true;

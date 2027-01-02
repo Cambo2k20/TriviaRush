@@ -4,6 +4,28 @@
   max-height:90dvh; overflow:auto; box-sizing:border-box;
 }
 #privateParty::backdrop {background:#030921cc}
+#privateParty .private-switch { color:#ffdc66; font-size:.86rem }
+#partyDialog #partyRoomSwitch:not([hidden]) {
+  min-height:44px; padding:.55rem .9rem; border:1px solid #328782;
+  border-radius:12px; color:#61efdb; background:#0e383f; font-weight:800;
+}
+#partyDialog .pr-body .pr-ranked-note {
+  color:#b6c8de; font-size:.8rem; line-height:1.4; overflow-wrap:anywhere;
+}
+#partyDialog .pr-ranked-note strong { color:#55e6d2 }
+#partyDialog .party-head:has(#partyRoomSwitch:not([hidden])) { flex-wrap:wrap; row-gap:6px }
+@media(max-width:640px) {
+  #partyDialog.party-page .party-head:has(#partyRoomSwitch:not([hidden])) {
+    display:grid; grid-template-columns:minmax(0,1fr) auto auto; column-gap:6px;
+  }
+  #partyDialog.party-page .party-head:has(#partyRoomSwitch:not([hidden])) #partyConnection { display:none }
+  #partyDialog.party-page .party-head:has(#partyRoomSwitch:not([hidden])) .party-page-title { font-size:1.15rem }
+  #partyDialog.party-page #partyRoomSwitch:not([hidden]) { padding-inline:8px; font-size:.8rem }
+}
+@media(max-width:370px) {
+  #partyDialog.party-page .party-head:has(#partyRoomSwitch:not([hidden])) .party-page-title { grid-column:1/-1 }
+  #partyDialog.party-page .party-head #partyRoomSwitch { grid-column:1/3 }
+}
 #privateParty form {display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
 #privateParty header {display:flex;align-items:center;justify-content:space-between}
 #privateParty h2 {font-size:1.4rem;margin:0}

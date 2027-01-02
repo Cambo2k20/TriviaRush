@@ -15,7 +15,7 @@
       details.hidden = !mobile;
       if (mobile) {
         const actions = dialog.querySelector(".pr-lobby .pr-actions");
-        if (dialog.classList.contains("party-page")) actions.after(panel);
+        if (dialog.classList.contains("party-page")) (dialog.querySelector(".pr-lobby .pr-ranked-note") || actions).after(panel);
         else actions.before(panel);
         if (invite.parentElement !== header) header.append(invite);
       } else {

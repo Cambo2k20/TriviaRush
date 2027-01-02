@@ -18,7 +18,9 @@ Keep global level in the player header. Show category level, progress and questi
 
 Use equal-height rows for the top three and the player's separate rank when needed. Align the portraits and initials, keep scores right-aligned and retain the teal highlight on the player's row.
 
-Align the full leaderboard with the page edges. Show the player count with the heading and medals beside the first three ranks. Place **YOU** beside the player's name. Keep Games, High score, Accuracy and Streak aligned with their headings on wide screens. At narrow widths or with enlarged text, keep the score on the right and move games, accuracy and streak below the name. Stack the filters above the player's stats on phones and keep touch controls at least 44px high.
+Align Rankings with the edges of the lobby. Keep the board filters and scope visible above the podium and five-player list. Show the current player in teal and the next place in gold. Use the equipped portrait, frame and title. Keep banners in the comparison panel and off list rows. Select the score to compare players side by side, with the gap and the figures that decide the order.
+
+Stack the podium, personal rank and list when the container is narrower than 45rem. Keep the filters above the podium, scores right-aligned and touch controls at least 44px tall. On short landscape screens keep the first result visible. Use arrows and accessible labels alongside colour for movement. Keep a game’s effect separate from changes since the last visit.
 
 ## Desktop lobbies
 
@@ -100,7 +102,7 @@ On wider screens, group the profile, XP and coin balance beside the mode tabs. K
 
 ## Private parties · Phase 1 · 29 December 2026
 
-Keep Party between Solo and Duels. The web dialog offers sign-in or private room controls. After entry keep the site header, Party tab and profile in place. Group the three games and Start on the left and players, invitations and audio on the right. On phones put Start above the compact roster. Show a selectable code and Copy code for private rooms, with Invite when sharing is available. Keep Discord invitations and server standings in the Activity. Keep Start, all three votes and the first four seats easy to reach.
+Keep Party between Solo and Duels. The web dialog offers sign-in or private room controls. In a Discord lobby, place **Party code** beside Leave party. Use the same code form and explain that a successful switch leaves the server lobby. Show **Server lobby** in a private Discord room. Keep these switches out of active play. Show the weekly eligibility note immediately below the lobby controls. Keep rematch actions in place while standings expand. After entry keep the site header, Party tab and profile in place. Group the three games and Start on the left and players, invitations and audio on the right. On phones put Start above the compact roster. Show a selectable code and Copy code for private rooms, with Invite when sharing is available. Keep Discord invitations and server standings in the Activity. Keep Start, all three votes and the first four seats easy to reach.
 
 [Project overview](PROJECT_OVERVIEW.md) · [Game rules](GAME_DESIGN.md) · [Layout issues](KNOWN_ISSUES.md)
 

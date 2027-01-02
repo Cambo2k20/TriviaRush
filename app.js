@@ -573,6 +573,7 @@
     history: params => readOptionalRpc("get_party_history", params),
     collection: params => readOptionalRpc("get_party_collection", params),
     competition: params => readOptionalRpc("get_party_competition", params),
+    partyRankings: (step,weekly,privateRoom) => rankings?.partyResult(step,weekly,privateRoom),
     social: params => readOptionalRpc("party_social", params),
     notify: requestNotificationDispatch,
     onDuel: (data, action) => {
@@ -599,10 +600,25 @@
     calendar: params => readOptionalRpc("daily_hub_calendar", params),
     practice: params => readOptionalRpc("daily_hub_practice", params),
     standings: params => readOptionalRpc("daily_hub_standings", params),
+    openRankings: mode => openLeaderboard({ mode: "dailies", daily: mode }),
     verify: verifyServer,
     showScreen,
     category: formatCategory,
     revealChoices
+  });
+
+  const rankings = window.createRushRankings?.({
+    rpc: readOptionalRpc, profiles, discordName,
+    context: () => ({
+      owner: state.user?.id, account: state.profile?.account_number, guild: discordSdk?.guildId,
+      permanent: isPermanentAccount(), categories: state.leaderboardCategories
+    }),
+    applySoloFilters: (period, category) => {
+      state.leaderboardPeriod = period;
+      state.leaderboardCategory = category;
+      updateLeaderboardFilterButtons();
+    },
+    closeMenu: () => closeLeaderboardCategoryMenu()
   });
 
   // A visible tab owns just its heartbeat. The database determines whether
@@ -749,6 +765,8 @@
     historyFormat = "all";
     historyPage = null;
     state.accountVersion++;
+    rankings?.reset();
+    if (elements.leaderboardScreen?.classList.contains("active")) showScreen(elements.startScreen);
     if (previousId) webDiscord?.reset();
     window.TriviaRushVoice?.stop();
     window.TriviaRushAudio?.reset();
@@ -2384,7 +2402,10 @@
       beginCountdown
     );
     document.querySelector("#changeCategory").addEventListener("click", showHome);
-    document.querySelector("#resultLeaderboard").addEventListener("click", () => elements.leaderboardButton.click());
+    document.querySelector("#resultLeaderboard").addEventListener("click", () =>
+      openLeaderboard({ mode: "solo", category: soloRankingCategory(state.selectedCategory), id: state.completedSessionId }));
+    document.querySelector("#duelViewRankings")?.addEventListener("click", () =>
+      openLeaderboard({ mode: "duels", format: state.duelState?.match_format || "live", id: state.duelState?.match_id }));
     elements.playAgainButton?.addEventListener(
       "click",
       beginCountdown
@@ -2704,6 +2725,7 @@
 
   function showScreen(screen) {
     profiles?.close();
+    if (screen !== elements.leaderboardScreen) rankings?.leave();
     if (screen === elements.startScreen || !screen.classList.contains("active")) {
       document.querySelector(".app-shell")?.scrollTo?.({ top: 0, behavior: "instant" });
       for (const panel of screen.querySelectorAll?.(".result-card, .result-details") || []) {
@@ -3297,6 +3319,8 @@
     elements.playAgainButton.textContent = topic ? `Play ${topic} again` : "Play mixed again";
     const best = state.roundBest?.score;
     const saved = state.scoreSaved && Boolean(state.completedSessionId);
+    rankings?.impact("solo", saved ? state.completedSessionId : null, soloRankingCategory(state.selectedCategory));
+    document.getElementById("resultLeaderboard").textContent = topic ? "View " + topic + " rankings" : "View Solo rankings";
     document.querySelector("#soloReview").hidden = !saved || !state.answered;
     elements.resultComparison.classList.toggle("record", saved && state.answered > 0 &&
       best !== undefined && (best === null || state.score > best));
@@ -3500,6 +3524,7 @@
   }
 
   async function loadLeaderboard() {
+    if (rankings) return rankings.filters(state.leaderboardPeriod, state.leaderboardCategory);
     if (
       !elements.leaderboardList ||
       !elements.leaderboardStatus
@@ -3592,7 +3617,7 @@
   }
 
 
-  function openLeaderboard() {
+  function openLeaderboard(source) {
     if (!elements.leaderboardScreen) {
       return;
     }
@@ -3632,7 +3657,8 @@
       behavior: "smooth"
     });
 
-    void loadLeaderboard();
+    if (rankings) rankings.open(source?.mode ? source : null);
+    else void loadLeaderboard();
   }
 
 
@@ -4267,7 +4293,7 @@
       supabaseClient.rpc("get_social_dashboard"),
       supabaseClient.rpc("get_duel_invitations"),
       supabaseClient.rpc("get_turn_challenges", { p_limit: 30 }),
-      supabaseClient.rpc("get_duel_leaderboard_v2", {
+      rankings ? { data: [] } : supabaseClient.rpc("get_duel_leaderboard_v2", {
         p_match_format: state.duelLeaderboardFormat,
         p_limit: 20
       }),
@@ -4293,7 +4319,7 @@
     renderSocialDashboard(social.data || {});
     renderDuelInvitations(Array.isArray(invitations.data) ? invitations.data : []);
     renderTurnChallenges(turnChallenges.data || {});
-    renderDuelLeaderboard(Array.isArray(leaderboard.data) ? leaderboard.data : []);
+    if (!rankings) renderDuelLeaderboard(Array.isArray(leaderboard.data) ? leaderboard.data : []);
     renderNotifications(Array.isArray(notifications.data) ? notifications.data : []);
     renderNotificationPreferences(
       Array.isArray(notificationPreferences.data)
@@ -5646,6 +5672,7 @@
     window.renderRushReward?.(document.querySelector("#duelReward"), data.reward);
     mastery?.renderResult?.(document.querySelector("#duelAchievements"), data.achievements, data.match_id);
     showScreen(elements.duelResultsScreen);
+    rankings?.impact("duels", data.match_id, data.match_format || "live");
     if (outcome === "win") window.TriviaRushAudio?.cue("round-win");
   }
 
