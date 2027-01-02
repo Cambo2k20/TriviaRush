@@ -2,14 +2,11 @@
 // Each portrait has its own challenge. Both portraits of a champion share one collection slot.
 window.createChampions = ({ champions, variants, user, host, btn, ico, render, refresh, equip }) => {
   const bosses = champions.map(base => {
-    const medusa = base.category === 'mythology'
     const variant = variants.find(p => p.category === base.category)
     const portraits = variant ? [base, variant] : [base]
     return {
       id: base.id, category: base.category, portraits,
-      name: medusa ? 'Medusa' : 'Pangaea',
-      topic: medusa ? 'Mythology' : 'Geography',
-      icon: medusa ? 'thunderbolt' : 'globe',
+      name: base.champion, topic: base.topic, icon: base.icon, scene: base.scene,
       selected: portraits.find(p => p.id === user.worn.portrait) || base,
       get quiz() { return this.selected === variant },
       get target() { return this.quiz ? 1000 : 100 },
@@ -33,7 +30,7 @@ window.createChampions = ({ champions, variants, user, host, btn, ico, render, r
         : owned ? b.selected.name + ' unlocked. Beat the quiz again for practice.' : 'Score at least 6/7 to unlock ' + b.selected.name + '.'
       : !ready ? 'Reach ' + b.topic + ' Level 2 to challenge ' + b.name + '.'
       : owned ? 'You defeated the ' + b.topic + ' champion.'
-      : 'Defeat ' + b.name + ' to unlock ' + (b.selected.name === b.name ? 'his portrait.' : b.selected.name + '.')
+      : 'Defeat ' + b.name + ' to unlock ' + (b.selected.name === b.name ? 'their portrait.' : b.selected.name + '.')
     const award = !owned ? '' : wearing ? btn('tab:look', 'My Look', 'secondary')
       : btn('wearBoss:' + b.id, 'Equip ' + b.selected.name, 'primary')
     const action = !ready
@@ -49,7 +46,7 @@ window.createChampions = ({ champions, variants, user, host, btn, ico, render, r
           (p.id !== b.id ? '<small>Level 5 quiz</small>' : '<small>Level 2 battle</small>') + '</span>',
         'bossStyle', p.name + (p.id !== b.id ? ' · Level 5 quiz' : ' · Level 2 battle'), p === b.selected)).join('') + '</div>' : ''
     return `<article class="championCard" data-boss="${b.category}" aria-label="${b.name}">
-      <div class="championView">
+      <div class="championView"${b.scene ? ' style="background-image:url(art/champions/' + b.scene + ')"' : ''}>
         <img src="art/champions/${b.selected.image}" alt="${b.name}${b.quiz || b.selected.name !== b.name ? ' · ' + b.selected.name : ''}">
         <span>${owned ? ico('check') : !ready ? ico('lock') : ''}${status}</span>
         ${picker}
@@ -69,7 +66,7 @@ window.createChampions = ({ champions, variants, user, host, btn, ico, render, r
     const multi = bosses.length > 1
     const n = bosses.filter(b => b.collected()).length
     return `<main class="championPage">
-      <div class="championGrid${multi ? ' pair' : ''}">${bosses.map(card).join('')}</div>
+      <div class="championGrid${bosses.length > 2 ? ' pair expanded' : multi ? ' pair' : ''}">${bosses.map(card).join('')}</div>
       ${message ? '<p role="alert">' + message + '</p>' : ''}
       ${multi ? '<div class="championTotal">Champion collection <strong>' + n + ' / ' + bosses.length + ' collected</strong></div>' : ''}
       <div class="championStats">
@@ -113,7 +110,7 @@ window.createChampions = ({ champions, variants, user, host, btn, ico, render, r
     dialog.id = 'championArena'
     dialog.setAttribute('aria-label', b.quiz ? portrait.name + ' quiz' : b.topic + ' boss battle')
     frame.title = b.name + '’s arena'
-    frame.src = 'champion-arena.html?v=3'
+    frame.src = 'champion-arena.html?v=4'
     dialog.addEventListener('cancel', e => e.preventDefault())
     let won = b.owned()
     async function exit(toProfile = false) {
@@ -132,6 +129,7 @@ window.createChampions = ({ champions, variants, user, host, btn, ico, render, r
       document.querySelector('[data-act="duelBoss:' + id + '"]')?.focus({ preventScroll: true })
     }
     window.championBattle = {
+      category: b.category, scene: b.scene,
       champion: b.name, name: b.quiz ? portrait.name : b.name, quiz: b.quiz, topic: b.topic, icon: b.icon, portrait: portrait.name, image: portrait.image,
       audible: parent.document.querySelector('#soundToggle')?.getAttribute('aria-pressed') !== 'false',
       won: () => won,

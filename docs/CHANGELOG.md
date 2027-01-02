@@ -6,7 +6,11 @@
 - Added optional name discovery, exact player number lookup, recent opponents, profile links and locally generated QR codes. Players can withdraw outgoing requests.
 - Added in-game invitations for private parties, including cross-play, multi-select and confirmation before leaving a lobby. Existing party codes and Discord's own invites still work.
 
-## Caldera · pending integration
+## Four more champions · pending integration
+
+Meet Folio in Art & Literature, Cyber Ronin in Technology, Dr Flint in History and Plague Doctor in Science. Win each Level 2 battle for the original portrait. Earn Midnight Edition, Overclock, Sun Vault and Elixir through separate Level 5 quizzes. Each arena has 84 exclusive questions.
+
+## Caldera · 2 January 2027
 
 Select Caldera on Pangaea’s card at Geography Level 5. Score at least 6/7 in the timed quiz to earn his volcanic portrait. Your standard battles and Marble Oracle quiz keep their own progress.
 

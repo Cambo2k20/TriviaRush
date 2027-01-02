@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { fixture, boss, medusa, marble, caldera } from './fixture.mjs'
+import { fixture, boss, medusa, marble, caldera, expansion, activatePair, setProgress } from './fixture.mjs'
 
 const { db, query, account, call, activate, activateMedusa, mythology } = await fixture()
 try {
@@ -265,6 +265,59 @@ try {
   await db.exec(enable)
   await assert.rejects(lava('start'), { code: 'PT403' })
   assert((await inv()).owned.includes(caldera))
+  const player = await account('Scholar')
+  const inventory = () => call(player, 'rush_collection', {})
+  const attempt = (champion, type = 'start', args = {}) =>
+    call(player, 'champion_battle', { champion, type, ...args })
+  const install = id => query('select trivia_private.activate_champion($1)', [id])
+  for (const role of ['anon', 'authenticated', 'service_role']) {
+    assert.equal((await query(
+      "select has_function_privilege($1,'trivia_private.activate_champion(text)','execute') allowed", [role],
+    )).allowed, false)
+  }
+  await assert.rejects(install(boss), /Unknown expansion/)
+  for (const { bank, skin, category } of expansion) {
+    await assert.rejects(install(bank), /Incomplete champion/)
+    for (const id of [bank, skin]) assert(!Object.hasOwn((await inventory()).counts, id))
+    await activatePair(db, bank)
+    await setProgress(db, player, category, 99)
+    for (const id of [bank, skin]) {
+      assert(Object.hasOwn((await inventory()).counts, id))
+      await assert.rejects(attempt(id, 'start', { category: 'geography', xp: 1000 }), { code: 'PT403' })
+    }
+    await setProgress(db, player, category, 100)
+    const battleTurn = await attempt(bank)
+    assert(battleTurn.prompt.startsWith(bank + ' sample '))
+    await setProgress(db, player, category, 999)
+    await assert.rejects(attempt(skin), { code: 'PT403' })
+    await setProgress(db, player, category, 1000)
+    // A quiz can be won first, even with a battle already open in the same bank.
+    for (const id of [skin, bank]) {
+      let turn = await attempt(id)
+      if (id === bank) assert.equal(turn.key, battleTurn.key)
+      const length = id === skin ? 7 : 4
+      for (let n = 1; n <= length; n++) {
+        assert(turn.prompt.startsWith(bank + ' sample '))
+        assert(!('solution' in turn || 'fact' in turn))
+        const slot = turn.options.findIndex(value => value.startsWith(n === 7 ? 'B' : 'A'))
+        const receipt = await attempt(id, 'answer', { key: turn.key, slot })
+        assert.equal(receipt.end, n === length ? 'won' : '')
+        if (n < length) turn = await attempt(id, 'next', { key: turn.key })
+      }
+      const equipped = await call(player, 'rush_collection', { action: 'equip', changes: { portrait: id } })
+      assert.equal(equipped.worn.portrait, id)
+      assert.equal(equipped.owned.includes(bank), id === bank)
+      assert(equipped.owned.includes(skin))
+    }
+    await query("update trivia_private.portrait_rules set rule=rule||'{\"enabled\":false}' where id=$1", [skin])
+    await install(bank)
+    await assert.rejects(attempt(skin), { code: 'PT403' })
+    assert((await inventory()).owned.includes(skin))
+  }
+  for (const legacy of ['portrait_cyber_ronin', 'portrait_plague_doctor']) {
+    await assert.rejects(attempt(legacy), { code: 'PT403' })
+    assert(!(await inventory()).owned.includes(legacy))
+  }
   await query('delete from auth.users where id=$1', [me])
   assert.equal((await query('select count(*)::int as total from trivia_private.champion_attempts where player=$1', [me])).total, 0)
   assert.equal((await query('select count(*)::int as total from trivia_private.variant_attempts where player=$1', [me])).total, 0)

@@ -215,7 +215,8 @@ Apply only missing migrations from `supabase/migrations/` in timestamp order. Th
 65. `20270102111526_medusa_champion.sql` adds the private Medusa activation function. Apply the next migration before importing any cards.
 66. `20270102113857_marble_oracle_quiz.sql` separates the Level 5 quiz from the Level 2 battle. Deploy the matching client, then follow the [champion rollout](docs/champions.md) to import Medusa separately after Pangaea. No public seed or Edge Function changes.
 67. `20270102124158_caldera_champion.sql` preserves Marble Oracle attempts and adds a separate Geography quiz. Deploy the matching client before [activating Caldera](docs/champions.md#caldera-activation--approved-release-only). Reuse Pangaea’s existing bank.
-68. `20270102141432_friends_invitations.sql` must run before the Friends client. It adds `friends_hub(text,jsonb)`, private settings and party invitations. No seed data or Edge Function changes are required. Run `npm run test:friends` locally for database and browser checks.
+68. `20270102141952_four_category_champions.sql` adds four champion pairs. Deploy the matching client before the [four private imports](docs/champions.md#four-champion-expansion).
+69. `20270102152822_friends_invitations.sql` must run before the Friends client. It adds `friends_hub(text,jsonb)`, private settings and party invitations. No seed data or Edge Function changes are required. Run `npm run test:friends` locally for database and browser checks.
 
 For lobby updates, publish the frontend after the database changes. Relaunch open Discord Activities to load the new lobby. Use `supabase/seed.sql` only when setting up a fresh local database.
 

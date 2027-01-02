@@ -90,6 +90,14 @@
  [data-rush-frame]>.rim{position:absolute;inset:-9%;width:118%;height:118%;pointer-events:none}
  [data-rush-banner][data-sky]{background-size:cover;background-position:center}
 
+[data-portrait="portrait_folio"]{background:url(art/champions/folio.webp) center/contain no-repeat!important;color:transparent!important}
+[data-portrait="portrait_folio_midnight"]{background:url(art/champions/folio-5.webp) center/contain no-repeat!important;color:transparent!important}
+[data-portrait="portrait_ronin_core"]{background:url(art/champions/ronin.webp) center/contain no-repeat!important;color:transparent!important}
+[data-portrait="portrait_ronin_overclock"]{background:url(art/champions/ronin-5.webp) center/contain no-repeat!important;color:transparent!important}
+[data-portrait="portrait_dr_flint"]{background:url(art/champions/flint.webp) center/contain no-repeat!important;color:transparent!important}
+[data-portrait="portrait_flint_sun_vault"]{background:url(art/champions/flint-5.webp) center/contain no-repeat!important;color:transparent!important}
+[data-portrait="portrait_doctor_core"]{background:url(art/champions/doctor.webp) center/contain no-repeat!important;color:transparent!important}
+[data-portrait="portrait_doctor_elixir"]{background:url(art/champions/doctor-5.webp) center/contain no-repeat!important;color:transparent!important}
 [data-portrait="portrait_pangaea"]{background:url(art/champions/portrait.webp) center/contain no-repeat!important;color:transparent!important}
 [data-portrait="portrait_pangaea_caldera"]{background:url(art/champions/pangaea-caldera.webp) center/contain no-repeat!important;color:transparent!important}
 [data-portrait="portrait_medusa_jade"]{background:url(art/champions/medusa-jade.webp) center/contain no-repeat!important;color:transparent!important}

@@ -1,8 +1,8 @@
 # Trivia Rush roadmap
 
-## Champions · Caldera pending integration
+## Champions · four new pairs pending integration
 
-Pangaea and Medusa are live. Verify Caldera’s Geography quiz, independent repeat protection and equipped portrait alongside Marble Oracle on a second device before expanding the roster.
+Pangaea and Medusa are live with Caldera and Marble Oracle. Review the four new private banks and verify their [staged activation](champions.md#four-champion-expansion) on a second device and in Discord.
 
 ## [Website Discord sign-in](web-discord.md) · 31 December 2026
 

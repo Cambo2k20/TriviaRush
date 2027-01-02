@@ -2,7 +2,7 @@
 
 ## Category champions
 
-[Champions](champions.md) brings Pangaea (Geography) and Medusa (Mythology) to Collection. Each champion has a Level 2 battle and a Level 5 variant quiz with independent permanent rewards. Caldera and Marble Oracle each use their own champion’s private question bank.
+[Champions](champions.md) pairs Pangaea, Medusa, Folio, Cyber Ronin, Dr Flint and Plague Doctor with six categories in Collection. Each champion has a Level 2 battle and a Level 5 variant quiz with independent permanent rewards. Each pair draws from one private bank of 84 questions, separate from the main game.
 
 ## Website Discord sign-in
 
