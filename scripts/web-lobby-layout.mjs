@@ -353,7 +353,7 @@ try {
     let reference;
     for (const [button, screen] of [
       ["leaderboardButton", "leaderboardScreen"], ["soloModeButton", "startScreen"],
-      ["dailyHubModeButton", "dailyHubScreen"], ["duelButton", "socialScreen"]
+      ["dailyHubModeButton", "dailyHubScreen"], ["notificationButton", "friendsScreen"], ["duelButton", "socialScreen"]
     ]) {
       await page.locator("#" + button).click();
       await page.locator("#" + screen + ".active").waitFor();

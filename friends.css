@@ -70,7 +70,7 @@ body.trivia-shell-ready #friendsScreen, #friendsScreen {
   & .small{min-height:37px;padding:7px 12px}
   & .full{width:100%}
   & .columns{display:grid;align-items:start;gap:18px;grid-template-columns:minmax(0,1.58fr) minmax(0,1fr)}
-  & .columns.one{grid-template-columns:minmax(0,1fr);max-width:790px;margin:auto}
+  & .columns.one{grid-template-columns:minmax(0,1fr)}
   & .panel{border:1px solid #aec5ff35;background:linear-gradient(150deg,#112344f2,#121837f5 84%);border-radius:17px;padding:16px;min-width:0}
   & .roster{padding:0 16px}
   & .roster-top{min-height:62px;padding:12px 0;gap:10px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
@@ -115,7 +115,7 @@ body.trivia-shell-ready #friendsScreen, #friendsScreen {
   & .hints{display:flex;align-items:center;gap:8px;font-size:13px;color:#bed1ee}
   & .notice{background:#103344;border:1px solid #43e7d269;border-radius:11px;color:#a8ffed;padding:10px 13px;font-size:13px;margin:0 0 14px}
   & .notice .link{min-height:28px}
-  & .wideList{max-width:680px;margin:auto;display:grid;gap:13px}
+  & .wideList{width:100%;margin:0;display:grid;gap:13px}
   & .sheet{width:min(100%,440px);padding:19px;border:1px solid #8390ca73;background:linear-gradient(150deg,#192347,#101931 55%);border-radius:20px;box-shadow:0 20px 48px #02061888;display:grid;gap:15px}
   & .sheet h2{font-size:25px}
   & .sheet input,& .sheet select{border-radius:11px;color:#f5f7ff;background:#0b1431;border:1px solid #8b99c26e;width:100%;min-height:47px;font-size:16px;padding:12px}
@@ -523,5 +523,51 @@ body.trivia-shell-ready #friendsScreen, #friendsScreen {
     & .heading .head-title {gap:3px}
     & .heading .head-title .box {padding:3px;min-width:35px}
     & .banner {flex-wrap:wrap}
+  }
+}
+
+/* Without an invitation the right column offers the existing ways to connect.
+   Small screens keep these shortcuts in Add friend. */
+.tr-friends {
+  & .discovery {display:grid;min-width:0;gap:14px}
+  & .discovery .cover > div {min-width:0}
+  & .shortcuts {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:14px}
+  & .shortcuts .action {padding-inline:6px;min-height:44px}
+  & .discovery .ff-idbox > .link {
+    display:flex;justify-content:flex-start;width:calc(100% - 28px);margin:0 14px;
+    min-height:50px;border-top:1px solid var(--line);color:#e0e9fb;gap:10px
+  }
+  & .discovery .link svg {color:var(--mint)}
+  & .discovery .link svg:last-child {margin-left:auto}
+  & .discovery .link:hover {color:var(--mint)}
+  & .person .pf .rush-player-avatar:not([data-portrait]) {font:800 23px/1 "Baloo 2",Arial,sans-serif}
+  & .person .id-copy:not(:has(.title)) .substatus {grid-column:1;grid-row:2}
+  @container (min-width:680px) {
+    & .discovery .name-consent {grid-template-columns:minmax(0,1fr);margin:0;padding:17px}
+    & .discovery .name-lens {display:none}
+    & .discovery .name-pick {grid-template-columns:1fr 1fr}
+    & .discovery .name-pick .action {padding:8px 5px}
+    & .discovery .name-saved {margin:0;padding:12px}
+    & .person .presence {font-size:13px}
+  }
+  @container (min-width:940px) {
+    & .tabs button, & .heading .action, & .roster .action {font-size:clamp(14px,.72rem,16px);min-height:44px}
+    & .roster-top {min-height:74px}
+    & .roster-top h2 {font-size:24px}
+    & .roster {padding-inline:20px}
+    & .roster .presence {font-size:clamp(13px,.62rem,15px)}
+    & .person .alias {font-size:clamp(21px,1.05rem,25px)}
+    & .person {min-height:92px}
+    & .person .turn {min-width:145px}
+    & .discovery .action, & .name-words p {font-size:clamp(14px,.65rem,15px)}
+  }
+  @container (min-width:680px) and (max-width:890px) {
+    & .shortcuts, & .discovery .name-pick {grid-template-columns:1fr}
+    & .discovery .name-saved {flex-wrap:wrap}
+  }
+  @container (max-width:679px) {
+    & .discovery {order:-1}
+    & .discovery .ff-idbox, & .discovery:not(:has(.name-consent,.name-saved)) {display:none}
+    & .discovery :is(.name-consent,.name-saved) {margin:0}
   }
 }
