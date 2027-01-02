@@ -4,6 +4,7 @@ import { readFileSync, readdirSync } from 'node:fs'
 
 export const boss = 'portrait_pangaea'
 export const medusa = 'portrait_medusa_jade'
+export const caldera = 'portrait_pangaea_caldera'
 export const marble = 'portrait_medusa_marble'
 export async function fixture() {
   const db = await PGlite.create()

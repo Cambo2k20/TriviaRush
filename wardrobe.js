@@ -2472,12 +2472,17 @@ index.set("portrait_pangaea",{
  goal:"Reach Geography Level 2 and defeat Pangaea in a boss battle.",achievement:"Geography champion",
  rarity:"Champion",source:"battle",purchasable:false,rule:{kind:"battle"}
 });
+index.set("portrait_pangaea_caldera",{
+ id:"portrait_pangaea_caldera",name:"Caldera",image:"pangaea-caldera.webp",category:"geography",slot:"portrait",collection:"champions",
+ goal:"Reach Geography Level 5 and score at least 6/7 in the Caldera quiz.",achievement:"Geography champion",
+ rarity:"Champion",source:"battle",purchasable:false,rule:{kind:"quiz"}
+});
 for(const [skin,name] of [["jade","Jade Viper"],["marble","Marble Oracle"]]){
  const id="portrait_medusa_"+skin;
  index.set(id,{
-  id,name,category:"mythology",image:"medusa-"+skin+".webp",slot:"portrait",collection:"champions",
+  id,name,category:"mythology",thumbnail:skin==="marble"?"medusa-marble-small.webp":null,image:"medusa-"+skin+".webp",slot:"portrait",collection:"champions",
   goal:skin==="marble"?"Reach Mythology Level 5 and score at least 6/7 in the Marble Oracle quiz.":"Reach Mythology Level 2 and defeat Medusa to unlock Jade Viper.",achievement:"Mythology champion",
-  rarity:"Champion",source:"battle",purchasable:false,rule:{kind:"battle"}
+  rarity:"Champion",source:"battle",purchasable:false,rule:{kind:skin==="marble"?"quiz":"battle"}
  });
 }
 const item=id=>index.get(id);

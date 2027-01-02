@@ -22,7 +22,7 @@
     double: 'Two hits? My snakes are rattled.',
     hit: ['A clever answer.', 'A solid hit.', 'You saw through me.'],
   } : {
-    intro: 'Back in my day, we only had one continent.',
+    intro: quiz ? 'I made the islands. Can you name them?' : 'Back in my day, we only had one continent.',
     win: 'You’ve moved mountains. I respect that.',
     loss: 'Perhaps you should consult an atlas.',
     miss: ['Lost already?', 'Taken a wrong turn?', 'I could lend you a compass.'],
@@ -46,8 +46,8 @@
     el('hearts').innerHTML = segments(6, 7)
   }
   boss.setAttribute('aria-label', medusa && !quiz ? name + ' · ' + portrait : name)
-  if (medusa) {
-    document.body.classList.add('temple')
+  if (medusa) document.body.classList.add('temple')
+  if (medusa || quiz) {
     boss.style.backgroundImage = 'url(art/champions/' + roster.image + ')'
   } else {
     const reactions = new Image()
@@ -308,7 +308,7 @@
       )
   }
   function mood(key) {
-    if (medusa) boss.dataset.mood = key
+    if (medusa || quiz) boss.dataset.mood = key
     else boss.dataset.face = key
   }
   function impact(hit, damage, finished) {
@@ -399,7 +399,7 @@
     Array.from({ length: m }, (_, i) => '<i class="' + (i < n ? 'on' : '') + '"></i>').join('') +
     '</div>'
   const tutorial = quiz ? [
-    ['gem', '7 questions', 'Play all seven questions from Medusa’s bank. Three are medium and four are hard.'],
+    ['gem', '7 questions', 'Play all seven questions from ' + roster.champion + '’s bank. Three are medium and four are hard.'],
     ['check', '6 correct to win', 'One point per correct answer. No streak bonuses. You can retry for free.'],
     ['timer', '15 seconds each', 'A timeout counts as a miss. The clock stops between questions.'],
   ] : [
@@ -443,7 +443,7 @@
       '<div class="invite">' +
       btn('start', icon('clash', 26) + (owned ? 'Start rematch' : quiz ? 'Start quiz' : 'Start battle')) +
       '<p>' +
-      (owned ? 'Portrait collected · Practice round' : quiz ? 'Score 6/7 to unlock Marble Oracle' : medusa ? 'Win to unlock Jade Viper' : 'Win to unlock Pangaea’s portrait') +
+      (owned ? 'Portrait collected · Practice round' : quiz ? 'Score 6/7 to unlock ' + portrait : medusa ? 'Win to unlock Jade Viper' : 'Win to unlock Pangaea’s portrait') +
       '</p></div></div>' +
       '<div class="basics">' +
       tutorial
@@ -737,7 +737,7 @@
               '</small></div></div>',
           )
           .join('') +
-        (quiz ? '<hr><p>Reach Mythology Level 5 at 1,000 XP. Score at least 6/7 to unlock Marble Oracle.</p>'
+        (quiz ? '<hr><p>Reach ' + topic + ' Level 5 at 1,000 XP. Score at least 6/7 to unlock ' + portrait + '.</p>'
           : '<hr><p>Reach ' + topic + ' Level 2 at 100 XP, then defeat ' + name + ' to unlock ' + (medusa ? 'Jade Viper' : 'his portrait') + '. Each question comes from a separate ' + topic + ' bank.</p>') +
         btn('close', 'Got it')
     } else {
@@ -748,7 +748,7 @@
         ' of ' + total + (total === 1 ? ' champion' : ' champions') + ' collected</p>' +
         counts(n, total, 'track') +
         '<p>' +
-        (quiz ? 'Both Medusa portraits count as one champion.' : 'Win a category battle to unlock its champion.') +
+        (quiz ? 'Both ' + roster.champion + ' portraits count as one champion.' : 'Win a category battle to unlock its champion.') +
         '</p>' +
         btn('home', 'View collection') +
         btn('close', 'Back', 'outline')

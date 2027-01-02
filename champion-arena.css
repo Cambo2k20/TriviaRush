@@ -1725,10 +1725,10 @@ body.temple {
   background: radial-gradient(ellipse at 50% 26%, #302762 0%, #151940 47%, #0b1025 80%);
 }
 .temple #land { background-image: url(art/champions/medusa-temple.webp); }
-.temple #face { filter: drop-shadow(0 5px 6px #20123842); }
-.temple #face[data-mood='shock'] { filter: brightness(1.18) saturate(.8); }
-.temple #face[data-mood='laugh'] { filter: contrast(1.06); }
-.temple #face[data-mood='grit'] { filter: saturate(1.14); }
+:is(.temple, .quiz) #face { filter: drop-shadow(0 5px 6px #20123842); }
+:is(.temple, .quiz) #face[data-mood='shock'] { filter: brightness(1.18) saturate(.8); }
+:is(.temple, .quiz) #face[data-mood='laugh'] { filter: contrast(1.06); }
+:is(.temple, .quiz) #face[data-mood='grit'] { filter: saturate(1.14); }
 .temple .floorShade { bottom: 11%; width: 33%; }
 @media (max-width: 570px) {
   .temple #land { background-size: 108% 100%; }

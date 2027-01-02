@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { fixture, boss, medusa, marble } from './fixture.mjs'
+import { fixture, boss, medusa, marble, caldera } from './fixture.mjs'
 
 // Real collection, RPC definitions and arena against throwaway accounts and synthetic cards.
 export async function checkChampions(browser, installFixture, origin) {
@@ -158,6 +158,46 @@ export async function checkChampions(browser, installFixture, origin) {
         await click('wearBoss:' + medusa)
         await gorgon.getByText('Equipped', { exact: true }).waitFor()
         assert.equal((await call(me, 'rush_collection', {})).worn.portrait, medusa)
+        if (width === 1280) await db.exec('select trivia_private.activate_caldera()')
+        const mountain = col.locator('[data-boss="geography"]')
+        const openCaldera = async () => {
+          await page.reload()
+          await page.locator('#globalPlayerProfile .rush-player-title').waitFor()
+          await page.locator('#globalShopButton').click()
+          await click('tab:champions')
+          await click('bossStyle:' + caldera)
+        }
+        await openCaldera()
+        await mountain.getByText('100 / 1000 XP').waitFor()
+        assert.equal(await mountain.locator('[data-act="bossMastery:geography_5"]').count(), 1)
+        assert.equal(await mountain.locator('[data-act^="duelBoss:"]').count(), 0)
+        await db.query("update public.player_category_progress set xp=1000,level=5 where player_id=$1 and category_id='geography'", [me])
+        await openCaldera()
+        await mountain.getByText('Quiz ready').waitFor()
+        await mountain.getByRole('button', { name: 'Take Caldera quiz' }).click()
+        await arena.getByRole('heading', { name: 'Caldera' }).waitFor()
+        await arena.getByText('Score 6/7 to unlock Caldera').waitFor()
+        const face = arena.locator('#face')
+        assert.match(await face.evaluate(el => getComputedStyle(el).backgroundImage), /pangaea-caldera\.webp/)
+        await press('start')
+        for (let i = 0; i < 7; i++) {
+          await arena.locator('.answerBox:enabled').first().waitFor()
+          assert.match(await arena.locator('#ask').innerText(), /^Test question /)
+          await arena.locator('.answerBox').filter({ hasText: i === 1 ? /B\d+$/ : /A\d+$/ }).click()
+          await press('next')
+        }
+        await arena.getByText('Caldera unlocked!').waitFor()
+        assert.match(await arena.locator('#goals').textContent(), /2 \/ 2/)
+        await press('equip')
+        await press('home')
+        await mountain.getByText('Equipped', { exact: true }).waitFor()
+        const finalLook = await call(me, 'rush_collection', {})
+        assert.equal(finalLook.worn.portrait, caldera)
+        for (const id of [boss, medusa, marble, caldera]) assert(finalLook.owned.includes(id))
+        await click('tab:look')
+        await col.locator('.lookPane .portrait[style*="champions/pangaea-caldera.webp"]').first().waitFor()
+        await click('tab:champions')
+        assert.equal(await col.locator('.championCard').count(), 2)
         assert(await col.locator('.championPage').evaluate(el => el.scrollWidth <= el.clientWidth + 1))
       } finally {
         await page.close()
