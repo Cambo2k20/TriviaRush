@@ -1,7 +1,7 @@
 // A single on-demand frame, scoped to the initiating player and current screen.
 ;(() => {
   'use strict'
-  const url = new URL('profile.html?v=5', document.currentScript?.src || location.href)
+  const url = new URL('profile.html?v=6', document.currentScript?.src || location.href)
   const byId = (id) => document.getElementById(id)
   const forbidden = view =>
     document.documentElement.dataset.discordLayout === 'pip' ||
