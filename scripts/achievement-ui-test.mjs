@@ -46,7 +46,51 @@ const until = async test => {
 if (process.argv.includes("--browser")) await browserChecks();
 else {
   await integration();
+  await reviewAwards();
   for (const mode of ["rush", "climb"]) await rematchTitles(mode);
+}
+
+async function reviewAwards() {
+  const w = achievementWindow();
+  try {
+    const slot = w.document.getElementById("soloAchievements");
+    const api = w.TriviaRushAchievements;
+    const badge = { ...titles[2], unlocked: true };
+    const data = { titles: [achievements[0]] };
+    const review = (list, tracked = null) => async () => ({
+      inventory: { achievements: list, titles: [badge] }, tracked
+    });
+    let entry;
+    w.RushProfiles = { open: options => { entry = options.awards; } };
+    api.result(slot, data, async id => ok({equippedId:id}));
+    api.review(slot, data, "first", review(data.titles));
+    await until(() => slot.querySelector(".majorAward"));
+    assert.match(slot.textContent, /Your first trophy/);
+    const equip = slot.querySelector(".new-award button");
+    api.review(slot, data, "second", review(achievements));
+    await wait(0);
+    assert.equal(slot.querySelector(".majorAward"), null);
+    api.mastered(slot, "stale", [{ unlocked_titles: [badge.name] }]);
+    assert.doesNotMatch(slot.textContent, /Professor/);
+    api.mastered(slot, "second", [{ unlocked_titles: [badge.name] }]);
+    await until(() => slot.querySelector(".majorAward"));
+    assert.match(slot.textContent, /Mastery milestone/);
+    assert.equal(slot.querySelector(".new-award button"), equip);
+    api.review(slot, data, "second", review(achievements, data.titles[0].id));
+    await wait(0);
+    assert.match(slot.textContent, /Goal complete/);
+    slot.querySelector(".reviewAwards").click();
+    assert.deepEqual([...entry.rewards], [data.titles[0].id, badge.id]);
+    assert.equal(entry.lead, data.titles[0].id);
+    equip.click();
+    await until(() => equip.textContent === "Equipped");
+    api.review(slot, data, "old", review(data.titles));
+    api.review(slot);
+    api.result(slot);
+    await wait(0);
+    assert.equal(slot.childElementCount, 0);
+    console.log("PASS adaptive award priority, private grouped receipts, quick equip and stale reads");
+  } finally { w.close(); }
 }
 
 function achievementWindow() {
@@ -290,6 +334,8 @@ async function rematchTitles(mode) {
     first.click();
     second.click();
     const cancel = vote("withdraw");
+    // A late category receipt must not recreate the buttons during a title save.
+    data.category_xp = { status:"credited", categories:[{unlocked_titles:["Professor"]}] };
     data.rematch = {total:2,ready:0,mine:false};
     cancel.resolve(ok(structuredClone(data)));
     await until(() => action("again"));

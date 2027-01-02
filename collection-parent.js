@@ -2,7 +2,7 @@
 (()=>{
  let current=null
  let finalState=null
- const wardrobeUrl=new URL('wardrobe.html?v=6',document.currentScript?.src||location.href)
+ const wardrobeUrl=new URL('wardrobe.html?v=7',document.currentScript?.src||location.href)
  const request=args=>Promise.resolve(window.triviaRushSupabaseClient.rpc('rush_collection',{p_args:args}))
  function results(d){
    if(!['estimate_final','final'].includes(d.phase)||!d.players.some(p=>p.seat===d.me&&p.playing)){
@@ -66,22 +66,23 @@
      if(data){state.data=data;paint()}
    }).catch(()=>{}).finally(()=>{state.loading=false})
  }
- function close(){
+ function close(returnToAward=false,changed=false){
    if(!current)return
    window.RushProfiles?.close();
-   const {dialog,refresh}=current
+   const {dialog,refresh,journey}=current
    current=null
    dialog.close()
    dialog.remove()
    refresh()
    window.dispatchEvent(new Event("trivia-rush:collection-changed"))
+   if(returnToAward)journey?.resume(changed)
  }
  const byId=id=>document.getElementById(id)
  const activeFrame=source=>current?.frame.contentWindow===source&&current?.canOpen()
  const destinations={
    solo:'soloModeButton',party:'partyModeButton',duels:'duelButton',dailies:'dailyHubModeButton',
    rankings:'leaderboardButton',alerts:'notificationButton',account:'accountButton',
-   achievements:'accountButton',mastery:'accountButton',sound:'soundToggle',leda:'hostToggle'
+   sound:'soundToggle',leda:'hostToggle'
  }
  function context(source){
    if(!activeFrame(source))throw Error('Collection closed')
@@ -89,7 +90,7 @@
    const meter=byId('globalPlayerProgress')?.querySelector('progress')
    const server=document.querySelector('[data-open-daily][data-server-ready]')
    return {
-     lobby:current.parent?.id==='partyDialog',
+     lobby:current.parent?.id==='partyDialog',awardTitle:current.journey?.title,
      activity:!!document.documentElement.dataset.discordLayout,
      level:level?.firstChild?.textContent?.trim()||'',xp:level?.querySelector('span')?.textContent||'',
      percent:meter&&!meter.hidden?meter.value:null,
@@ -103,9 +104,13 @@
  }
  // Use the game's own buttons. Opening an eligible mode must never submit an answer
  // or start a match. A player in a Party stays in that Party until they leave it.
- function navigate(where,source){
+ function navigate(where,source,id){
    if(!activeFrame(source))return false
-   if(where==='back'){close();return true}
+   if(where==='back'){close(true);return true}
+   if(where==='equipped'&&current.journey){close(true,true);return true}
+   if(['achievements','mastery'].includes(where)){
+     return window.RushProfiles?.collectionAwards(source,{section:where,id})
+   }
    const lobby=current.parent?.id==='partyDialog'
    if(lobby&&where==='party'){close();return true}
    if(lobby&&['solo','duels','dailies','server','rankings'].includes(where))return false
@@ -115,14 +120,8 @@
    if(where==='leda'){target.click();return true}
    const account=byId('accountDialog')
    close()
-   if(['account','achievements','mastery'].includes(where)){
+   if(where==='account'){
      if(!account?.open)target.click()
-     const panel=byId('accountMastery')
-     if(where!=='account'&&account?.open&&panel&&!panel.hidden){
-       if(panel.open)byId(where==='achievements'?'achievementTab':'masteryTab')?.click()
-       else{panel.dataset.collectionTab=where;panel.open=true}
-       panel.scrollIntoView({block:'nearest'})
-     }
    }else{
      if(account?.open&&where!=='sound')byId('closeAccountDialogButton')?.click()
      target.click()
@@ -131,7 +130,13 @@
  }
  window.rushWardrobe={
   close,results,context,navigate,
-  open(parent,refresh,tab="look",canOpen=()=>!!parent?.open){
+  awardUpdate(detail){
+   if(current?.canOpen()){
+     const frame=current.frame.contentWindow
+     frame.dispatchEvent(new frame.CustomEvent('trivia-rush:award-update',{detail}))
+   }
+  },
+  open(parent,refresh,tab="look",canOpen=()=>!!parent?.open,journey){
    if(current||!canOpen())return
    const dialog=document.createElement('dialog')
    dialog.id='rushCollection'
@@ -143,8 +148,8 @@
    document.body.append(dialog)
    // Fetch only on demand, in parallel with the frame. Never share reads across openings.
    const opening=request({}).catch(()=>null)
-   current={dialog,frame,refresh,parent,opening,canOpen}
-   dialog.oncancel=e=>{e.preventDefault();close()}
+   current={dialog,frame,refresh,parent,opening,canOpen,journey}
+   dialog.oncancel=e=>{e.preventDefault();close(true)}
    dialog.showModal()
   },
   parent:()=>current?.parent,

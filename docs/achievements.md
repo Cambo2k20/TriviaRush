@@ -2,11 +2,13 @@
 
 [Game rules](GAME_DESIGN.md) · [Wallet operations](wallet.md) · [Roadmap](ROADMAP.md)
 
-Open **Account → Titles & goals** with a permanent profile. The collection holds 80 mastery titles and 20 achievement titles. You can equip one, change it freely or remove it. The existing party visibility and blocking rules apply. Only you see your progress, unlocks and daily rewards. A new achievement appears on the final result with an optional Equip button.
+Open **Profile → Awards** or the shortcut in Account. Browse 80 mastery titles and 20 achievement titles. Choose one in **Collection → My Look** or equip a new achievement directly from Results. Only you see your progress, tracked goal and daily rewards. Existing profile privacy and blocking rules govern earned awards.
 
 ## Preview a trophy
 
-In **Achievements**, choose a title from the list to see the trophies in its group. Tap a trophy or use the arrow keys to change the preview. The gold outline follows your selection. The tick stays on your equipped title until you confirm a change. You can inspect a locked trophy in full colour and see how far you have to go.
+Choose The Climb, Party Rush or Personal. Inspect a trophy to see the requirement, current progress or earned date. **Try in Collection** stages an earned title. **View requirement** on a locked title opens the matching trophy or level without losing the Collection draft.
+
+The private tracking operation compares the goal you last saw with the saved choice before updating it. A change on another device requires a fresh read. Reading a goal leaves character discovery receipts untouched. Test with `node scripts/player-showcase-test.mjs`, `node scripts/achievement-ui-test.mjs` and the built game in `node scripts/web-lobby-layout.mjs`.
 
 ## Titles
 

@@ -1,0 +1,175 @@
+/* Uses the profile's type, gold actions, native tabs and bottom dock. */
+#myAwards {
+  display: grid;
+  gap: 14px;
+  width: 100%;
+  margin: auto;
+  overflow-wrap: anywhere;
+  grid-template-columns: minmax(0, 1fr);
+  container-type: inline-size;
+  scroll-margin: 16px 0 88px;
+}
+#myAwards[aria-busy] { opacity: .75; }
+#myAwards:has(.awDetail, .awStep, .goal-board) { max-width: 720px; }
+#myAwards .awCard:has(.awDetail) { width: 100%; }
+@media (max-width: 620px) {
+  .profileBody:has(#myAwards) .tabs { margin-block: 7px 10px; }
+  .profileBody:has(#myAwards) .pageTitle { padding-block: 6px; }
+  .profileBody:has(#myAwards) .compact { padding-block: 8px; gap: 6px; }
+  #myAwards { gap: 10px; }
+}
+@media (min-width: 900px) and (min-height: 700px) {
+  .profileBody:has(#myAwards) .tabs { margin-block: 6px 12px; }
+  .profileBody:has(#myAwards) .pageTitle { padding-block: 9px; }
+  #myAwards .awPodium .awTile { padding-top: 10px; }
+  #myAwards .awCard:has(.awPodium) { padding-block: 14px; }
+}
+#myAwards button { min-height: 44px; white-space: normal; }
+#myAwards h3 { font-size: clamp(1.05rem, 4cqi, 1.4rem); }
+#myAwards small, #myAwards p { color: var(--mute); line-height: 1.4; }
+#myAwards .awHead { justify-content: flex-start; gap: 14px; }
+#myAwards .awHead button { flex: none; }
+.awCard, .awLevel, .awDetail, .awCopy { display: grid; gap: 12px; min-width: 0; }
+.awCopy { gap: 5px; flex: 1; text-align: left; }
+.awCopy strong, .awJump strong { font: 800 1.3rem/1.1 var(--head); }
+.awCopy small { font-size: .85rem; }
+.awGrid {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.awList { grid-template-columns: repeat(auto-fit, minmax(min(100%, 164px), 1fr)); }
+.awFocus, .awJump, .awTile, .awLine, .awStep {
+  display: flex;
+  width: 100%;
+  gap: 14px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--soft);
+  min-width: 0;
+  padding: 16px;
+  align-items: center;
+  font-size: .95rem;
+  line-height: 1.35;
+}
+#myAwards button:is(.awFocus,.awJump,.awTile,.awLine):hover { border-color: var(--teal); filter: brightness(1.12); }
+.awFocus {
+  padding: 20px 26px;
+  gap: 24px;
+  color: #f7f9ff;
+  background: radial-gradient(ellipse 230px 210px at 10% 50%, #005a7055, transparent),
+    repeating-conic-gradient(from -10deg at 10% 50%, #a3ffff08 0deg 11deg, transparent 11deg 23deg),
+    linear-gradient(110deg, #132745, #232955);
+  border-color: #51698a;
+  text-align: left;
+}
+.awFocus .awCopy { gap: 7px; font-size: .95rem; font-weight: 600; }
+.awFocus .awCopy strong { font-size: 1.83rem; }
+.awFocus > :is(.art,.masteryBadge) {
+  width: 96px; height: 96px; flex: none;
+  filter: drop-shadow(0 6px 5px #060b2580);
+}
+.awFocus.awSmall > :is(.art,.masteryBadge) { width: 58px; height: 58px; }
+.awSmall .awCopy strong { font-size: 1.2rem; }
+.awArrow {
+  display: grid; place-items: center; border-radius: 50%;
+  background: var(--gold); color: #14203c; width: 38px; height: 38px;
+}
+.awEyebrow { text-transform: uppercase; letter-spacing: .08em; color: var(--teal); font-weight: 850; font-size: .73rem; }
+.awMeter, .awActions, .awTrack {
+  display: flex; gap: 12px; align-items: center; width: 100%; justify-content: center;
+}
+.awMeter { font-variant-numeric: tabular-nums; font-size: .83rem; color: #e2eeff; max-width: 480px; }
+.awMeter span { flex: none; }
+#myAwards progress {
+  display: block; height: 8px; min-width: 0; border: 0; width: 100%;
+  border-radius: 10px; overflow: hidden; background: #3a4c69; accent-color: var(--teal);
+}
+#myAwards progress::-webkit-progress-bar { background: #3a4c69; }
+#myAwards progress::-webkit-progress-value { background: var(--teal); border-radius: 10px; }
+.awJump { justify-content: center; gap: 12px; text-align: left; }
+.awJump strong { display: block; color: var(--teal); margin-top: 3px; }
+.awJump > :is(.art,.masteryBadge), .awLine > :is(.art,.masteryBadge) { width: 50px; height: 50px; flex: none; }
+.awTile { position: relative; flex-direction: column; gap: 8px; justify-content: center; }
+.awTile > :is(.art,.masteryBadge) { width: 60px; height: 60px; }
+.awTile strong { line-height: 1.2; }
+.awTile .awMeter { flex-direction: column; gap: 6px; }
+.awTile.awTracking, .awStep.selectedStep { background: #1d3953; border-color: var(--teal); }
+.awTile.awLocked > :is(.art,.masteryBadge) { filter: saturate(.32); opacity: .77; }
+.awPodium .awTile {
+  background: radial-gradient(ellipse at 50% 25%, #4e5362, transparent 75%), #202947;
+  border-color: #5b6382;
+  box-shadow: inset 0 -4px #977837, inset 0 -6px #f9d675;
+  padding-bottom: 22px;
+}
+.awPodium .awTile > .art { height: 72px; width: 72px; filter: drop-shadow(0 4px 5px #0b142d); }
+.awStar { position: absolute; color: var(--gold); top: 7px; right: 10px; }
+.awPodium .awEmpty { border: 1px dashed #61718b; box-shadow: none; background: transparent; }
+.awLine > .ic, .awCount, #myAwards .awDetail > strong { color: var(--teal); }
+.awStep { padding: 9px 12px; background: transparent; border-color: transparent; }
+.awStep strong { font-size: 1.1rem; }
+#myAwards button.awStep > small { color: var(--teal); font-weight: 750; }
+.awDetail { text-align: center; justify-items: center; width: min(100%, 540px); margin: auto; gap: 14px; }
+.awDetail > :is(.art,.masteryBadge) { width: 116px; height: 116px; }
+.awDetail .fact { width: 100%; }
+.awActions, .awTrack { flex-wrap: wrap; }
+.awActions button { flex: 1 1 175px; }
+.awTrack { padding-top: 14px; border-top: 1px solid var(--line); }
+.awTrack small { flex: 1 1 190px; text-align: left; }
+.awLevel { padding: 0 18px; }
+.awLevel summary, #myAwards .goal-board summary {
+  cursor: pointer; display: flex; gap: 8px; align-items: center; min-height: 52px; font-weight: 750;
+}
+.awLevel summary strong, #myAwards .goal-board summary b { margin-left: auto; color: var(--teal); }
+.awLevel summary:after, #myAwards .goal-board summary:after { content: '⌄'; }
+.awLevel[open] summary:after, #myAwards .goal-board[open] summary:after { transform: rotate(180deg); }
+.awLevel p { padding-block: 12px; }
+#myAwards .goal-line { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 9px; padding: 16px 0; }
+#myAwards .goal-date { color: var(--mute); font-size: .9rem; }
+#myAwards .goal-coins { color: var(--gold); }
+.awMessage { color: var(--teal); background: #18384a; border-radius: 12px; padding: 12px 16px; }
+.awReveal {
+  padding: var(--pad);
+  background: radial-gradient(ellipse 210px 180px at 50% 20%, #9f72ba66, transparent),
+    repeating-conic-gradient(at 50% 20%, #ffffff05 0deg 10deg, transparent 10deg 22deg), #111e3c;
+}
+.awReveal .awEyebrow { color: var(--gold); }
+.awReveal .awTile { font-size: .85rem; padding: 10px 5px; }
+.awReveal .awTile[aria-pressed=true] { border-color: var(--gold); color: var(--gold); }
+@media (prefers-reduced-motion: no-preference) {
+  .awReveal > :is(.art,.masteryBadge) { animation: awRise .45s ease-out; }
+  @keyframes awRise { 0% { scale: .7; opacity: .3; } 70% { scale: 1.09; } }
+}
+@container (max-width: 620px) {
+  .awGrid { gap: 7px; }
+  .awList { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .awFocus, .awLine { gap: 10px; padding: 12px; }
+  .awFocus > :is(.art,.masteryBadge) { width: 22cqi; height: 22cqi; }
+  .awFocus .awCopy { font-size: .83rem; gap: 5px; }
+  .awFocus .awCopy strong { font-size: 1.32rem; }
+  .awArrow { display: none; }
+  .awEyebrow { font-size: .65rem; }
+  .awMeter { font-size: .73rem; gap: 6px; }
+  .awJump, .awTile { flex-direction: column; padding: 10px 3px; font-size: .78rem; text-align: center; gap: 6px; }
+  .awJump strong { font-size: 1.05rem; }
+  .awJump > :is(.art,.masteryBadge) { width: 38px; height: 38px; }
+  .awTile > :is(.art,.masteryBadge), .awPodium .awTile > .art { height: 48px; width: 48px; }
+  .awStar { right: 4px; top: 4px; font-size: .75rem; }
+  .awCard { padding: 12px; gap: 8px; }
+  .awCard .link { font-size: .76rem; }
+  .awStep { gap: 8px; padding: 7px; }
+  .awStep > .masteryBadge { width: 37px; height: 37px; }
+  .awStep .awCopy strong { font-size: .98rem; }
+  .awStep small, .awTile small { font-size: .73rem; }
+  .awTrack button { width: 100%; }
+  .awLevel { font-size: .86rem; }
+  #myAwards .awHead { justify-content: space-between; text-align: right; }
+}
+@container (max-width: 360px) {
+  .awList { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .awJump { font-size: .7rem; }
+  .awPodium .awTile { font-size: .72rem; }
+  .awCard > .row { flex-wrap: wrap; gap: 4px; }
+  .awLine .awCopy strong { font-size: 1rem; }
+}

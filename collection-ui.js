@@ -390,8 +390,8 @@
       ['home', 'rankings', 'shop', 'alerts', 'account'].map((k) => utility(k, true)).join('') +
       '</nav>'
   }
-  function goTo(where) {
-    if (!host.navigate(where, window)) {
+  function goTo(where, id) {
+    if (!host.navigate(where, window, id)) {
       const reason = host.context(window).lobby
         ? 'Return to the Party lobby and leave the Party before switching modes.'
         : 'This option is unavailable in the current game.'
@@ -520,6 +520,8 @@
     if (opener) document.querySelector('[data-act="' + opener + '"]')?.focus({ preventScroll: true })
   }
   function returnControl() {
+    if (host.context(window).awardTitle && !trail.length && ui.page === 'look')
+      return btn('back', ico('back') + '<span>Awards</span>', 'subLink returnRoute', 'Back to Awards')
     if (currentTab() && ui.detail && !directSpotlight())
       return btn(
         'albumBack',
@@ -642,7 +644,7 @@
     const act = unavailable
       ? blockedButton()
       : need
-        ? btn('goal:' + need.id, 'Unlock goal', 'primary')
+        ? btn('goal:' + need.id, need.slot === 'title' ? 'View requirement' : 'Unlock goal', 'primary')
         : picking
           ? btn('buy', 'Choose items', 'primary', 'Choose which items to buy')
           : price
@@ -654,7 +656,7 @@
                 undefined,
                 price > user.balance,
               )
-            : btn('equip', diffs.length > 1 ? 'Equip look' : 'Equip', 'primary')
+            : btn('equip', diffs.length > 1 ? 'Equip look' : diffs[0] !== 'title' ? 'Equip' : i ? 'Equip title' : 'Remove title', 'primary')
     return `<div class="staging">${name}<div class="stagedActions">${tool('undo', 'reset', 'Undo last change')}${tool('discard', 'x', 'Clear preview')}${act}</div></div>`
   }
   function inPhoneLook() {
@@ -949,6 +951,8 @@
     const restoreScene = ui.scene,
       before = { ...user.worn }
     await save({ action: 'equip', changes: delta })
+    if (host.context(window).awardTitle && Object.hasOwn(delta, 'title') &&
+        (user.worn.title || null) === delta.title) return host.navigate('equipped', window)
     settleLook(before)
     ui.scene = restoreScene
     close()
@@ -2475,6 +2479,7 @@
     modal.scrollTop = 0
   }
   function showGoal(i) {
+    if (i.slot === 'title') return goTo(i.mastery ? 'mastery' : 'achievements', i.id)
     const earned = own(i)
     pop(
       i.name,
@@ -2996,8 +3001,20 @@
   }
   // Default to the player's identity. A first visit starts with a free goal.
 
+  window.addEventListener('trivia-rush:award-update', ({ detail }) => {
+    if (busy || stale) return
+    if (Object.hasOwn(detail, 'track')) {
+      user.track = item(detail.track)?.id || null
+      draw()
+    }
+    const title = item(detail.title)
+    if (title?.slot === 'title' && own(title)) putOn(title, 'title', true)
+  })
   const entry = location.hash.slice(1)
-  if (['characters', 'items', 'shop'].includes(entry)) {
+  const previewTitle = item(host.context(window).awardTitle)
+  if (previewTitle?.slot === 'title' && own(previewTitle)) {
+    putOn(previewTitle, 'title', true)
+  } else if (['characters', 'items', 'shop'].includes(entry)) {
     ui.page = 'discover'
     ui.list = 'picks'
     rememberRoute()

@@ -440,6 +440,7 @@
     await refreshCategoryProgression({ retry: true });
     if (stale()) return;
     renderSummary(panel, summary);
+    window.TriviaRushAchievements?.mastered(document.getElementById(kind + "Achievements"), sourceId, summary.categories);
     if (kind === "solo" && elements.soloXp && summary.categories.length) {
       const label = summary.categories.length === 1 ? summary.categories[0].label : null;
       elements.soloXp.textContent = `+${formatNumber(summary.total_xp_awarded)} ${label || "category"} XP`;
@@ -609,7 +610,7 @@
     }
     if (rows.length) panel.append(list);
     const hint = document.createElement("small");
-    hint.textContent = unlocks.length ? "Choose a title in Account → Mastery titles."
+    hint.textContent = unlocks.length ? "See your badges in Awards and equip titles in Collection."
       : ["climb", "solo_climb"].includes(summary.source_kind)
         ? "Only your first decision on each step counts. Correct suggestions earn XP even if the captain disagrees."
         : "Your correct answers earn category XP.";

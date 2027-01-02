@@ -61,6 +61,7 @@
     friends: 'Friends',
     party: 'Party lobby',
     collection: 'My Look',
+    results: 'Results',
   }
   const access = { all: 'Everyone signed in', friends: 'Friends only', private: 'Only me' }
   let P,
@@ -256,7 +257,26 @@
   function overview() {
     return `<div class="bOver ${!owner && !P.signature ? 'noStat' : ''}">${featured()}${signature()}${favourites()}</div>`
   }
+  const awardsPage = window.createProfileAwards({
+    api, b, art, ico, level, catIcon, row, label, item, esc, num,
+    profile: () => P,
+    active: () => owner && !quick && tab === 'awards',
+    canTry: () => !session.inGameResult,
+    tryTitle: (id, path) => api.tryTitle(window, id, path),
+    savePins: async featured => {
+      busy = true
+      try {
+        await read({ settings: { ...settings(), featured }, revision: P.revision })
+      } catch (error) {
+        if (error.message === 'PT409') modal('conflict')
+        else throw error
+      } finally {
+        busy = false
+      }
+    },
+  })
   function awards() {
+    if (owner) return '<div id="myAwards"></div>'
     const mastery = P.badges.map(item).filter(Boolean)
     return `<div class="box awards">${row(label(P.allAwards ? 'Earned awards' : 'On display'), owner ? b('pins', 'Choose featured', 'link') : '')}
     ${P.allAwards ? '' : '<p>Only the featured awards are visible to you.</p>'}
@@ -370,7 +390,7 @@
         `<div class="awardInfo">${art('achievements/' + id)}<span class="kicker">${t.group}</span><h2>${t.name}</h2><p>${esc(t.goal)}</p></div>
        ${row('<small>Earned</small>', '<strong>' + esc(date) + '</strong>', 'fact')}
        ${row('<small>Players who earned it</small>', '<strong>' + num(rate) + '%</strong>', 'fact')}
-       ${owner ? next('Choose featured achievements', 'pins') : next('Done')}`,
+       ${owner ? next('View in Awards', 'inspect:' + id) + b('pins', 'Choose featured achievements', 'link') : next('Done')}`,
       ]
     }
     if (name === 'badge') {
@@ -378,7 +398,7 @@
       return [
         'Mastery badge',
         `<div class="awardInfo">${level(t)}<span class="kicker">${t.group} · Level ${t.level}</span><h2>${t.name}</h2><p>${esc(t.goal)}</p></div>` +
-          next('Done'),
+          (owner ? next('View in Awards', 'inspect:' + id) : next('Done')),
       ]
     }
     if (name === 'favourite') {
@@ -529,6 +549,7 @@
       document.querySelector('.tabs [aria-pressed=true]')?.focus({ preventScroll: true })
     else document.querySelector('.cardHeading button,.pageTitle button')?.focus({ preventScroll: true })
     window.scrollTo(0, 0)
+    awardsPage.mount()
   }
   async function read(args = {}) {
     const first = !session
@@ -538,6 +559,11 @@
     me = P.viewer || P
     other = P.rivals[0]
     if (first) quick = session.quick
+    if (first && owner && session.awards) {
+      tab = 'awards'
+      awardsPage.start(session.awards)
+    }
+    if (!owner || (!first && !args.settings)) awardsPage.clear()
     paint()
   }
   function dismiss() {
@@ -548,6 +574,7 @@
   async function act(raw) {
     const [key, v] = raw.split(':')
     if (busy) return
+    if (key === 'aw' && owner && tab === 'awards') return awardsPage.act(raw.slice(3))
     if (key === 'close' || (key === 'back' && (quick || !session.quick))) return closeProfile()
     if (key === 'back' || key === 'expand') {
       quick = key === 'back'
@@ -556,6 +583,7 @@
     }
     if (key === 'tab') {
       tab = v
+      if (v === 'awards') awardsPage.home()
       return paint()
     }
     if (key === 'dismiss') return dismiss()
@@ -568,6 +596,11 @@
     if (key === 'clear') {
       draft.featured = []
       return modal(overlay)
+    }
+    if (owner && key === 'inspect') {
+      tab = 'awards'
+      awardsPage.start({ id: v })
+      return paint()
     }
     if (key === 'toggle') {
       const index = draft.featured.indexOf(v)
@@ -644,7 +677,7 @@
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && !overlay && !event.target.matches('select')) {
       event.preventDefault()
-      void act('back')
+      if (!owner || tab !== 'awards' || !awardsPage.back()) void act('back')
     }
   })
   if (!api)

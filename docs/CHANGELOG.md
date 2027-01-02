@@ -1,5 +1,9 @@
 # Trivia Rush changelog
 
+## Awards · Unreleased
+
+Open **Awards** from Account or your profile to see your next trophy, mastery badges, daily goals and global level. Track a private goal, feature three earned trophies and try titles in **Collection → My Look**. Results groups awards from the same game and keeps quick equip available.
+
 ## Player profiles · 2 January 2027
 
 Select your name in the header or choose **My profile** in Account. Feature up to three earned achievements, a mastery badge, favourite picks and a signature stat. **View as** checks the details shown to visitors and friends. Select a player in rankings, Friends or a Party lobby for a quick card, full profile and shared duel results. Collection’s equipped profile can preview what visitors see.

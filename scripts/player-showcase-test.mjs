@@ -32,6 +32,7 @@ try {
         .rows[0].card
     })
   await db.exec('set role anon')
+  await assert.rejects(query('select public.my_tracked_award(null)'), { code: '42501' })
   await assert.rejects(query("select public.player_showcase('{}')"), { code: '42501' })
   await db.exec('reset role;set role authenticated')
   await assert.rejects(query('select * from trivia_private.player_showcases'), { code: '42501' })
@@ -46,6 +47,26 @@ try {
     [a],
   )
   await query("insert into trivia_private.mastery_unlocks(player_id,title_id) values($1,'science_2')", [a])
+  const goal = (i, change = null) => db.transaction(async tx => {
+    await tx.query("select set_config('request.jwt.claim.sub',$1,true)", [ids[i]])
+    await tx.exec('set local role authenticated')
+    return (await tx.query('select public.my_tracked_award($1) as goal', [change])).rows[0].goal.track
+  })
+  await assert.rejects(goal(4))
+  assert.equal(await goal(0), null)
+  assert.equal((await query('select count(*)::int n from trivia_private.collection_progress where player=$1', [a])).n, 0)
+  for (const title of ['ach_king', 'science_2', 'unknown', 'portrait_anubis'])
+    await assert.rejects(goal(0, { expected: null, title }), { code: 'PT400' })
+  assert.equal(await goal(0, { expected: null, title: 'ach_banker' }), 'ach_banker')
+  assert.equal(await goal(1), null)
+  assert.equal(await goal(0, { expected: 'ach_banker', title: 'science_3' }), 'science_3')
+  assert.equal(await goal(0, { expected: 'science_3', title: null }), null)
+  await query("update trivia_private.collection_progress set tracked='portrait_anubis',earned='{portrait_anubis}' where player=$1", [a])
+  await assert.rejects(goal(0, { expected: null, title: 'science_3' }), { code: 'PT409' })
+  assert.equal(await goal(0), 'portrait_anubis')
+  assert.equal(await goal(0, { expected: 'portrait_anubis', title: 'ach_banker' }), 'ach_banker')
+  assert.deepEqual((await query('select earned from trivia_private.collection_progress where player=$1', [a])).earned, ['portrait_anubis'])
+  console.log('PASS isolated award tracking, stale changes and preserved character discoveries')
   await query(
     "insert into public.game_sessions(player_id,game_mode,questions_answered,correct_answers,incorrect_answers,score,best_streak) values($1,'rush_60',5,4,1,340,3)",
     [a],
