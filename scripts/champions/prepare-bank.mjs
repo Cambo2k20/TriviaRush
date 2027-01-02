@@ -17,7 +17,7 @@ const banks = new Map([
   }],
   ['folio_boss', {
     champion: 'portrait_folio', name: 'folio', paired: true,
-    digest: '666ddef5debcd14c79a577358eda2ea888c91bd0c3a68a0492b94572e59e5f1a',
+    digest: '1390f15b8f00f7bed626c8ecf2bec627709fe905b907078219fd0016f0f852ca',
   }],
   ['ronin_boss', {
     champion: 'portrait_ronin_core', name: 'ronin', paired: true,
@@ -25,11 +25,11 @@ const banks = new Map([
   }],
   ['flint_boss', {
     champion: 'portrait_dr_flint', name: 'flint', paired: true,
-    digest: 'beaf497178904199f5a1080210fc5779956ed04e465d0031a7ef246614a4ddc4',
+    digest: '201f03bfc6bef082930c20f8e7d25c6aab5b4701d08549d260896253d1a8fb46',
   }],
   ['doctor_boss', {
     champion: 'portrait_doctor_core', name: 'doctor', paired: true,
-    digest: 'a04c2b25c28b8259637c6e8695bd2378bde4f39142c96a85125b649bf5061709',
+    digest: '34c88d2d5cb69b2a043301aa5a4e225bca919d2e610614dc49140471487ce6f8',
   }],
 ])
 const input = process.argv[2]
