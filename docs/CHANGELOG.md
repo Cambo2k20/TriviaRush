@@ -1,5 +1,9 @@
 # Trivia Rush changelog
 
+## Player profiles · 2 January 2027
+
+Select your name in the header or choose **My profile** in Account. Feature up to three earned achievements, a mastery badge, favourite picks and a signature stat. **View as** checks the details shown to visitors and friends. Select a player in rankings, Friends or a Party lobby for a quick card, full profile and shared duel results. Collection’s equipped profile can preview what visitors see.
+
 ## Personal Collection · 2 January 2027
 
 Open **Collection** from the header, Account or the Party lobby. **My Look** lets you compare changes before you equip them. **Discover** brings together character goals, matching sets and individual items. Review the pieces and remaining Rush Coins, then choose **Buy only** or **Buy & equip**. You can retry a failed equip without purchasing again.

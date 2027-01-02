@@ -126,20 +126,22 @@ try {
           return route.fulfill({path:"dist"+(u.pathname==="/"?"/index.html":u.pathname)});
         });
         await page.exposeFunction("localRpc",async (name,p)=>{
+          if(name==="player_showcase")return {data:await call(i,"public.player_showcase($1)",[p.p_args])};
           if(name==="private_party")return {data:await admit(i,p.p_code,p.p_request)};
           if(name==="party_rush")return {data:await call(i,"public.party_rush($1,$2,$3,$4,$5,$6)",
             [p.p_guild,p.p_instance,p.p_client,p.p_action,p.p_step,p.p_pick])};
           return {data:({get_question_categories:[{category_id:"science",label:"Science",question_count:30}],
             get_game_recovery:{},get_unread_notification_count:0})[name]??[]};
         });
-        await page.addInitScript(id=>{
+        const account=Number((await db.query("select account_number from public.profiles where id=$1",[users[i]])).rows[0].account_number);
+        await page.addInitScript(({id,account})=>{
           const user={id,email:"demo@example.test",is_anonymous:false};
           window.supabase={createClient:()=>({
             auth:{getSession:async()=>({data:{session:{user}}}),onAuthStateChange:()=>({data:{}})},
-            from:()=>({select(){return this;},eq(){return this;},maybeSingle:async()=>({data:{id,display_name:"Player",account_number:1234}})}),
+            from:()=>({select(){return this;},eq(){return this;},maybeSingle:async()=>({data:{id,display_name:"Player",account_number:account}})}),
             channel:()=>({on(){return this;},subscribe(){}}),rpc:window.localRpc
           })};
-        },users[i]);
+        },{id:users[i],account});
         await page.goto("https://example.test/");
         await page.locator("#partyModeButton").click();
         if(i)await page.fill("#privateCode",code);
@@ -161,11 +163,18 @@ try {
         assert.equal(await page.locator("#partyDialog [data-party=history]").count(),0);
         if(process.argv.includes("--capture"))await page.screenshot({path:"artifacts/private-"+page.viewportSize().width+".png"});
       }
+      // Keep the second client in a real, seat-resolved profile during the start.
+      const visitor=pages[1];
+      await visitor.locator("#partyPlayers .profileTarget:visible").first().click();
+      const card=visitor.frameLocator("#playerShowcase iframe").locator(".quick");
+      await card.waitFor();
+      assert.match(await card.innerText(),/Web0/);
       await pages[0].click("#partyDialog [data-party=start]");
       for(const page of pages) {
         await page.locator('#partyDialog[data-phase=pick]:modal').waitFor();
         assert.equal(await page.locator(".party-page-active").count(),0);
       }
+      await visitor.locator("#playerShowcase").waitFor({state:"detached"});
       assert.deepEqual(errors,[]);
       console.log("Web host, desktop join, shared vote screen and synced start passed");
     } finally {await browser.close();}

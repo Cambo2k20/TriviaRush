@@ -305,6 +305,7 @@
       window.TriviaRushVoice?.stop("party");
       const s = current;
       current = null;
+      window.RushProfiles?.closeLobby();
       shop?.endLobby();
       membership.reset();
       rooms?.reset();
@@ -443,6 +444,14 @@
             item.firstElementChild.prepend(icon);
           }
           window.RushCosmetics?.applyRow(alias,icon||document.createElement("span"),style);
+        }
+        if (lobby && p.online && p.seat !== d.me && p.friend) {
+          window.RushProfiles?.bind(copy, {
+            name:name(p), origin:"party",
+            party:{guild:s.guild, instance:s.instance, client:s.client, step:d.step, seat:p.seat},
+            allowed:()=> live(s) && s.data?.phase==="lobby" && !!player(s.data,p.seat)?.online,
+            challenge:()=>openChallenge(s,p)
+          });
         }
         copy.append(alias);
         if ((lobby || ranked) && p.title) copy.append(el("small","pr-title",p.title));
@@ -894,6 +903,7 @@
 
     function accept(s,data,latency) {
       const previous = s.data;
+      if (previous?.phase === "lobby" && data.phase !== "lobby") window.RushProfiles?.closeLobby();
       if (previous?.phase === "lobby" && data.phase !== "lobby") {
         shop?.endLobby();
         roster.reset();
@@ -901,6 +911,7 @@
       const different = s.data?.step !== data.step;
       if (different || s.data?.picker!==data.picker) s.confirm=null;
       s.data=data;
+      window.RushProfiles?.sync();
       if (different || (data.phase==="lobby" && data.mode!=="give_or_take")) s.shortage=false;
       s.needsConsent=false;
       if (!s.room) membership.renew(data);

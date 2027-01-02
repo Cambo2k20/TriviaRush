@@ -63,6 +63,14 @@ A wrong answer counts towards participation. A pass or timeout does not. A duel 
 
 A five-hit Party Rush win pays **70** on the first win of the day and **45** thereafter. A five-hit finish outside first place pays **30**. Over five matches with two wins on the same day that gives **205 coins**. Without a win it gives **150**. Coins never change points, XP, records, lifelines or timers.
 
+## Player profiles
+
+Your header opens a full profile. **Overview** uses your equipped look from Collection. Choose a preset motto, favourite category and mode, one earned mastery badge, a signature stat and up to three earned achievements. Select an achievement for its goal, UTC unlock date and percentage of eligible permanent players who earned it. No new rewards, personalities or currencies. Unset picks stay blank.
+
+**Career** summarises Solo, Duels and Party Rush. **Awards** lists earned achievements and mastery titles. Both start private. Choose friends or all signed-in players separately in **Edit profile → Profile privacy**. The highlights you select stay visible alongside your equipped appearance, alias, number and global level. **View as** previews the two audiences without displaying your own wallet or rivals.
+
+Select a name in rankings, Friends or the Party lobby for a quick card. It preserves the selected ranking figures or shows the relevant shared record. Open **View full profile** for details. **Rivalry** shows only duels with you. Your own selector lists recent opponents, with up to three results per opponent, your score first. Challenges use the normal setup and require a separate confirmation. Manage blocks in Account.
+
 ## Shop and collection
 
 Open **Collection** from the header, Party lobby or **Account → Rush Coins**. With no items yet, **Discover** offers a free character goal. Returning players start on **My Look**. Select a slot to preview a change, compare with your equipped look, undo a change or discard the draft. Preview scenes include the profile, lobby, scoreboard, answer, entrance and victory.

@@ -240,3 +240,7 @@ Separate worktrees protect edits while multiple chats develop features. The [int
 ## D33 · Keep category creation reproducible and drafts private
 
 The repository holds the [creator workflow](../.agents/skills/trivia-rush-category-creator/SKILL.md), shared validation, private playtest generator and Studio editor. Keep unfinished cards, evidence, feedback, playtest files, checkpoints and recording ledgers out of version control. The [builder](category-builder.md) prepares additive changes for review. It has no live write path. A complete draft still requires editorial review. Approvals for speech and publication are separate and specific to the batch.
+
+## D34 · Share selected profile highlights and keep game records private by default
+
+Store only validated display choices and a revision per permanent account. Check earned titles and achievements on the server. Filter the response for the authenticated reader, including during a preview. Both sides of a block lose access. A profile never returns another player’s inventory, wallet, XP breakdown, platform identifiers, private room codes or other opponents. Only completed duels involving the caller contribute to Rivalry. Existing rankings, Party records and score rules are unchanged.

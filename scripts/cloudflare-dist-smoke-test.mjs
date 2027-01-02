@@ -145,7 +145,7 @@ async function checkAppBranding() {
   assert([16, 32, 48].every(size => faviconSizes.some(([w, h]) => w === size && h === size)),
     "Favicon must contain 16, 32 and 48 px images");
 
-  for (const file of ["index.html", "terms.html", "privacy.html", "wardrobe.html"]) {
+  for (const file of ["index.html", "terms.html", "privacy.html", "wardrobe.html", "profile.html"]) {
     const doc = new JSDOM(await readFile(path.join(DIST_DIR, file), "utf8")).window.document;
     assert(doc.querySelector('link[rel="icon"]')?.getAttribute("href") === "favicon.ico?v=2",
       `Missing matching favicon in ${file}`);
