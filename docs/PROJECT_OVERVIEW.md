@@ -16,7 +16,7 @@ The [Dailies page](daily-hub-foundation.md) sits beside Solo, Party and Duels. I
 
 Past dailies lets signed-in players revisit earlier published packs. A separate practice record preserves the player's ranked history. Open the calendar from the streak panel.
 
-## Private parties · Cross-play preview
+## Private parties · Cross-play
 
 The standalone browser and installed web app can open private parties from **Party**. Discord opens the server lobby when other players are already in the Activity. A lone player can choose **Party** to start one. Discord's **Party code** opens the web room controls. The shared weekly boards use `party_rankings` for Global and Friends. The server board continues to use `get_party_competition`. See [room access and release checks](private-parties.md).
 

@@ -1,4 +1,4 @@
-# Private parties · Cross-play preview
+# Private parties · Cross-play
 
 ## Playing together
 
@@ -25,11 +25,11 @@ The database counts at most three qualifying finishes per active group per UTC d
 
 The lobby explains eligibility. Final results show the reason a game missed Global and Friends, or the player's movement for the completed game. The result lookup requires a participating account and the active final step. A new round invalidates that step. Keep votes and polling active while readers expand the weekly tables.
 
-## Private validation
+## Cross-play release checks
 
 Run `node scripts/party-ranked-test.mjs`, `node scripts/rankings-db-test.mjs`, `npm run test:cloudflare`, `node scripts/private-party-test.mjs --browser` and `node scripts/web-lobby-layout.mjs`. The browser fixture intercepts networking and simulates Discord. Check both hosting directions in native Discord and a separate browser before release.
 
-After separate release approval, apply `20270102095611_rankings_windows.sql` then `20270102102951_party_crossplay_rankings.sql` with the matching client. No Edge Function or new Discord scope is required. Historical private games are never backfilled.
+Apply `20270102095611_rankings_windows.sql` then `20270102102951_party_crossplay_rankings.sql` with the matching client. No Edge Function or new Discord scope is required. Historical private games are never backfilled.
 
 ## Original Phase 1 integration checks
 

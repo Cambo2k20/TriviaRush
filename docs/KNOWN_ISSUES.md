@@ -1,8 +1,8 @@
 # Trivia Rush known issues
 
-## Party cross-play · Private preview
+## Party cross-play
 
-The test client simulates the Discord SDK. Verify native mobile and desktop code entry, clipboard fallback, simultaneous rematch votes, server return and the separate browser player on real devices. The daily group limit does not detect one person controlling several active accounts or cycling through different groups. The public standings migration has not been applied to production.
+The test client simulates the Discord SDK. Verify native mobile and desktop code entry, clipboard fallback, simultaneous rematch votes, server return and the separate browser player on real devices. The daily group limit does not detect one person controlling several active accounts or cycling through different groups.
 
 ## Geography champion
 

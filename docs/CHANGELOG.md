@@ -4,15 +4,13 @@
 
 Challenge the first Geography champion from Collection at Level 2. Win his portrait, equip it on your profile and play again with a rotating set of exclusive questions. Existing owners keep their earlier portraits and purchases.
 
-## Party cross-play · Unreleased
+## Party cross-play · 2 January 2027
 
 Create or join a private Party from Discord with the same code used on the web. Weekly Global and Friends standings count eligible Party Rush games across both platforms. Two-player games remain playable. Discord server standings keep their own rules. [Eligibility and local checks](private-parties.md).
 
-## Rankings · Unreleased
+## Rankings · 2 January 2027
 
 Rankings brings Solo, Duels, Dailies and weekly Party Rush together. Compare your score with a nearby player, open eligible profiles and see what changed since your previous visit. Result links preserve your usual board. Multiplayer Party Rush keeps the weekly table beside the rematch controls.
-
-The private build includes the pending read-only functions `rankings_page` and `rankings_result` in `20270102095611_rankings_windows.sql`. Run `node scripts/rankings-db-test.mjs` against the local test database and `node scripts/web-lobby-layout.mjs` after building the client.
 
 ## Awards · 2 January 2027
 

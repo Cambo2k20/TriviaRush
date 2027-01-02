@@ -18,7 +18,7 @@ See [release evidence and remaining device checks](r7f.md). Track changes in the
 
 ## Private parties · Phase 1 · 29 December 2026
 
-The private cross-play build adds manual code entry inside Discord and competitive Global and Friends boards. Check the participation and rematch thresholds with real groups before rollout.
+Cross-play adds manual code entry inside Discord and competitive Global and Friends boards. Check the participation and rematch thresholds with real groups.
 
 Phase 1 adds standalone private rooms with manual code entry. Website account linking followed on 31 December. A universal Home, shared invite links and joining an existing Discord Activity from the browser remain proposals.
 

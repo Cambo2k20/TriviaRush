@@ -32,7 +32,7 @@ Each permanent account gets one ranked attempt in each of two five-question chal
 
 In **Past dailies**, choose a published date before today and practise either mode, even after a ranked finish. The original five questions and timers apply. Resume a practice run or play again after finishing it. The latest practice result is private. Practice cannot use a ranked attempt, earn rewards, repair a missed streak day or change a leaderboard.
 
-## Party cross-play and weekly rankings · Private preview
+## Party cross-play and weekly rankings
 
 From **Party**, sign in and choose **Create party** or enter a code. Play alone or vote with up to 16 ready players. Private rooms use the same three games, late spectators, host transfer and rematch rules as the Activity. Discord players can create or join a private room under **Party code**. A code never grants server access.
 
