@@ -3068,6 +3068,19 @@
     routeTo(entry === 'characters' ? 'characters' : 'items')
   } else if (!user.owned.length && entry !== 'style') restartDiscover()
   else draw(true)
+  // Solo links are scoped to this opening and resolved against a fresh collection.
+  const target = host.context(window).championTarget
+  if (arena && target) {
+    const portrait = [...champions, ...variants].find(p => p.id === target)
+    const base = portrait && champions.find(p => p.category === portrait.category)
+    if (base) {
+      arena.select(portrait.id)
+      document.querySelector('[data-boss="' + base.category + '"]')?.scrollIntoView({ block: 'center' })
+      // A locked portrait stays on its card with the XP requirement and mastery link.
+      arena.challenge(base.id)
+      return
+    }
+  }
   const earned =
     people.find((i) => fresh(i) && own(i) && i.id === user.track) || people.find((i) => fresh(i) && own(i))
   if (earned) celebrateEarned(earned)

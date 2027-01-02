@@ -11,6 +11,10 @@ export const expansion = [
   { category: 'technology', bank: 'portrait_ronin_core', skin: 'portrait_ronin_overclock', name: 'Cyber Ronin', variant: 'Overclock', art: 'ronin' },
   { category: 'history', bank: 'portrait_dr_flint', skin: 'portrait_flint_sun_vault', name: 'Dr Flint', variant: 'Sun Vault', art: 'flint' },
   { category: 'science', bank: 'portrait_doctor_core', skin: 'portrait_doctor_elixir', name: 'Plague Doctor', variant: 'Elixir', art: 'doctor' },
+  { category: 'entertainment', bank: 'portrait_dj_stage', skin: 'portrait_dj_after_hours', name: 'DJ Capybara', variant: 'After Hours', art: 'dj' },
+  { category: 'sport', bank: 'portrait_highlander_games', skin: 'portrait_highlander_frostborn', name: 'The Highlander', variant: 'Frostborn', art: 'highlander' },
+  { category: 'gaming', bank: 'portrait_mimic_vault', skin: 'portrait_mimic_soul', name: 'The Mimic', variant: 'Soul Vault', art: 'mimic' },
+  { category: 'food_drink', bank: 'portrait_chip_harbour', skin: 'portrait_chip_special', name: 'Chip Thief', variant: 'Chef’s Special', art: 'chip' },
 ]
 
 export async function activatePair(db, bank) {
@@ -53,6 +57,7 @@ export async function fixture() {
     db.transaction(async (tx) => {
       await tx.query("select set_config('request.jwt.claim.sub',$1,true)", [id])
       await tx.exec('set local role authenticated')
+      if (fn === 'solo_champions') return (await tx.query('select public.solo_champions() data')).rows[0].data
       const sql =
         fn === 'champion_battle'
           ? 'select public.champion_battle($1) data'

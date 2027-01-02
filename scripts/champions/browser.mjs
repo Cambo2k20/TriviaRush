@@ -210,6 +210,7 @@ export async function checkChampions(browser, installFixture, origin) {
       const page = await browser.newPage({ viewport: { width, height: 820 }, serviceWorkers: 'block' })
       try {
         await installFixture(page)
+        await page.exposeFunction('soloChampionRpc', async () => ({ data: await call(me, 'solo_champions') }))
         await page.exposeFunction('collectionRpc', async args => ({ data: await call(me, 'rush_collection', args) }))
         await page.exposeFunction('championRpc', async args => ({ data: await call(me, 'champion_battle', args) }))
         await page.goto(origin)
@@ -218,7 +219,7 @@ export async function checkChampions(browser, installFixture, origin) {
         const col = page.frameLocator('#rushCollection iframe')
         await col.locator('[data-act="tab:champions"]:visible').first().click()
         await col.locator('.championGrid.expanded').waitFor()
-        assert.equal(await col.locator('.championCard').count(), 6)
+        assert.equal(await col.locator('.championCard').count(), 2 + expansion.length)
         assert(await col.locator('.championPage').evaluate(el => el.scrollWidth <= el.clientWidth + 1))
         const arena = col.frameLocator('#championArena iframe')
         for (const { category, skin, art, variant, name } of expansion) {
@@ -236,11 +237,55 @@ export async function checkChampions(browser, installFixture, origin) {
             await col.locator('#championArena').waitFor({ state: 'detached' })
           }
         }
+        await page.keyboard.press('Escape')
+        await page.locator('#rushCollection').waitFor({ state: 'detached' })
+        const choose = async category => {
+          if (width > 800) await page.locator('.home-category-card[data-category-id="' + category + '"]').click()
+          else await page.locator('#categorySelect').selectOption(category, { force: true })
+        }
+        const row = page.locator('#soloRival')
+        await choose('mythology')
+        await row.locator('.rivalDuel[data-locked="true"]').click()
+        await col.locator('[data-act="bossMastery:mythology_2"]').waitFor()
+        assert.equal(await col.locator('#championArena').count(), 0)
+        await page.keyboard.press('Escape')
+        await page.locator('#rushCollection').waitFor({ state: 'detached' })
+        await setProgress(db, me, 'geography', 1000)
+        await setProgress(db, me, 'mythology', 1000)
+        await page.reload()
+        await page.locator('#globalPlayerProfile .rush-player-title').waitFor()
+        for (const { category, name, variant } of [
+          { category: 'geography', name: 'Pangaea', variant: 'Caldera' },
+          { category: 'mythology', name: 'Medusa', variant: 'Marble Oracle' },
+          ...expansion,
+        ]) {
+          await choose(category)
+          await row.locator('.rivalDuel[data-locked="false"]').waitFor()
+          assert.match(await row.locator('.rivalDuel').innerText(), new RegExp(name))
+          assert((await row.locator('.rivalQuiz').innerText()).includes(variant))
+          assert(await row.evaluate(el => el.scrollWidth <= el.clientWidth + 1))
+        }
+        for (const category of ['mixed', 'nature_animals']) {
+          await choose(category)
+          assert(await row.isHidden())
+        }
+        for (const [category, button, heading] of [
+          ['sport', '.rivalDuel', 'The Highlander'],
+          ['gaming', '.rivalQuiz', 'Soul Vault'],
+        ]) {
+          await choose(category)
+          await row.locator(button).click()
+          await arena.getByRole('heading', { name: heading, exact: true }).waitFor()
+          await arena.locator('#collection').click()
+          await col.locator('#championArena').waitFor({ state: 'detached' })
+          await page.keyboard.press('Escape')
+          await page.locator('#rushCollection').waitFor({ state: 'detached' })
+        }
       } finally {
         await page.close()
       }
     }
-    console.log('PASS six champion cards, four paired arenas and variant controls on desktop and phone layouts')
+    console.log('PASS ten champions, paired arenas, Solo shortcuts and locked access on desktop and phone layouts')
   } finally {
     await db.close()
   }

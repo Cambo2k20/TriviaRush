@@ -1,5 +1,13 @@
 window.R6Config={
   "portraits": [
+    {"id":"portrait_dj_stage","name":"DJ Capybara","collection":"champions","cell":12},
+    {"id":"portrait_dj_after_hours","name":"After Hours","collection":"champions","cell":13},
+    {"id":"portrait_highlander_games","name":"The Highlander","collection":"champions","cell":14},
+    {"id":"portrait_highlander_frostborn","name":"Frostborn","collection":"champions","cell":15},
+    {"id":"portrait_mimic_vault","name":"The Mimic","collection":"champions","cell":16},
+    {"id":"portrait_mimic_soul","name":"Soul Vault","collection":"champions","cell":17},
+    {"id":"portrait_chip_harbour","name":"Chip Thief","collection":"champions","cell":18},
+    {"id":"portrait_chip_special","name":"Chef’s Special","collection":"champions","cell":19},
     {"id":"portrait_folio","name":"Folio","collection":"champions","cell":4},
     {"id":"portrait_folio_midnight","name":"Midnight Edition","collection":"champions","cell":5},
     {"id":"portrait_ronin_core","name":"Cyber Ronin","collection":"champions","cell":6},

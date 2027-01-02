@@ -2,15 +2,15 @@
 
 ## Player journey
 
-Open **Collection → Champions** from the main menu. Each card shows progress towards Level 2 (100 XP) in its own category and links to mastery until eligible. Leave any Party before challenging a champion. The player starts with three hearts against six boss health. One hit deals one damage. A second consecutive hit deals two and consumes the bonus. A miss or timeout costs a heart and clears the bonus. Defeat the champion within seven turns. Each question has a 15-second server deadline. Reading feedback between questions is untimed.
+Choose a category in **Solo** and use the battle or quiz button below Play. Alternatively, open **Collection → Champions** from the main menu. Each card shows progress towards Level 2 (100 XP) in its own category and links to mastery until eligible. Leave any Party before challenging a champion. The player starts with three hearts against six boss health. One hit deals one damage. A second consecutive hit deals two and consumes the bonus. A miss or timeout costs a heart and clears the bonus. Defeat the champion within seven turns. Each question has a 15-second server deadline. Reading feedback between questions is untimed.
 
 A standard win permanently grants the first portrait. Select the second portrait on the same card to enter its quiz. Level 5 (1,000 XP) in the corresponding category opens that quiz even if the standard portrait is still locked. Complete all seven questions and score at least 6/7 to unlock the selected variant. Each question has a 15-second deadline. No streak bonuses apply. A timeout counts as a miss.
 
-Each portrait is earned independently. Either portrait counts towards its champion’s slot. Owning all twelve portraits counts as six champions. Equip a reward immediately or through My Look. Rematches give no additional reward. Battles never spend coins or change the main question pool, game results, rankings, XP or wallet. Keep earned legacy portraits, purchases and matching sets available to their owners. Retire unearned portrait goals and keep existing title goals.
+Each portrait is earned independently. Either portrait counts towards its champion’s slot. Owning all twenty portraits counts as ten champions. Equip a reward immediately or through My Look. Rematches give no additional reward. Battles never spend coins or change the main question pool, game results, rankings, XP or wallet. Keep earned legacy portraits, purchases and matching sets available to their owners. Retire unearned portrait goals and keep existing title goals.
 
 ## Server boundary
 
-The same-origin arena uses the current Collection frame. The parent checks the session before and after each call. The authenticated `champion_battle(p_args jsonb)` function uses the permanent player identity, the enabled rule and the saved category XP. It takes the same per-player transaction lock as Collection. Send the selected portrait ID. The six quiz IDs route to `trivia_private.champion_quiz`. The server resolves the quiz bank and category from `trivia_private.champion_pairs`. Each player has an independent deadline, receipt, score and draw history per champion bank in `trivia_private.variant_attempts`. The retired `portrait_medusa` cannot start either challenge.
+The same-origin arena uses the current Collection frame. The parent checks the session before and after each call. The authenticated `champion_battle(p_args jsonb)` function uses the permanent player identity, the enabled rule and the saved category XP. It takes the same per-player transaction lock as Collection. Send the selected portrait ID. The ten quiz IDs route to `trivia_private.champion_quiz`. The server resolves the quiz bank and category from `trivia_private.champion_pairs`. Each player has an independent deadline, receipt, score and draw history per champion bank in `trivia_private.variant_attempts`. The retired `portrait_medusa` cannot start either challenge.
 
 | Action | Request | Result |
 |---|---|---|
@@ -67,6 +67,21 @@ For recovery, set `enabled` to false on `portrait_pangaea_caldera` to block quiz
 5. Check an existing owner of either legacy shop portrait. Neither the old Cyber Ronin nor the old Plague Doctor ID grants a new battle reward. Verify the older sets still work.
 
 To stop a pair, set `enabled` to false for both the bank and variant IDs listed in `trivia_private.champion_pairs`. Each rule controls its own challenge. Keep all rules, cards, attempts and earned portraits. A disabled challenge can remain visible. Revert the client independently as needed.
+
+## Champions 7–10
+
+| Category | Level 2 | Level 5 | Private file |
+|---|---|---|---|
+| Entertainment | DJ Capybara | After Hours | `dj-private.sql` |
+| Sport | The Highlander | Frostborn | `highlander-private.sql` |
+| Gaming | The Mimic | Soul Vault | `mimic-private.sql` |
+| Food & Drink | Chip Thief | Chef’s Special | `chip-private.sql` |
+
+After release approval, apply `20270102171559_champions_and_solo.sql` after the Friends migration. It binds variant attempts to the catalogue with a foreign key, retains all current turns and extends quiz routing. The authenticated, read-only `solo_champions()` RPC returns XP and ownership for the caller’s enabled portrait IDs only. No account ID is accepted. Launching from Solo opens a fresh Collection session with the selected portrait. Only Start requests a timed question. A locked selection opens its card. The normal Solo round stays available if this lookup fails.
+
+Deploy the matching client and verify both entries for the original six champions. Apply the four verified private imports above one at a time using steps 3–4 in [Four champion expansion](#four-champion-expansion). Each transaction enables its own pair. After each import reload Solo and verify that the chosen category now shows both options. Confirm the final counts of ten cards and 840 private questions, with the regular question count unchanged. Check existing shop owners retain their legacy portraits without automatically owning any new rewards.
+
+For recovery disable both rules for the affected pair as above and refresh Solo. Preserve all progress and imports. Restore the prior static client if necessary. Verify both XP boundaries, rematches, switching account and presentation in a live Discord Activity and on a second device.
 
 ## Verification
 

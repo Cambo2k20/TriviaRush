@@ -374,6 +374,20 @@
       lobby?.remove();
       lobby = null;
     }
+    const shortcuts = window.createSoloChampions?.(rpc, openGlobal);
+    function openGlobal(championTarget) {
+      const lobbyPage = document.querySelector("#partyDialog.party-page[open][data-phase=lobby]");
+      if (lobbyPage && !championTarget) return open(lobbyPage);
+      const owner = player;
+      const allowed = () => !!owner && player === owner &&
+        document.documentElement.dataset.discordLayout !== "pip" &&
+        !document.querySelector("#gameScreen.active,#countdownScreen.active,#duelGameScreen.active,#duelWaitingScreen.active,#partyDialog[open],#dailyServerDialog[open]");
+      if (allowed()) window.rushWardrobe?.open(null, () => {
+        if (player !== owner) return;
+        refreshWallet();
+        void refreshEntry();
+      }, championTarget ? "champions" : "look", allowed, null, championTarget);
+    }
     return {
       setPlayer(id, name) {
         if (!id || player !== id) {
@@ -381,22 +395,11 @@
           endLobby();
         }
         player = id;
+        shortcuts?.setPlayer(id);
         alias = name || "Player";
         account.hidden = !id;
       },
-      openGlobal() {
-        const lobbyPage = document.querySelector("#partyDialog.party-page[open][data-phase=lobby]");
-        if (lobbyPage) return open(lobbyPage);
-        const owner = player;
-        const allowed = () => !!owner && player === owner &&
-          document.documentElement.dataset.discordLayout !== "pip" &&
-          !document.querySelector("#gameScreen.active,#countdownScreen.active,#duelGameScreen.active,#duelWaitingScreen.active,#partyDialog[open],#dailyServerDialog[open]");
-        if (allowed()) window.rushWardrobe?.open(null, () => {
-          if (player !== owner) return;
-          refreshWallet();
-          void refreshEntry();
-        }, "look", allowed);
-      },
+      openGlobal: () => openGlobal(),
       closeGlobal() { window.rushWardrobe?.closeGlobal(); },
       lobbyEntry() {
         if (!player) return null;

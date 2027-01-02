@@ -31,6 +31,22 @@ const banks = new Map([
     champion: 'portrait_doctor_core', name: 'doctor', paired: true,
     digest: '34c88d2d5cb69b2a043301aa5a4e225bca919d2e610614dc49140471487ce6f8',
   }],
+  ['dj_boss', {
+    champion: 'portrait_dj_stage', name: 'dj', paired: true,
+    digest: 'a23480201771114938b6bbf99924e2627b39fa8a3291c51b74481c09036e29d8',
+  }],
+  ['highlander_boss', {
+    champion: 'portrait_highlander_games', name: 'highlander', paired: true,
+    digest: '54043f531cd20a0108f57f3e13f99b03a75b7b333b3c4a1685066354068d33c2',
+  }],
+  ['mimic_boss', {
+    champion: 'portrait_mimic_vault', name: 'mimic', paired: true,
+    digest: '2420ba7e35590ec443beebd19ad6a269e43591ba7ccb883a4a4c79dbbf3f10a9',
+  }],
+  ['chip_boss', {
+    champion: 'portrait_chip_harbour', name: 'chip', paired: true,
+    digest: '9b51ce480fad3a6b856eab30948ca8eefbe368b1f5f376c9f2735ce0fbe0c27d',
+  }],
 ])
 const input = process.argv[2]
 assert(input, 'Provide the private champion draft.json path')

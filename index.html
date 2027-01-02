@@ -21,6 +21,7 @@
   <link rel="stylesheet" href="shop.css?v=1">
   <link rel="stylesheet" href="cosmetics.css?v=4">
   <link rel="stylesheet" href="home-redesign.css?v=11">
+  <link rel="stylesheet" href="solo-champions.css?v=1">
   <link rel="stylesheet" href="social-redesign.css?v=4">
   <link rel="stylesheet" href="unified-shell.css?v=1">
   <link rel="stylesheet" href="mobile-shell-polish.css?v=2">
@@ -38,7 +39,7 @@
   <link rel="stylesheet" href="mobile-solo.css?v=4">
   <link rel="stylesheet" href="mobile-play.css?v=3">
   <link rel="stylesheet" href="estimate.css?v=4">
-  <link rel="stylesheet" href="looks.css?v=5">
+  <link rel="stylesheet" href="looks.css?v=6">
   <link rel="stylesheet" href="private-party.css?v=3">
   <link rel="stylesheet" href="global-player.css?v=9">
   <link rel="stylesheet" href="daily-hub.css?v=8">
@@ -48,9 +49,9 @@
   <link rel="stylesheet" href="rankings.css?v=2">
   <link rel="stylesheet" href="friends.css?v=2">
   <link rel="stylesheet" href="discord-responsive.css?v=37">
-  <script src="r6-config.js?v=5"></script>
+  <script src="r6-config.js?v=6"></script>
   <script src="collection-art.js?v=2"></script>
-  <script src="collection-parent.js?v=12"></script>
+  <script src="collection-parent.js?v=13"></script>
   <script src="profile-parent.js?v=5"></script>
 </head>
 <body>
@@ -195,6 +196,8 @@
           <span>Start 60-second round</span>
           <span aria-hidden="true">›</span>
         </button>
+
+        <div id="soloRival" role="group" aria-label="Category champion" hidden></div>
 
         <section data-party-fallback-anchor class="home-ranks" aria-labelledby="homeRanksTitle">
           <header><h2 id="homeRanksTitle">Top Solo players</h2><span>All time</span></header>
@@ -1613,7 +1616,9 @@
   <script src="achievement-ui.js?v=4"></script>
   <script src="mastery-ui.js?v=9"></script>
   <script src="cosmetics.js?v=3"></script>
-  <script src="shop.js?v=7"></script>
+  <script src="champion-roster.js?v=1"></script>
+  <script src="solo-champions.js?v=1"></script>
+  <script src="shop.js?v=8"></script>
   <script src="voice-answers.js?v=1"></script>
   <script src="the-climb.js?v=7"></script>
   <script src="party-history.js?v=8"></script>
